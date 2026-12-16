@@ -2,6 +2,51 @@
 #include <map>
 using namespace polis;
 
+namespace {
+// Same material inheritance and multiplication as gpu::surface. Count
+// rendered faces after instancing, including repeated meshes of any tint.
+using Histogram=std::unordered_map<Tint,uint64_t>;
+void survey(const Scene& scene,unsigned root,Histogram& colours,bool forced) {
+    auto& b=scene.blas[root];
+    if(!b.count) {
+        survey(scene,b.first,colours,forced);
+        survey(scene,b.first+1,colours,forced);
+        return;
+    }
+    for(unsigned j=b.first;j<b.first+b.count;++j) {
+        auto& t=scene.tris[j];
+        if(forced||t.mat==BARK) colours[t.tint]++;
+    }
+}
+bool bark(const Scene& s) {
+    std::unordered_map<uint64_t,Histogram> tints;
+    std::map<std::string_view,uint64_t> labels;
+    uint64_t total=0,plane=0,other=0;
+    for(const auto& i:s.instances) {
+        if(i.mat!=BARK&&i.mat!=INHERIT) continue;
+        uint64_t key=2ull*i.root+(i.mat==BARK);
+        auto [it,fresh]=tints.try_emplace(key);
+        if(fresh) survey(s,i.root,it->second,i.mat==BARK);
+        uint64_t matches=0;
+        for(auto [t,n]:it->second) {
+            V3 rgb=untint(i.tint)*untint(t);
+            if(rgb.x==rgb.z&&rgb.y>1.60f*rgb.x&&rgb.y<1.68f*rgb.x) matches+=n;
+            total+=n;
+        }
+        if(matches) {
+            auto label=s.label(i.id);
+            labels[label]+=matches;
+            if(label=="vegetation.plane") plane+=matches;
+            else other+=matches;
+        }
+    }
+    for(auto [label,n]:labels) std::printf("%s %llu\n",std::string(label).c_str(),(unsigned long long)n);
+    std::printf("Bark faces %llu. Plane pattern %llu. Outside plane %llu.\n",
+        (unsigned long long)total,(unsigned long long)plane,(unsigned long long)other);
+    return !other;
+}
+}
+
 int main(int argc,char** argv) {
     if(argc!=2) {std::puts("usage: vegetation_foot SCENE.bin");return 2;}
     auto s=Scene::load(argv[1]);
@@ -39,5 +84,5 @@ int main(int argc,char** argv) {
     for(auto& [label,n]:seats) std::printf("%s %d\n",label.c_str(),n);
     std::printf("Tested %d trees. Lowest origin %.4f. Unsupported %d. Lowest seat %.4f m below origin.\n",
                 all,low,rejected,worst);
-    return !all||rejected>0;
+    return !bark(s)||!all||rejected>0;
 }

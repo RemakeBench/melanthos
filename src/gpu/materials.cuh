@@ -1350,6 +1350,28 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
         g=pottery(m,h,footprint,detail,inst,bounds);
     } else if(h.mat==WOOD || h.mat==DARK_WOOD) {
         g=timber(m,h,footprint,detail,inst,tri,grain);
+    } else if(h.mat==BARK && h.tint.x==h.tint.z && h.tint.y>1.60f*h.tint.x && h.tint.y<1.68f*h.tint.x) {
+        // The greenish rind of the plane sheds in shallow, interlocking
+        // plates. Older islands of grey-green sit over warm fresh wood.
+        // Broad patches turn around forks without a vertical grain.
+        V3 q=h.local*V3(4.37f,3.21f,4.47f);
+        q.z+=stock(inst)*17.f;
+        float warp=noise(q*2.69f)-.5f;
+        float coarse=noise(q+V3(warp*.31f));
+        float patch=.69f*coarse+.31f*noise(q*3.82f+V3(warp*.49f));
+        float edge=.009f+fminf(.14f,footprint*2.1f);
+        float old=smoothStep(.524f-edge,.525f+edge,patch);
+        float newWood=smoothStep(.41f+edge,.409f-edge,patch);
+        V3 shell=mix(V3(.286f,.227f,.149f),V3(.157f,.133f,.085f),old);
+        m.color=mix(shell,V3(.424f,.363f,.267f),newWood)*(.719f+.303f*h.tint.y);
+        if(detail) {
+            float fine=smoothStep(.046f,.002f,footprint);
+            Noise fineScale=field(q,9.4f,footprint);
+            Noise pores=field(q,34.7f,footprint);
+            float lip=1-smoothStep(0,.027f+edge,fabsf(patch-.525f));
+            tone=1+fine*(.354f*(fineScale.value-.5f)+.247f*(pores.value-.5f)-.22f*lip);
+            g=modelGradient(inst,(fineScale.grad*(.094f+.173f*lip)+pores.grad*.087f)*fine);
+        }
     } else if(h.mat==BARK) {
         V3 q=h.local*V3(9.4f,1.23f,8.7f);
         q.z+=stock(inst)*17.f;

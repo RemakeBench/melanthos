@@ -58,6 +58,22 @@ int main(int argc,char** argv) {
         auto c=point(a,(b.hi+b.lo)*.5f);
         V3 r=(b.hi-b.lo)*.5f;
         auto half=maxv(a.x,-a.x)*r.x+maxv(a.y,-a.y)*r.y+maxv(a.z,-a.z)*r.z;
+        if(name.starts_with("cloth.")) {
+            // Include the full gust, including shutter expansion, at
+            // 10 ms intervals. Bound each line and each garment separately.
+            V3 lo=c-half,hi=c+half;
+            for(int tick=0;tick<=540;tick++) {
+                s.time=.01f*tick;
+                Instance wet=s.placementInstance(i.id);
+                auto p=inverse(wet.inv);
+                V3 mid=point(p,(b.hi+b.lo)*.5f);
+                V3 span=maxv(p.x,-p.x)*r.x+maxv(p.y,-p.y)*r.y+maxv(p.z,-p.z)*r.z+
+                        maxv(wet.velocity,-wet.velocity)*(.5f*s.shutter);
+                lo=minv(lo,mid-span);hi=maxv(hi,mid+span);
+            }
+            c=(lo+hi)*.5f;
+            half=(hi-lo)*.5f;
+        }
         for(auto& q:plots) {
             V3 diff=c-q.p;
             float top=diff.y+half.y;
