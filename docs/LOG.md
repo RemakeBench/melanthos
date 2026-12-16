@@ -1270,3 +1270,46 @@ All five [integration tests](../out/scratch/union46/ctest.log) passed. The [root
 | theatre.drain | joins 2A, sweep 2B | 4 | 4 | Recessed channel, bridging slabs, plant and rubble at lip. Crisp edges and angular grit. |
 
 Prioritise **stair, yard and grit**. Form a worn path between stones, bank soil around them, press scattered fragments into the tread and deposit fines in the joints. Show the raised and worn earth against the stair flank from low down. The samples at 540/575, 648/719 and 720/792 retain the same features in each pair. They leave sliding and footprint formation between frames uncertain. Only the theatre crops show sandals close. Targets 3–5 show stronger small shadows and irregular scuffing. Mean brightness in the measured lane patch still exceeds its target by 48 levels.
+
+## 48 · The landed sail and the steering sweeps
+
+**Minimum 3/5 clay and final. Twenty of 22 inventory groups reach 4.** A fresh judge saw all 17 [clay sheets](../out/scratch/ships-r3/clay/) before the [colour matches](../out/scratch/ships-r3/colour/), both target sheets and originals 1–8. [Evidence](evidence/ships.md) for `6386d97` and `db3504b`. Read across then down. Prefix `ships.` in the first table.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| inbound | trade 1–4, holds 1,9 | 4 | 4 | Pegged planks, red band, stepped mast with stayed yard. Loaded ship with crew on twin steering sweeps. |
+| stair | trade 5–8, holds 2,10 | 4 | 4 | Rig led to rails, distinctive eye and red side, light cargo. |
+| roads | trade 9–12, holds 3,11 | 4 | 4 | Planked blue vessel under sail, helmsman and secured loads. |
+| offing | trade 13–16, holds 4,12 | 4 | 4 | Spread sail, suspended yard and loaded deck. Similar profile to inbound. |
+| berth | berth 1–4,13–16, holds 5,13 | 4 | 4 | Moored high ends, plank at rail opening, worn paint above dark band. |
+| west | berth 5–8, holds 6,14 | 4 | 4 | Supported mast between tied bales and racks on blue carrier. |
+| east | berth 9–12, holds 7,15 | 4 | 4 | Line turns on rail post, access between battened cases and rack. |
+| left | boats 1–4, holds 16 | 4 | 4 | Ribbed open boat, braced mast, tied gear, net and jar. |
+| right | boats 5–8, holds 16 | 4 | 4 | Blue trim, heel braces, cross seats, wicker and mooring. |
+| fishing | boats 9–12, quay 1–2,7–8 | 4 | 4 | Net over rail, oars on board and gear tied on open sailing boat. |
+| work | boats 13–16, quay 3–6, edges 1–4 | 4 | 4 | Tender with cross seats over ribs, stowed oars and basket. |
+| rudders | steering, macro 1–4 | 3 | 3 | Timber cheeks, pin, restraining strop, linked tiller, immersed blade. Abrupt facets and three separate rings at shoulder. |
+| coils | ties 5–8 | 4 | 4 | Uneven loops on crosspin, seizing and whipped ends. |
+| canvas | rig 5–12 | 4 | 4 | Full square sail with ties at yard and reefs. Regular rippling and diffuse brown patches. |
+| furl | rig 1–4, macro 5–6, film 5–6 | 3 | 3 | Ties hold fabric below the yard. Inflated rounded pockets. |
+| plank | edges 9–12,16, motion 16–20 | 4 | 4 | Pegged treads, beams and lashings. End bears on quay. |
+| hawsers | ties 1–4,9–12, edges 5–8 | 4 | 4 | Lines around crossbars and bollard with seized returns. Straight leads. |
+| net | rig 13–16, quay 8 | 4 | 4 | Floats and open mesh over rail. Hard to see individual knots. |
+| freight | cargo, quay 13–16 | 4 | 4 | Stoppered amphorae in woven sleeves, braced racks and rope through handles. Similar finish. |
+| bales | cases 13–16 | 4 | 4 | Seams, compression and individual restraint across stack. Repeated puckering. |
+| baskets | quay 9–12, edges 2–3 | 4 | 4 | Woven base, uprights, bound rim and pair of stems to seat eyes. |
+| crates | cases 1–12 | 4 | 4 | Battened cases with nails, handles, chocks and eye ties around rolled cloth. |
+
+| Check | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| Painted sides | trade 4,8,12,16, berth 4,8,12 | 4 | 4 | Worn pigment, projecting eyes, seams and fasteners. |
+| Timber wear | edges 4, berth 15–16, trade 4 | 3 | 3 | Parallel knife cuts and even bevels. |
+| Joined tackle | ties 13–16, contact 4,8,12 | 4 | 4 | Cheeks, sheave, strop and descending lines. |
+| Sailing motion | motion 1–10 | 4 | 4 | Sail angle, line shifts and progress across five times. |
+| Moored motion and plank | motion 11–25 | 4 | 4 | Landing stays seated through movement. No loaded crossing. |
+| Furl motion | motion 26–30 | 3 | 3 | Hem changes but folds move almost in one piece. |
+| Helms and bearing | helms, steering 3–8,13–16 | 4 | 4 | All four grips persist across three times, feet planted, tiller leads to shaft. |
+| Cargo contact | contact 1–3,5–7,9–11 | 4 | 4 | Rack, crate ties and line on bitt stay seated. |
+| Working crew | ties 13–16, contact 4,8,12, film 3–4 | 3 | 3 | Deckhand changes pose. Grip and load transfer unclear. |
+
+Prioritise **furl, blade shoulders and timber wear**. Gather compressed layers and deeper cavities beneath ties. Let free edges move independently. Fair the blades into their shafts or show a joint under continuous binding with a secured end. Show travel at both sides. Trade knife slits for torn grain, dents and rubbed corners in working areas. Confirm the handoff between the crew and running rig. Views 1 and 8 give the nearer vessels less space than the originals. The landing in 6 reads well with cleaner finishes. The remaining references show distant sails and period finishes. The samples leave hidden joints and continuous travel under load uncertain. Water effects receive separate reviews.
