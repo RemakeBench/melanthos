@@ -51,3 +51,8 @@ target_link_libraries(market_check PRIVATE scene)
 # Checks the current camera registration and clearance against a full cache.
 add_executable(director_check tests/director.cpp)
 target_link_libraries(director_check PRIVATE pipeline)
+# Invoke separately with a city cache for the theatre and market sightlines.
+add_executable(sight_check tests/sight.cpp)
+target_link_libraries(sight_check PRIVATE pipeline)
+add_executable(acropolis_check tests/acropolis.cpp)
+target_link_libraries(acropolis_check PRIVATE pipeline)
