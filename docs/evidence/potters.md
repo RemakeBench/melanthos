@@ -173,3 +173,79 @@ The [native samples](../../out/scratch/potters-r2/surface.png) repeat the lane c
 Mean luma on the lane is 143.42 against 126.45 in the reference. The sunlit strip still needs more broken shade, particularly over the tread edges. The whole frame averages 109.24 against 119.07, so dimming the entire view would widen that difference. The upper houses, open shop and interior shelves remain visible in shot 4. Both sails clear the rooflines in all three sampled downhill views. The jar handles stay in view on both sides of the cut.
 
 The new yard surface meets the step in `yard 4`. The earlier overhanging patch at that corner is gone. The bare verge beside the stones still has abrupt earthen faces in `way 4` and `port 3–4`. Some longer stretches of broken render show a repeating wave. The reed saddles obscure the very tips of the jars. The six film samples test individual instants only.
+
+## Round 3 · Surfaces and working contacts
+
+This inspection follows the district review in round 50 and the cargo cut in round 61. The [inventory](../../out/scratch/potters-r3/labels.tsv) lists the entire district. Use the [new camera list](../../out/scratch/potters-r3/views.tsv) for these inspections. The [anchor survey](../../out/scratch/potters-r3/anchors.txt) matches all 40 positions and directions in the second survey to the recorded precision. The stair endpoints, cross street, landing for the pack animal, supports of the line and centre of the matching vessel are unchanged.
+
+Read each pair of [clay](../../out/scratch/potters-r3/clay/) and [colour](../../out/scratch/potters-r3/colour/) sheets in rows of two from top to bottom. For the named inspection views add `potters-` to each camera below. Four consecutive letters F, O, J and D mean the suffixes `-face`, `-oblique`, `-join` and `-detail`.
+
+| Sheet | Cameras in reading order | Inspection |
+| --- | --- | --- |
+| stairs | stair F O D, way D, lane F O J D | Climb from below, tread surfaces and joints under the olive |
+| crossing | cross F O J D, beds F O J D | Two approaches, central landing and four handoffs to housing |
+| fires | kiln F O J D, fire F J D, charge O | Sealed load gate, firebox and vent, cold and lit cooking fires |
+| walls | post J D, port J D, lime F O J D | Laundry supports, returns beside the lower steps, clay wall at the shop |
+| shop | shop F O J D, board F O D, shutter O | Lintel, door, board, vessel mouths and window reveal |
+| jars | footring F O J D | Handle fillets, neck and weight on the board |
+| water | draw F O J D, well F J, soak J D | Pole and carrying cord, drawpot, shaft and outlet to the soak |
+| loading | load F O J D, yard F O J D | Unsealed kiln, vessels over vents and the two court approaches |
+| wheel | wheel O, brush F J D, heel F O J D | Slip bowl and bound bristles, braced leaf, strap and pivot |
+| cut | film-431, film-432, film-431-wide, film-504 | Two sides of the cut, a wider look down at the freight, street reveal |
+| feet | film-504 and film-575, then feet F O J D in pairs | Each row samples frames 504 and 575. From the second row the eyes are fixed. |
+
+### Contacts for the district labels
+
+| Label | Sheets and panels |
+| --- | --- |
+| potters.stair | stairs 1–8, feet 1–10, crossing 5–6 |
+| potters.grit | stairs 3–8, crossing 3–4, feet 7–10 |
+| potters.crossing | crossing 1–4 and 7–8 |
+| potters.yard | loading 5–8, water 5–8 |
+| potters.retaining | walls 1–3 and 6–7, stairs 7–8 |
+| potters.threshold | shop 1–3, walls 3–4, loading 6–8 |
+| potters.socle | walls 3–7, shop 1–2, loading 6–8 |
+| potters.render | walls 1–8, shop 1–4 and 8 |
+| potters.wall | walls 5–8, shop 1–4 |
+| potters.doors | shop 1–4, wheel 5–8 |
+| potters.shutters | walls 5 and 8, shop 8 |
+| potters.unfired | jars 1–4, shop 5–7, cut 2 |
+| potters.trestle | shop 5–6, jars 1 and 3 |
+| potters.amphora | walls 5–6, shop 1–2 |
+| potters.laundry | walls 1–2, feet 1–2 |
+| potters.basin | wheel 1–4 |
+| potters.wheel | wheel 1–2 |
+| potters.kiln | fires 1–4, loading 1–4 |
+| potters.hearth | fires 5–8 |
+| potters.wood | fires 1–3 and 5–8 |
+| potters.cistern | water 1–6 and 8 |
+| potters.drain | water 5–8 |
+
+The second inspection remains the full map of unchanged assets. Shot 4 gives the assembled street context for both passes.
+
+### Assembly and settings
+
+District source `e3fef76`, seed `0x79d362ca`. The isolated build took 4.335 s and produced 2,948 meshes, 2,387,056 triangles and 137,381 placements. The complete city took 129.339 s to build on dev. It contains 33,663 meshes, 64,579,620 unique triangles, 2,190,710 placements and 87 lamps. Use the [locked build](../CONTRACT.md#build-render-and-inspect), then copy `build/render` to `build/potters-r3/render` and create the complete city with `--cache build/potters-r3/city.bin --inventory build/potters-r3/all.tsv --list-cameras build/potters-r3/allviews.tsv`. For the anchor survey run the frozen executable with `POLIS_POTTERS_BED=1`, `--only potters` and `--inventory build/potters-r3/own.tsv`. The records beginning with `potters ` on stderr give the survey.
+
+Use the same executable and `--load build/potters-r3/city.bin --quality preview --bounces 3` with seed 42, centred shutter 1/60 s, original optics and lighting, and default denoising. Use the cameras above in comma-separated batches grouped by EV, resolution, samples and time. Run the complete `--clay` selection first. The two columns for each pass give samples per pixel and exposure in EV. All named inspection cameras and 4 are at time 0 except in the two timed sheets. Use 14.366667 s for both 431 views, 14.4 s for 432, 16.8 s for 504 and 19.166667 s for 575. Assemble each sheet with two columns in `build/analyze sheet`. Widths are per panel.
+
+| Files | Resolution | Clay | Colour | Panel width |
+| --- | --- | --- | --- | --- |
+| stairs, crossing, walls, fires | 864 × 486 | 6 at −0.68 | 9 at 0 | 324, 286, 260, 324 |
+| shop, jars | 864 × 486 | 6 at +0.55 | 9 at +1.14 | 324, 411 |
+| water, loading | 864 × 486 | 6 at +1.60 | 9 at +2.24 | 324 |
+| wheel | 864 × 486 | 10 at +4.08 | 13 at +5.17 | 324 |
+| cut, feet | 960 × 540 | 7 at −0.68 | 10 at 0 | 342, 258 |
+| 4 | 1664 × 936 | 8 at −0.68 | 14 at 0 | 820 |
+
+Two closer views use lens overrides to clear foreground leaves and the near edge of the sandals. For walls 7 use `--pos 103.226,20.737,15.524 --target 104.17,20.39,15.381 --vfov 32` at 8 spp and 0 EV in clay, 12 spp and +0.83 EV in colour. For feet 9 and 10 use `--pos 103.171,19.786,23.328 --target 102.465,19.426,24.675 --vfov 23` at 8 spp and −0.25 EV in clay, 12 spp and +0.66 EV in colour. Times are unchanged.
+
+The wider 431 camera preserves the original eye, focus and aperture. It looks toward Y 1.944 with a vertical field of 17.8°. The original two film cameras are unchanged. The district uses the same line endpoints, shelf, board, matching jar position and donkey pad as the second build. The upper firing chamber in `loading` is the kiln being loaded in the third east plot. Compare it with the closed firing kiln in `fires`. The timber laid across the cistern rim and its bound line carry a drawpot through the water surface. The outlet has a 22 mm bore radius at its entrance, its centre at 393 mm and the nominal fill at 377 mm above the yard. Each open channel section falls about 9 mm over the 366 mm interval between sockets.
+
+### Results and limits
+
+The [batch timings](../../out/scratch/potters-r3/timing.txt) include loading and PNG output. Read the first nine lines for clay and repeat in colour. The order is shot 4, street exteriors, shop and jars, water and loading, wheel and door, then the four times 431, 432, 504 and 575. The six lens overrides took 5.68–7.02 s per invocation. The 1664 × 936 context itself took 2.058 s in clay and 2.615 s in colour including PNG encoding.
+
+The [lane comparison](../../out/scratch/potters-r3/surface.png) repeats round 2 at native resolution, 520 × 178 from (794,754) in the original on the left and (869,707) on the right. In [the measurements](../../out/scratch/potters-r3/statistics.txt), reference and render average 119.07 and 114.64 across the full frame. The same order gives 126.45 and 129.04 over the lane. Shadow and sun have a wider spread in the reference, with luma standard deviations of 36.95 and 25.93. The long straight transverse bands have broken up. Some of the smaller joints, the tops of the clay rests and the plaster margins are still angular. The first test revealed bright wedges of backing at the risers. Moving the fill 90 mm farther back and joining the sloped banks cleared them in stairs 4 and crossing 3–4.
+
+The jar cut preserves the same shoulder and grip position. The wider freight image shows the baskets bearing on the quay. The two sails remain visible beyond the linen. The hooves advance between the two sampled times while the handler's sandals stay planted. The hand at the lead is small in this set. Check the separate animal and figure studies for that attachment and intervening motion. The deep interior shows noise at the pivot and under the rim of the slip bowl. The drawpot, overflow and kiln show a single working state each. These pictures do not resolve the concealed internal bearings or demonstrate a draw cycle.
