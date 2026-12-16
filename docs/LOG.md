@@ -680,3 +680,24 @@ Prioritise **soil, shoots and everlasting**. Bank the leeks along connected ridg
 | ascent | ascent, treads | 4 | 4 | Sandal seats on each tread, back foot clears riser. |
 
 Prioritise **spectators, water carriers and chorus**. Drape each thigh onto the seat, rest palms on knees and vary lean. Curl the fingers beneath the lifting loop, bring the jar in, offset the shoulders. Keep the shared beat and vary arms, gaze, weight and footwork. Check the lead with the animal builder and replace the checkered fruit. Look for more people at the market perimeter and along the quay, including dusk. Segmented wrists, even skin and repeated poses are visible up close. These snapshots leave intermediate contacts and distant individuals uncertain.
+
+## 25 · Linen on the stair and across the courts
+
+**Minimum 3/5.** A new judge reviewed 23 [clay sheets](../out/scratch/cloth-r1/clay/) before all 23 [colour sheets](../out/scratch/cloth-r1/colour/), both target sheets and all eight originals. The [inventory](../out/scratch/cloth-r1/labels.tsv) has nine labels with prefix `cloth.`. All appeared. Geometry `26a0fff`. The [panel key](evidence/cloth.md) also identifies the 39 courts, three towers and stair. Built supports shared with walls, houses and the potters are included at the points of contact. Read left to right, then down.
+
+| Label or test | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| staff | staff 1–4 | 3 | 3 | Rod carried through pinned collars on wall brackets. Abrupt brace intersections and machine-like ends. |
+| banner | banner 1–4, towers | 4 | 4 | Looped header, woven border, scalloped fabric and a fringe of knots. Similar folds. |
+| cord | cord 1–4, posts 3–4 | 4 | 4 | Plied line bows under the washing. Whipped ends and turns visible, pitch regular. |
+| eyes | eyes 3–4, ring 2, 4 | 3 | 3 | The anchor stud overlaps a faceted ring. Rope crowds the crossing. |
+| mantle | mantle 1–4, stairmore 2 | 4 | 3 | Patch, ties and doubled edge on a broad draped wrap. Blotches give it the surface of plaster. |
+| rag | rag 1–4, stairmore 4 | 4 | 4 | Short cloth with a hanging flap, worn hem and stitched mend. |
+| girdle | girdle 1–4, yard-side | 3 | 3 | Folded band with uneven ends. The coloured border gives the main clue to use. |
+| chiton | chiton 1–4, stair 3 | 3 | 3 | Suspended at both shoulders. Neck, armholes and hem are clear but the body hangs stiffly. |
+| posts | posts 1–4, stairmore 1 | 4 | 4 | Pegs restrain turns between braced posts. Feet partly obscured. |
+| Motion | banner-motion, stair-motion, stair-side, yard-motion, yard-side | 3 | 3 | The tower cloth lifts clearly. Washing shifts mostly at the hem with little response within folds. |
+| Contacts | banner 3, ring 2 and 4, posts 3–4, chiton 3 | 3 | 3 | Post wraps and header loops bear well. Knots merge at eyes and ties barely compress the linen. |
+| Distribution | yards1–3, film, towers, context | 3 | 3 | Changing colours and pieces along similar spans and repeated arrangements. |
+
+The three priorities are **girdle, chiton and eyes**. Show the binding crease, twisted ends and double edge on the sash. Gather both shoulders and carry the tension into different folds on each face. Shape the transition from shank to eye and separate the loaded strands. Compared with reference 4 the hanging clothes are heavier, more opaque and less gathered. References 3 and 6 show finer lashings. The tower cloth has no direct counterpart. These frames sample the wind and leave continuous motion and hidden attachments unverified.
