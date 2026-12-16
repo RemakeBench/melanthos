@@ -23,8 +23,8 @@ Read each row from left to right. Each group of three below is one row on the sh
 
 | Sequence | Clay | Colour | Frames |
 | --- | --- | --- | --- |
-| From lane to chorus and back over the seats | [Square](../../out/scratch/director-r3/square-clay.png) | [Square](../../out/scratch/director-r3/square-colour.png) | 575, 576, 612 · 648, 684, 719 · 720, 747, 774 · 792, 819, 846 · 852, 863, 864 · 936, 990, 1007 |
-| From the offering to the furled yard | [Bowl](../../out/scratch/director-r3/bowl-clay.png) | [Bowl](../../out/scratch/director-r3/bowl-colour.png) | 1260, 1278, 1295 · 1296, 1314, 1332 · 1368, 1404, 1440 · 1476, 1512, 1583 · 1584, 1620, 1655 |
+| From lane to chorus and back over the seats | [Square](../../out/scratch/director-r3/square-clay.png) | [Square](../../out/scratch/director-r3/square-colour.png) | 575, 576, 612 · 648, 684, 719 · 720, 747, 774 · 792, 819, 846 · 852, 863, 864 · 936, 990 |
+| From the upper tiers through the offering to the furled yard | [Bowl](../../out/scratch/director-r3/bowl-clay.png) | [Bowl](../../out/scratch/director-r3/bowl-colour.png) | 1007, 1260, 1278 · 1295, 1296, 1314 · 1332, 1368, 1404 · 1440, 1476, 1512 · 1583, 1584, 1620 · 1655 |
 
 **The crossing.** Compare the [original pass](../../out/scratch/director-r2/cut-b-colour-2.png) with [alternative angles](../../out/scratch/director-r3/square-b-colour.png). A 1.7 m step keeps the table and cart on opposite sides of frame 719. At 720 the raised arms are visible against the earth, with a whole bank of curved seats and five spectators above. At 863 the leader lifts both arms into the cut back across the tiers. The central gap in the market still needs the [planned walkers](../CONTRACT.md). The target mantle position on 719 is (.422,.665), just below the leader’s gesture on 720.
 
