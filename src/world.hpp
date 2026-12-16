@@ -11,6 +11,9 @@ struct Anchor {
     std::string tag;
     V3 p;
     float yaw=0;
+    // Rigid motion of the support. Anchor coordinates are the rest
+    // pose. Both the pivot and axis here are in WORLD coordinates.
+    Motion carrier{};
 };
 struct Path {
     std::string tag;
