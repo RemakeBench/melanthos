@@ -828,3 +828,26 @@ The three priorities are **kiln fuel and heat, flame and ember edges, and smoke*
 | 1295 → 1296 | 3 | 3 | Left breakwater meets the rim height locally, but a continuous curved highlight gives way to short lines split by the harbour mouth. The glint draws the eye away. |
 
 Prioritise the **bowl to bay match, market to chorus transition and hillside still**. Try a connected edge in the harbour across the width of the rim. Hold a market margin into the last frames of 7 and distinguish the next location with a row of seating or the stage steps. Lower the hill camera and move towards a tower to pick up the line of the wall.
+
+## 30 · Sunlight from first arrival through twilight
+
+**Minimum 3/5.** An independent judge examined the [neutral stills](../out/scratch/sky-r3/clay.png) and [22 neutral cut samples](../out/scratch/sky-r3/clay-cut.png), followed by their [colour stills](../out/scratch/sky-r3/day.png) and [cut samples](../out/scratch/sky-r3/cuts.png), native sheet and all nine native crops, edit details, registration pairs, both overviews and eight original targets. [Lighting evidence](evidence/sky.md), source `0635dfb`. Scores address the light on real surfaces. Clay fixes support, shadow and relief under a neutral morning sky. Dawn and noon use the cut numbers below. Time continuity between the samples is open.
+
+| Light | Panels | Clay | Final | Visual reading |
+| --- | --- | ---: | ---: | --- |
+| Morning 1 | 1, ridge | 4 | 3 | Ridges separate. Sun reaches the town and bay with little directional contrast. |
+| Morning 2 | 2, gable | 5 | 3 | Upper recesses read well. The two column runs have similar values with little shade on the red wall. |
+| Morning 3 | 3, cloud | 4 | 3 | Cart casts a clear shadow. Hard to see the canopy shadow under the red fabric. |
+| Morning 4 | 4, sails, 432–575 | 5 | 3 | Ledge and shop interior give depth. Orange fill and an unbroken shade line dominate the paving. |
+| Morning 5 | 5, island | 4 | 4 | Steps, stage and players break the light consistently. Few glints beyond. |
+| Morning 6 | 6, hull, 216, 310, 431 | 4 | 3 | Credible hull shadow in water. Little blue return onto near strakes. |
+| Gold 7 | 7, gold, 1296, 1583 | 4 | 4 | Warm edges over the roofs and a path of highlights to the right. Dark bough. |
+| Blue 8 | 8, quay, 1656–1799 | 4 | 4 | Luminous horizon over cooler land, warm mirrored light. Dim surfaces near lamps. |
+| Dawn | 0, 215 | 4 | 4 | Hill and sail pick up early sun against cool water. |
+| Noon | 576–1295 | 4 | 3 | Flights and seating turn the light. Bright sand overwhelms contact shadows at 648 and 719. |
+| Haze | 1, 4, 5, 7, 8, ridge, island, sky | 5 | 4 | Depth through successive planes. A more uniform blue on far slopes. |
+| Cloud form | 2, 3, 8, cloud, sky, 1584, 1655 | 3 | 3 | Broken banks at dusk, soft isolated tufts in the day. |
+| Cloud light | same | 3 | 3 | Cool undersides and warm pink. Midday edges and centres close in value. |
+| Thin transmission | 1, 3, 4, 6, 7, sails, gold, 1584, 1655 | 4 | 3 | Canvas lights up against the sky. Overlapping foliage, canopy and laundry remain similar in value. |
+
+Prioritise **shade in the square, directional light over the bay and variation through thin layers**. Check the repaired market ground under the wheels, the full shadow of the madder canopy and the crossing at midday. Strengthen highlights on the sail side of the harbour and catch them on the swell. Show how overlapping cloth and leaves screen the light while a single layer admits it. Test the wall behind the columns and the workshop with the extended olive crown.
