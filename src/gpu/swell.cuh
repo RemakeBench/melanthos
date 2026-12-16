@@ -563,9 +563,17 @@ DEV Swell swellAt(const World& world,V3 p,float time,uint32_t mask) {
     sea.height*=exposure;
     // Short wind waves grow even inside the arms. On the rock apron
     // the reflected packet returns seaward through the incoming swell.
-    sea.gravity(p,time,-1.08f,-3.91f,.0127f,3.46f);
-    sea.gravity(p,time, 4.71f,-2.71f,.0093f,.77f);
-    sea.gravity(p,time, .48f,-8.23f,.0062f,5.46f);
+    // At the inner waterfront these short waves have only a few
+    // metres in which to grow between hulls. Keep the open chop.
+    float fetch=smoothStep(.69f,.28f,exposure);
+    float factor=1-.89f*fetch;
+    Swell shortWave;
+    shortWave.gravity(p,time,-1.08f,-3.91f,.0127f,3.46f);
+    shortWave.gravity(p,time, 4.71f,-2.71f,.0093f,.77f);
+    shortWave.gravity(p,time, .48f,-8.23f,.0062f,5.46f);
+    sea.height+=shortWave.height*factor;
+    sea.gradient+=shortWave.gradient*factor+
+        V3(sx,0,sz)*(.89f*.807f*shortWave.height*easeDerivative(.69f,.28f,exposure));
     if(bed.shallow>.00002f) {
         Swell rebound;
         rebound.refract(p,time, .47f,1.64f,.039f,3.21f,bed,-3.95f,.56f);
@@ -582,6 +590,26 @@ DEV Swell swellAt(const World& world,V3 p,float time,uint32_t mask) {
         back.refract(p,time,3.23f,5.86f,.012f,5.47f,bank,-2.88f,.38f);
         sea.height+=bank.shallow*back.height;
         sea.gradient+=back.gradient*bank.shallow+bank.inward*back.height;
+    }
+    // The moored merchant in Fleet::plans keeps its port sweep shipped
+    // outboard. Two small reflected trains travel off its edges. Bend
+    // the source along the inclined stock as the water rises and falls.
+    if(world.wakeCount>=4 && fabsf(p.x-129.87f)<1.1f && fabsf(p.z-174.85f)<.85f) {
+        float roll=.0098f*__sinf(1.07f*time);
+        float dx=p.x-129.87f+.751f*sea.height;
+        float dz=p.z-174.85f-.084f*sea.height-roll;
+        float r=sqrtf(sq(dx*.64f)+sq(dz)+.0007f);
+        float fade=smoothStep(.607f,.079f,r);
+        float phase=49*r-21.94f*time+1.3f*__sinf(2.91f*time+dx*9);
+        float s,c;
+        __sincosf(phase,&s,&c);
+        float pulse=.0047f+.0026f*__sinf(3.74f*time);
+        V3 ax=V3(1,0,0)+.751f*sea.gradient;
+        V3 az=V3(0,0,1)-.084f*sea.gradient;
+        V3 radial=(ax*(.4096f*dx)+az*dz)/r;
+        sea.height+=pulse*fade*s;
+        sea.gradient+=radial*(pulse*s*easeDerivative(.607f,.079f,r))+
+              (radial*49+ax*(11.7f*__cosf(2.91f*time+dx*9)))*(pulse*fade*c);
     }
     while(mask) {
         int i=__ffs(mask)-1;

@@ -188,14 +188,23 @@ __device__ __noinline__ V3 lampLight(const World& world,const Surface& h,V3 v,Ma
     // The apparent angular size of a lamp diminishes toward the eye
     // along its reflection. The capillary lobe remains at long range.
     bool sea=water && h.mat==SEA;
-    float alpha=sea?.045f+.014f*smoothStep(41,3,r):.061f;
+    float alpha=sea?.035f+.018f*smoothStep(47,3,r):.061f;
     V3 brdf=water?glossy(h.normal,v,l,alpha,V3(.0204f))
                   :directBsdf(thinLayer(m,h.mat,dot(h.normal,l)<0),h.normal,v,l);
+    if(sea) {
+        // The flame has a narrow moving image. Keep a broader return
+        // where wind roughens the sides of a crest, especially at the
+        // base of the lamp where its apparent angular size is larger.
+        float wind=smoothStep(.009f,.098f,length(h.normal-h.ng));
+        float wake=smoothStep(42,4,r);
+        brdf=mix(brdf,glossy(h.normal,v,l,.124f+.072f*wind,V3(.0204f)),
+                  .16f+.22f*wind+.28f*wake);
+    }
     if(!visible(world,h,l,dt,r-.6f*a.radius)) return V3();
     float power=flicker(a.pos,world.time+dt);
     if(day) power*=a.pad*smoothStep(3.5f,2.5f,r);
     else if(water && a.radius>.12f)
-        power*=smoothStep(96,83,r)*(sea?.177f+.174f*smoothStep(15,71,r):.197f);
+        power*=smoothStep(96,83,r)*(sea?.328f+.271f*smoothStep(15,71,r):.197f);
     // The source has finite extent. Integrate the hot core and fall
     // away more slowly across the spreading flame and the bright sill.
     float cutoff=a.radius*(a.radius<.061f?(day?3.1f:5.47f):day?1.88f:4.46f);
