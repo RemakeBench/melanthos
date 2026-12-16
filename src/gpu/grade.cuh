@@ -10,12 +10,21 @@ namespace polis::gpu {
 DEV V3 tonemap(V3 color,int preset,float ev,float x,float y,bool clay) {
     float vignette=sq(x*x+y*y)*.041f;
     float meters=preset==8?3.33f:(preset==7?1.78f:(preset==9?2.08f:(preset==10?.86f:.93f)));
+    if(!clay) {
+        // Open the stop for the shaded workshop and market, reserving
+        // the upper part of the negative for bright exterior detail.
+        float shadeEV=preset==4?1.18f:(preset==3?.25f:0.f);
+        float bright=luma(color)*meters;
+        ev+=shadeEV/(1+sq(bright/.384f));
+        ev+=preset==2?-.16f:(preset==6?.06f:0.f);
+    }
     color*=meters*exp2f(ev)*(1-vignette);
     if(clay) {
         float c=luma(color);
         return V3(saturate(c*(c*1.79f+.258f)/(c*(c*1.63f+.90f)+.20f)+.003f));
     }
-    V3 response=color*(color*7.8f+V3(.41f))/(color*(color*7.8f+V3(2.05f))+V3(1));
+    float foot=.41f+(preset==8?.066f:.55f)*__expf(-luma(color)*20.f);
+    V3 response=color*(color*7.8f+V3(foot))/(color*(color*7.8f+V3(2.05f))+V3(1));
     // Keep shaded neutrals and the long paths through marine air from
     // picking up a magenta cast as they approach the toe.
     response.y+=.174f*fmaxf(0,response.z-response.y)*(1-smoothStep(.075f,.30f,luma(response)));
@@ -28,7 +37,7 @@ DEV V3 tonemap(V3 color,int preset,float ev,float x,float y,bool clay) {
     // Gently compress the most saturated dyes and sea colours towards
     // neutral at constant luminance, particularly near a channel floor.
     vivid-=.17f*smoothStep(.855f,.985f,chroma);
-    V3 toe=V3(.0026f,.0032f,.0049f)*(1-smoothStep(.008f,.19f,lum));
+    V3 toe=V3(.00175f,.0026f,.0033f)*(1-smoothStep(.008f,.19f,lum));
     return clamp(mix(V3(lum),response,vivid)+toe,0,1);
 }
 

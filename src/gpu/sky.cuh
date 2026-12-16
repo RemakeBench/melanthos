@@ -21,11 +21,11 @@ HD Sky skyPreset(int id,const V3* table,float time) {
     if(id==9) return {normalize(V3(.98f,.182f,.18f)),{3.02f,1.44f,.60f},
                       {.163f,.148f,.18f},{.343f,.281f,.305f},id,table,time};
     if(id==8) return {normalize(V3(-.96f,-.061f,-.264f)),V3(),
-                      {.085f,.083f,.116f},{.084f,.105f,.191f},id,table,time};
-    if(id==7) return {normalize(V3(-.91f,.354f,.48f)),{3.84f,2.27f,.93f},
+                      {.104f,.096f,.125f},{.054f,.088f,.162f},id,table,time};
+    if(id==7) return {normalize(V3(-.325f,.285f,.95f)),{4.03f,2.23f,.885f},
                       {.16f,.151f,.177f},{.218f,.239f,.302f},id,table,time};
-    return {normalize(V3(.92f,.709f,.207f)),{4.58f,3.53f,2.54f},
-            {.153f,.221f,.319f},{.304f,.516f,.817f},id,table,time};
+    return {normalize(V3(.712f,.945f,.342f)),{4.15f,3.11f,2.17f},
+            {.202f,.251f,.311f},{.26f,.394f,.645f},id,table,time};
 }
 
 // Spherical exponential atmosphere. Midpoint integration of the
@@ -65,7 +65,17 @@ DEV V3 scattering(V3 d,V3 sun) {
 // the near air, the unresolved sea surface and the low solar sky.
 DEV float solarGlare(float cosine) {
     float lobe=saturate(.5f+.5f*cosine);
-    return sq(lobe)*fifth(lobe);
+    return fifth(sq(sq(lobe)));
+}
+
+// Effective optical length in the sea breeze. The air just inland is
+// clearer than the humid banks at the foot of distant hills. At dusk
+// the still surface layer reaches closer. Apply the same extinction on
+// either side of the transition to the unresolved sea at the horizon.
+DEV float hazeDepth(int preset,float distance) {
+    if(preset<=6) return .43f+1.92f*smoothStep(560.f,2380.f,distance);
+    if(preset==8) return 1+2.92f*smoothStep(226.f,527.f,distance);
+    return 1;
 }
 
 __global__ void prepareSky(Sky sky,V3* table) {
@@ -84,7 +94,7 @@ __global__ void prepareSky(Sky sky,V3* table) {
         value=V3(.029f,.037f,.095f)+V3(.038f,.04f,.021f)*__expf(-elev*4)+
               (V3(.205f,.043f,-.059f)+V3(1.36f,.273f,.038f)*band)*west*__expf(-elev*1.24f);
         // Desaturated indirect skylight above the earth shadow.
-        value+=V3(.069f,.061f,.023f)*sq(sq(elev));
+        value+=V3(.108f,.091f,.042f)*smoothStep(.33f,.71f,elev);
     } else {
         value=scattering(d,sun);
         bool low=sky.preset==7 || sky.preset==9;
@@ -93,18 +103,19 @@ __global__ void prepareSky(Sky sky,V3* table) {
             float glow=__expf(-elev*9)*(.52f+.45f*az);
             value*=V3(.98f,1.05f,.96f);
             value+=V3(.065f,.071f,.097f)+V3(.62f,.274f,.062f)*glow;
-            value+=V3(.72f,.255f,.05f)*(__expf(-elev*5)*sq(saturate(az)));
+            value+=V3(.72f,.255f,.05f)*(__expf(-elev*5)*fifth(saturate(az)));
             if(sky.preset==9)
                 value+=V3(.21f,.035f,.031f)*__expf(-elev*2.8f)*(.68f+.32f*az);
             else
-                value+=V3(2.13f,.89f,.177f)*(solarGlare(az)*__expf(-elev*3.9f));
+                value+=V3(1.31f,.51f,.052f)*(solarGlare(az)*__expf(-elev*3.9f));
         } else {
             float arc=smoothStep(.92f,.14f,elev);
             value*=V3(1.12f,1.21f,1.42f)+V3(.21f,.42f,1.02f)*arc;
             value+=V3(.058f,.055f,.079f)+V3(.001f,.005f,.096f)*arc;
             // Close to the sea, long paths collect the paler, nearly
             // neutral component scattered by salt aerosol.
-            value+=V3(.209f,.249f,.358f)*smoothStep(.323f,.117f,elev);
+            value+=V3(.141f,.176f,.326f)*smoothStep(.284f,.049f,elev);
+            value+=V3(.217f,.215f,.11f)*smoothStep(.35f,.70f,elev);
         }
     }
     table[x+y*SKY_W]=value;
@@ -117,6 +128,19 @@ DEV V3 skyColor(const Sky& sky,V3 d,float altitude=0) {
     int i=min(int(x),SKY_W-2), j=min(int(y),SKY_H-2);
     const V3* p=sky.table+i+j*SKY_W;
     V3 radiance=mix(mix(p[0],p[1],x-i),mix(p[SKY_W],p[SKY_W+1],x-i),y-j);
+    if(sky.preset==8) {
+        // A bank of high cloud to the southwest still catches low
+        // amber light above the shaded sea. Broad enough to wrap onto
+        // the south walls as well as the westward hillside.
+        float bank=saturate(dot(d,V3(-.38f,.319f,.868f)));
+        radiance+=V3(.161f,.132f,.112f)*(sq(sq(bank))*smoothStep(.015f,.18f,d.y));
+    } else if(d.y>0 && d.y<.24f) {
+        // Uneven density along the boundary layer over warm water.
+        V3 q=d*V3(6.7f,21.f,6.7f)-V3(.0027f,.00009f,.00082f)*sky.time;
+        float drift=fractal(q,3)-.5f;
+        float depth=smoothStep(0,.049f,d.y)*smoothStep(.24f,.09f,d.y);
+        radiance*=V3(1)+V3(.44f,.37f,.17f)*(drift*depth);
+    }
     if(d.y<0 && altitude>0) {
         // Continue over the curved sea as individual wave facets become
         // unresolved. Retain the geometric dip even above the mesh edge.
@@ -124,14 +148,14 @@ DEV V3 skyColor(const Sky& sky,V3 d,float altitude=0) {
         float dip2=2*altitude/7410000.f;
         if(d.y*d.y<=dip2) return radiance;
         float distance=2*altitude/(sqrtf(d.y*d.y-dip2)-d.y);
-        float visibility=__expf(-distance*.000142f);
+        float visibility=__expf(-distance*.000142f*hazeDepth(sky.preset,distance));
         float gust=noise((d*distance-V3(5.1f,0,1.56f)*sky.time)*V3(.0019f,.001f,.0085f))-.5f;
         V3 reflected=(sky.ambient*V3(.19f,.31f,.56f)+radiance*.064f)*(1+.54f*gust);
         V3 haze=sky.haze;
         if(sky.preset==7 || sky.preset==9)
             haze+=sky.direct*(.082f*sq(saturate(mu)));
         if(sky.preset==7)
-            haze+=V3(1.72f,.72f,.087f)*solarGlare(mu);
+            haze+=V3(.76f,.34f,.105f)*solarGlare(mu);
         // The layer of salt mist obscures the surface at tangency. Fade
         // its last visible contrast into the sky across the longest rays.
         float depression=-d.y-sqrtf(dip2);
@@ -169,9 +193,9 @@ DEV float cloudMass(V3 p,float z,float threshold,bool fine) {
     if(shape<threshold-.274f) return 0;
     float edge=fractal(p*V3(10.3f,14.f,10.3f),fine?5:2)-.5f;
     float puffs=cloudPuffs(p*V3(5.55f,7.7f,5.55f)+V3(.42f,.34f,.13f)*edge)-.5f;
-    float detail=fine?fractal(p*V3(36.f,37.f,32.f),3)-.5f:0;
-    float fill=smoothStep(threshold+.006f,threshold+.07f,shape+.242f*edge+.082f*detail+.176f*puffs);
-    return fill*smoothStep(0,.14f,z)*smoothStep(1,.65f,z);
+    float detail=fine?fractal(p*V3(36.f,37.f,32.f),4)-.5f:0;
+    float fill=smoothStep(threshold+.019f,threshold+.046f,shape+.246f*edge+.14f*detail+.137f*puffs);
+    return fill*smoothStep(0,.075f,z)*smoothStep(1,.75f,z);
 }
 
 // High ice strands at a second wind speed. Bend them in the horizontal
@@ -202,21 +226,21 @@ __device__ __noinline__ V3 clouds(const Sky& sky,Ray ray,V3 clear,bool detailed,
     float y=ray.d.y;
     if(detailed && y>.09f && y<.94f) clear=cirrus(sky,ray,clear);
     float mu=dot(sky.sun,ray.d);
-    float mask=dusk?smoothStep(.105f,.214f,y)*smoothStep(.46f,.254f,y):
-                    smoothStep(.14f,.325f,y)*smoothStep(.79f,.51f,y)*(1-smoothStep(.87f,.97f,mu));
+    float mask=dusk?smoothStep(.089f,.19f,y)*smoothStep(.4f,.226f,y):
+                    smoothStep(.048f,.29f,y)*smoothStep(.79f,.51f,y)*(1-smoothStep(.87f,.97f,mu));
     if(mask<=0) return clear;
     float h=fmaxf(0,1720-ray.o.y);
     float t=2*h/(y+sqrtf(y*y+2*h/6371000));
     V3 wind(5.1f,.17f,1.56f);
     constexpr V3 scale(.00086f,.00128f,.00127f);
     V3 base=(ray.o+t*ray.d-wind*sky.time)*scale+V3(5.02f,1.73f,-2.19f);
-    float thickness=dusk?194.f:336.f;
+    float thickness=dusk?142.f:284.f;
     float path=thickness/(y+t/6371000);
     V3 shear(.20f,0,.09f);
     V3 span=(ray.d*path-shear*thickness)*scale;
     V3 sun=(sky.sun-shear*sky.sun.y)*scale;
     float slope=sky.sun.y/thickness;
-    float threshold=dusk?.521f:.816f;
+    float threshold=dusk?.461f:.789f;
     int steps=detailed?32:1;
     float through=1;
     V3 source;
@@ -227,7 +251,7 @@ __device__ __noinline__ V3 clouds(const Sky& sky,Ray ray,V3 clear,bool detailed,
         V3 p=base+span*z;
         float density=cloudMass(p,z,threshold,detailed);
         if(density<=0) continue;
-        float alpha=1-__expf(-density*((dusk?.010f:.0042f)*path/steps));
+        float alpha=1-__expf(-density*((dusk?.011f:.0042f)*path/steps));
         float tau=density;
         if(detailed) {
             tau=.56f*cloudMass(p+sun*27,z+slope*27,threshold,false)
@@ -255,8 +279,19 @@ DEV V3 environment(const Sky& sky,Ray ray,bool detailed,const Sampler& rng) {
     }
     if(detailed && sky.preset!=8 && dot(d,sky.sun)>.9999892f)
         return sky.direct*14500;
-    if(d.y>.09f && d.y<.94f) rgb=clouds(sky,ray,rgb,detailed,detailed?rng.pair(7).x:0);
+    if(d.y>.048f && d.y<.94f) rgb=clouds(sky,ray,rgb,detailed,detailed?rng.pair(7).x:0);
     return rgb;
+}
+
+// Low-frequency return from the sea to nearby hulls, sails and stone.
+// Use the geometric wave slope on this leg. The Fresnel weight transfers
+// energy from subsurface scatter to the sky towards grazing incidence.
+// Leave the small waves, foam and specular sun to the primary path.
+__device__ __noinline__ V3 seaBounce(const Sky& sky,const Surface& h,V3 d,float fresnel) {
+    V3 reflection=reflectRay(d,h.ng);
+    V3 below=sky.ambient*V3(.14f,.28f,.39f);
+    if(reflection.y<=0) return below;
+    return mix(below,skyColor(sky,reflection),fresnel);
 }
 
 struct Medium {
@@ -269,13 +304,14 @@ DEV Medium air(const Sky& sky,Ray ray,float distance) {
     float rise=distance*ray.d.y*(1/660.f);
     float path=distance*__expf(-alt/660);
     if(fabsf(rise)>.001f) path*=(1-__expf(-rise))/rise;
+    path*=hazeDepth(sky.preset,distance);
     V3 tr=expVec(-path*V3(.000131f,.000162f,.000211f));
     float forward=fifth(saturate(dot(ray.d,sky.sun)));
-    V3 color=sky.haze+forward*(sky.preset==8 ? V3(.12f,.045f,.028f) : sky.direct*.18f);
+    V3 color=sky.haze+forward*(sky.preset==8 ? V3(.021f,.024f,.033f) : sky.direct*.18f);
     if(sky.preset==7 || sky.preset==9)
         color+=sky.direct*(.082f*sq(saturate(dot(ray.d,sky.sun))));
     if(sky.preset==7)
-        color+=V3(1.72f,.72f,.087f)*solarGlare(dot(ray.d,sky.sun));
+        color+=V3(.76f,.34f,.105f)*solarGlare(dot(ray.d,sky.sun));
     return {tr,(V3(1)-tr)*color};
 }
 

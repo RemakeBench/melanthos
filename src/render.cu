@@ -110,7 +110,7 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
             h.normal=waves(world,h,-ray.d,footprint,dt).normal;
         if(!clay && h.mat==SEA) {
             if(!primary) {
-                radiance+=throughput*sky.ambient*V3(.14f,.28f,.39f);
+                radiance+=throughput*seaBounce(sky,h,ray.d,waterFresnel(-dot(ray.d,h.ng)));
                 break;
             }
             V3 direction;
