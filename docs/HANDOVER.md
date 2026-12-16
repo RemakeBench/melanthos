@@ -40,3 +40,9 @@ Initially try a small approach along the same diagonal and protect the fingers f
 ## Independent reviews
 
 The first city round is pending. No calibration scene receives an asset score. Each round in [LOG](LOG.md) must state the minimum, the three weakest subjects, coverage and remaining corrections. Every subject must reach at least four out of five, with the clay verdict as its upper bound.
+
+### Framing the first two views
+
+With the court, temple, stair, both shrines and the sculptures in place, the [first angle trials](../out/scratch/coord-court-r1/court.png) reproduced the roof line but hid the doorway behind stone. The [second trials](../out/scratch/coord-court-r1/approach.png) retain the opening. The lower left trial also holds both standing figures, the altar and nearly the full court. Test it as a candidate for shot 2 from (123,88.1,−57) aimed at (96,90.4,−80) with 32.2° vertical field. Check the olive at (115,84.119,−57) against the west end of the colonnade both here and during the moving shot. The [gateway sequence](../out/scratch/acropolis-r1/secondC/10.png) shows the ascent and clearance at eight points from frames 1008 to 1151.
+
+In the [sea trials](../out/scratch/coord-court-r1/sea.png) the long lens crops too much of the flanks. The lower left trial uses the registered eye (0,36,507), aims slightly west to (−26,−2,0) and takes 23.15° vertically. Evaluate that angle after the sail, walls, moles and the seating of the theatre are visible. Check where the yard crosses the mole tips. The full physical harbour occupies more vertical space in this projection than in the target.
