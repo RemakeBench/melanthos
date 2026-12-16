@@ -2040,3 +2040,25 @@ Prioritise **kiln fire, cooking coals and bench**. Soften fire edges, break up t
 | Stripe in motion | 6I–L | 3 | 3 | Left flap lifts, spreads, settles and spreads farther. Stripe breaks at moving overlap. |
 
 Prioritise **madder, stripe and cargo**. Densify the weave and carry it into the roof, gather the rail and vary movement across the width. Show how the sewn widths meet and clear the brace. Crush the folds under the line and show the lock at the pegs. The [432 samples](../out/scratch/market-r3/contacts.txt) put worst relative attachment drift below 0.08 mm and the striped join discrepancy below 0.58 mm. The judge saw little motion on the red at 576, 612, 648 and 719 despite this measured articulation. Intermediate motion and hidden joins remain unverified. Reference 3 gives more space to shaded goods, the upper tie and pottery on the right. The runner and baskets look new and orderly by comparison.
+
+## 78 · Where the hillside meets the street
+
+**Minimum 3/5 clay and final.** A fresh independent reviewer saw all 20 [clay sheets](../out/scratch/terrain-r8/clay/) before the 20 [colour sheets](../out/scratch/terrain-r8/colour/), both reference boards and the eight original references. See [contact survey and camera map](evidence/terrain.md#round-8--the-upper-bank-dry-wall-and-wagon-road). Construction `be03c60`. Prefix `terrain.`. Before views show the same land with the other modules hidden.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| polis | face and still | 3 | 3 | Stepped plots, a theatre cut and the level square connect to the quay. Trees and roofs hide most bases in face C–D. |
+| Theatre bank | bank, still C–D, motion | 4 | 4 | Curved wall rests continuously on ribs of rock and packed earth. Pointed erosion shapes repeat in D. |
+| Stoa tree | stoa | 3 | 3 | Root tips enter a smooth mound abruptly, little heave or gravel. |
+| Track and workshop stair | edge | 3 | 3 | Track between plots and stone landing on a shelf. Long straight seams beside houses. Plants mask lower stair contact. |
+| Housing ramps | gate | 3 | 3 | Rise between kerbs. Deep, straight slab edge over scattered stones in C–D. |
+| terraces.wall | fields, return A/D | 3 | 3 | Staggered courses hold planting beds. Clipped corners repeat on plane faces. |
+| terraces.pinning | return, shims | 3 | 3 | Inserts in notches and stepped return. Flush triangular shapes recur. Dark gap over top stone in shims D. |
+| terraces.coping | caps, fields C–D | 3 | 3 | Projecting thick head courses with regular spacing and continuous rounded lips. |
+| terraces.talus | toe, fields B–D | 4 | 3 | Broken pieces graded to small chips at the foot. Radial faces conspicuous on the bright slabs in toe C–D. |
+| hills.shale | flake, crop | 3 | 3 | Overlapping plates with scattered scree. Thick soft edges and shallow divisions. |
+| road.gravel | rut, way | 3 | 3 | Cart grooves and runoff ditch with isolated gravel pockets on smooth earth. |
+
+Prioritise **stoa roots, ramp shoulders and stacked shims**. Bring small drifts into the root forks and bury tips by degrees. Pack the transition beneath the kerb where the side lane begins. Vary the depth of the wedges and fit to the actual bearing. References 1, 3, 5, 7 and 8 have more gradual transitions through soil, rock and planting. The other three show stronger local wear and joint fill. The [reverse](../out/scratch/terrain-r8/colour/motion.png) holds the rim on 1296 and 1314, with the foot partly cropped but the bank still coherent on 1482 and 1512. Hidden contacts and movement between samples are unverified.
+
+The [depth test](../out/scratch/terrain-r8/roots.txt) puts the earlier 231.5 mm burial at the stoa within 0.01 mm of grade and the largest cover across 1,970 tree centres at 16 mm. [All 6,196 slabs](../out/scratch/terrain-r8/bearing.txt) have bearing at three or more of five test stations. Surface appearance at the edges still needs work.
