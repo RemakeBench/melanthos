@@ -1168,6 +1168,7 @@ struct Rig {
             float pull=rng.range(-.52f,.443f);
             float spread=rng.range(.384f,.868f);
             float twist=rng.range(-.719f,.79f);
+            bool exposed=style==1&&a<-.29f&&b>-.56f;
             auto at=[&](float u,float v) {
                 // Crush the flake into a narrow throat under the lashing.
                 // The cloth expands beyond the outside yarn, then pulls
@@ -1179,6 +1180,9 @@ struct Rig {
                 float r=.72f+.28f*(1-x*x);
                 float crease=p*(.041f*sinf(4*k+phase-3*u)+.026f*sinf(6*k+6*u)
                                  +.018f*sinf(8*k-5*u+phase)*sq(sinf(PI*s)));
+                // Avoid sharp reversals inside the rolled flap at grazing
+                // light. The free edge retains its undulating outline.
+                if(style==1) crease*=.92f-.69f*sq(fmaxf(0,-sinf(k)));
                 float t=r*p*sag*(1+.069f*sinf(9*u+phase));
                 float y=-(mix(drop(a),drop(b),s)+.321f*t)+(.117f+.265f*t+crease)*cosf(k);
                 float d=(.115f+.151f*t+crease)*sinf(k)+.084f*p*sinf(u*TAU+phase);
@@ -1186,7 +1190,7 @@ struct Rig {
             };
             // Two faces meet round the foot. No cut edges along the bottom.
             std::vector<V3> grid;
-            int folds=style==1?57:25;
+            int folds=style==1?61:25;
             for(int j=0;j<=rows;j++) for(int k=0;k<=folds;k++)
                 grid.push_back(at(.5f-.5f*cosf(k*PI/folds),j/float(rows)));
             geo::sheet(m,folds+1,rows+1,grid,.005f*g,SAIL,tone(flax,rng.range(.805f,1)));
@@ -1195,24 +1199,37 @@ struct Rig {
             for(int side:{-1,1}) {
                 if(side==1&&style!=1) continue;
                 float hem=rng.range(.638f,.717f);
+                // At the landing the camera sees underneath the folded
+                // lip. Land the top edge exactly on a row of the first
+                // layer, then open the gap towards the hanging hem. Keep
+                // the radius in the section, even across a deep crease.
+                int layers=exposed&&side<0?43:style==1?11:7;
                 auto flap=[&](float u,float f) {
-                    float ease=sinf(PI*u),v=mix(.832f,hem,f)+.042f*ease*cosf(4*u+phase);
-                    float curl=.003f+ease*(.028f*f+.015f*sinf(f*PI));
+                    float ease=sinf(PI*u);
+                    float hemLine=hem+.042f*ease*cosf(4*u+phase);
+                    float start=style==1?74.f/rows:.832f+hemLine-hem;
+                    float v=mix(start,hemLine,f);
+                    float curl=(style==1?.016f:.003f)+ease*(.028f*f+.015f*sinf(f*PI));
                     if(side>0) v=1-v;
                     float delta=.0008f;
                     V3 tangent=at(u,v+delta)-at(u,v-delta);
-                    V3 outside=normalize(cross(tangent,axis()));
+                    V3 outside=style==1?normalize(at(u,v)-at(u,v+.5f)):normalize(cross(tangent,axis()));
                     return at(u,v)+g*outside*curl;
                 };
                 grid.clear();
-                for(int j=0;j<=7;j++) for(int k=0;k<=folds;k++)
-                    grid.push_back(flap(.5f-.5f*cosf(k*PI/folds),j/7.f));
-                geo::sheet(m,folds+1,8,grid,.006f*g,SAIL,tone(0xead3ad,rng.range(.876f,1.083f)));
+                for(int j=0;j<=layers;j++) for(int k=0;k<=folds;k++)
+                    grid.push_back(flap(.5f-.5f*cosf(k*PI/folds),j/float(layers)));
+                geo::sheet(m,folds+1,layers+1,grid,.006f*g,SAIL,tone(0xead3ad,rng.range(.876f,1.083f)));
                 cord(m,[&](float u){return flap(.5f-.5f*cosf(u*PI),1);},folds,.014f*g,SAIL,0xc6a683);
+                if(style==1) cord(m,[&](float u){
+                    float v=side<0?74.f/rows:1-74.f/rows;
+                    float z=.5f-.5f*cosf(u*PI);
+                    return mix(at(z,v),flap(z,0),.65f);
+                },folds,.014f*g,SAIL,0xead4b3);
             }
             // The hidden edge runs inside the fold. Keep the stitching
             // on the exposed upper lip, on the same stations as its face.
-            cord(m,[&](float u){
+            if(style!=1) cord(m,[&](float u){
                 float z=.5f-.5f*cosf(u*PI);
                 return at(z,.889f+.024f*sinf(z*PI));
             },folds,.012f*g,SAIL,0xceac86);

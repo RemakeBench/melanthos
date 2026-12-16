@@ -198,3 +198,83 @@ build/ships-r2/render --load build/ships-r2/scene.bin --shot ships-film-1655,shi
 | Contact while rolling | 1152 × 648 | 1/60 | 6 / −0.65 | 10 / 0 | 4 × 482 |
 
 In the cached geometry the inspection eye at `ships-seats-detail` looked into the gunwale. Both passes of Edges panel 4 use `--pos -12.91598,.95095,156.77883` with the same target and field. This [new camera row](../../out/scratch/ships-r2/seat.tsv) supersedes that one position in the camera table. It is also the default for fresh builds.
+
+## Third inspection • bearings, sailcloth and cargo
+
+This inspection uses the hulls, cargo, crew, quay and water in a common cache. It omits the upper town, galleys and practical lighting. Check the distant view down the street and the relative scale against the city in the integrated assembly. The [ship inventory](../../out/scratch/ships-r3/ships.tsv), [combined inventory](../../out/scratch/ships-r3/labels.tsv), [cameras](../../out/scratch/ships-r3/views.tsv) and [clearance survey](../../out/scratch/ships-r3/clearance.txt) accompany the panels.
+
+### Panel guide
+
+Each pass uses the same camera order. In the first table read four columns **face, oblique, join, detail**. For a bare name such as `inbound`, the inventory label is `ships.inbound` and the camera stem is `ships-inbound`. Parentheses give an alternate camera stem for the preceding label. The names in each row of the table run from the first to the fourth row of the corresponding sheet.
+
+| Subjects | Clay | Colour | Construction and contact |
+| --- | --- | --- | --- |
+| `inbound`, `stair`, `roads`, `offing` | [Trade](../../out/scratch/ships-r3/clay/trade.png) | [Trade](../../out/scratch/ships-r3/colour/trade.png) | Yard lift and angle, after deck, sheer, eye and rubbed paint |
+| `berth`, `west`, `east`, `berth` (wear) | [Berth](../../out/scratch/ships-r3/clay/berth.png) | [Berth](../../out/scratch/ships-r3/colour/berth.png) | Returns, lower yard at the east quay, paint loss, steering oar and waterline |
+| `left`, `right`, `fishing`, `work` | [Boats](../../out/scratch/ships-r3/clay/boats.png) | [Boats](../../out/scratch/ships-r3/colour/boats.png) | Differing bow and stern heights, forward coils, sweeps and seats |
+| `hawsers`, `coils`, `hawsers` (leads), `berth` (tackle) | [Ties](../../out/scratch/ships-r3/clay/ties.png) | [Ties](../../out/scratch/ships-r3/colour/ties.png) | Shore contacts, pin and hanging bights, bow and after moorings aboard, shroud blocks and sheave |
+| `rudders` from four sets (rudders, stays, blades, steer) | [Steering](../../out/scratch/ships-r3/clay/steering.png) | [Steering](../../out/scratch/ships-r3/colour/steering.png) | Berth, both bearings at sea, blade shoulders at the landing, foot and hand placement at sea |
+| `furl`, `canvas`, `canvas` (reef), `net` | [Rig](../../out/scratch/ships-r3/clay/rig.png) | [Rig](../../out/scratch/ships-r3/colour/rig.png) | Gaskets and folded hem, head and foot, seams and reef points, netting on the rail |
+| `crates` (crates, case, binding), `bales` | [Cases](../../out/scratch/ships-r3/clay/cases.png) | [Cases](../../out/scratch/ships-r3/colour/cases.png) | Loaded cases, closed lid, return through the eye, whipped ends and curved bale ties |
+| `freight` (freight, rack, ears, cells) | [Cargo](../../out/scratch/ships-r3/clay/cargo.png) | [Cargo](../../out/scratch/ships-r3/colour/cargo.png) | Hatch rack, older side rack, cord through the handles, corner posts and braces |
+| `work` (seats), `left` with `hawsers` (lines), `plank`, fleet angles | [Edges](../../out/scratch/ships-r3/clay/edges.png) | [Edges](../../out/scratch/ships-r3/colour/edges.png) | Oar retainers, leads against the evening quay, loaded end and shore end of the plank, basin and landings |
+
+| Survey | Clay | Colour | Reading order |
+| --- | --- | --- | --- |
+| Additional `fishing` and `work` hulls, `baskets` and `freight` | [Quay](../../out/scratch/ships-r3/clay/quay.png) | [Quay](../../out/scratch/ships-r3/colour/quay.png) | First two rows alternate face and join for ships-quay11 to ships-quay14 in order. Last two rows use baskets and tender with the four columns above. |
+| Cargo and after quarters | [Holds](../../out/scratch/ships-r3/clay/holds.png) | [Holds](../../out/scratch/ships-r3/colour/holds.png) | Rows 1–2 use ships-manifest, rows 3–4 use ships-quarter. In each pair of rows read inbound, stair, roads, offing, berth, west, east, then quay or port respectively. |
+| Numbered cameras | [Clay](../../out/scratch/ships-r3/clay/numbered.png) | [Colour](../../out/scratch/ships-r3/colour/numbered.png) | 1 and 4, 5 and 6, 7 and 8. Use the numbered context from the first inspection. |
+| Fixed eyes | [Motion](../../out/scratch/ships-r3/clay/motion.png) | [Motion](../../out/scratch/ships-r3/colour/motion.png) | Columns at 0, 1.59236, 3.18471, 4.77707, 6.36943 s. Rows use ships-voyage-face, ships-voyage-oblique, ships-berth-face, ships-plank-join, ships-coils-join and ships-furl-detail. |
+| Helmsmen | [Clay](../../out/scratch/ships-r3/clay/helms.png) | [Colour](../../out/scratch/ships-r3/colour/helms.png) | Ships-hold0, hold1 and hold2 at 0, 1.59236 and 4.77707 s, each with suffixes inbound, stair, roads and offing. These cameras follow the grip. |
+| Film stills | [Clay](../../out/scratch/ships-r3/clay/film.png) | [Colour](../../out/scratch/ships-r3/colour/film.png) | Two columns. Each ships-film-N uses sampleFilm(N) at N / 30 s for frames 0, 215, 216, 287, 1584, 1655, 1656 and 1799. |
+| Working contacts | [Clay](../../out/scratch/ships-r3/clay/contact.png) | [Colour](../../out/scratch/ships-r3/colour/contact.png) | Fixed eyes ships-cells-join, ships-binding-oblique, ships-leads-face and ships-tackle-detail at the times of frames 216, 1655 and 1799. |
+| Bearings, collars and hem | [Detail](../../out/scratch/ships-r3/clay/macro.png) | [Detail](../../out/scratch/ships-r3/colour/macro.png) | Two columns. Steering 6–7, Steering 11–12, Rig 4 and 3 enlarged from the same native panels. |
+
+### Construction changes
+
+- A steering oar is retained against a padded bearing at the end of the after thwart. Two shaped cheeks and headed pins take the turns that pass over the wound stock. The line doubles back along the side of the cheek. The smaller seizing follows the shape of both strands. The blade widens gradually beyond a closely bound shoulder. Look for both captive stocks at sea and the one empty socket on the quay side of the unloading ship. The travellers keep the same hand and foot contacts. The tillers stay at a fixed heading as the ships roll.
+- Each case tie runs continuously across a crowned batten, round the shoulders, through bronze eyes on both sides of the chocks and back around the standing line. The close views show three strands bearing around the tight bends, two turns and a whipped end. Cases differ in whether they have a lid, the height of the carrying handle and their position on deck. The bale ties arch from their chocks over the load. The central hatch carries pegged frames for one to four jars per run. Each column has retaining lines through its handles, uprights, braces where the span permits and crosspieces near the base and belly. The rank breaks differently on each ship. Compare the full hatch of inbound with two short columns and two bare positions on east.
+- The hull uses the same waterline and the same rolling motion. Roads has a short open scroll, offing a higher afterpost and tight return, east a lower capped post and a newly set yard. The left and right framing boats have different scrolls and carry spare line forward. Each fall takes its own seat on a projecting pin. Below the rail the bights fan apart under the smaller binding turns. Lines from the shore lead tangentially onto the bitts and return under a close seizing.
+- Three continuous strips now meet on common edges along the sheer. Worn fragments have tapered curved ends, with denser marks at the oar bearing and at the gangway. The eyes have more segments, with pits in the stone and small losses at the iris. Pegged cleats and the outer beams of the gangway show wear. Lashings pass over the walkway and around its underside. Each retained sweep bears under two lines on each of two seats.
+- The travelling sail is cut from eighteen cloths with bias creases, edge draws, seam slack, reefing tails, rings and boltrope. Broad warm discolouration follows the foot and irregular patches higher up. The cloth remains thick and uses the shared sail shader. Wind at the foot is approximated with a second small oscillation around the actual yard, applied to the seams, brails and reefing points as a unit. The furled sail has different depths and widths of gather, overlapping flaps, gaskets with straight portions between yard and cloth, and whipped tails.
+- In the first clay trial the rope wrapped round the paired ends on the pins like a loose cylinder and the lower hem crossed the folded sail. The next trial showed a broken seam above the rolled overlap and angular turns on the steering pad. After rounding the pad, reshaping the doubled seizing and tightening the blade collars, a close inspection showed small triangular edges under the upper fold. Placing the folded edge on the matching row of the underlying sail and closing the gap with a rolled lip isolated the problem to a tightly curved area under grazing light. The last pass softens that crease and samples the exposed flap at 43 intervals across the fold. See the Detail pair beside Steering and Rig.
+
+### Motion and clearance
+
+The four wakes, courses, hull pivots and crew positions still use the preceding handoff. At 0.157 Hz the first travelling ship completes a roll in 6.36943 s. The first two rows of Motion show it passing two stationary cameras. Rows 3–6 use the same times on the moored ship, where motion is smaller and slower. A 0.391 Hz secondary pitch at the head of the set sail adds at most 0.00173 rad, about 19 mm at the foot. The survey pads the sail bounds by an extra 24 mm for this movement. Both upper and lower attachment regions accommodate the resulting travel. The sail keeps its billowed shape as it moves. No per-thread simulation is involved.
+
+The survey found **5.826 m** minimum hull and rig separation, **23.797 m** from the galley reservation, **3.455 m** minimum clearance to the east arm and **0.844 m** minimum bed allowance under east. At the landing, the conservative gap to the quay support shelf is **2.124 m**. The fixed plank reaches onto the deck. Against all film cameras the least loaded-line clearance is **3.873 m** at the landing. The forward lead on the left framing boat moves most against its belaying pin, by **13.27 mm** within the 25 mm rope radius. The survey compares the curved span with the eye and excludes free tail fibres. Crew checks report a maximum grip error of **1.19 × 10⁻⁷ m**. The grip check measures the target point.
+
+### Repeating this inspection
+
+The [dry count](../../out/scratch/ships-r3/counts.txt) is 119 meshes, 4,483,136 unique triangles and 789 placements including shared cargo. Three common assemblies supply the tackle on shrouds, yard and clews. Four distant tenders use painted runs shared with matching hulls. The cached assembly contains 19,279 meshes, 18,337,043 unique triangles and 625,997 placements. The frozen builder and the surface inspection renderer are separate binaries. Native panels remain on the development pod in `build/ships-r3`. The examples below omit the slotted remote wrapper.
+
+```sh
+d=build/ships-r3
+o=out/scratch/ships-r3
+POLIS_SHIPS_AUDIT=1 POLIS_LIFE_CONTACTS=1 $d/builder --only terrain,harbour,ships,life --inventory $o/labels.tsv --list-cameras $o/views.tsv --cache $d/scene.bin
+$d/render --load $d/scene.bin --shot ships-stays-face,ships-stays-oblique,ships-stays-join,ships-stays-detail --w 1088 --shutter .001 --clay --exposure -.65 --spp 6 --out $d/clay
+$d/render --load $d/scene.bin --shot ships-film-216,ships-cells-join,ships-binding-oblique,ships-leads-face,ships-tackle-detail --w 1152 --time 7.2 --shutter .016667 --spp 10 --out $d/colour/f216
+```
+
+The renderer is a copy of `build/surfaces-r4/checked`. Both passes use seed 42, two indirect bounces, denoising and the camera lighting in the TSV. Geometry seed remains `0x596f8cb3`. Clay uses six samples per pixel at −0.65 EV, colour ten at 0 EV. Each pass contains 244 distinct renders and six enlarged details, arranged onto 17 sheets.
+
+| Sheets | Native size | Shutter in seconds | Columns × cell width in pixels |
+| --- | --- | --- | --- |
+| Trade, Berth, Boats, Rig, Cargo, Edges, Quay, Holds | 1088 × 612 | 0.001 | 4 × 346 |
+| Ties, Steering, Cases | 1088 × 612 | 0.001 | 4 × 398 |
+| Detail | 1088 × 612 | 0.001 | 2 × 666 |
+| Numbered | 1152 × 648 | 0.016667 | 2 × 576 |
+| Motion | 1152 × 648 | 0.001 | 5 × 310 |
+| Helmsmen | 1152 × 648 | 0.001 | 4 × 340 |
+| Film | 1152 × 648 | 0.016667 | 2 × 520 |
+| Working contacts | 1152 × 648 | 0.016667 | 4 × 340 |
+
+### Reading the results
+
+- At camera 1 the folds and darker panel edges remain visible behind the stays. Broad warm marks are clearer in Trade and Rig. The cloth still has recognisable repeated vertical seams and the narrower running lines merge in the wide view.
+- At camera 6 the curled post has a clear outline against the sky. The loaded tie to shore, the steering oar and the plate of the raised eye remain distinct. The dark side loses much of its fine wear under the overhang. Compare the sunlit sides in Trade and the shaded waterline in Berth.
+- In Detail 1–4 the serving bears against the shaft, the smaller turns enclose the paired ends and the three lower collars meet the taper. In Detail 5 the mast shadow crosses an uninterrupted fold on the left of the gasket. The near face of the roll is smoother here than the deeper creases below it. The two cords hanging below the gasket are whipped ends.
+- Cases 9–12 show the bend from batten to chock and both sides of the return. The closer brace view in Cargo 14 shows the diagonal below the upper rail. The first camera of Working contacts looks low past that rail and shows the reed basket above it. The sides of the larger cases share a pattern, and adjacent jars in the central frame still use the same basic shape.
+
+After changing the lip and curvature at the landing, I re-rendered 35 views per pass with the same renderer and settings. These were the four furl, tackle and berth views, quarter-berth, manifest-berth, fleet-face, fleet-oblique, fleet-detail, quay14-face, numbered 6, both fixed berth-face and furl-detail sequences, film frames 216, 287, 1584 and 1655, and the two tackle details at 216 and 1655. The other panels retain the preceding renders. The correction is confined to the furled yard at the landing.
