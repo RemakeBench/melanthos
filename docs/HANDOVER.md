@@ -286,3 +286,32 @@ The first study shows both spars in [panel 1](../out/scratch/coord-night/colour.
 Use panel 2 for the next pass at still 8 and the held shot at the end of the film. The two stems fall at 20% and 77%, the quay at 58% of the height. Move the left boat on its moorings to bring back the mast visible on the left of panel 5. Try centring it at (42,0,232.6), turning to E − 0.34 rad so the bow still comes towards the mole. Watch the new lead angles at the two bitts and clear them throughout the camera move. Bring out the weight of the net and individual timbers, including the coils and baskets that catch the last light. The temple reads small from here. Keep the sky dark enough behind it for the pale columns to catch the eye.
 
 With lamps in place, panel 2 measures 65.91 mean and 55 median luma against 73.60 and 67 in the target. The 75th percentile is 78 against 106. Mean R−B is −25.85 against −15.99 and mean saturation is 39.01% against 31.69%. The emphasis belongs on the walls and lap of the water beneath them. Recover the texture and warmth of the stone and lime in twilight. Keep the broken streaks of light from the braziers. Check whether the angular rock shelves can recede into air a little earlier on the left.
+
+### First complete assembly on a dedicated GPU
+
+A [clean release build](../out/scratch/timing-full/build.log) on a 24 GB GeForce RTX 4090 with compute capability 8.9 and CUDA 12.8 passed all five CTests. The 19-module [world](../out/scratch/timing-full/labels.tsv) built in 65.884 seconds. It includes 261 houses in the main residential module, 279 people outside the oar banks, 26,814 meshes, 35,838,874 unique triangles, 1,585,549 placements, 84 lamps, 46 plumes and five wakes. This is the `b0253b2` assembly with the [original paths](../out/scratch/timing-full/views.tsv) and first light and smoke pass. The [film renderer](evidence/film.md) samples time and both camera velocities. All samples use three indirect bounces, centred 1/60 s at frame / 30, seed 42, denoising, zero EV for colour. The three sets use the same individual frames. The two panels at 431–432 and 1295–1296 test the cost before changing those lenses.
+
+* The [clay A](../out/scratch/timing-full/clay-a.png) and [B](../out/scratch/timing-full/clay-b.png) sets use 1280 × 720 at eight samples and −0.7 EV. The [clay run](../out/scratch/timing-full/clay.log) spent 4.211 s in the frame loop.
+* The [small A](../out/scratch/timing-full/animatic-a.png) and [B](../out/scratch/timing-full/animatic-b.png) sets use 960 × 540 at 16 samples. The [loop](../out/scratch/timing-full/animatic.log) took 5.590 s including output for 16 images. With refit and upload included, 0.349 s per image suggests 10½ minutes for 1,800 frames before encoding. The processor and memory speed of the host affect this rate.
+* [Colour A](../out/scratch/timing-full/colour-a.png) and [B](../out/scratch/timing-full/colour-b.png) use 3840 × 2160 at 48 samples. The [4K run](../out/scratch/timing-full/colour.log) took 140.087 s in the loop, 145.294 s overall. See the [colour measurements](../out/scratch/timing-full/stats.txt) and native crops of the [first light](../out/scratch/timing-full/dawn.png), [lane](../out/scratch/timing-full/street.png), [market](../out/scratch/timing-full/market.png), [court](../out/scratch/timing-full/smoke.png) and [dusk](../out/scratch/timing-full/fire.png). The time below includes tracing, filtering and download. CPU frame preparation and PNG encoding overlap the GPU. The cache is loaded once.
+
+| Panel | Frame | Lighting | Seconds | Frames represented |
+| --- | ---: | ---: | ---: | ---: |
+| A1 | 108 | 9 | 13.786 | 216 |
+| A2 | 252 | 1 | 5.907 | 72 |
+| A3 | 324 | 1 | 10.845 | 72 |
+| A4 | 431 | 1 | 10.379 | 72 |
+| A5 | 432 | 1 | 6.448 | 72 |
+| A6 | 540 | 1 | 7.637 | 72 |
+| A7 | 648 | 10 | 8.951 | 144 |
+| A8 | 792 | 10 | 9.266 | 144 |
+| B1 | 936 | 10 | 10.902 | 144 |
+| B2 | 1068 | 10 | 5.912 | 144 |
+| B3 | 1206 | 10 | 10.418 | 108 |
+| B4 | 1295 | 10 | 6.724 | 36 |
+| B5 | 1296 | 7 | 9.668 | 144 |
+| B6 | 1512 | 7 | 9.354 | 144 |
+| B7 | 1620 | 8 | 2.689 | 72 |
+| B8 | 1764 | 8 | 10.345 | 144 |
+
+Weighting the rows by duration gives 16,779 s, 4.66 GPU-hours, or $4.15 at the observed $0.89/h. Reserve extra for provisioning, upload, compilation, cache, encoding, download and retries. The rental ended after retrieval. Retest with the finished paths, relief at the waterline, glazing and vegetation. With similar timing and three GPUs the rendering portion alone would occupy about 94 minutes. Split work by wall time and allow more for the first shot, oars, painted gable, reverse and last dusk.
