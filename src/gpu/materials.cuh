@@ -148,8 +148,8 @@ DEV V3 sediment(Material& m,const Surface& h,float pixel,bool detail) {
 }
 
 // The prepared beds are separate meshes. The two sand floors are laid
-// relative to their terrace datums. The potters use the top of a unit
-// block for the earth between the flags, on the crossing and in the yards.
+// relative to their terrace datums. The potters' irregular walking
+// surfaces carry the two exclusive soil mixes from potters.cpp.
 enum class Bed { Natural, Square, Orchestra, Lane };
 
 DEV Bed preparedBed(const Surface& h) {
@@ -157,10 +157,10 @@ DEV Bed preparedBed(const Surface& h) {
         float datum=h.p.y-h.local.y;
         if(fabsf(datum-15)<.001f && fabsf(h.local.y)<.08f) return Bed::Square;
         if(fabsf(datum-34)<.001f && fabsf(h.local.y)<.32f) return Bed::Orchestra;
-    } else if(h.p.x>=86 && h.p.x<=118 && h.p.z>=4 && h.p.z<=124 &&
-              h.ng.y>.999f && h.local.y>.499f && h.local.y<.501f) {
+    } else if(h.mat==SOIL && h.p.x>=86 && h.p.x<=118 && h.p.z>=4 && h.p.z<=124 &&
+              h.ng.y>.54f) {
         Tint t=tint(h.tint);
-        if(t==0xf5e6d3 || t==0xeedbc4 || t==WHITE) return Bed::Lane;
+        if(t==0x9f999d || t==0xcbb294) return Bed::Lane;
     }
     return Bed::Natural;
 }
