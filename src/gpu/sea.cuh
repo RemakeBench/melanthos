@@ -5,8 +5,8 @@
 namespace polis::gpu {
 
 struct Waves {
-    V3 normal;
-    float alpha,foam,spread;
+    V3 normal,lip;
+    float alpha,foam,spread,breaking;
 };
 
 // Surface froth gathers in patches, with thin strands around the larger
@@ -20,35 +20,141 @@ DEV float froth(V3 p,float time,float pixel) {
     return saturate(.81f*cell+lace)*smoothStep(.14f,.47f,fizz+.09f);
 }
 
-DEV void sternWash(const World& world,V3 p,float time,float pixel,V3& slope,float& foam) {
+// The moving galley is the only oared wake record. Use its frame and
+// the stroke, row spacing and fulcrums in world/galleys.cpp. Two previous
+// impulses per row stay in the water as the hull moves past them.
+__device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z,
+                                    V3 forward,V3 side,V3& slope,float& foam) {
+    float d=signNZ(z);
+    z=fabsf(z);
+    if(z<2.65f || z>6.57f || x<-16.8f || x>15.1f) return;
+    side*=d;
+    float rate=TAU/2.4f,angle=time*rate;
+    Noise clump=field(p+V3(.06f,.43f,-.09f)*time,6.7f,pixel);
+    Noise fizz=field(p+V3(.07f,.27f,-.13f)*time,38.f,pixel);
+    float breakup=.045f*(clump.value-.5f)+.024f*(fizz.value-.5f);
+    float churn=0;
+    #pragma unroll 1
+    for(int k=0;k<3;++k) {
+        int limit=k==2?15:13;
+        float stagger=.413f-.31f*k;
+        float h=k==0?.43f:(k==1?1.035f:1.655f);
+        float reach=k==0?1.596f:(k==1?2.042f:2.565f);
+        float L=k==0?3.06f:(k==1?3.18f:3.34f);
+        float depth=.75f*h/(L-.75f);
+        // Only the nearby rows can influence this patch. Include the
+        // aft drift of a release ring relative to the pin.
+        int centre=__float2int_rn((x-stagger+.95f)/.858f);
+        #pragma unroll 1
+        for(int i=centre-3;i<=centre+4;++i) {
+            if(i<-limit || i>limit) continue;
+            float a=angle+.0017f*i+.007f*d+.029f*__sinf(3.1f*i+5.2f*k+1.33f*d);
+            float u=x-stagger-.858f*i;
+            float s,c; __sincosf(a,&s,&c);
+            if(c>0) {
+                float plunge=.5f*c*((depth+.228f)+(depth-.228f)*c);
+                float dx=-.828f*s,dy=h+plunge,dz=sqrtf(L*L-dx*dx-dy*dy);
+                float t=h/dy;
+                float ax=u-dx*t,az=z-reach-dz*t;
+                // Pressure lip at the actual intersection of the blade
+                // with still water, trailing back over the buried toe.
+                float f=clamp((ax*dx+az*dz)/(dx*dx+dz*dz),0,1-t);
+                ax-=f*dx; az-=f*dz;
+                float r=sqrtf(ax*ax+az*az+.0001f);
+                float q=r+breakup;
+                float front=smoothStep(0,.12f,c)*smoothStep(.241f,.052f,q);
+                float push=.53f*cosf(33*q-2.64f)*front*smoothStep(.15f,.04f,pixel);
+                slope+=(forward*ax+side*az)*(push/r);
+                churn=fmaxf(churn,front*(1-.79f*f/(1-t+.001f)));
+            }
+            // Catch and release. Advect neither with the vessel. Waves
+            // diminish over the feather and never follow a dry blade.
+            #pragma unroll
+            for(int j=-1;j<=1;j+=2) {
+                float age=2.4f*phase(a/TAU-.25f*j);
+                if(age>1.12f) continue;
+                float ax=u+.828f*j+1.2f*age;
+                float az=z-reach-sqrtf(L*L-h*h-sq(.828f));
+                float r=sqrtf(ax*ax+az*az+.0001f);
+                float edge=r-.07f-.61f*age+breakup;
+                float fade=smoothStep(1.12f,.07f,age)*smoothStep(0,.052f,age);
+                float ring=fade*__expf(-sq(edge/(.085f+.092f*age)));
+                slope+=(forward*ax+side*az)*(.333f*ring*sinf(edge*29.f)/r);
+                churn=fmaxf(churn,.87f*fade*smoothStep(.15f+.43f*age,.01f,r+breakup));
+            }
+        }
+    }
+    slope+=(clump.grad*.18f+fizz.grad*.28f)*churn;
+    float spray=field(p+V3(.082f,.62f,-.066f)*time,181.f,pixel).value;
+    float aerated=smoothStep(.44f,.83f,fizz.value+.62f*(clump.value-.5f)+.57f*(spray-.5f));
+    foam=fmaxf(foam,saturate(churn*(.053f+.82f*aerated)));
+}
+
+// Approximate the merchant waterplane from Lines::at and its actual
+// beam. A bow wave hugs the forefoot, then diverges past the shoulder.
+DEV void bowWash(V3 forward,V3 side,float width,float speed,float x,float z,float eddy,
+                 float bubbles,float pixel,V3& slope,float& foam) {
+    float scale=width/5.76f;
+    float along=x/scale-9.34f;
+    float u=along/9.5f;
+    if(u<-.65f || u>1.08f) return;
+    float k=sq(fmaxf(u,.47f));
+    float beam=.105f+2.49f*(1-.44f*k-.56f*k*k);
+    float profile=beam+.36f*fmaxf(0,.47f*9.5f-along);
+    float q=fabsf(z)/scale-profile+.38f*eddy;
+    float fade=smoothStep(-.65f,.56f,u)*smoothStep(1.08f,.963f,u);
+    float cut=__expf(-sq((q-.04f)/.21f));
+    float wake=__expf(-sq((q-.35f)/.78f));
+    float flank=2.49f/9.5f*(.88f+2.24f*k)*sqrtf(k);
+    V3 out=normalize(forward*fmaxf(.36f,flank)+side*signNZ(z));
+    float strength=smoothStep(0,1.58f,sqrtf(speed));
+    float ridge=cosf(q*(9.81f/fmaxf(.86f,sq(speed)))+1.06f);
+    // At manoeuvring speed the gravity train contracts against the
+    // planking. Retain the narrow pressure ridge displaced by the rocking
+    // waterline even as the vessel loses way.
+    float slow=smoothStep(.65f,.18f,speed);
+    float contact=.262f*slow*cosf(19.f*(q-.142f))*__expf(-sq((q-.16f)/.326f));
+    float push=(.39f*ridge*wake+.25f*cut)*strength+contact;
+    slope+=out*(push*fade*smoothStep(.34f,.08f,pixel));
+    foam=fmaxf(foam,saturate(fade*strength*(.19f*wake+cut)*(.11f+1.18f*bubbles)));
+}
+
+__device__ __noinline__ void sternWash(const World& world,V3 p,float time,float pixel,V3& slope,float& foam) {
     for(int i=0;i<world.wakeCount;++i) {
         Wake w=world.wakes[i];
         if(w.length<=0 || w.width<=0 || length2(w.velocity)<.001f) continue;
         V3 forward=normalize(w.velocity);
         V3 d=p-w.stern-time*w.velocity;
         float t=-dot(d,forward),u=t/fmaxf(1,w.length);
-        if(t<-1 || u>1) continue;
+        bool galley=fabsf(w.width-3.016f)<.01f && fabsf(w.length-27.2f)<.01f;
+        if(t<-(galley?33.f:3.44f*w.width) || u>1) continue;
         V3 side(-forward.z,0,forward.x);
         float offset=dot(d,side);
+        if(galley) oarWash(p,time,pixel,-t-16.446f,offset,forward,side,slope,foam);
         float radius=w.width*.44f+.345f*fmaxf(t,0);
         if(fabsf(offset)>radius+4) continue;
         V3 drift=p-forward*(.31f*time);
         float eddy=fractal(drift*.77f+V3(0,time*.33f,0),3)-.5f;
+        float bubbles=froth(drift,time,pixel);
+        if(!galley && t<0)
+            bowWash(forward,side,w.width,length(w.velocity),-t,offset,eddy,bubbles,pixel,slope,foam);
+        if(t<-1.52f) continue;
         float rolloff=field(drift,.387f,pixel).value;
-        float edge=fabsf(offset)-radius+eddy*(1.31f+1.6f*u)+.37f*sinf(t*1.78f+offset);
-        float fade=smoothStep(-1,.48f,t)*smoothStep(1,.05f,u);
+        radius*=mix(.16f,1.f,smoothStep(-1.8f,2.19f,t));
+        float edge=fabsf(offset)-radius+eddy*(1.14f+1.6f*u)+.14f*sinf(t*1.78f+offset);
+        float fade=smoothStep(-1.52f,-.11f,t)*smoothStep(1,.05f,u);
         float width=.157f+.038f*w.width+.018f*t;
         float arms=__expf(-sq(edge/width))+.36f*__expf(-sq((edge+.74f+.02f*t)/width));
         float centre=__expf(-sq((offset+3.5f*eddy)/fmaxf(.16f,.19f*w.width+.077f*t)));
-        float bubbles=froth(drift,time,pixel);
         float wash=arms*(.14f+rolloff)+centre*(.72f+eddy-rolloff*.55f)*(1-u);
         foam=fmaxf(foam,saturate(fade*wash*(1.19f*bubbles-.27f)));
         // Outgoing diverging waves, then shorter transverse crests behind
         // the stern. Their spacing increases with vessel speed.
         float k=9.81f/fmaxf(.8f,length2(w.velocity));
         float roll=__expf(-sq((edge+.63f)/1.41f))*cosf(k*(edge+.29f));
-        slope+=(side+.345f*forward*signNZ(offset))*(signNZ(offset)*.235f*fade*roll);
-        slope+=forward*(.14f*centre*fade*cosf(k*(t+eddy)));
+        float resolved=smoothStep(5.1f,1.65f,k*pixel);
+        slope+=(side+.345f*forward*signNZ(offset))*(signNZ(offset)*.395f*fade*roll*resolved);
+        slope+=forward*(.239f*centre*fade*cosf(k*(t+eddy))*resolved);
     }
 }
 
@@ -80,12 +186,12 @@ DEV void swash(const World& world,const Surface& h,float dt,float pixel,float cr
 
 DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     float time=world.time+dt;
-    bool sea=h.mat==SEA;
     V3 p=h.p;
     // The two moles interrupt long-period swell. Small capillary waves
     // continue to form on the protected side of the arms.
-    float shelter=smoothStep(168,125,fabsf(p.x))*smoothStep(294,229,p.z);
-    float exposure=sea?1-.50f*shelter:.21f;
+    float shelter=smoothStep(173,130,fabsf(p.x))*smoothStep(294,229,p.z);
+    shelter*=.61f+.39f*smoothStep(244,181,p.z);
+    float exposure=1-.621f*shelter;
     V3 wind(-.47f,0,-.88f);
     V3 q=p-wind*time;
     Noise gust=field(q,.047f,pixel);
@@ -93,6 +199,11 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     float offshore=field(q*V3(1,1,2.1f),.009f,pixel).value-.5f;
     float strength=clamp(1+.71f*drift.x+.53f*drift.z+.52f*offshore,.52f,1.54f);
     V3 swirl=V3(field(q,.42f,pixel).value-.5f,0,field(q,.57f,pixel).value-.5f);
+    // Pairs of moving, uncorrelated wave packets share the same wind
+    // but drift in and out of phase. Their crests bend independently.
+    V3 crossing=p-V3(.64f,0,-.23f)*time;
+    V3 bend=V3(field(crossing,.143f,pixel).value-.5f,0,field(crossing,.209f,pixel).value-.5f);
+    V3 surge=V3(field(crossing,1.15f,pixel).value-.5f,0,field(crossing,1.76f,pixel).value-.5f);
     V3 slope;
     float crest=0,variance=0;
     // Stratified logarithmic wavelengths, with a broad crossed train
@@ -105,14 +216,21 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
         float a=-2.04f+(i%3?1.19f:2.87f)*(2*unit(hash32(i+173))-1);
         float k=.215f*exp2f(.158f*(i+unit(hash32(i+343))));
         float peak=smoothStep(.3f,2.1f,k)*smoothStep(84,13,k);
-        float amp=(.018f+.024f*peak)*mix(exposure*exposure,sqrtf(exposure),smoothStep(.3f,6.f,k));
+        float amp=(.017f+.029f*peak)*mix(exposure*exposure,exposure,smoothStep(.3f,6.f,k));
+        amp*=1-.535f*shelter*smoothStep(7,37,k);
         V3 dir;
         __sincosf(a,&dir.z,&dir.x);
         float delta=k*pixel*sqrtf(1+sq(dot(dir,v)*grazing));
         float resolved=smoothStep(5.28f,1.73f,delta);
         float w=sqrtf(k*(9.81f+.000073f*k*k));
         V3 domain=p+(drift*3.84f+swirl*.68f)*rsqrtf(.67f+k);
-        float theta=k*dot(dir,domain)-time*w+TAU*unit(hash32(i+819));
+        float group=TAU*unit(hash32(i+385));
+        float modulation=dot(i%2?bend:drift,dir)*8.53f;
+        float energy=1+.41f*__sinf(group+modulation-.13f*time);
+        float twist=dot(i%3?swirl:surge,dir)*2.34f;
+        float theta=k*dot(dir,domain)-time*w+TAU*unit(hash32(i+819))+
+                    (modulation+twist)*smoothStep(.06f,2.f,k);
+        amp*=energy;
         float s,c; __sincosf(theta,&s,&c);
         slope+=dir*(amp*resolved*c);
         crest+=amp*resolved*s*smoothStep(34,12,k);
@@ -120,17 +238,28 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     }
     // Shorten the windward face of each packet. The occasional steep
     // capillary facet riding over its lip can return a flash of sun.
-    float breaking=smoothStep(.19f,.52f,crest*strength);
-    slope*=strength*clamp(1+crest*1.63f+1.12f*breaking,.65f,2.76f);
+    float breaking=smoothStep(.138f,.48f,crest*strength);
+    slope*=strength*clamp(1+crest*1.79f+1.35f*breaking,.63f,2.97f);
+    Noise chop=field(q,1.76f,pixel);
+    slope+=chop.grad*(.103f*exposure*exposure);
     float foam=0;
-    if(sea) {
-        float cap=smoothStep(.39f,.62f,crest*strength);
-        if(cap>0) foam=cap*froth(p,time,pixel)*.68f;
-        swash(world,h,dt,pixel,crest,exposure,slope,foam);
-        sternWash(world,p,time,pixel,slope,foam);
+    float cap=smoothStep(.39f,.62f,crest*strength);
+    if(cap>0) foam=cap*froth(p,time,pixel)*.68f;
+    swash(world,h,dt,pixel,crest,exposure,slope,foam);
+    sternWash(world,p,time,pixel,slope,foam);
+    float spread=.018f+.134f*exposure*strength;
+    V3 n=perturb(h.normal,slope,h.ng);
+    // A crest contains steeper, short-lived facets on the back of its
+    // lip. Preserve a second slope population for direct solar reflection
+    // as even a small fraction of a pixel can resolve a flash.
+    float area=exposure*smoothStep(-.01f,.235f,crest*strength);
+    V3 lip=n;
+    if(area>0) {
+        V3 small=field(q+chop.grad*.032f,4.66f,pixel).grad;
+        V3 curl=wind*(.63f+chop.value*.64f)+chop.grad*.52f+small*.57f;
+        lip=normalize(n-(curl-h.ng*dot(curl,h.ng)));
     }
-    float spread=.026f+.124f*exposure*strength;
-    return {perturb(h.normal,slope,h.ng),sqrtf(.00026f+variance*.39f),foam,spread};
+    return {n,lip,sqrtf(.00014f+variance*.36f),foam,spread,area};
 }
 
 DEV float waterFresnel(float c) {
@@ -141,14 +270,153 @@ DEV float waterFresnel(float c) {
     return .5f*(rs*rs+rp*rp);
 }
 
+// Freshwater is built from capped vessels, droplets, two parabolic jets,
+// a pool and the waterfall and film in its drain. Keep waves in metres,
+// including the two points of impact in the meshes' own coordinates.
+DEV V3 freshRipples(const Surface& h,const Affine& inv,float time,float pixel) {
+    V3 p=h.local;
+    float up=fabsf(h.ng.y);
+    V3 q=h.p+V3(.072f,.16f,-.103f)*time;
+    V3 slope=field(q,12.1f,pixel).grad*.041f+field(q,32.f,pixel).grad*.018f;
+    bool pool=p.z<-2 && fabsf(p.y-.56f)<.016f;
+    bool channel=p.x>2.7f && p.y<.116f;
+    if((pool || channel) && up>.61f) {
+        float t=(sqrtf(.32f*.32f+19.62f*(1.32f-.56f))-.32f)/9.81f;
+        V3 centre=pool?V3(1.42f,0,-2.94f+.744f*t):V3(3.209f,0,0);
+        V3 radial=V3(p.x,0,p.z)-centre;
+        float r=length(radial);
+        float phase=67*r-sqrtf(9.81f*67.f)*time+1.14f*field(q,8.1f,pixel).value;
+        float push=(.30f*cosf(phase)+.067f*cosf(phase*1.83f))*__expf(-3.4f*r);
+        slope+=normal(inv,radial)*(push*smoothStep(.05f,.014f,pixel)*signNZ(h.ng.y));
+        slope+=field(q,97,pixel).grad*(.20f*__expf(-19.f*r));
+    } else if(p.z<-2 || p.x>2.51f) {
+        // Follow the fine striations over the lip and down the stream.
+        V3 stream=p;
+        if(p.z<-2) {
+            float age=(sqrtf(fmaxf(.01f,sq(.32f)+19.62f*(1.32f-p.y)))-.32f)/9.81f;
+            stream=V3(p.x,age-time,p.z-.744f*age);
+        } else {
+            stream.y+=time*1.6f;
+            stream.x-=.79f*time;
+        }
+        slope+=field(stream,44.f,pixel).grad*.15f+field(stream,126.f,pixel).grad*.12f;
+    }
+    return perturb(h.normal,slope,h.ng);
+}
+
+// Sample the dielectric branch using Snell's law and exact unpolarised
+// Fresnel. Count overlaps (e.g. beads embedded in a jet) as one volume.
+// Disallow a shading normal that would send the ray through the wrong
+// side of a thin shell.
+DEV V3 freshDirection(const Surface& h,V3 d,bool entering,float choice,int& submerged) {
+    if(!entering && !submerged) submerged=1; // camera below the pool surface
+    int next=submerged+(entering?1:-1);
+    if(submerged && next) {
+        submerged=next;
+        return d;
+    }
+    float eta=entering?1.f/1.333f:1.333f;
+    V3 n=h.normal;
+    #pragma unroll
+    for(int trial=0;trial<2;++trial) {
+        float c=saturate(-dot(d,n)),ct2=1-sq(eta)*(1-c*c);
+        float ct=sqrtf(saturate(ct2));
+        V3 mirror=reflectRay(d,n);
+        V3 through=d*eta+n*(eta*c-ct);
+        if(trial==0 && (dot(mirror,h.ng)<=0 || (ct2>0 && dot(through,h.ng)>=0))) {
+            n=h.ng;
+            continue;
+        }
+        if(ct2<=0 || choice<waterFresnel(entering?c:ct)) return mirror;
+        submerged=next;
+        return normalize(through);
+    }
+    return d;
+}
+
+// Resolve the first glossy image deterministically. Trace the reflected
+// surface and close its diffuse tail under hemispherical incident light.
+// Later interfaces (including internal reflections) use Fresnel sampling.
+DEV V3 freshMirror(const World& world,const Sky& sky,const Surface& h,V3 d,float pixel,
+                   Sampler& rng,float dt,float& transmitted) {
+    V3 n=h.normal;
+    if(dot(reflectRay(d,n),h.ng)<=0 || dot(transmitWater(d,n),h.ng)>=0) n=h.ng;
+    V3 bounce=reflectRay(d,n);
+    float F=waterFresnel(-dot(n,d));
+    transmitted=1-F;
+    Ray ray={h.offset(bounce),bounce};
+    Hit hit=trace(world,ray,dt);
+    if(hit.instance==NONE) return environment(sky,ray,false,rng)*F;
+    Surface s=surface(world,ray,hit);
+    if(s.mat==WATER || s.mat==SEA) return sky.ambient*(.22f*F);
+    Material m=evaluate(s,pixel,false,false);
+    V3 lit=directLight(world,sky,s,-bounce,m,rng,dt,0);
+    return (lit+sky.ambient*m.color*(.42f+.34f*s.normal.y))*F;
+}
+
+// Small clear basins transmit the sun to the actual lining. Trace both
+// legs around the bend, retaining occlusion by rims, columns and jars.
+DEV V3 poolLight(const World& world,const Sky& sky,const Surface& s,V3 v,Material m,
+                 Sampler& rng,float dt) {
+    V3 l=sunSample(sky,rng);
+    V3 bent=-transmitWater(-l,V3(0,1,0));
+    if(dot(bent,s.ng)<=0) return {};
+    Ray r{s.offset(bent),bent};
+    Hit hit=trace(world,r,dt);
+    if(hit.instance==NONE) return {};
+    Surface h=surface(world,r,hit);
+    if(h.mat!=WATER || !visible(world,h,l,dt,INF,OPAQUE_ONLY)) return {};
+    float transmitted=(1-waterFresnel(l.y))*l.y/bent.y;
+    return directBsdf(m,s.normal,v,bent)*sky.direct*transmitted*expVec(-V3(.56f,.19f,.11f)*hit.t);
+}
+
+// Single scattering from suspended sediment and entrained air. The
+// narrow columns feeding the pool and sluice carry pockets of air, while
+// the still wells are clear. A short hemispherical visibility probe at
+// the scatter point keeps this fill out of crevices and contact shadows.
+DEV V3 freshScatter(const World& world,const Sky& sky,Ray ray,float distance,float dt,
+                    float pixel,Sampler& rng,V3& throughput,uint32_t boundary) {
+    V3 p=ray.o+ray.d*(distance*rng.next());
+    V3 local=point(world.instances[boundary].inv,p);
+    float x=local.x,z=local.z,y=local.y;
+    bool basin=z<-2.f || x>2.5f;
+    float air=0;
+    if(basin) {
+        // Jet travel time below the mouth and the free fall over the sill.
+        float age=(sqrtf(fmaxf(.01f,sq(.32f)+19.62f*(1.32f-y)))-.32f)/9.81f;
+        V3 q(x,age-world.time-dt,z-.744f*age);
+        if(x>2.5f) q=V3(x-.79f*(world.time+dt),y+1.56f*(world.time+dt),z);
+        float bubbles=field(q,79.f,pixel).value;
+        float cloud=smoothStep(.34f,.76f,field(q,26.f,pixel).value+.67f*(bubbles-.5f));
+        if((fabsf(fabsf(x)-1.42f)<.12f && y>.559f) ||
+           (x>2.5f && y>.104f && fabsf(z)<.11f))
+            air=.54f+11.f*sq(cloud);
+        else {
+            float r=sqrtf(sq(x-1.42f)+sq(z+2.67f));
+            air=9.f*cloud*__expf(-26.f*r-15.f*fabsf(y-.56f));
+            if(x>2.5f) air+=8.f*cloud*__expf(-24.f*(sq(x-3.21f)+sq(z)));
+        }
+    }
+    V3 scatter=V3(.076f,.111f,.124f)+V3(air);
+    V3 extinction=scatter+V3(.49f,.099f,.045f);
+    V3 tr=expVec(-extinction*distance);
+    V3 l=cosine(V3(0,1,0),make_float2(rng.next(),rng.next()));
+    float skyView=trace(world,{p,l},dt,.52f,OPAQUE_ONLY).instance==NONE?1.f:.24f;
+    V3 light=sky.ambient*V3(.73f,.56f,.42f)*skyView;
+    V3 source=throughput*(V3(1)-tr)*scatter/extinction;
+    throughput*=tr;
+    return source*light;
+}
+
 // Thin-lens approximation to caustic folds from crossed wave packets.
-// The footprint Jacobian of the transmitted bundle approaches zero where
-// neighbouring rays converge. Finite source size and the pixel broaden it.
+// Follow the ridges separating neighbouring moving lenslets. The
+// Jacobian of the transmitted bundle modulates their intensity and the
+// footprint of the sun and the camera pixel set the minimum line width.
 DEV float focusing(V3 crossing,float depth,float pixel,float time) {
     float strength=smoothStep(8,3,depth)*smoothStep(.127f,.029f,pixel);
     if(strength==0) return 1;
     V3 q=crossing+V3(.29f,0,.47f)*time;
-    V3 pos=crossing+V3(field(q,1.47f,pixel).value,0,field(q,1.08f,pixel).value)*.36f;
+    V3 pos=crossing+V3(field(q,1.47f,pixel).value,0,field(q,1.08f,pixel).value)*.44f;
     float xx=0,xz=0,zz=0;
     #pragma unroll
     for(int i=0;i<10;++i) {
@@ -163,9 +431,24 @@ DEV float focusing(V3 crossing,float depth,float pixel,float time) {
     }
     float gain=.33f*depth;
     float det=(1+xx*gain)*(1+zz*gain)-sq(xz*gain);
-    float penumbra=.053f+.011f*depth+4.f*pixel;
-    float fold=__expf(-sq(det/penumbra));
-    return 1+strength*smoothStep(.27f,1.85f,depth)*(.327f*fold/penumbra-.24f);
+    float a=1.19f*pos.x+.78f*pos.z,b=1.19f*pos.z-.78f*pos.x;
+    int ix=__float2int_rd(a),iz=__float2int_rd(b);
+    float nearest=9,second=9;
+    #pragma unroll
+    for(int i=-1;i<=1;++i) for(int j=-1;j<=1;++j) {
+        uint32_t seed=hash32((ix+i)*0x2d39f523u+(iz+j)*0x9e3779b9u);
+        float phase=unit(seed)*TAU;
+        float u=ix+i+.5f+.273f*__sinf(phase+.87f*time);
+        float v=iz+j+.5f+.273f*__sinf(phase*4.91f-1.34f*time);
+        float gap=sq(a-u)+sq(b-v);
+        second=fminf(second,fmaxf(nearest,gap));
+        nearest=fminf(nearest,gap);
+    }
+    float width=.0105f+.0047f*depth+1.91f*pixel;
+    float edge=__expf(-sq((sqrtf(second)-sqrtf(nearest))/width));
+    float fold=__expf(-sq(det/.62f));
+    float caustic=(.146f+.256f*fold)*edge/width+.14f*fold;
+    return 1+strength*smoothStep(.25f,1.68f,depth)*(caustic-.423f);
 }
 
 // Trace the submerged bed through the wavy interface. Direct transmission
@@ -173,7 +456,7 @@ DEV float focusing(V3 crossing,float depth,float pixel,float time) {
 // blue-green water-column scattering remains.
 __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Surface& h,
                                       V3 d,float dt,float footprint) {
-    constexpr V3 extinction(.446f,.159f,.119f);
+    constexpr V3 extinction(.262f,.163f,.119f);
     V3 tr=transmitWater(d,h.normal);
     Ray ray={h.offset(tr),tr};
     Hit hit=trace(world,ray,dt,47.f);
@@ -208,10 +491,10 @@ DEV V3 ocean(const World& world,const Sky& sky,Surface& h,V3 v,Sampler& rng,floa
     // the visible hemisphere instead of aiming every such ray at the quay.
     float nv=saturate(dot(h.ng,v));
     float spread=w.spread;
-    V3 visibleN=normalize(w.normal+(v-h.ng*nv)*(sq(spread)/(nv+spread)));
+    V3 visibleN=normalize(w.normal+(v-h.ng*nv)*(.66f*sq(spread)/(nv+spread)));
     V3 mirror=reflectRay(-v,visibleN);
     float raw=dot(mirror,h.ng);
-    float up=.5f*(raw+sqrtf(sq(raw)+sq(spread*1.7f)));
+    float up=.5f*(raw+sqrtf(sq(raw)+sq(spread*1.07f)));
     mirror=normalize(mirror+(up-raw)*h.ng);
     h.normal=normalize(mirror+v);
     // Sample the slope variance of capillaries shorter than the projected
@@ -229,6 +512,11 @@ DEV V3 ocean(const World& world,const Sky& sky,Surface& h,V3 v,Sampler& rng,floa
     } else {
         V3 l=sunSample(sky,rng);
         V3 glint=dot(w.normal,v)>0?glossy(w.normal,v,l,w.alpha,V3(.0204f)):V3();
+        if(w.breaking>0 && dot(w.lip,v)>0) {
+            float alpha=.025f+fminf(.067f,.34f*footprint);
+            V3 flash=glossy(w.lip,v,l,alpha,V3(.0204f));
+            glint=mix(glint,flash,.29f*w.breaking);
+        }
         if((maxcomp(glint)>.0004f || w.foam>0) && visible(world,h,l,dt)) {
             rgb+=sky.direct*(limit(glint,1.67f)*(1-w.foam)+V3(w.foam*.24f*l.y));
         }

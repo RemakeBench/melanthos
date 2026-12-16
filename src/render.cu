@@ -29,6 +29,8 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
     V3 throughput(1);
     Pixel result{};
     bool reflected=false;
+    int submerged=0,interfaces=0;
+    uint32_t boundary=NONE;
     // A split at the first water interface continues its mirror ray here.
     // Diffuse/rough bounces are then sampled one lobe per surface.
     int depth=0;
@@ -47,6 +49,8 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
         }
         Surface h=surface(world,ray,hit);
         float footprint=cone*hit.t;
+        if(submerged)
+            radiance+=freshScatter(world,sky,ray,hit.t,dt,footprint,rng,throughput,boundary);
         if(primary) {
             Medium haze=air(sky,ray,hit.t);
             if(!clay && world.plumeCount) {
@@ -57,14 +61,51 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
             result.direct=haze.inscatter;
             throughput=haze.tr;
         }
-        if(!clay && (h.mat==SEA || h.mat==WATER)) {
+        if(h.mat==WATER) {
+            const Affine& inv=world.instances[hit.instance].inv;
+            h.normal=freshRipples(h,inv,world.time+dt,footprint);
+            if(!clay) {
+                if(interfaces>=16) break;
+                if(primary) {
+                    result.depth=1/fmaxf(.01f,hit.t);
+                    result.normal=h.normal;
+                    result.albedo=V3(.59f);
+                    reflected=true;
+                }
+                const Tri& tri=world.tris[hit.tri];
+                bool entering=dot(normal(inv,cross(tri.e1,tri.e2)),ray.d)<0;
+                if(!submerged) boundary=hit.instance;
+                float choice=rng.pair(7+interfaces).x;
+                if(entering && !submerged) {
+                    if(primary) {
+                        float transmitted;
+                        radiance+=throughput*freshMirror(world,sky,h,ray.d,footprint,rng,dt,transmitted);
+                        throughput*=transmitted;
+                        choice=1.f;
+                    }
+                    V3 l=sunSample(sky,rng);
+                    V3 glint=glossy(h.normal,-ray.d,l,.025f,V3(.0204f));
+                    if(sky.preset==8 && world.lampCount)
+                        radiance+=throughput*lampLight(world,h,-ray.d,{},rng,dt,true);
+                    else if(maxcomp(glint)>.0001f && visible(world,h,l,dt,INF,OPAQUE_ONLY))
+                        radiance+=throughput*sky.direct*limit(glint,1.67f);
+                }
+                V3 d=freshDirection(h,ray.d,entering,choice,submerged);
+                ++interfaces;
+                ray={h.offset(d),d};
+                continue;
+            }
+        }
+        if(clay && h.mat==SEA && primary)
+            h.normal=waves(world,h,-ray.d,footprint,dt).normal;
+        if(!clay && h.mat==SEA) {
             if(!primary) {
                 radiance+=throughput*sky.ambient*V3(.14f,.28f,.39f);
                 break;
             }
             V3 direction;
             float fresnel;
-            if(hit.t>2000 && h.mat==SEA) {
+            if(hit.t>2000) {
                 float horizon=smoothStep(2000,3960,hit.t);
                 result.direct=mix(result.direct,skyColor(sky,ray.d,ray.o.y),horizon);
                 throughput*=1-horizon;
@@ -86,7 +127,7 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
             reflected=true;
             continue;
         }
-        if(reflected && depth==0) {
+        if(reflected && depth==0 && !submerged) {
             // Light travelling from the opposite shore crosses a second
             // stretch of atmosphere before reaching the wave facet.
             Medium haze=air(sky,ray,hit.t);
@@ -101,7 +142,8 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
             result.normal=h.normal;
             result.albedo=m.color;
         }
-        V3 light=directLight(world,sky,h,-ray.d,m,rng,dt,depth);
+        V3 light=submerged && sky.preset!=8 ? poolLight(world,sky,h,-ray.d,m,rng,dt)
+                                            : directLight(world,sky,h,-ray.d,m,rng,dt,depth);
         radiance+=throughput*light;
         if(depth==maxBounces) {
             // Hemispheric sky closure for the truncated tail, attenuated
