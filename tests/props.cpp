@@ -3,6 +3,8 @@
 #include "props.hpp"
 #include "geom.hpp"
 
+#include <algorithm>
+#include <array>
 #include <iostream>
 #include <stdexcept>
 
@@ -16,7 +18,8 @@ constexpr std::pair<Item,const char*> items[]={
     {Item::Jar,"jar"},{Item::DryJar,"dryJar"},{Item::Bowl,"bowl"},
     {Item::DryBowl,"dryBowl"},{Item::Basket,"basket"},{Item::Figs,"figs"},
     {Item::Onions,"onions"},{Item::Pomegranates,"pomegranates"},
-    {Item::Crate,"crate"},{Item::Sack,"sack"},{Item::Bale,"bale"}
+    {Item::Crate,"crate"},{Item::Sack,"sack"},{Item::Bale,"bale"},
+    {Item::SlungCrate,"slung"}
 };
 
 void require(bool ok,const char* message) {
@@ -26,22 +29,37 @@ void require(bool ok,const char* message) {
 void check() {
     Scene s;
     props::Kit kit(s);
+    std::vector<std::array<float,3>> originalStops;
+    float originalHang=0;
     for(auto [item,name]:items) {
         auto start=s.tris.size();
+        auto meshes=s.meshCount();
         for(unsigned seed=0;seed<2;seed++) kit.place(item,{},name,seed);
         std::cout<<name<<" additional unique triangles "<<s.tris.size()-start<<"\n";
         int inverted=0;
-        float knotRoom=1.f;
+        float knotRoom=1.f,hang=1.f;
+        std::vector<std::array<float,3>> stops;
+        bool slung=item==Item::SlungCrate;
+        if(slung) {
+            require(s.meshCount()==meshes+1,"slung crate copied the timber");
+            require(start<500000,"original kit exceeded its budget");
+            require(s.tris.size()-start<35000,"unexpected grip cost");
+        }
         for(size_t i=start;i<s.tris.size();i++) {
             auto t=s.tris[i];
             V3 g=normalize(cross(t.e1,t.e2));
             require(length2(g)>.99f,"invalid triangle");
             // Grip fibres live in case space. A packed row has cores
             // at ±142 mm, with cloth and seizing reaching another 71.
-            if(item==Item::Crate && t.mat==ROPE) {
+            if(slung) require(t.mat==ROPE,"unexpected material in slung grip");
+            if((item==Item::Crate || slung) && t.mat==ROPE) {
                 float side=t.a.x<0 ? -1.f:1.f;
-                for(auto p:{t.a,t.a+t.e1,t.a+t.e2})
+                for(auto p:{t.a,t.a+t.e1,t.a+t.e2}) {
                     knotRoom=std::min(knotRoom,side*p.x);
+                    if(fabsf(p.x)<.30f) stops.push_back({p.x,p.y,p.z});
+                    if(fabsf(p.x)>.335f) hang=std::min(hang,p.y);
+                    if(slung) require(fabsf(p.x)<.370f,"sagged grip overshoots");
+                }
             }
             if(t.smooth==NONE) continue;
             auto n=s.smooth.at(t.smooth);
@@ -52,9 +70,17 @@ void check() {
                 inverted++;
             }
         }
-        if(item==Item::Crate) {
-            std::cout<<"clear width between stoppers "<<knotRoom*2<<" m\n";
+        if(item==Item::Crate || slung) {
+            std::cout<<"clear width between stoppers "<<knotRoom*2<<" m, lower edge "<<hang<<" m\n";
             require(knotRoom>.213f && knotRoom<.22f,"unexpected wool clearance");
+            std::sort(stops.begin(),stops.end());
+            if(slung) {
+                require(stops==originalStops,"sag moved the stoppers");
+                require(fabsf(originalHang-hang-.034f)<.001f,"unexpected grip drop");
+            } else {
+                originalStops=std::move(stops);
+                originalHang=hang;
+            }
         }
         require(!inverted,"inverted shading normal");
     }
@@ -62,7 +88,7 @@ void check() {
     for(auto [item,name]:items) for(unsigned seed=2;seed<24;seed++)
         kit.place(item,{},name,seed);
     require(count==s.tris.size(),"kit failed to reuse meshes");
-    require(count<500000,"unexpected number of unique triangles");
+    require(count<535000,"unexpected number of unique triangles");
     s.build(0,1.f/60);
     require(s.inventory().size()==std::size(items),"inventory label mismatch");
     for(auto& row:s.inventory()) {
@@ -73,7 +99,7 @@ void check() {
         require(row.hi.y<=.76f && v.x<=.76f && v.z<=.55f,"unexpected kit bounds");
         if(row.label=="figs" || row.label=="onions" || row.label=="pomegranates")
             require(v.y<.36f,"fruit exceeds basket clearance");
-        if(row.label=="crate")
+        if(row.label=="crate" || row.label=="slung")
             require(row.hi.y<.463f && v.x<.742f && v.z<.510f,"case exceeds freight envelope");
     }
     std::cout<<s.meshCount()<<" meshes "<<count<<" unique triangles "
@@ -98,6 +124,25 @@ void check() {
         require(length(actual.p-expected.p)<.00001f && length(actual.y-expected.y)<.00001f,
                 "child slipped away from the parent");
     }
+}
+
+void gripFixture(const char* file) {
+    Scene s;
+    props::Kit kit(s);
+    Mesh stage;
+    geo::block(stage,{0,-.10f,0},{150,.20f,150},LIMESTONE,.004f,0xdcbf9c);
+    s.place(s.addMesh("fixture.stage",std::move(stage)));
+    Affine facing=rotY(-PI*.5f);
+    Affine right=translate({.313f,0,0})*facing;
+    kit.place(Item::Crate,translate({-.313f,0,0})*facing,"props.crate",4);
+    kit.place(Item::SlungCrate,right,"props.slung",4);
+    s.addCamera("grip-a-face",{{0,.41f,1.74f},{0,.223f,0},{0,1,0},27});
+    s.addCamera("grip-b-above",{{.52f,1.72f,1.26f},{0,.197f,.006f},{0,1,0},32});
+    s.addCamera("grip-c-fall",{{.393f,.357f,.722f},{.313f,.283f,.312f},{0,1,0},28});
+    s.addCamera("grip-d-stop",{point(right,{.057f,.463f,.05f}),
+                               point(right,{-.239f,.311f,.073f}),{0,1,0},29});
+    s.build(0,1.f/60);
+    s.save(file);
 }
 
 void checkLeaningJars(const Scene& s) {
@@ -257,6 +302,7 @@ int main(int argc,char** argv) {
     if(argc==1) check();
     else {
         std::string_view mode=argc==3 ? argv[2]:"";
-        fixture(argv[1],mode=="--goods" || mode=="--cargo",mode=="--cargo");
+        if(mode=="--grips") gripFixture(argv[1]);
+        else fixture(argv[1],mode=="--goods" || mode=="--cargo",mode=="--cargo");
     }
 }

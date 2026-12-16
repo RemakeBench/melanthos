@@ -18,7 +18,8 @@ enum class Item : uint8_t {
     Figs, Onions, Pomegranates, // Loaded baskets. Allow .36 m height.
     Crate,        // .741 wide x .46 high x .508 deep, open with side ropes.
     Sack,         // .432 wide x .62 high x .355 deep, tied at neck.
-    Bale          // .585 wide x .325 high x .42 deep, tied across both axes.
+    Bale,         // .585 wide x .325 high x .42 deep, tied across both axes.
+    SlungCrate    // Same case, seed orientation and load space. Grips hang 34 mm lower.
 };
 
 // Grip centrelines. Mirror X for the second grip. Side handles on the

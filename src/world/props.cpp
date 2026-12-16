@@ -1361,6 +1361,43 @@ void laidHandle(Mesh& m,float s) {
     }
 }
 
+Mesh grips(bool slung) {
+    Mesh m;
+    for(float s:{-1.f,1.f}) laidHandle(m,s);
+    if(!slung) return m;
+    // Ease in the deeper fall beyond the serving. Bend all three
+    // wound plies together so the frames of the two stopper knots
+    // stay fixed. Transport smooth normals by the inverse transpose.
+    auto bend=[](V3 p,uint32_t* normal) {
+        constexpr float start=.312f, width=.033f, span=.095f;
+        float t=saturate((fabsf(p.x)-start)/width);
+        if(!t) return p;
+        float side=p.x<0 ? -1.f:1.f;
+        float k=t*t*(3-2*t);
+        float h=.034f*std::max(0.f,1-sq(p.z/span));
+        if(normal) {
+            float dk=6*t*(1-t)*side/width;
+            float dh=h ? -.068f*p.z/sq(span):0;
+            V3 n=unpackNormal(*normal);
+            n.x=(n.x+dk*h*n.y)/(1-side*.0008f*dk);
+            n.z+=k*dh*n.y;
+            *normal=packNormal(n);
+        }
+        return p-V3{side*.0008f,h,0}*k;
+    };
+    for(auto& t:m.tris) {
+        if(fabsf(t.a.x)<.30f) continue;
+        Smooth* n=t.smooth==NONE ? nullptr:&m.normals[t.smooth];
+        V3 a=bend(t.a,n?&n->a:nullptr);
+        V3 b=bend(t.a+t.e1,n?&n->b:nullptr);
+        V3 c=bend(t.a+t.e2,n?&n->c:nullptr);
+        t.a=a;
+        t.e1=b-a;
+        t.e2=c-a;
+    }
+    return m;
+}
+
 Mesh crate(int axis) {
     Mesh m;
     Rng rng(63457+axis);
@@ -1447,8 +1484,6 @@ Mesh crate(int axis) {
             for(float z:{-.178f,-.094f,.009f,.087f,.176f})
                 pin({s*.241f,.013f,z},{s*.241f,.050f,z},east);
         }
-        if(axis!=3) continue;
-        laidHandle(m,s);
     }
     if(axis==3) {
         constexpr float edges[]={-.291f,-.192f,-.105f,.038f,.114f,.211f,.289f};
@@ -1527,10 +1562,16 @@ void Kit::place(Item item,const Affine& pose,std::string_view label,uint32_t see
             });
         return;
     case Item::Crate:
-        for(int i=0;i<4;i++)
-            add(item,i,[i]{return crate(i);},rotY(seed%2 ? PI:0.f)*grain(i),
-                fade(WHITE,rng.range(.73f,1.f)));
+    case Item::SlungCrate: {
+        Affine facing=rotY(seed%2 ? PI:0.f);
+        Tint board=WHITE;
+        for(int i=0;i<4;i++) {
+            board=fade(WHITE,rng.range(.73f,1.f));
+            add(Item::Crate,i,[i]{return crate(i);},facing*grain(i),board);
+        }
+        add(item,4,[item]{return grips(item==Item::SlungCrate);},facing,board);
         return;
+    }
     case Item::Sack: add(item,0,sack,{},tone); return;
     case Item::Bale: add(item,0,bale,{},tone); return;
     }
