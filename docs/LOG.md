@@ -985,3 +985,37 @@ Priority work on **the west cape, spur beds and fieldstone pinning**. Carry conn
 | Planting and contact | coast, town, near, country, cut | 3 | 3 | Open circulation past beds and irregular scrub. Soil uniformly flat against trunks, sparse broadleaf in town and a line of similar cypresses above the theatre. |
 
 Prioritise **planting, courtyard olives and the slope cypress**. Break the line of young trees outside the theatre while preserving the view of the parapet. Bring broader olives nearer the left seating and into the lane view. The pine silhouette in 7 differs from the near fruiting branch in the target. Vary the fork heights below the roofline and spread the leafy branches into the yard. Develop branching sprays, tapered collars and roots following grade on both cypresses. Use a longer fixed-eye wind sequence to assess intermediate movement. The [ray study](../out/scratch/vegetation-r2/shade.txt) measures 1,482 changes between sun and tree shadow on the steps. The visible difference at review scale remains slight. [Support](../out/scratch/vegetation-r2/foot.txt) and [clearance](../out/scratch/vegetation-r2/court.txt) probes cover the trunk centres and widened courts. Hidden connections and the intervening motion are uncertain.
+
+## 36 · Deck cargo and the dusk boats
+
+**Minimum 3/5 for clay and final.** A fresh judge saw all 15 [clay sheets](../out/scratch/ships-r2/clay/) and the [two wider views](../out/scratch/ships-r2/frames-clay.png) before their [colour pairs](../out/scratch/ships-r2/colour/) and [landing views](../out/scratch/ships-r2/frames-colour.png). Both overviews and all eight originals followed. All 22 [labels](../out/scratch/ships-r2/ships.tsv) were identified. Prefix `ships.`, revision `4e71afa`. See the [inspection guide](evidence/ships.md) for the 15 craft, roll times and changing viewpoints. Water, wakes, human anatomy and the full city have separate checks.
+
+| Label or test | Panels | Clay | Final | Observations |
+| --- | --- | ---: | ---: | --- |
+| inbound | trade 1–4, holds 1,9, film 0,215 | 4 | 4 | Square sail, curved strakes, rails and paired steering sweeps on laden merchant. Less freight than the target. |
+| rudders | ties 9–14, trade 3 | 4 | 4 | Bound at the rail with linked tiller handles within reach. Travel at pivot unseen. |
+| coils | ties 5–8 | 4 | 3 | Seized fall over horn. Upper loops crowd together into angular bends. |
+| canvas | rig 13–16, trade 1–2 | 4 | 4 | Bowed cloth tied to yard, clews draw down to tackles. Similar seam spacing and stains. |
+| freight | cases 13–16, cargo 1–8,13–16, hitch | 3 | 3 | Capped jars in woven stands, lines pass through rack handles. Main group loose behind low rim. |
+| bales | cases 9–12 | 4 | 4 | Stitched and compressed under cords, held by stops. Stiff outer ties. |
+| baskets | cargo 9–12, edges 2–3 | 4 | 4 | Interlaced bottom and sides, bound rim, handles secured to thwart eyes. |
+| crates | cases 1–8 | 4 | 4 | Cleats, pins, rope handles, stops and ties keep rolls upright in slatted cases. |
+| stair | trade 5–8, holds 2,10, numbered 4 | 4 | 4 | Smaller trader near mole. Stepped mast, twin sweeps, room to work. |
+| roads | trade 9–12, holds 3,11 | 4 | 3 | Blue strakes under sail. Stern and stowage repeat the leading ship. |
+| offing | trade 13–16, holds 4,12 | 4 | 3 | Larger carrier with similar rig, packages and stern fittings. |
+| berth | berth 1–4,13–16, frames 6 | 4 | 3 | Pegged strakes, wales, deck opening, hooked ends and secured rig. Even dark finish and abrupt paint losses. |
+| furl | rig 1–4, contact 4,8,12 | 4 | 4 | Wrappings carry a gathered sail on doubled yard. Bights recur. |
+| plank | edges 9–12,16 | 4 | 4 | Pinned footboards on thick stringers. Ends bear on deck opening and pier. |
+| hawsers | ties 1–4, edges 5–8, contact 3,7,11 | 4 | 4 | Seized ends and turns at the shore posts, sag on the span. |
+| west | berth 5–8, holds 6,14 | 4 | 4 | Braced mast and low yard on moored blue trader with cargo. |
+| east | berth 9–12, holds 7,15 | 4 | 3 | Cargo on both sides of mast. Hull and load match the trader beside it too closely. |
+| left | boats 1–4, frames 8 | 4 | 4 | Ribs, net hung out, lashed oars, braced mast foot and secured jar. |
+| net | rig 9–12, quay 8 | 4 | 4 | Float and weight lines at edges of hung mesh. Even crossings. |
+| right | boats 5–8, frames 8 | 4 | 4 | Lowered yard over open tender, strapped jar and spare line. |
+| fishing | boats 9–12, quay 1–2,7–8 | 4 | 4 | Masted boats, rib ends and braced benches, nets and stowed sweeps. |
+| work | boats 13–16, quay 3–6, edges 1–4 | 4 | 4 | Rowboats with retained oars and tied baskets on thwarts. |
+| Steering contact | helms, ties 13–16 | 4 | 4 | Hands stay around the four grips at 0, 1.59 and 4.78 s. Planted feet. Thumb side hidden. |
+| Craft motion | film | 3 | 3 | Plausible positions. Moving viewpoints obscure relative travel and roll. |
+| Attachment continuity | contact, helms | 4 | 4 | Ties, lead and sail wraps hold at 216, 1655 and 1799. |
+
+Prioritise **the berthed trader, freight and coils**. Rub through paint into wood around the pins, blade and edges and vary the salt and wet band on the lower hull. Test the new shared timber response here. Fit and secure the wide group of jars in braced compartments. Give the group a different distribution in each hold. Separate the turns on the horn, smooth the tight bends and show the end passing through the hank. Add fixed views across a roll and vessel transit. These pictures leave hidden stowage, submerged structure and contact between samples uncertain.
