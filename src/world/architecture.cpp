@@ -13,7 +13,7 @@ enum Part : uint32_t {
     Stick, Field, Crest, CrestEnd, Bedding, Deck, Rafters, Gable, Foot, Saddle, Knee,
     Sill, Jamb, Lintel, Boards, Rails, Pull, Pivot, Scarf,
     Hinge, BoltSeat, BoltKey, TrussFoot, TrussSeat, Head, Shoulder,
-    Coping, Closure, Fascia, Packing, Ledge, Corbel
+    Coping, Closure, Fascia, Packing, Ledge, Corbel, Shaft, Fillet, Drawpin
 };
 uint64_t key(Part p,int a=0,int b=0,int c=0) {
     return uint64_t(p)<<48 | uint64_t(a)<<32 | uint64_t(b)<<16 | c;
@@ -36,6 +36,61 @@ int pieces(float extent,float spacing) {
 
 void peg(Mesh& m,V3 a,V3 b,float radius,Mat material=DARK_WOOD) {
     geo::post(m,a,b,radius,radius*.94f,material,8,radius*.2f);
+}
+
+// Successive closed sections. Average the directions of neighbouring
+// strips, independent of the diagonal chosen to split each quad. Keep
+// sharp changes of plane at the edges of a cut or a broken corner.
+template<size_t N,class Shade>
+void skin(Mesh& m,const std::vector<std::array<V3,N>>& rings,Mat mat,Shade shade,
+          float crease=.77f) {
+    int last=int(rings.size())-1;
+    std::vector<std::array<V3,N>> unit(last);
+    for(int j=0;j<last;j++) {
+        auto& a=rings[j];
+        auto& b=rings[j+1];
+        for(int i=0;i<int(N);i++) {
+            int k=(i+1)%N;
+            unit[j][i]=normalize(cross(b[k]-a[i],a[k]-b[i]));
+        }
+    }
+    for(int j=0;j<last;j++) for(int i=0;i<int(N);i++) {
+        int k=(i+1)%N;
+        auto normal=[&](int t,int s) {
+            V3 v{};
+            for(int h=std::max(0,t-1);h<=std::min(t,last-1);h++)
+                for(int x:{int((s+N-1)%N),s}) {
+                    V3 u=unit[h][x];
+                    if(dot(u,unit[j][i])>crease) v+=u;
+                }
+            return normalize(v);
+        };
+        V3 a=rings[j][i], b=rings[j+1][i], c=rings[j+1][k], d=rings[j][k];
+        V3 na=normal(j,i), nb=normal(j+1,i), nc=normal(j+1,k), nd=normal(j,k);
+        auto triangle=[&](V3 p,V3 q,V3 r,V3 u,V3 v,V3 w) {
+            V3 g=normalize(cross(q-p,r-p));
+            m.smooth(p,q,r,dot(g,u)>.25f?u:g,dot(g,v)>.25f?v:g,dot(g,w)>.25f?w:g,
+                     mat,shade(j,i));
+        };
+        if(length2(a-c)<length2(b-d)) {
+            triangle(a,b,c,na,nb,nc);
+            triangle(a,c,d,na,nc,nd);
+        } else {
+            triangle(a,b,d,na,nb,nd);
+            triangle(b,c,d,nb,nc,nd);
+        }
+    }
+}
+
+// Star-shaped planar ends. The first section winds towards the viewer
+// looking along the sweep. Keep the stone seating planes exactly flat.
+template<size_t N>
+void close(Mesh& m,const std::array<V3,N>& section,V3 centre,Mat mat,bool last,Tint tint=WHITE) {
+    for(size_t i=0;i<N;i++) {
+        auto a=section[i], b=section[(i+1)%N];
+        if(last) std::swap(a,b);
+        m.tri(centre,a,b,mat,tint);
+    }
 }
 
 // Long timbers are hewn along +Y. A changing octagonal section lets
@@ -245,23 +300,82 @@ void crossHead(Mesh& m) {
     for(int sign:{-1,1}) peg(m,{0,sign*.139f,-.078f},{0,sign*.139f,.045f},.011f);
 }
 
-// Sloped clay capping with a raised rear lip and a projecting drip.
-// The next piece lands under its side roll. Fill the gaps below this
-// course with a continuous clay bed at the exposed backs of the pans.
-void returnTiles(Mesh& m,int pieces) {
-    Rng rng(pieces+811);
+// Press each clay apron with an integral upstand, a rolled lap over
+// the previous piece and a turned-down drip. Uneven drying leaves the
+// mouth slightly twisted, even when the bed has been trued up.
+void returnTiles(Mesh& m,int pieces,int batch) {
+    Rng rng(811+pieces+49*batch);
     for(int i=0;i<pieces;i++) {
-        float x=.42f*i;
         Tint shade=tint({rng.range(.8f,1),rng.range(.72f,.98f),rng.range(.73f,1)});
-        float drip=rng.range(.169f,.187f);
-        geo::slab(m,{x,.342f,0},{x,.323f,drip},{x+.424f,.323f,drip},
-                  {x+.424f,.342f,0},.030f,TERRACOTTA,.004f,shade);
-        geo::block(m,{x+.21f,.348f,.017f},{.422f,.040f,.036f},TERRACOTTA,.006f,shade);
-        geo::block(m,{x+.21f,.301f,drip-.007f},{.422f,.038f,.025f},
-                   TERRACOTTA,.004f,shade);
-        geo::beam(m,{x,.339f,0},{x,.320f,drip+.006f},.038f,.021f,
-                  TERRACOTTA,.006f,shade);
+        float drip=rng.range(.174f,.198f), fall=rng.range(-.005f,.0035f);
+        float twist=rng.range(-.005f,.005f),bow=rng.range(-.006f,.008f);
+        float upstand=rng.range(.356f,.365f);
+        float knock=rng.chance(.25f)?rng.range(.15f,.93f):2.f;
+        float lipDepth=rng.range(.014f,.024f);
+        float roll=rng.range(.009f,.018f);
+        constexpr float cuts[]={-.013f,-.009f,-.006f,0,.008f,.015f,.024f,.032f,.043f,.062f,
+            .095f,.121f,.152f,.189f,.222f,.263f,.296f,.331f,.367f,.391f,.414f,.419f};
+        constexpr int n=11;
+        std::vector<std::array<V3,2*n>> rings;
+        for(float local:cuts) {
+            float x=.42f*i+local;
+            float u=local/.42f;
+            float edge=local==cuts[0] || local==cuts[std::size(cuts)-1]?.0036f:0;
+            float ridge=roll*saturate(1-std::pow((local-.006f)/.033f,2.f));
+            float dish=-.0035f*sinf(PI*u);
+            float chip=.009f*saturate(1-std::abs(u-knock)*10.f);
+            float lip=drip+bow*sinf(PI*u)+.005f*u-chip+rng.range(-.001f,.001f)-edge;
+            float drop=.294f+fall+twist*(u-.5f)+.003f*cosf(4*u)+.37f*chip;
+            float nose=drop-lipDepth;
+            float wall=upstand+.003f*sinf(9*u)+.0016f*cosf(28*u);
+            auto& row=rings.emplace_back();
+            row={V3{x,.317f,0},{x,.314f,.005f},{x,.313f,.018f},
+                 {x,.312f,.027f},{x,.311f,.038f},{x,.309f,.050f},
+                 {x,.305f,.080f},{x,drop+.002f,lip-.034f},
+                 {x,nose+.002f,lip-.017f},{x,nose,lip-.011f},{x,nose+.003f,lip-.004f},
+                 {x,drop+.022f,lip},{x,drop+.028f,lip-.004f},
+                 {x,drop+.030f,lip-.021f},{x,.334f,.080f},{x,.338f,.050f},
+                 {x,.342f,.038f},{x,wall-.005f,.027f},{x,wall,.018f},
+                 {x,wall-.001f,.005f},{x,wall-.004f,0}};
+            for(int j=0;j<2*n;j++) {
+                float raised=ridge*saturate((row[j].z-.035f)/.037f);
+                row[j].y+=dish+(j<n?edge:raised-edge);
+            }
+        }
+        skin(m,rings,TERRACOTTA,[&](int,int){return shade;},.69f);
+        // Close the S-shaped section with corresponding samples on the
+        // inner and outer surfaces. No crossing triangles at the lip.
+        for(int j=0;j<n-1;j++) {
+            int k=2*n-j-1;
+            auto& a=rings.front(); auto& b=rings.back();
+            m.quad(a[j],a[j+1],a[k-1],a[k],TERRACOTTA,shade);
+            m.quad(b[j],b[k],b[k-1],b[j+1],TERRACOTTA,shade);
+        }
     }
+}
+
+// An irregular fillet of lime bedding follows the wall above the
+// fired lip. Its drawn toe laps onto the apron and the rear is keyed
+// back into the wall. Stop at the actual wall returns, before the verge.
+void wallSeal(Mesh& m,int width,int variant) {
+    Rng rng(width*671+variant);
+    int n=width*24;
+    std::vector<std::array<V3,8>> rings(n+1);
+    for(int i=0;i<=n;i++) {
+        float x=float(i)/n-.5f;
+        float phase=variant+width*x;
+        float lift=.0051f*sinf(5*phase)+.0027f*sinf(31*phase)+rng.range(-.0018f,.0018f);
+        float end=std::min(i,n-i)==0?1.f:std::min(i,n-i)==1?.22f:0;
+        float toe=.065f+.005f*sinf(17*phase)+rng.range(-.0026f,.0026f)-end*.014f;
+        rings[i]={V3{x,.322f,-.012f},{x,.326f,toe+.004f},{x,.342f+lift*.42f,toe},
+                  {x,.358f+lift*.78f,.049f-.006f*end},{x,.380f+lift*.52f,.036f},
+                  {x,.398f+lift-end*.014f,.019f},{x,.405f+lift-end*.009f,.011f},
+                  {x,.409f+lift-end*.009f,-.012f}};
+    }
+    constexpr Tint sand=0xb9a687;
+    skin(m,rings,PLASTER,[](int,int j){return j<3?0xa2927eu:sand;},.74f);
+    close(m,rings.front(),{-.5f,.342f,0},PLASTER,false,sand);
+    close(m,rings.back(),{.5f,.342f,0},PLASTER,true,sand);
 }
 
 // Fill the hollow of each exposed pan below the apron lip. The bottom
@@ -561,8 +675,14 @@ void Kit::roof(const Affine& pose,std::string_view label,const Roof& r) {
             }
             for(int j=0;j<count;j+=5) {
                 int n=std::min(5,count-j);
-                auto top=mesh(key(Coping,n),[&](Mesh& m){returnTiles(m,n);});
+                int batch=(r.seed+j)%4;
+                auto top=mesh(key(Coping,n,batch),[&](Mesh& m){returnTiles(m,n,batch);});
                 put(top,curb*translate({step*j-.5f*width,0,0})*scale({step/.42f,1,1}),clay);
+            }
+            if(back<.025f) {
+                int metres=pieces(r.length,1),variant=r.seed%3;
+                auto bead=mesh(key(Fillet,metres,variant),[&](Mesh& m){wallSeal(m,metres,variant);});
+                put(bead,curb*scale({r.length,1,1}),r.wall);
             }
         }
         for(int side:{-1,1}) {
@@ -627,39 +747,53 @@ void Kit::roof(const Affine& pose,std::string_view label,const Roof& r) {
 
 namespace {
 
-// Bonded limestone threshold. Feet dish the middle and round the
-// projecting nose. Undisturbed beds on both sides carry the pivot cups.
-void threshold(Mesh& m) {
-    constexpr int n=38;
-    using Section=std::array<V3,12>;
-    Section a{},b{};
-    Rng age(8923);
+// One broad worn track runs from the courtyard towards the opening
+// leaf and dies away on the inner side. Chips affect the outer arris
+// without making the entire riser scallop in and out.
+void threshold(Mesh& m,int pattern) {
+    constexpr int n=66;
+    std::vector<std::array<V3,22>> rings(n+1);
+    Rng age(8923+pattern);
+    float centre=age.range(-.054f,.03f);
+    float knock=age.range(.28f,.40f)*(pattern&1?-1:1);
+    auto hollow=[&](float x,float radius) {
+        float q=x/radius;
+        float t=saturate(1-q*q);
+        return t*t;
+    };
     for(int i=0;i<=n;i++) {
-        float u=float(i)/n;
-        float x=(u-.5f)*1.009f+(i && i<n?age.range(-.004f,.004f):0);
-        float track=saturate(1-std::pow(std::abs(x+.034f)/.325f,2.f));
-        float wear=track*track;
-        float chip=i==7?.023f:i==9?.009f:i==24?.011f:i==25?.007f:i==34?.017f:0;
-        float rim=.070f-age.range(0,.004f)-chip-.015f*wear;
-        float lip=.078f-.014f*wear-age.range(0,.0008f)-.26f*chip;
-        float top=.080f-.011f*wear;
-        b={V3{x,-.001f,-.345f},{x,-.001f,rim-.009f},{x,.009f,rim+.001f},
-           {x,lip-.023f,rim},{x,lip-.008f,rim-.003f-.006f*track},
-           {x,lip,rim-.015f-.008f*track},{x,top,-.024f},
-           {x,top+.002f*wear,-.130f},{x,top+.006f*wear,-.221f},
-           {x,.080f,-.346f},{x,.074f,-.357f},{x,.011f,-.357f}};
-        for(size_t j=0;j<b.size();j++) {
-            int k=(j+1)%b.size();
-            if(i) {
-                float rub=j>=3 && j<=7?wear:0;
-                Tint shade=tint(mix({.85f,.81f,.76f},{1,.99f,.94f},rub));
-                m.quad(a[j],b[j],b[k],a[k],LIMESTONE,shade);
-            }
-            if(!i) m.tri({x,.037f,-.135f},b[k],b[j],LIMESTONE);
-            if(i==n) m.tri({x,.037f,-.135f},b[j],b[k],LIMESTONE);
+        float x=(float(i)/n-.5f)*1.009f;
+        float track=hollow(x-centre,.366f);
+        float chip=.012f*hollow(x-knock,.031f)+.004f*hollow(x+knock*.76f,.042f);
+        float corner=i==0 || i==n?.007f:0;
+        float rim=.0687f+.0013f*sinf(15*x+pattern)-.0028f*track-corner;
+        float lip=.080f-.0126f*track-corner;
+        float radius=.009f+.013f*track+.0011f*cosf(22*x)+chip*.87f;
+        auto& b=rings[i];
+        b[0]={x,0,-.345f};
+        b[1]={x,0,rim-.006f};
+        b[2]={x,.006f,rim};
+        b[3]={x,.025f,rim-.0005f*track};
+        for(int j=0;j<=6;j++) {
+            float a=.5f*PI*j/6;
+            float notch=chip*.35f*sinf(2*a);
+            b[4+j]={x,lip-radius+(radius-notch)*sinf(a),
+                      rim-radius+(radius-notch)*cosf(a)};
         }
-        a=b;
+        for(int j=0;j<10;j++) {
+            float z=.016f-.040f*j;
+            float rub=hollow(x-centre-.124f*z,.366f)*hollow(z+.024f,.348f);
+            b[10+j]={x,.080f-.0126f*rub-corner,z};
+        }
+        b[20]={x,.074f-corner,-.357f};
+        b[21]={x,.011f,-.357f};
     }
+    skin(m,rings,LIMESTONE,[&](int i,int j){
+        float rub=j>=4 && j<18?hollow(rings[i][0].x-centre,.366f):0;
+        return tint(mix({.84f,.79f,.74f},{1,.99f,.94f},rub));
+    },.68f);
+    close(m,rings.front(),{-.5045f,.037f,-.135f},LIMESTONE,false);
+    close(m,rings.back(),{.5045f,.037f,-.135f},LIMESTONE,true);
 }
 
 void ringPull(Mesh& m) {
@@ -732,43 +866,218 @@ void barKey(Mesh& m) {
         peg(m,{x,0,-.034f},{x,0,.034f},.0075f,IRON);
 }
 
-// Rough-dressed bearing stone. Knock a corner back through successive
-// lifts of the section while keeping both seating planes level.
+// Cut a limestone plinth from a slightly battered block. The setting
+// beds stay planar. Narrow rubbing on the top edge gives way to deeper
+// flake scars where the projecting course has taken a blow.
 void footing(Mesh& m,V3 bottom,float w,float h,uint32_t seed) {
     Rng rng(seed);
-    using Ring=std::array<V3,24>;
-    Ring a{},b{};
+    constexpr int face=32,corner=5,count=face+corner;
+    constexpr int layers=16;
+    std::vector<std::array<V3,4*count>> rings(layers+1);
     const V3 axis[]={X,Z,-X,-Z};
     const V3 normal[]={-Z,X,Z,-X};
-    float height[]={0,.085f,.41f,.73f,.91f,1};
-    int broken=seed%4;
-    for(int j=0;j<6;j++) {
-        V3 p=bottom+Y*(height[j]*h);
-        for(int side=0;side<4;side++) {
-            float cut=side==broken?.032f:.010f;
-            float corner=side==(broken+1)%4?.025f:.012f;
-            for(int i=0;i<6;i++) {
-                float u=i*.2f;
-                if(i!=0 && i!=5) u+=rng.range(-.039f,.039f);
-                float notch=(j==3?.32f:j==4?1:j==5?.75f:0);
-                float recess=(j==0?.009f:j==5?.012f:.001f)+rng.range(0,.004f);
-                float left=corner*(.53f+notch),right=cut*(.76f+notch);
-                if(i==1+side%3 && j>=4) recess+=rng.range(.004f,.011f);
-                float edge=(j==0 || j==5)?.015f:.005f;
-                float x=mix(-.5f*w+left+edge,.5f*w-right-edge,u);
-                V3 v=p+axis[side]*x+normal[side]*(.5f*w-recess);
-                if(j!=0 && j!=5) v.y+=rng.range(-.004f,.004f);
-                b[side*6+i]=v;
-            }
-        }
-        for(size_t i=0;i<a.size();i++) {
-            int k=(i+1)%a.size();
-            if(j) m.quad(a[i],b[i],b[k],a[k],LIMESTONE,tone(WHITE,rng.range(.89f,1)));
-            if(!j) m.tri(p,b[i],b[k],LIMESTONE);
-            if(j==5) m.tri(p,b[k],b[i],LIMESTONE);
-        }
-        a=b;
+    const float r=.5f*w;
+    float radius[4],inset[4],chamfer[4];
+    for(int side=0;side<4;side++) {
+        radius[side]=rng.range(.009f,.019f);
+        inset[side]=rng.range(.001f,.005f);
     }
+    struct Flake {float at,span,depth,slant; bool top;};
+    std::vector<Flake> chips;
+    for(int i=0;i<4;i++) {
+        float start=i+rng.range(.18f,.79f);
+        chips.push_back({start,rng.range(.043f,.102f),rng.range(.006f,.016f),
+                         rng.range(-.022f,.022f),true});
+        chips.push_back({start-.079f,.036f,.004f,.008f,true});
+        chips.push_back({i+rng.range(.08f,.92f),.081f,rng.range(.002f,.007f),-.018f,false});
+    }
+    int broken=rng.index(4);
+    chips.push_back({broken+.958f,.087f,.016f,.016f,true});
+    float phase=rng.range(0,TAU);
+    for(int side=0;side<4;side++)
+        chamfer[side]=side==broken?.87f:rng.range(.26f,.72f);
+    for(int side=0;side<4;side++) for(int i=0;i<count;i++) {
+        V3 u=axis[side],v=normal[side];
+        float left=radius[(side+3)%4], right=radius[side];
+        float angle=.5f*PI*std::max(i-face,0)/corner;
+        float along=(i && i<face ? i+rng.range(-.18f,.18f) : float(i))/face;
+        float curve=side+(i>=face?.94f+.06f*(i-face)/corner:.94f*along);
+        float wave=TAU*curve;
+        for(int j=0;j<=layers;j++) {
+            int edge=std::min(j,layers-j);
+            float bevel=std::min(edge*.25f,1.f);
+            bool top=j>layers/2;
+            float t=float(j)/layers;
+            float cut=(top?.0061f:.0045f)+.0013f*sinf(2.0f*wave+phase)
+                     +.0008f*cosf(5*wave-4*t)+.0006f*sinf(9*wave+3*t);
+            float loss=0;
+            for(auto chip:chips) if(top==chip.top) {
+                float dist=fabsf(curve-chip.at-bevel*chip.slant);
+                float s=std::min(dist,4-dist)/chip.span;
+                loss+=chip.depth*saturate(1.35f-1.42f*s);
+            }
+            loss=std::min(loss,.017f);
+            // The axed sides have almost no relief between their edges.
+            // Keep the narrow, diagonal strokes out of the level beds.
+            float tool=rng.range(-.00030f,.00030f)*(.25f+.75f*saturate(loss*200));
+            float hammer=(.00051f*sinf(wave+3*t+phase)+tool)*bevel;
+            float arris=cut+loss;
+            float rise=arris*(1-cosf(.5f*PI*bevel));
+            float y=top?h-rise:rise;
+            if(edge>4) y=mix(.025f,h-.025f,(j-4.f)/8);
+            float trim=cut*(1-mix(sinf(.5f*PI*bevel),bevel,.25f))+loss*(1-bevel);
+            // Traces of dressing along the vertical arris. A blow can
+            // remove one corner of the block without moving either bed.
+            float axisDist=std::abs(curve-(broken+.975f+.031f*t));
+            float span=std::min(axisDist,4-axisDist);
+            float scar=saturate(1.45f-span*25)*saturate(1.2f-3.65f*fabsf(t-.62f));
+            trim+=scar*(.006f+rng.range(-.0009f,.0009f));
+            float retreat=inset[side]+.0026f*t+hammer;
+            float l=inset[(side+3)%4], rr=inset[(side+1)%4];
+            float a=std::min(1.f,along);
+            // The same corner belongs to two sides. Both strips use a
+            // common radius and a consistent batter all the way around.
+            float toolCut=chamfer[side]-.14f*sinf(7*t+phase);
+            float xp=mix(-r+l+left,r-rr-right,a)+right*mix(sinf(angle),2*angle/PI,toolCut);
+            float zp=r-inset[side]-right*mix(1-cosf(angle),2*angle/PI,toolCut);
+            V3 contour=u*xp+v*zp;
+            rings[j][side*count+i]=bottom+Y*y+contour*(1-(retreat-inset[side]+trim)/r);
+        }
+    }
+    auto stone=seed>200?0xe6dfd2u:0xcfc5b5u;
+    skin(m,rings,LIMESTONE,[&](int j,int) {
+        return tone(stone,j<4?mix(.79f,.985f,.25f*j):j>12?1.04f:1.f);
+    },.72f);
+    close(m,rings.front(),bottom,LIMESTONE,false,stone);
+    close(m,rings.back(),bottom+Y*h,LIMESTONE,true,stone);
+}
+
+// A stopped mortise inside a shallow, open-sided housing. Take the
+// weight at the shoulder. The narrower tongue deeper inside the shaft
+// is restrained by a transverse oak pin. Cut only the occupied sides.
+void stanchion(Mesh& m,float span,float drop,int sides) {
+    struct Station { float y,seat,slot; };
+    float q=drop/.568f;
+    float base=-span-.105f,shoulder=-drop;
+    float pocket=shoulder+.166f*q;
+    std::vector<Station> cuts{{base,0,0},{base+.006f,0,0}};
+    for(float f:{.055f,.16f,.35f,.49f,.63f,.85f,.94f})
+        cuts.push_back({mix(base,shoulder,f),0,0});
+    for(Station step:std::initializer_list<Station>{
+        {shoulder-.005f,0,0},{shoulder-.001f,.19f,0},
+        {shoulder,1,0},{shoulder+.028f*q,1,0},{shoulder+.031f*q,1,1},
+        {shoulder+.122f*q,1,1},{shoulder+.125f*q,1,0},
+        {pocket,1,0},{pocket+.002f,.16f,0},{pocket+.006f,0,0}})
+        cuts.push_back(step);
+    cuts.push_back({mix(pocket,-.105f,.56f),0,0});
+    cuts.push_back({-.112f,0,0});
+    cuts.push_back({-.105f,0,0});
+    std::vector<std::array<V3,22>> rings(cuts.size());
+    for(size_t j=0;j<cuts.size();j++) {
+        auto [y,seat,slot]=cuts[j];
+        auto& row=rings[j];
+        float toe=saturate(1-(y-base)/.364f);
+        float end=j==0 || j+1==cuts.size()?.005f:0;
+        float half=.09f-end;
+        for(int i:{0,1}) {
+            float side=i==0?1.f:-1.f;
+            float front=-side;
+            float depth=(sides&(1<<i))?seat*.020f:0.f;
+            float other=(sides&(2>>i))?seat*.020f:0.f;
+            float mortise=(sides&(1<<i))?slot*.042f:0.f;
+            float width=half-depth;
+            auto eased=[&](float a) {
+                return .007f+.002f*cosf(4.31f*y+a)+.0015f*sinf(13*y-a)
+                           +toe*(.003f+.004f*cosf(9*y+a));
+            };
+            float b=eased(2.03f*i),c=eased(2.03f*(1-i)+4.6f);
+            float split=-.012f+.003f*cosf(28*y+i);
+            float t=.0007f+.0031f*toe;
+            int n=11*i;
+            row[n]={-side*(half-other-c),y,front*half};
+            row[n+1]={side*(split-t),y,front*half};
+            row[n+2]={side*split,y,front*(half-.007f*toe)};
+            row[n+3]={side*(split+t*.73f),y,front*half};
+            row[n+4]={side*(width-b),y,front*half};
+            row[n+5]={side*width,y,front*(half-b)};
+            row[n+6]={side*width,y,front*.038f};
+            row[n+7]={side*(width-mortise),y,front*.034f};
+            row[n+8]={side*(width-mortise),y,-front*.034f};
+            row[n+9]={side*width,y,-front*.038f};
+            row[n+10]={side*width,y,-front*(half-eased(2.03f*i+4.6f))};
+            if(depth>0 && y<shoulder)
+                for(int a=5;a<=10;a++) row[n+a].y=shoulder;
+        }
+    }
+    skin(m,rings,WOOD,[&](int j,int i) {
+        int side=i/11,k=i%11;
+        if((sides&(1<<side)) && cuts[j].seat>.95f && k>=5 && k<10)
+            return k==7?0x544236u:0x907c67u;
+        if((k==1 || k==2) && cuts[j].y<base+.364f) return 0x705d50u;
+        return k==4 || k==10?0xc6b4a3u:0xdad2c8u;
+    },.90f);
+    close(m,rings.front(),Y*base,WOOD,false);
+    close(m,rings.back(),Y*-.105f,WOOD,true);
+    for(int i:{0,1}) if(sides&(1<<i)) {
+        V3 p{i?-.049f:.049f,shoulder+.076f*q,0};
+        geo::block(m,p+X*(i?-.010f:.010f),{.061f,.092f*q,.067f},WOOD,.002f,0x897764);
+    }
+}
+
+// A hand-shaved pin, slightly tapered and wedged on the driven end.
+// Model it on the grain axis so the cheeks show fibres and the exposed
+// ends show their cross section. The wedge is trimmed on a slant.
+void drawpin(Mesh& m,int variant) {
+    float head=.103f+.0011f*variant;
+    Rng rng(7824+variant);
+    std::vector<std::array<V3,9>> rings(5);
+    float tilt=rng.range(-.22f,.15f);
+    for(int i=0;i<9;i++) {
+        float a=(i+rng.range(-.13f,.13f))*TAU/9;
+        V3 v{cosf(a),0,sinf(a)};
+        float r=rng.range(.0119f,.0138f);
+        float bias=tilt*r*v.z;
+        rings[0][i]=v*.0082f-Y*.098f;
+        rings[1][i]=v*.0098f-Y*.096f;
+        rings[2][i]=v*.0118f+Y*.084f;
+        rings[3][i]=v*r+Y*(head+bias-rng.range(.001f,.0043f));
+        rings[4][i]=v*(r-rng.range(.0009f,.0023f))+Y*(head+bias);
+    }
+    skin(m,rings,WOOD,[](int,int){return 0x6e5945u;},.97f);
+    close(m,rings.front(),Y*-.098f,WOOD,false,0x665442);
+    close(m,rings.back(),Y*head,WOOD,true,0x78604c);
+    geo::slab(m,{.0028f,head-.009f,.011f},{.0028f,head-.009f,-.0102f},
+                {.0028f,head+.0013f-.0102f*tilt,-.0102f},
+                {.0028f,head+.0046f+.011f*tilt,.011f},.0055f,WOOD,.0007f,0xeac597);
+}
+
+// The heel has an actual level bearing and a squared nib before the
+// diagonal begins. A broader plate spreads compression at the far end.
+// The source +Y axis follows the grain between the two shoulders.
+void knee(Mesh& m,int pattern) {
+    Mesh cut;
+    constexpr float xs[]={.070f,.075f,.103f,.111f,.116f,.145f,.208f,
+                          .291f,.391f,.450f,.456f,.504f,.552f,.602f,.611f};
+    std::vector<std::array<V3,8>> rings;
+    Rng rng(994+pattern);
+    for(float x:xs) {
+        float y0=-.568f+std::max(x-.111f,0.f)*1.047f;
+        float y1=-.025f+std::min(x-.456f,0.f)*1.035f;
+        if(x==.070f) y0+=.004f;
+        if(x==.611f) y0+=.003f;
+        float half=.0565f+rng.range(-.0007f,.0007f)+.004f*saturate((.20f-x)/.084f);
+        float b=std::min((y1-y0)*.32f,rng.range(.004f,.0075f));
+        rings.push_back({V3{x,y0,-half+b},{x,y0,half-b},{x,y0+b,half},
+                         {x,y1-b,half},{x,y1,half-b},{x,y1,-half+b},
+                         {x,y1-b,-half},{x,y0+b,-half}});
+    }
+    skin(cut,rings,WOOD,[](int,int i){return i%2?0xb9a48fu:0xe6d9cdu;},.92f);
+    close(cut,rings.front(),{.070f,-.49f,0},WOOD,false);
+    close(cut,rings.back(),{.611f,-.036f,0},WOOD,true);
+    geo::block(cut,{.530f,-.014f,0},{.202f,.031f,.133f},WOOD,.004f,0xb39d84);
+    V3 through{.504f,-.056f,0};
+    peg(cut,through-Z*.063f,through+Z*.063f,.0095f);
+    geo::append(m,cut,rotZ(.25f*PI));
 }
 
 void leaves(Mesh& m,int n,bool shutter,int repair) {
@@ -824,25 +1133,27 @@ void Kit::fit(const Affine& pose,std::string_view label,const Opening& o,bool sh
     };
     // Inner ends of the sill and head fit between the masonry returns.
     // The projecting outer ends lap over both reveals.
-    auto sillId=mesh(key(Sill,shutter),[&](Mesh& m){
-        if(!shutter) return threshold(m);
+    int age=shutter?0:o.seed%4;
+    auto sillId=mesh(key(Sill,shutter,age),[&](Mesh& m){
+        if(!shutter) return threshold(m,age);
         geo::ashlar(m,{0,.040f,-.174f},{1.004f,.08f,.366f},LIMESTONE,211,.008f);
         geo::ashlar(m,{0,.038f,.036f},{1.138f,.075f,.062f},LIMESTONE,737,.007f);
     });
     put(sillId,scale({w,sill/.08f,d/.35f}));
     auto head=mesh(key(Lintel),[](Mesh& m){
-        geo::ashlar(m,{0,0,.175f},{.16f,1.004f,.356f},WOOD,10891,.009f,0xa29e9a);
+        hewn(m,{0,0,.175f},{.16f,1.004f,.356f},10891,.009f,0xa29e9a);
         hewn(m,{0,0,-.017f},{.164f,1.245f,.046f},521,.009f,0x8f8881);
         for(int side:{-1,1})
             peg(m,{0,side*.452f,.04f},{0,side*.452f,-.047f},.009f);
     });
     put(head,{Y*(lintel/.16f),X*w,-Z*(d/.35f),{0,h-.5f*lintel,0}},o.timber);
-    auto jambId=mesh(key(Jamb),[](Mesh& m){
-        geo::ashlar(m,{-.05f,1,-.188f},{.102f,2.007f,.327f},WOOD,113,.006f,0xaa988b);
-        hewn(m,{-.053f,1,-.012f},{.109f,2.006f,.052f},791,.007f,0xb6b5b3);
-        for(float y:{.093f,1.91f}) peg(m,{-.052f,y,-.034f},{-.052f,y,.020f},.0078f);
-    });
     for(int sign:{-1,1}) {
+        int pattern=(o.seed+(sign==1?1:0))%6;
+        auto jambId=mesh(key(Jamb,pattern),[&](Mesh& m){
+            hewn(m,{-.05f,1,-.188f},{.102f,2.016f,.327f},113+pattern,.009f,0xaa988b);
+            hewn(m,{-.053f,1,-.012f},{.109f,2.015f,.052f},791+pattern,.007f,0xb6b5b3);
+            for(float y:{.093f,1.91f}) peg(m,{-.052f,y,-.034f},{-.052f,y,.020f},.0078f);
+        });
         Affine frame=translate({sign*clearW*.5f,sill,0});
         put(jambId,frame*scale({-sign*jamb/.1f,clearH/2,d/.35f}),o.timber);
     }
@@ -923,46 +1234,56 @@ void Kit::post(const Affine& pose,std::string_view label,const Post& p) {
     };
     float k=p.width/.18f;
     Rng rng(p.seed);
-    int variant=rng.index(4);
+    int variant=rng.index(7);
     auto foot=mesh(key(Foot,variant),[&](Mesh& m){
         footing(m,{},.346f,.112f,48+variant);
-        footing(m,{0,.111f,0},.277f,.087f,290+variant);
+        footing(m,{0,.112f,0},.277f,.086f,290+variant);
     });
     put(foot,scale(k),tone(WHITE,rng.range(.82f,1)));
     auto pad=mesh(key(Packing),[](Mesh& m) {
-        geo::ashlar(m,{},{.218f,.220f,.020f},DARK_WOOD,782,.003f);
+        Mesh board;
+        hewn(board,{},{.218f,.220f,.020f},782,.0028f,0xd3bfaf);
+        geo::append(m,board,{},DARK_WOOD);
     });
-    put(pad,Affine{Z*k,X*k,Y*k,{0,.207f*k,0}},p.timber);
-    beam(pose,label,{0,.209f*k,0},{0,p.height-.068f*k,0},p.width,p.width,
-         tone(p.timber,rng.range(.70f,.99f)));
+    put(pad,Affine{Z*k,X*k,Y*k,{0,.208f*k,0}},p.timber);
+    // The head, shaft and knee depth use a common vertical scale. This
+    // preserves the exact seat height across continuously varying sizes
+    // without a unique post mesh per building.
+    float shaftHeight=p.height-.218f*k;
+    int intervals=pieces(shaftHeight/k-.105f,.32f);
+    float span=.32f*intervals;
+    float sy=shaftHeight/(span+.105f);
+    float reach=std::max(p.left,p.right);
+    int station=std::clamp(pieces(.96f*reach/sy,.05f),5,int((span+.105f)*16));
+    float drop=.05f*station;
+    int sides=(p.left>0?2:0)|(p.right>0?1:0);
+    auto shaft=mesh(key(Shaft,intervals,station,sides),[&](Mesh& m){
+        stanchion(m,span,drop,sides);
+    });
+    Affine top=translate({0,p.height,0});
+    put(shaft,top*scale({k,sy,k}),tone(p.timber,rng.range(.80f,1)));
+    for(int i:{0,1}) if(sides&(1<<i)) {
+        int shape=rng.index(5);
+        auto id=mesh(key(Drawpin,shape),[&](Mesh& m){drawpin(m,shape);});
+        V3 p{(i?-.049f:.049f)*k,-drop*sy*(1-.076f/.568f),0};
+        float a=(i?-1:1)*rng.range(.30f,1.22f);
+        put(id,top*translate(p)*rotX(.5f*PI)*rotY(a)*scale(k),tone(WHITE,.88f));
+    }
     auto saddle=mesh(key(Saddle),[](Mesh& m){
         geo::block(m,{0,0,-.043f},{.208f,.368f,.086f},WOOD,.0065f,0xc7bdbd);
         geo::block(m,{0,0,-.092f},{.197f,.265f,.026f},DARK_WOOD,.0045f);
         peg(m,{-.111f,0,-.061f},{.111f,0,-.061f},.012f);
     });
-    Affine top=translate({0,p.height,0});
-    put(saddle,top*Affine{Z*k,X*k,Y*k,{}},p.timber);
-    // Both ends of a knee are cut to bear flat against the shaft or
-    // beam. Pegged tenons run into the faces, beyond the bearing line.
+    put(saddle,top*Affine{Z*k,X*k,Y*sy,{}},p.timber);
     auto brace=[&](float reach,float sign) {
         if(reach==0) return;
-        auto knee=mesh(key(Knee),[](Mesh& m){
-            Mesh cut;
-            geo::slab(cut,{.061f,-.568f,.055f},{.620f,0,.055f},
-                      {.474f,0,.055f},{.061f,-.420f,.055f},.110f,WOOD,.006f);
-            geo::block(cut,{.528f,-.014f,0},{.203f,.031f,.128f},WOOD,.004f,0xc5b092);
-            geo::block(cut,{.061f,-.489f,0},{.066f,.105f,.075f},DARK_WOOD,.003f);
-            peg(cut,{.067f,-.485f,-.097f},{.067f,-.485f,.097f},.011f);
-            for(auto p:{V3{.112f,-.442f,0},V3{.485f,-.062f,0}})
-                peg(cut,p-Z*.060f,p+Z*.060f,.009f);
-            geo::append(m,cut,rotZ(.25f*PI));
-        });
-        // Keep the lower cut embedded 29 mm into a nominal post even
-        // when the shaft and knee reach are varied independently.
-        float seat=std::min(.061f*k,.3f*reach);
-        Affine fit=translate(X*(sign*seat))*scale({sign*(reach-seat)/.559f,reach/.62f,k})
-                  *translate(X*-.061f);
-        put(knee,top*fit*rotZ(-.25f*PI),p.timber);
+        int pattern=rng.index(4);
+        auto id=mesh(key(Knee,pattern),[&](Mesh& m){knee(m,pattern);});
+        float seat=.070f*k;
+        float sx=std::max(reach-seat,.001f)/.550f;
+        Affine fit=translate(X*(sign*seat))*scale({sign*sx,drop*sy/.568f,k})
+                  *translate(X*-.070f);
+        put(id,top*fit*rotZ(-.25f*PI),p.timber);
     };
     brace(p.left,-1);
     brace(p.right,1);

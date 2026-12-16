@@ -10,6 +10,67 @@ Construct one `polis::arch::Kit kit(w.s)` per module. Use its [four methods](../
 | `door`, `window` | Cut the entire width × height hole. Start at bottom centre on the exterior face. Thickness goes into −Z. A sill, jambs and lintel fit inside the hole with projecting rims. Left and right angles run from zero to π/2 as viewed from outside. Doors swing inward, shutters outward. A single leaf pivots on the left. |
 | `post` | Set the stone foot on the finished floor. Height ends at the underside of the supplied X beam. Brace reach is measured from the shaft centre. Set either reach to zero at a free end. |
 
+## Round 3 · Post bearings, sill and wall joint
+
+[Review 03](../LOG.md#03--joinery-after-fitting) identified faceted feet, missing knee housings, scallops in the threshold and regular apron edges. The [kit](../../src/world/architecture.cpp) now cuts the bearing ledge and mortise into each occupied side of the shaft. At the nominal 180 mm post width a 20 mm housing takes the flat heel. A narrower tongue extends into the mortise and a wedged wooden pin crosses the joint. Seven pairs of limestone courses have flat beds, with varying chamfers and local edge losses. The packing runs across the grain of the shaft. The door sill has one shallow worn track between undisturbed side beds. A pressed apron with a turned drip and side roll meets a hand-laid fillet along the high wall. Keep `back=0` for this wall joint. The public interface is unchanged.
+
+### Round 3 evidence
+
+The [standalone fixture](../../tests/architecture.cpp) uses the seven kit labels in the [inventory](../../out/scratch/architecture-r3/labels.tsv) and one temporary support label. No city module is loaded. The [camera list](../../out/scratch/architecture-r3/views.tsv) records every pose. All 40 views used lighting 1, seed 42, time 0 s, centred 1/60 s shutter, 1280 × 720, 24 samples per pixel and three indirect bounces. The two passes share one cache. Each sheet has four uncropped 640 × 360 panels from left to right.
+
+| Sheet | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| [Clay 1](../../out/scratch/architecture-r3/clay/1.png) · [Colour 1](../../out/scratch/architecture-r3/colour/1.png) | a-face | b-oblique | c-eave | d-course |
+| [Clay 2](../../out/scratch/architecture-r3/clay/2.png) · [Colour 2](../../out/scratch/architecture-r3/colour/2.png) | e-door | h-grip | zf-sill | f-shutter |
+| [Clay 3](../../out/scratch/architecture-r3/clay/3.png) · [Colour 3](../../out/scratch/architecture-r3/colour/3.png) | n-closed | zc-reverse | zd-shoe | ze-bolt |
+| [Clay 4](../../out/scratch/architecture-r3/clay/4.png) · [Colour 4](../../out/scratch/architecture-r3/colour/4.png) | g-pivot | m-arm | zh-pivot | zi-shutter |
+| [Clay 5](../../out/scratch/architecture-r3/clay/5.png) · [Colour 5](../../out/scratch/architecture-r3/colour/5.png) | i-porch | j-brace | k-foot | zj-knee |
+| [Clay 6](../../out/scratch/architecture-r3/clay/6.png) · [Colour 6](../../out/scratch/architecture-r3/colour/6.png) | l-ridge | o-end | p-tiles | y-side |
+| [Clay 7](../../out/scratch/architecture-r3/clay/7.png) · [Colour 7](../../out/scratch/architecture-r3/colour/7.png) | z-seat | zg-plate | za-apron | zb-closure |
+| [Clay 8](../../out/scratch/architecture-r3/clay/8.png) · [Colour 8](../../out/scratch/architecture-r3/colour/8.png) | q-bay | s-ties | t-purlin | v-ridge |
+| [Clay 9](../../out/scratch/architecture-r3/clay/9.png) · [Colour 9](../../out/scratch/architecture-r3/colour/9.png) | r-scarf | u-foot | w-tenon | x-heel |
+| [Clay 10](../../out/scratch/architecture-r3/clay/10.png) · [Colour 10](../../out/scratch/architecture-r3/colour/10.png) | zk-bearing | zl-housing | zm-track | zn-fillet |
+
+| Inventory label | What to inspect | Panels | Visual references |
+| --- | --- | --- | --- |
+| `test.post` | One- and two-sided braces, cut shoulders, pins with driven wedges, stepped beds, timber packing, ground contact | 5A–D, 8A, 10A–B | 4, 5, 6 |
+| `test.open` | Inward swing and pull, hewn jambs, central traffic hollow, pivot beds | 1A, 2A–C, 10C | 4 |
+| `test.lean` | Rear ledge and stone return under the plate, lapped apron, turned drip, wall bedding | 5A, 6C–D, 7A–D, 10D | 4, 5 |
+| `test.closed` | Shut leaves against the stops, removable bar in sockets, lower pivot and strap | 3A–D, 4A–B | 5 |
+| `test.shutter` | Swing clearance, through-fastened battens and pivot straps | 1A, 2D, 4C–D | 4 |
+| `test.gable` | Supported eaves, pan and cover laps, bossed ridge, closed workshop end and exposed upper frame | 1A–D, 6A–B, 6D | 2, 3, 4 |
+| `test.bay` | Open truss, spanning ties, ridge seat, plate lap, truss foot, tenon, purlin and heel | 8A–D, 9A–D | 3, 6 |
+| `test.support` | Ground plane, supporting beams and cut wall openings | 1A, 5A–B, 6D, 7A, 8A | Fixture only |
+
+Native 1280 × 720 views show the [foot in clay](../../out/scratch/architecture-r3/native/clay-foot.png) and [colour](../../out/scratch/architecture-r3/native/colour-foot.png), and the [knee in clay](../../out/scratch/architecture-r3/native/clay-knee.png) and [colour](../../out/scratch/architecture-r3/native/colour-knee.png). The numbered references indicate the intended context. Consumer modules own the corresponding street, court and harbour frames.
+
+The morning grade places fittings deep in shade. A [supplementary +1.5 EV exposure](../../out/scratch/architecture-r3/native/door-ev1.5.png) shows `h-grip`, `zc-reverse`, `zd-shoe` and `ze-bolt` in reading order. It uses the same four cameras and sky, with `--exposure 1.5` and `build/analyze sheet OUTPUT.png 2 864`. Panels 2B and 3B–D retain the standard exposure.
+
+### Round 3 checks
+
+The fixture samples the transformed triangles of 24 posts spanning 155–245 mm in width with zero, one or two braces. The ground plane and paired horizontal bearing faces agree within 0.01 mm at **384 footing points and 48 knee points**. At 180 mm shaft width the smallest measured flat top areas of the two stone courses are 0.100742 m² and 0.0621162 m². The checks sample geometry only. They do not calculate load capacity. The three-direction closed-door test again found **zero open sightlines in 5,907,816 probes**.
+
+| Scene | Meshes | Unique triangles | Effective triangles | Placements |
+| --- | ---: | ---: | ---: | ---: |
+| 256 plots, seed 71384, four of each assembly per plot | 354 | 520,254 | 162,210,778 | 176,869 |
+| 40-view fixture including supports | 129 | 174,387 | 707,997 | 740 |
+
+The RTX A4500 took 14.707 s for all 40 clay views and 15.137 s for the matching colour views, including scene upload and PNG output. The supplementary exposure took 1.507 s. These timings cover the small test fixture on the shared pod. They exclude compilation, sheet assembly and file transfer.
+
+Build the isolated checker from the same CMake objects as the renderer.
+
+```sh
+ops/remote --noslot 'mkdir -p build/architecture-r3 out/scratch/architecture-r3 &&
+  flock build/build.lock cmake --build build -j10 &&
+  flock build/build.lock g++ -O2 -std=c++20 -Wall -Wextra -Isrc tests/architecture.cpp \
+    build/CMakeFiles/render.dir/src/world/{architecture,geom}.cpp.o build/libscene.a -o build/architecture-r3/check &&
+  build/architecture-r3/check && build/architecture-r3/check build/architecture-r3/kit.bin &&
+  build/render --load build/architecture-r3/kit.bin --inventory out/scratch/architecture-r3/labels.tsv \
+    --list-cameras out/scratch/architecture-r3/views.tsv'
+```
+
+Use `ops/remote` for the GPU passes. Run `build/render --load build/architecture-r3/kit.bin --quality preview --w 1280 --h 720 --spp 24 --bounces 3 --seed 42` with `--shot` followed by the comma-separated camera names in sheet order. Use `--clay --out build/architecture-r3/clay` first, then `--out build/architecture-r3/colour`. Assemble each sheet with `build/analyze sheet OUTPUT.png 4 640` followed by its four `shotNAME.png` files.
+
 ## Round 2 · Construction revisions
 
 The [round 1 assessment](../LOG.md) identified an unsealed doorway, unclear high-side bearing and light roof ties. The [fixture](../../tests/architecture.cpp) now shows a stepped wall supporting the porch below a second roof, with an open gallery behind the closed door for the reverse views. The 9.2 m open bay has 275 mm deep ties, sloped seats at their shoulders, tenons through the plates, transverse pins, and saddles at the purlins and ridge. Both hinged leaves close against stops and a lapped meeting strip. With both door leaves shut, a removable timber bar sits in two pegged jamb sockets. The open workshop shows the threshold worn down across its centre.

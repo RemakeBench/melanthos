@@ -25,6 +25,83 @@ void report(const Scene& s) {
               <<" effective triangles "<<s.instances.size()<<" instances\n";
 }
 
+// Query the assembled, instanced triangles. A contact needs a level
+// face on both members at the same height, with opposite winding.
+void bearings() {
+    struct Contact {
+        V3 at;
+        float margin,up=-1,down=-1;
+    };
+    int supports=0,seats=0;
+    float low=1,high=1;
+    for(unsigned n=0;n<24;n++) {
+        Scene s;
+        arch::Kit kit(s);
+        float width=.155f+.018f*(n%6),height=2.28f+.31f*(n%7);
+        float k=width/.18f;
+        float left=n&1?.59f:0.f,right=n&2?.80f:0.f;
+        kit.post({},"test.post",{height,width,left,right,1201+n});
+        s.build();
+        std::vector<Contact> tests;
+        for(float y:{0.f,.112f,.198f,.218f})
+            for(int u:{-1,1}) for(int v:{-1,1}) {
+                float radius=y<.15f?.105f:y<.2f?.086f:.050f;
+                tests.push_back({V3{u*radius,y,v*radius}*k,.00001f,y==0?0.f:-1.f});
+                supports++;
+            }
+        for(int side:{-1,1}) if(side<0?left>0:right>0)
+            for(int z:{-1,1}) {
+                tests.push_back({{side*.081f*k,height-.96f*std::max(left,right),z*.042f*k},.06f});
+                seats++;
+            }
+        float lowerArea=0,upperArea=0;
+        for(auto& inst:s.instances) {
+            auto pose=inverse(inst.inv);
+            std::vector<uint32_t> pending{inst.root};
+            while(!pending.empty()) {
+                auto node=s.blas[pending.back()];
+                pending.pop_back();
+                if(!node.count) {
+                    pending.push_back(node.first);
+                    pending.push_back(node.first+1);
+                    continue;
+                }
+                for(uint32_t i=0;i<node.count;i++) {
+                    auto& tri=s.tris[node.first+i];
+                    V3 a=point(pose,tri.a),b=vector(pose,tri.e1),c=vector(pose,tri.e2);
+                    if(fabsf(b.y)>.000001f || fabsf(c.y)>.000001f) continue;
+                    float area=cross(b,c).y;
+                    if(fabsf(area)<1e-10f) continue;
+                    bool up=area*determinant(pose)>0;
+                    if(tri.mat==LIMESTONE && up) {
+                        float scale=.5f/(k*k);
+                        if(fabsf(a.y-.112f*k)<1e-6f) lowerArea+=fabsf(area)*scale;
+                        if(fabsf(a.y-.198f*k)<1e-6f) upperArea+=fabsf(area)*scale;
+                    }
+                    for(auto& p:tests) if(fabsf(a.y-p.at.y)<p.margin) {
+                        V3 d=p.at-a;
+                        float u=cross(d,c).y/area,v=cross(b,d).y/area;
+                        if(u>=-1e-5f && v>=-1e-5f && u+v<=1.00001f)
+                            (up?p.up:p.down)=a.y;
+                    }
+                }
+            }
+        }
+        for(auto& p:tests) {
+            if(p.up<0 || p.down<0 || std::abs(p.up-p.down)>.00001f) {
+                std::cerr<<"Unpaired bearing in post "<<n<<" at "<<p.at.x<<", "<<p.at.y
+                         <<", "<<p.at.z<<" (upper face "<<p.up<<", underside "<<p.down<<")\n";
+                throw std::runtime_error("gap under bearing");
+            }
+        }
+        low=std::min(low,lowerArea);
+        high=std::min(high,upperArea);
+    }
+    require(low>.096f && high>.054f,"projecting pad lost too much of its bearing");
+    std::cout<<supports<<" foot probes, "<<seats<<" knee probes paired within 10 micrometres\n"
+             <<"Smallest flat beds at 180 mm post width: "<<low<<" / "<<high<<" m^2\n";
+}
+
 // Test sightlines through an unbacked, closed doorway. Project each
 // triangle along the probe direction to a plane through the stiles.
 // Coverage includes the entire clear hole with 1 mm sample spacing.
@@ -79,6 +156,7 @@ void closedDoor() {
 }
 
 void stress() {
+    bearings();
     closedDoor();
     Scene s;
     arch::Kit kit(s);
@@ -193,9 +271,9 @@ void sample(const char* file) {
     // the second door, where its pegs and pivot seats can be inspected.
     view("g-pivot",{5.65f,1.89f,-3.90f},{5.27f,1.89f,-2.72f},29);
     view("h-grip",{-1.99f,1.24f,.34f},{-1.313f,1.21f,-.544f},18);
-    view("i-porch",{9.61f,2.5f,5.3f},{5.6f,2.26f,-1},42);
+    view("i-porch",{9.61f,2.5f,5.3f},{5.6f,2.1f,-1},45);
     view("j-brace",{6.25f,1.66f,1.65f},{5.6f,2.07f,-.1f},28);
-    view("k-foot",{5.0f,.5f,.78f},{5.6f,.21f,-.1f},27);
+    view("k-foot",{4.95f,.43f,.89f},{5.6f,.136f,-.1f},23);
     view("l-ridge",{4.54f,4.60f,-.9f},{2.84f,3.63f,-2.0f},31);
     view("m-arm",{6.42f,2.09f,-3.28f},{6.024f,2.05f,-2.693f},21);
     view("n-closed",{5.22f,1.35f,-.24f},{5.60f,1.14f,-2.05f},68);
@@ -221,6 +299,10 @@ void sample(const char* file) {
     view("zh-pivot",{1.28f,1.93f,.58f},{1.54f,2.040f,-.03f},21);
     view("zi-shutter",{.56f,1.27f,.46f},{1.034f,1.44f,.109f},48);
     view("zj-knee",{6.06f,1.87f,.34f},{5.7f,1.82f,-.04f},33);
+    view("zk-bearing",{7.97f,.245f,.48f},{7.49f,.084f,-.073f},30);
+    view("zl-housing",{4.33f,1.58f,.32f},{3.808f,1.813f,-.062f},28);
+    view("zm-track",{-1.87f,.334f,1.43f},{-1.52f,.118f,-.08f},34);
+    view("zn-fillet",{5.06f,3.91f,-1.93f},{5.51f,3.694f,-2.32f},28);
     s.build(0,1.f/60);
     report(s);
     s.save(file);
