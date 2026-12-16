@@ -107,3 +107,113 @@ For example, this reconstructs the clay steering panel set at rest. Substitute t
 - Across all 1,800 frame centres the closest two chest sample points came within 0.666 m. The closest head to the eye was 8.09 m away at frame 1584. Inside a cone covering the 16∶9 frame, the closest was an ascending walker at 11.87 m at frame 1023. This test includes the deck transforms and uses interpolated head and chest positions. It does not certify complete swept collision clearance.
 - The people are assembled from rigid moving parts with overlaps at joints. Articulated seams can still read at wrists and elbows in the magnified panels. The long cloth changes shape with the step, without a cloth solver. A border can touch or pass into a shin, lap or neighbouring fold. Small patches of the inner tunic show through the overfold on the walking detail panel. Ties and overlapping fingers can intersect slightly. Some arm lengths stretch for fixed contacts. The longest upper arm plus forearm measured 0.617 m in the figure frame at the galley helm. Movement is cyclic and facial expressions remain fixed.
 - The merchant amidships crew works a loose coil. The stern steering control shown in this pass is the galley's. The [ships](ships.md) in this cache publish no merchant steering pair. The builder also accepts adjacent `crew-rudder` and `crew-grip` anchors when supplied. That optional placement has no inventory row or proof in this set.
+
+## Round 2 · Work and rehearsal
+
+[Clay](../../out/scratch/life-r2/clay/) · [Colour](../../out/scratch/life-r2/colour/) · [Placement inventory](../../out/scratch/life-r2/labels.tsv) · [Camera list](../../out/scratch/life-r2/views.tsv) · [Motion checks](../../out/scratch/life-r2/checks.txt)
+
+This pass uses the complete city. Read all the clay sheets before the matching colour sheets. Evidence below supersedes the round 1 counts, the former exchange and the earlier arrangement in the orchestra. The [cast](../../src/world/life.cpp) uses the [figure meshes](../../src/figures.hpp), the [theatre positions](../../src/world/theatre.cpp), the [props kit](../../src/props.hpp) and the separately built ships, animals, market and workshop.
+
+### Construction and contacts
+
+Read across, then down. The filename in either directory is the stem plus `.png`. Each stem in this table has four cameras named `life-STEM-face`, `life-STEM-oblique`, `life-STEM-join` and `life-STEM-detail`, in that order. The first two panels show the work from opposite angles. The last two locate a contact and show its construction.
+
+| Inventory | Contact and work | Camera names in panel order | Sheets | Numbered context |
+|---|---|---|---|---|
+| `life.helmsman` | Merchant stern, sandals on boards and right palm following the bound tiller. | `life-helmsman-face`, `life-helmsman-oblique`, `life-helmsman-join`, `life-helmsman-detail` | [helmsman clay](../../out/scratch/life-r2/clay/helmsman.png) · [helmsman colour](../../out/scratch/life-r2/colour/helmsman.png) | 1, 6 |
+| `life.helm` | Lower galley control, staggered stance and wrist angle as the elbow bends. | `life-helm-face`, `life-helm-oblique`, `life-helm-join`, `life-helm-detail` | [helm clay](../../out/scratch/life-r2/clay/helm.png) · [helm colour](../../out/scratch/life-r2/colour/helm.png) | 1, 6 |
+| `life.deckhand` | The two grip positions on one five-turn coil. | `life-deckhand-face`, `life-deckhand-oblique`, `life-deckhand-join`, `life-deckhand-detail` | [deckhand clay](../../out/scratch/life-r2/clay/deckhand.png) · [deckhand colour](../../out/scratch/life-r2/colour/deckhand.png) | 1, 6 |
+| `life.attendant` | The smith at the quay, raking coals with a wooden sleeve, metal ferrule and curled iron end. | `life-attendant-face`, `life-attendant-oblique`, `life-attendant-join`, `life-attendant-detail` | [attendant clay](../../out/scratch/life-r2/clay/attendant.png) · [attendant colour](../../out/scratch/life-r2/colour/attendant.png) | 6 |
+| `life.basket` | Pomegranates seated in the loaded wicker basket on the cargo apron. | `life-basket-face`, `life-basket-oblique`, `life-basket-join`, `life-basket-detail` | [basket clay](../../out/scratch/life-r2/clay/basket.png) · [basket colour](../../out/scratch/life-r2/colour/basket.png) | 6 |
+| `life.handler` | The stair and market handlers, with the fixed grip at the join to the moving cord. | `life-handler-face`, `life-handler-oblique`, `life-handler-join`, `life-handler-detail`<br>`life-lead-face`, `life-lead-oblique`, `life-lead-join`, `life-lead-detail` | [handler clay](../../out/scratch/life-r2/clay/handler.png) · [handler colour](../../out/scratch/life-r2/colour/handler.png)<br>[lead clay](../../out/scratch/life-r2/clay/lead.png) · [lead colour](../../out/scratch/life-r2/colour/lead.png) | 3, 4 |
+| `life.water` | The near and far sides of the jar, bent fingers supporting the horizontal loops. | `life-water-face`, `life-water-oblique`, `life-water-join`, `life-water-detail` | [water clay](../../out/scratch/life-r2/clay/water.png) · [water colour](../../out/scratch/life-r2/colour/water.png) | 3 |
+| `life.seller` | The heel of the fruit rests on the seller’s palm. | `life-seller-face`, `life-seller-oblique`, `life-seller-join`, `life-seller-detail` | [seller clay](../../out/scratch/life-r2/clay/seller.png) · [seller colour](../../out/scratch/life-r2/colour/seller.png) | 3 |
+| `life.buyer` | The buyer closes a hand over the fruit just before the lift. | `life-buyer-face`, `life-buyer-oblique`, `life-buyer-join`, `life-buyer-detail` | [buyer clay](../../out/scratch/life-r2/clay/buyer.png) · [buyer colour](../../out/scratch/life-r2/colour/buyer.png) | 3 |
+| `life.neighbours` | Conversation in the market, and the courtyard figure lifting an empty basket by both handles. | `life-neighbours-face`, `life-neighbours-oblique`, `life-neighbours-join`, `life-neighbours-detail`<br>`life-house-face`, `life-house-oblique`, `life-house-join`, `life-house-detail` | [neighbours clay](../../out/scratch/life-r2/clay/neighbours.png) · [neighbours colour](../../out/scratch/life-r2/colour/neighbours.png)<br>[house clay](../../out/scratch/life-r2/clay/house.png) · [house colour](../../out/scratch/life-r2/colour/house.png) | 3, 4, 5 |
+| `life.walkers` | Revised overfold over the blue peplos, leading sandal and heel plant. | `life-walkers-face`, `life-walkers-oblique`, `life-walkers-join`, `life-walkers-detail` | [walkers clay](../../out/scratch/life-r2/clay/walkers.png) · [walkers colour](../../out/scratch/life-r2/colour/walkers.png) | 3 |
+| `life.spectator` | Knee folds on a stone seat. A second, younger listener turns to speak. | `life-spectator-face`, `life-spectator-oblique`, `life-spectator-join`, `life-spectator-detail` | [spectator clay](../../out/scratch/life-r2/clay/spectator.png) · [spectator colour](../../out/scratch/life-r2/colour/spectator.png) | 5 |
+| `life.leader` | The lifted cue, sandal support, diagonal fabric tension and shoulder folds. | `life-leader-face`, `life-leader-oblique`, `life-leader-join`, `life-leader-detail` | [leader clay](../../out/scratch/life-r2/clay/leader.png) · [leader colour](../../out/scratch/life-r2/colour/leader.png) | 5 |
+| `life.chorus` | Hands at the accent, tunic folds and position of the feet. | `life-chorus-face`, `life-chorus-oblique`, `life-chorus-join`, `life-chorus-detail` | [chorus clay](../../out/scratch/life-r2/clay/chorus.png) · [chorus colour](../../out/scratch/life-r2/colour/chorus.png) | 5 |
+
+### Additional views and times
+
+All three supplementary construction sheets use time zero. Prefix each of the following camera names with `life-`.
+
+| Sheet | Panel order |
+|---|---|
+| north | `water-spring`, `neighbours-workshop`, `neighbours-eaves`, `neighbours-wing` |
+| apron | `attendant-side`, `porter-passage`, `neighbours-lamps`, `deckhand-unload` |
+| shift | `chorus-reply`, `chorus-answer`, `chorus-stage`, `neighbours-crowd` |
+
+The frame numbers below are absolute thirtieths of a second. Repeated cameras use the same direction and angle of view. The steering and roll cameras also track the deck's translation. Construction of `life.lookout`, `life.porter`, `life.amphora`, `life.ascent`, `life.worshippers` and `life.offering` is also documented in the individual [round 1 sheets](#construction-sheets). In this pass see `apron` panel 2 for `life.porter` and `life.amphora`. The speaker under the roof in `shift` panel 3 belongs to `life.neighbours`.
+
+| Sheet | Subject, cameras and frames |
+|---|---|
+| steering | `helm-face-stroke`, `helm-detail-stroke` at 18, then `helm-face-lean`, `helm-detail-lean` at 84. |
+| roll | `helmsman-face-port`, `helmsman-detail-port` at 47.7708, then the two `-starboard` views at 143.3121. These are the two extremes of the 0.157 Hz motion. |
+| lift | `water-face` at 0, `water-second` at 18 and `water-road` at 36 and 84. |
+| labour | `basket-face` at 0 and 72, then `attendant-face` at 0 and 72. |
+| audience | `spectator-face` at 0 and 36, then `house-face` at 0 and 72. |
+| exchange | `buyer-join` at 126, 0, 18, 36, 72 and 84. The cycle wraps at 144. |
+| sale | `seller-oblique` at 126, 0, 36 and 84. The seller reaches across, the buyer lifts, then returns the fruit. |
+| crowd | `walkers-company` at 703 and 719, then `walkers-greeting` and `walkers-answer` at 719. |
+| call | `chorus-reply` at 720, 729, 747, 765, 774 and 792. |
+| reply | `chorus-answer` at 774, 784, 792, 819, 830 and 846. |
+| feet | `chorus-feet` at 774, 784, 792, 830, 846 and 856. |
+
+### Area and cut
+
+The `context` sheet uses the unprefixed numbered cameras at time zero. The other sheets in this table use `life-f` plus the listed frame number, from the same sampler as the edit. The chorus track runs from 720 through 863. The next cut opens to the upper seats, stage, distant roofs and sea.
+
+| Sheet | Cameras or frames | What to look for |
+|---|---|---|
+| context | 1, 3, 4, 5, 6, 8 | Harbour approach, increased traffic through the market, stair, seating, unloading and dusk. |
+| coast | 216, 252, 287, 324 | Berth track, change to galley and oars. |
+| market | 576, 648, 703, 719 | Crossing ahead of the awnings and cart. |
+| cut | 719, 720, 863, 864 | The madder mantle and raised hand, the leader answering, final stagger and reverse. |
+| accents | 720, 747, 774, 792, 819, 846 | West phrase followed by east phrase. |
+| inside | 726, 729, 765, 784, 812, 830, 846, 856 | Motion between accents, including the feet and the hand return. |
+| ring | 1295, 1296, 1584, 1764 | The bronze bowl and theatre rim, then two views of the lit mole. |
+
+### Staging
+
+The three nearest walkers enter the crossing at staggered depths. The middle traveller turns to the passing company and opens his right palm. A companion replies, and the third carries a full basket. A second pair crosses beyond them. Each person has a separate stance and cycle of step keys. At frame 719 the centre of the red chest fold projects at (0.419, 0.650) with its raised palm at (0.436, 0.604). Across the cut at 720, the leader's raised right hand is at (0.437, 0.509). These are fractions of the image from the upper left. The two hand centres are almost in vertical alignment. The camera holds the red mantle in the same part of the image while the gesture rises.
+
+In the orchestra, the [rehearsal marks](../../src/world/theatre.cpp) protect level sand around each pair of feet. The people take the published centres directly. Relative to (−127, 34, −45) m the seven western X,Z pairs are (−4, 1.68), (−4.92, 0.07), (−5.67, −1.31), (−4.84, −1.72), (−3.73, −0.07), (−1.43, 0.48), (−1.41, 1.71). The five eastern pairs are (2.06, 0.12), (3.72, 0.34), (4.88, 0.90), (6.06, 1.74), (7.36, 2.26). The first of the seven signals the downbeat. The six accents land precisely on 720, 747, 774, 792, 819 and 846. A side step, a transfer of weight and varied anticipation lead into each accent. Each pair of palms uses a shared target plane. The more extended arm limits the common reach.
+
+At the market counter the subject of the exchange is a single pomegranate. Its calyx is turned to the side. The seller supports its weight until the buyer gets a grip, lifts the fruit and sets it back down. Both clocks use 4.8 s. The centre at the change of hands is (−13.88, 16.10, 32.845) m at station 6. The same action is offset in time at stations 2 and 9. The two loaded baskets in the market and on the quay use the fruit placement from the props kit, preserving the different orientations of the individual fruit through the lift.
+
+Both donkey handlers grip a lead of radius 8 mm at (−0.285, 1.03, 0.365) m in the local handler frame. The new leather stop is centred at (−0.360, 1.03, 0.365) m, along local +X, extending ±14 mm. The sleeve radius is 12 mm, swelling to 15 mm at the lip. The finger side of the stop sits 61 mm from the grip centre. For the next animal pass, bring the moving part of the cord smoothly into the stop with tangent +X. The incoming drape and braided segment remain the animal module's geometry. A change of direction at the stop is still visible here.
+
+### Reproducing these sheets
+
+The cast uses seed `0x75a8cb416fe`, the renderer uses seed 42, two indirect bounces, default denoising and camera lighting. The views are uncropped. The two passes share a frozen renderer and use matching caches. The [primary inventory](../../out/scratch/life-r2/labels.tsv) and [inventory for the three revised inspection sets](../../out/scratch/life-r2/lens-labels.tsv) have the same 20 life labels and counts. Both include 310 people, 3,033,046 unique actor triangles and 5,802 actor placements in a city of 39,620,170 unique triangles, 1,690,570 instances and 84 lights.
+
+The main cache took 59.639 s to build. The [render timings](../../out/scratch/life-r2/timings.txt) include scene upload and tracing per batch, including replacement panels. Both passes of `leader`, `chorus` and `apron` use `lenses.bin`, which updates inspection eyes to avoid foreground people. The only differences between the inventory files are crate bounds at the market and harbour, by under 0.13 mm. All other matched panels use `full.bin`. A fresh build includes the revised cameras already.
+
+| Group | Source | Samples per pixel | Shutter | Width per panel | Source directory under `build/life-r2/PASS/` |
+|---|---|---:|---|---:|---|
+| Construction, north, shift, apron | 1120 × 630 | 10 | 0 | 624 | `static` |
+| Steering, roll, lift, labour, audience, exchange, sale | 1120 × 630 | 10 | 1/60 s | 624 | Frame number |
+| Crowd, call, reply, feet | 1280 × 720 | 12 | 1/60 s | 624 | Frame number |
+| Area and cut | 1280 × 720 | 12 | 1/60 s | 768 | Frame number, or `stills` for numbered cameras |
+
+Set `PASS` to `clay` or `colour`. Ordinary exposures are −0.75 EV and 0 EV respectively. `life-water-spring` and `life-chorus-stage` use +1.85 EV and +1.95 EV. For the last two panels of `lift`, override `life-water-road` with `--pos -26.136,16.46,68.917 --target -27.95,15.851,65.244 --vfov 34` to retain the full stride. To clear the tiller in the second panel of `roll`, override `life-helmsman-detail-port` with `--pos -34.3869362,2.9806,354.669464 --target -33.7880745,2.722,354.745972 --vfov 26`. The film and numbered cameras have no overrides.
+
+For example, to check the end of the crossing in the full assembly, run the following on the development pod. Supply absolute seconds as frame / 30.
+
+```sh
+flock build/build.lock cmake --build build -j10
+POLIS_LIFE_CONTACTS=1 ./build/render --cache build/life-r2/check.bin \
+  --inventory build/life-r2/check-labels.tsv --list-cameras build/life-r2/check-views.tsv
+./build/render --load build/life-r2/check.bin --w 1280 --spp 12 --shutter .016666667 \
+  --time 23.96666667 --shot life-f719,life-walkers-company,life-walkers-greeting,life-walkers-answer \
+  --clay --exposure -.75 --out build/life-r2/check/719
+```
+
+### Contact and framing checks
+
+- The [diagnostics](../../out/scratch/life-r2/checks.txt) compare stance keys and the moving grip targets. The greatest differences were 0.000000246 m for the soles, 0.000000120 m for tillers and leads and 0.000000991 m for the carried loads. The longest upper arm plus forearm in a figure frame was 0.603 m on a deckhand checking the line. The four merchant steering pairs now published by ships are included. The right wrist follows the horizontal handle axis and the body compensates around it. The same deck carrier turns both pieces.
+- The audit samples all 1,800 frame centres. The closest chest points were 0.665 m apart. The nearest head inside the cone covering the frame was the chorus leader at 9.075 m in frame 863. Including heads outside the cone, the closest was 6.941 m. At the market, the party and the new stall pairs stayed at least 11.859 m from the lens by head centre and 11.854 m by extended finger target.
+- The striking palm centres agreed within 0.000000246 m. Through all 144 theatre frames the check projects a disc of radius 119 mm at every head and 65 mm at a point 120 mm along each hand. Across all performers, the smallest projected separation was 0.00189 of frame height for performer 9 at frame 800. `Screen` rows list, in order, head, right hand, left hand and chest. The disc test approximates the sightline. It does not measure every fingertip silhouette, forearm or every instant during a shutter exposure.
+- The figure meshes still use overlapping articulated sections. Raking light can show a seam where the wrist enters the hand or the forearm meets the elbow. A few knuckle transitions look abrupt, particularly with straight fingers. Flexed grips can touch a binding or slightly enter a handle, and a hem can touch a shin or another fold. Footwork and drape follow keyed cyclic motion. Facial expressions remain fixed. The checks above measure target locations and sampled projections, without a swept collision test of every mesh.

@@ -14,7 +14,7 @@ using Name=std::string_view;
 
 enum Job {
     Talk, Listen, Signal, Watch, Helm, Handle, Chorus, Sale, Inspect,
-    CarryJar, CarryWater, CarryBale, CarryBasket, Offer, Sit, Stride, Coil
+    CarryJar, CarryWater, CarryBale, CarryBasket, Offer, Sit, Stride, Coil, Greeting, Tend
 };
 struct Mark {
     V3 p;
@@ -131,18 +131,27 @@ Body sample(const Actor& a,float t){
     bool dance=a.group(),stand=!a.gait(),sit=a.job==Sit;
     float frame=144*t,w=TAU*t,S=sinf(w),C=cosf(w);
     float h=a.attitude,secondary=sinf(2*w+.78f+h);
-    float check=fade(cosf(w),-.77f,.47f),press=fade(cosf(w),.50f,.965f);
-    float clap=0,opening=0;
+    float check=fade(cosf(w),-.77f,.47f);
+    float clap=0,opening=0,foot=0,accent=0;
+    float delay=sin(a.beat*4.233f),style=cosf(a.beat*1.677f),stance=sinf(a.beat*.769f);
+    float wave=(a.job==Greeting||a.beat>=40)?1-fade(fabsf(remainderf((t-a.phase/TAU)*a.period-24.f,a.period)),.08f,1.09f):0;
     if(dance){
+        int count=0;
         for(int frame0:{0,27,54,72,99,126}){
             bool primary=(frame0<72)==(a.beat<7);
             float d=beatDistance(frame,float(frame0));
-            float level=primary?1.f:.54f;
+            float level=primary?1.f:.37f+.18f*delay;
             if(a.beat==0&&frame0==0)level=0;
-            if(a.beat==0&&frame0==126)level=.36f;
-            clap=std::max(clap,level*(1-fade(d,.19f,primary?6.1f:8.6f)));
-            opening=std::max(opening,(primary?.88f:.61f)*
-                (1-fade(beatDistance(frame,frame0+9),1.f,11.f)));
+            if(a.beat==0&&frame0==126)level=.35f;
+            clap=std::max(clap,level*(1-fade(d,.29f,primary?6.8f+1.9f*delay:9.7f)));
+            float length=primary?1.f:.64f;
+            float follow=beatDistance(frame,frame0+9+1.91f*style);
+            opening=std::max(opening,length*(1-fade(follow,.3f,10.f+delay)));
+            float before=beatDistance(frame,frame0-8+1.66f*delay);
+            float step=length*(1-fade(before,.11f,7.94f));
+            bool left=((a.beat+count++)%2)==1;
+            foot+=(left?1.f:-1.f)*step;
+            accent+=step;
         }
     }
     bool leader=a.job==Chorus&&a.beat==0;
@@ -158,11 +167,17 @@ Body sample(const Actor& a,float t){
         if(a.gait())out.feet[j]=k.sole[j];
         else if(sit){
             float y=(a.mark.p.y>30?-15.f/36.f:-.482f)/a.height;
-            out.feet[j]=translate({side*.123f,y,.391f+side*.021f})*rotY(.147f*side);
+            out.feet[j]=translate({side*(.123f+.024f*style),y,.387f+side*(.034f+.027f*h)+.052f*delay})*rotY(.147f*side+.06f*h);
         }else{
             float angle=side*(.133f+.089f*h)+.081f*h;
-            float spread=side*(dance?.062f:back);
-            out.feet[j]=translate({side*ankles,0,spread-.061f})*rotY(angle);
+            float spread=side*(dance?.035f+.063f*style:back);
+            if(a.job==Helm||a.job==Tend){spread=-side*.147f;ankles=.156f;}
+            if(dance){
+                float step=std::max(side*foot,0.f);
+                V3 travel=V3{side*(.044f+.032f*style),.083f+.024f*delay,.122f*stance+.034f}*step;
+                out.feet[j]=translate(V3{side*ankles,0,spread-.061f}+travel)
+                      *rotY(angle+side*.236f*step)*rotX(step*.235f);
+            }else out.feet[j]=translate({side*ankles,0,spread-.061f})*rotY(angle);
         }
     }
     float shift=stand?.022f*move+.024f*h:.026f*k.sway;
@@ -185,19 +200,37 @@ Body sample(const Actor& a,float t){
     if(sit){
         y=.212f;z=-.006f;
         shift*=.32f;
-        twist=.052f*h+.04f*move;
-        bend=.141f+.047f*move+.124f*h;
-        neck+=.082f*S;
+        twist=.131f*style+.091f*move;
+        bend=.228f+.079f*move+.143f*style;
+        neck+=.11f*S+.118f*delay;
+        nod+=.064f*style;
+    }
+    if(a.beat==40||a.beat==44){
+        neck-=wave*.62f;
+        twist-=wave*.32f;
+        bend+=.062f*wave;
+    }
+    if(a.beat==42||a.beat==43){
+        neck+=wave*(a.beat==42?-.735f:.396f);
+        twist+=wave*(a.beat==42?-.289f:.144f);
+        nod+=.082f*wave;
+    }
+    if(a.job==Greeting){
+        neck-=wave*.63f;
+        nod-=wave*.264f;
+        twist-=wave*.241f;
     }
     if(dance){
-        float rhythm=sinf(4*w+h*.51f);
-        bend=.076f+.135f*clap-.079f*cue;
-        neck=.19f*secondary+.149f*h;
-        nod=.094f+.098f*clap-.18f*opening;
-        shift=.038f*rhythm;
-        y=1.002f-.048f*clap+.009f*opening;
-        sway=-.092f*rhythm;
-        twist=.171f*S+.057f*move+.102f*h;
+        float rhythm=sinf(4*w+h*.89f+delay);
+        bend=.079f+(.124f+.062f*delay)*clap-.071f*cue-.057f*opening;
+        neck=.19f*secondary+.146f*style+.202f*cosf(2*w+delay)*opening;
+        nod=.094f+.098f*clap-.18f*opening+.106f*delay;
+        shift=.023f*rhythm-.081f*foot;
+        z+=.032f*stance+.031f*clap;
+        y=.987f-.036f*clap+.009f*opening-.035f*accent;
+        sway=-.081f*rhythm+.109f*foot;
+        twist=.174f*S+.057f*move+.181f*style+.146f*foot;
+        step=foot*.57f;
     }
     if(a.job==CarryBale){
         shift+=.019f;z+=.014f;
@@ -217,7 +250,21 @@ Body sample(const Actor& a,float t){
             z-=.049f*check;
         }
     }
+    if(a.job==CarryWater){
+        float lift=.5f+.5f*sinf(4*w);
+        shift-=.029f;
+        z-=.026f;
+        sway+=.063f+.044f*step;
+        bend-=.048f+.046f*lift;
+        twist+=.084f;
+        nod+=.056f+.083f*lift;
+    }
+    // The buyer lifts the fruit off the seller's palm, weighs it, then
+    // replaces it. Both frames refer to the same point through contact.
+    float test=fade(S,.065f,.819f);
+    float present=fade(S,-.757f,-.054f);
     if(a.exchange()){
+        check=a.job==Sale?present*(1-.731f*test):present;
         bend=.133f+.184f*check;
         z=-.046f+.048f*check;
         nod=.32f*check+.088f*secondary;
@@ -225,7 +272,24 @@ Body sample(const Actor& a,float t){
         twist=.062f+.031f*check;
     }
     if(a.job==Handle){neck=-.32f+.138f*S;nod=.157f+.12f*secondary;twist=-.18f+.081f*move;}
-    if(a.job==Helm){bend=.087f+.031f*S;shift-=.014f;neck=.33f*S-.108f;nod=.035f+.075f*secondary;}
+    if(a.job==Helm){
+        bool low=a.label=="life.helm";
+        bend=(low?.286f:.13f)+.066f*S;
+        y-=low?.071f+.036f*check:.034f*check;
+        z+=low?.074f+.026f*move:.038f*move;
+        shift-=.037f+.045f*S;
+        neck=.43f*S-.108f;nod=.035f+.091f*secondary;
+        twist=.114f*secondary+.06f;
+        sway=.055f+.065f*move;
+    }
+    if(a.job==Tend){
+        y-=.068f+.042f*check;
+        z+=.05f*check;
+        bend=.41f+.28f*check;
+        twist=.22f+.089f*move;
+        shift-=.04f+.029f*S;
+        nod=.297f;neck=-.196f+.084f*S;
+    }
     if(a.job==Watch){nod=-.073f+.074f*S;neck=.42f*secondary;}
     if(a.job==Signal){neck=.232f*C+a.turn;nod=-.068f+.048f*move;}
     Affine centre= k.basis*translate({shift,y,z});
@@ -295,18 +359,25 @@ Body sample(const Actor& a,float t){
         out.prop=out.chest*translate({-.242f,.577f,-.258f})*rotX(1.724f);
     }
     if(a.job==CarryJar||a.job==CarryWater||a.job==CarryBasket||a.job==Offer){
-        float base=a.job==CarryJar?-.447f:a.job==CarryWater?-.299f:a.job==CarryBasket?-.242f:.143f;
-        float reach=a.job==CarryBasket?.406f:a.job==Offer?.362f:a.job==CarryWater?.372f:.432f;
+        float base=a.job==CarryJar?-.447f:a.job==CarryWater?-.334f:a.job==CarryBasket?-.242f:.143f;
+        float reach=a.job==CarryBasket?.406f:a.job==Offer?.362f:a.job==CarryWater?.345f:.432f;
+        if(a.job==CarryWater){base+=.037f*sinf(4*w);reach+=.013f*step;}
         if(a.job==CarryBasket&&!a.gait()){base-=.153f*check;reach+=.103f*check;}
-        out.prop=centre*translate({.020f*move,base+.031f*secondary,reach+.017f*C})
+        out.prop=centre*translate({.020f*move+(a.job==CarryWater?.051f:0),base+.031f*secondary,reach+.017f*C})
             *rotY(twist*.54f)*rotX(.044f*move)*rotZ(.024f*S);
     }
     if(a.job==Coil){
-        out.prop=centre*translate({-.124f+.016f*S,.171f+.043f*move,.399f+.038f*C})
+        out.prop=centre*translate({-.124f+.016f*S,.171f+.043f*move,.375f+.023f*C})
             *rotY(twist*.611f)*rotX(-.05f+.052f*move)*rotZ(.145f*S);
     }
     if(a.job==Sale)
-        out.prop=translate({-.135f,1.10f+.051f*(1-check),.665f-.283f*(1-check)})*rotZ(.10f*S);
+        out.prop=translate({-.135f,1.10f+.157f*test+.034f*(1-present),.665f-.26f*(1-present)+.221f*test})
+             *rotZ(-1.184f+.12f*test);
+    if(a.job==Tend){
+        V3 tip={-.244f+.051f*C,.639f+.047f*(1-check),1.036f+.083f*check};
+        V3 dir=normalize(V3{.08f+.022f*C,-.578f-.222f*(1-check),1});
+        out.prop=axes(dir,Y,tip-dir*.692f);
+    }
 
     for(int j:{0,1}){
         float s=float(2*j-1);
@@ -337,6 +408,19 @@ Body sample(const Actor& a,float t){
             palm={s*.64f,-.84f,.2f};
             grasp=Receive;
         }
+        if(a.job==Greeting&&right){
+            wrist=mix(wrist,point(out.chest,{-.241f,.544f,.447f}),wave);
+            fingers=mix(fingers,{.07f,1,.109f},wave);
+            palm=mix(palm,{1,.08f,-.33f},wave);
+            grasp=Wave;
+            pole={-.261f,-1,.138f};
+        }
+        if((a.beat==40||a.beat==44)&&right){
+            wrist=mix(wrist,point(out.chest,{-.291f,.152f,.376f}),wave);
+            fingers=mix(fingers,{.04f,.664f,1},wave);
+            palm=mix(palm,{-.783f,-.431f,.25f},wave);
+            grasp=Receive;
+        }
         if(a.job==Watch&&right){
             wrist=point(out.chest,{-.137f,.502f+.091f*check,.252f});
             fingers={.73f,.38f,.19f};
@@ -351,8 +435,33 @@ Body sample(const Actor& a,float t){
         }
         if((a.job==Helm||a.job==Handle)&&right){
             grasp=a.job==Helm?Steer:Lead;
-            hand=hold(a.grip,grasp,a.axis,{0,-.76f,1});
+            // Solve the ulnar angle around the fixed handle as the chest
+            // rolls. Keep the wrist in the forearm's plane of movement.
+            V3 aim=normalize(V3{0,a.grip.y>1.15f?.5f:-.45f,1});
+            if(a.job==Helm)pole={-.29f,-.68f,-.43f};
+            for(int k=0;k<5;k++){
+                hand=hold(a.grip,grasp,a.axis,aim);
+                V3 elbow=hinge(shoulder,hand.p,.311f,.251f,vector(out.chest,pole));
+                aim=normalize(mix(aim,inPlane(hand.p-elbow,a.axis),.57f));
+            }
             fixed=true;
+        }
+        if(a.job==Helm&&!right){
+            wrist=point(out.chest,{.308f+.049f*S,-.009f+.064f*move,.198f+.04f*secondary});
+            fingers={.24f,-.42f,.72f};
+            palm={1,.65f,.03f};
+        }
+        if(a.job==Tend){
+            if(right){
+                grasp=Bar;
+                hand=out.prop*hold({},grasp,-Z,{.65f,1,0});
+                pole={-.68f,-1,-.56f};fixed=true;
+            }else{
+                wrist=point(out.chest,{.256f,.307f+.098f*check,.281f});
+                fingers={-.56f,.69f,.276f};
+                palm={.27f,.18f,-1};grasp=Open;
+                pole={.76f,-1,.01f};
+            }
         }
         if(a.job==Coil){
             grasp=right?Steer:Lead;
@@ -373,10 +482,12 @@ Body sample(const Actor& a,float t){
             grip.x*=s;
             V3 tangent=a.job==CarryJar?V3{-.13f*s,1,0}:Z*(-s);
             V3 approach=a.job==CarryJar?V3{-.42f*s,0,1}:V3{-.25f*s,-1,0};
+            if(a.job==CarryWater)approach={-.02f*s,-1,0};
             hand=out.prop*hold(grip,grasp,tangent,approach,s);
             if(!right&&a.job==CarryJar)
                 hand=out.prop*hold(grip,grasp,-tangent,approach);
             fixed=true;pole=grasp==Bar?V3{s*.63f,-1,-.57f}:V3{s*.82f,-.05f,.53f};
+            if(a.job==CarryWater||a.beat==42)pole={s*.469f,-.257f,-.47f};
         }
         if(a.job==Offer){
             grasp=Receive;
@@ -385,16 +496,14 @@ Body sample(const Actor& a,float t){
         }
         if(a.job==Sale&&right){
             grasp=Receive;
-            hand=out.prop*translate({0,-.059f,-.086f})*rotZ(PI);
+            V3 meet={-.135f,1.10f-.091f*test+.034f*(1-present),.665f-.26f*(1-present)-.156f*test};
+            hand=translate(meet+V3{0,-.055f,-.086f})*rotZ(PI);
             fixed=true;
         }
         if(a.job==Inspect&&right){
             grasp=Pinch;
-            // Bring the pad of the bent middle finger to the near side
-            // of the pomegranate while it is on the other person's palm.
-            hand=axes({.045f,-.107f,1},{-.03f,1,.07f},{});
-            V3 target={-.135f+.055f*(1-check),1.125f+.106f*(1-press),.631f-.197f*(1-check)};
-            hand.p=target-vector(hand,mm(12.2f,-63.6f,148));
+            V3 target={-.135f,1.10f+.157f*test+.127f*(1-present),.665f-.221f*test-.22f*(1-present)};
+            hand=translate(target+mm(0,56,-80));
             pole={-.92f,-.33f,-.77f};
             fixed=true;
         }
@@ -404,24 +513,60 @@ Body sample(const Actor& a,float t){
             palm={.86f,-.06f,.34f};
         }
         if(dance){
-            float height=.311f+.063f*sinf(w*2+h)+.119f*h;
-            float apart=mix(.284f+.139f*opening+.053f*h,.017f,clap);
-            wrist={apart*s+clap*(.074f*h),height+.071f*opening-.129f*(1-clap),.42f-.135f*opening+.029f*h};
-            fingers={s*.57f*(1-clap),.77f,.73f};
-            palm={s,.18f*(1-clap),.23f*(1-clap)};
-            wrist=mix(wrist,{s*(.405f+.178f*j),.732f-.281f*j,.18f},cue);
-            wrist=point(out.chest,wrist);
-            fingers=mix(fingers,{.11f*s,1,.22f},cue);grasp=Open;
-            pole={s*.63f,-1,-.3f};
+            // Both palms meet on the same inclined plane. In the answer
+            // the two elbows travel different distances. Each wave of the
+            // counterchorus has its own height, sweep and leading hand.
+            float height=.262f+.045f*sinf(w*2+h)+.067f*stance+.047f*style;
+            if(a.beat==2||a.beat==9||a.beat==10||a.beat==11)height-=.092f;
+            if(a.beat==3||a.beat==4)height-=.095f;
+            if(a.beat==9||a.beat==10)height-=.055f*opening;
+            if(a.beat>=7&&a.beat<=9)height-=.018f;
+            if(leader)height-=.104f*opening+.076f+.044f*(1-fade(beatDistance(frame,92),5,19));
+            float spread=.253f+.141f*opening+.082f*delay;
+            if(a.beat==3||a.beat==4)spread*=.58f;
+            float apart=mix(spread,.0195f,clap);
+            float ease=1-clap;
+            V3 beat={.109f*delay,height,.396f+.039f*style};
+            if(a.beat==3||a.beat==4)beat.x-=.083f;
+            if(a.beat==3)beat.z-=.086f;
+            V3 arc={0,(.115f*style*s+.062f*delay)*opening-.124f,
+                -.125f*opening-.037f*stance*s};
+            float tilt=.327f*style+.162f*secondary-.072f*opening;
+            float roll=.243f*delay-.225f*opening;
+            auto align=rotY(tilt)*rotZ(roll);
+            // If the selected strike would overreach, bring the common
+            // palm plane in until even the outside elbow has some flexion.
+            for(float side:{-1.f,1.f}){
+                auto d=beat+align.x*(side*.0195f)-V3{.176f*side*a.weight,.365f,0};
+                float reach=sqrtf(std::max(0.f,sq(.544f)-sq(d.x)-sq(d.y)));
+                beat.z-=std::max(0.f,d.z-reach);
+            }
+            wrist=beat+arc*ease+align.x*(s*apart);
+            fingers=vector(align,{s*.57f*ease,.69f+.44f*stance,.74f});
+            palm=vector(align,{s,.31f*ease,.14f*ease});
+            wrist=mix(wrist,{s*(.428f+.094f*j),.732f-.317f*j,.203f},cue);
+            // Arc over the leader's shoulder on the downbeat, then let
+            // the hand fall forward and open towards the first group.
+            if(leader&&right){
+                V3 arc=frame<72?V3{.139f,.069f,.237f}:V3{-.072f,-.041f,-.032f};
+                wrist+=arc*sq(sinus(cue));
+            }
+            V3 rel=wrist-V3{.176f*s*a.weight,.365f,0};
+            float scale=std::min(1.f,.548f/length(rel));
+            wrist=shoulder+vector(out.chest,rel*scale);
+            fingers=mix(fingers,{.134f*s,1,.225f},cue);grasp=Open;
+            pole={s*.71f,-1,-.3f};
         }
         if(sit){
-            wrist=point(centre,{s*.118f,.036f+.007f*secondary,.301f});
-            fingers={.13f*s,-.224f,1};
-            palm={s*.25f,1,.3f};grasp=Open;
+            float travel=.027f*move+.013f*style;
+            wrist=point(centre,{s*.115f,-.021f,.267f+travel});
+            hand=axes({.031f*s,-.018f,1},{s*.212f,1,.012f},wrist);
+            grasp=Lap;fixed=true;
             if(a.beat%2&&right){
                 wrist=point(centre,{-.109f,.212f+.062f*move,.302f});
                 fingers={.77f,.47f+.52f*move,.73f};
                 palm={-1,-.52f,.34f};grasp=Receive;
+                fixed=false;
             }
         }
         if(!fixed)hand=axes(vector(out.chest,fingers),vector(out.chest,palm),wrist);
@@ -501,14 +646,50 @@ Mesh sampleFruit(){
     auto skin=carve(43,{{-43,11,12},{-39,22,24},{-26,35,34},{-9,42,40},
                   {10,41,40},{26,36,37},{36,26,26},{39,12,13},{37,7,7}},
               [](V3 p,float a){return p*(1+.028f*sinf(5*a+.43f));},3);
-    skin.dress(m,CERAMIC,[](int i,int j){
-        return tone(0x992012,1+.21f*sinf(4*i+.18f*j)+.11f*cosf(j*2.78f));
+    skin.dress(m,RIND,[](int i,int j){
+        float u=TAU*i/43;
+        return tone(0xb74e39,.90f+.071f*cosf(3*u+.16f*j)+.061f*sinf(u-.14f*j));
     },.0019f);
-    for(int i=0;i<6;i++){
-        V3 d=radial(TAU*i/6);
-        draw(m,Y*.034f+d*.005f,Y*.042f+d*.008f,Y*.046f+d*.006f,
-            Y*(.053f+.003f*cosf(i*2))+d*.011f,.004f,.0008f,LEATHER,0x953522,6);
+    // The small stem scar, pressed in at the base. A fluted calyx dries
+    // into six folded crowns around the throat at the other end.
+    shape(m,24,{{-43,10,10},{-42,12,12},{-40,11,11}},RIND,0x91462f);
+    shape(m,24,{{-43.8f,2,2},{-43,4,4},{-40,4,4}},RIND,0x54261d);
+    shape(m,24,{{34,9,9},{38,8,8},{40,6,6},{41,4,4}},RIND,0x76301d);
+    Net star(66,14);
+    for(int i=0;i<star.cols;i++)for(int j=0;j<star.rows;j++){
+        float a=TAU*i/star.cols,t=j/float(star.rows-1);
+        float bud=sq(.5f+.5f*cosf(6*a));
+        float h=36+t*(9.f+6.f*bud+cosf(2*a)-1.5f*sinf(5*a));
+        float r=7.4f+.67f*sinf(a*6)+2.7f*t*t+1.6f*bud*t;
+        star(i,j)=mm(r*sinf(a),h,r*cosf(a));
     }
+    star.dress(m,RIND,[](int,int j){return j<8?0x9c4621:0x75391c;},.00066f);
+    return m;
+}
+// The whipping sits over the join in the handler's lead, with a rolled
+// lip, leather collar and two waxed turns. Its origin is the join itself.
+Mesh stop(){
+    Mesh m;
+    shape(m,32,{{-14,9,9},{-13,11,11},{-11,12,12},{-7,12,12},{-4,13,13},
+        {-2,14.8f,14.8f},{1,15,15},{4,13,13},{7,12,12},{11,12,12},
+        {13,11,11},{14,9,9}},LEATHER,0x985c32,2,rotZ(-PI*.5f));
+    for(float s:{-1.f,1.f})curve(m,49,ROPE,0xd39760,[&](float t){
+        float v=TAU*2*t;
+        return Knot{mm(s*(6.9f+4.6f*t),12*cosf(v),12*sinf(v)),.00116f};
+    },7);
+    return m;
+}
+// Charcoal rake. The wood sleeve swells at the heel. Its burnt iron
+// ferrule grips a tapering shank, ending in a small raking curl.
+Mesh rake(){
+    Mesh m;
+    shape(m,23,{{-95,5,5},{-93,14,14},{-89,19,19},{-80,18,18},{-71,15,15},
+        {-42,14,14},{0,14,14},{59,14,14},{103,15,15},{134,14,14},{137,11,11}},
+        WOOD,0x9d754d,2,rotX(PI*.5f));
+    shape(m,18,{{111,15,15},{114,16,16},{132,16,16},{143,13,13},{146,9,9},
+        {494,8,8},{631,7,7},{654,7,7}},IRON,0x66534b,2,rotX(PI*.5f));
+    draw(m,mm(0,0,651),mm(0,0,701),mm(0,-13,706),mm(0,-47,677),
+         .007f,.004f,IRON,0x715039,12);
     return m;
 }
 constexpr Tint linens[]={0xffe6bb,0xf8eddb,0xeae6cd,0xfff1dc,0xe3c895,0xdfbf8b,0xe2daaf,
@@ -519,14 +700,18 @@ struct Troupe {
     props::Kit vessels;
     std::map<int,MeshId> parts;
     std::map<Name,int> numbers;
+    std::map<Name,float> reach;
+    struct Sight {V3 head,hand[2];};
+    std::array<std::array<Sight,144>,12> chorusScreen{};
     struct Track { Name role; V3 start; std::vector<V3> chest; };
     std::vector<Track> tracks;
     bool audit=std::getenv("POLIS_LIFE_CONTACTS")!=nullptr;
     int count=0;
     size_t triangles,instances=0;
     float maxPlant=0,maxGrip=0,maxLoad=0,maxArm=0,minFace=100;
+    float clapGap=0,clapOverlap=0;
     int closeFrame=-1,inFrame=-1;
-    float inView=100,clear=100;
+    float inView=100,clear=100,marketClear=100,handClear=100;
     std::string near,where,longest;
     explicit Troupe(World& world):w(world),vessels(world.s),triangles(w.s.tris.size()){}
     template<class F> MeshId mesh(int index,F make){
@@ -586,8 +771,16 @@ struct Troupe {
     void checkMotion(const Actor& a,const std::vector<Body>& poses){
         for(int i=0;i<a.samples();i++){
             const auto& b=poses[i];
+            bool striking=a.beat<7?(i==27||i==54||(i==0&&a.beat!=0)):(i==72||i==99||i==126);
+            if(a.group()&&striking){
+                auto centre=[](Affine h){return point(h,mm(0,-19.5f,46));};
+                V3 d=centre(b.hand[0])-centre(b.hand[1]);
+                clapGap=std::max(clapGap,length(d));
+                clapOverlap=std::max(clapOverlap,-dot(d,b.hand[0].y));
+            }
             for(int j:{0,1}){
                 float lengthArm=length(b.arm[j].y)*.311f+length(b.fore[j].y)*.251f;
+                reach[a.label]=std::max(reach[a.label],lengthArm);
                 if(lengthArm>maxArm){longest=a.label;maxArm=lengthArm;}
                 if((a.job==Handle||a.job==Helm)&&!j)
                     maxGrip=std::max(maxGrip,length(point(b.hand[j],centre(b.grasp[j]))-a.grip));
@@ -626,6 +819,35 @@ struct Troupe {
                 float d=length(eye-q);
                 if(d<minFace){near=a.label;minFace=d;closeFrame=f;}
                 float slope=tanf(.5f*camera.vfov*PI/180);
+                if(a.mark.tag=="crossing"||a.mark.tag=="stallside"){
+                    marketClear=std::min(marketClear,d);
+                    for(int j:{0,1}){
+                        auto tip=mix(point(poses[at].hand[j],Z*.177f),point(poses[next].hand[j],Z*.177f),weight);
+                        handClear=std::min(handClear,length(eye-point(frame,tip)));
+                    }
+                }
+                if((a.group()&&f>=720&&f<864)||(a.job==Greeting&&f==719)){
+                    V3 z=normalize(camera.target-eye),x=normalize(cross(z,Y)),y=cross(x,z);
+                    auto project=[&](V3 p){
+                        p-=eye;
+                        float s=.5f/dot(p,z)/slope;
+                        return V3{.5f+s*dot(p,x)*.5625f,.5f-s*dot(p,y),s};
+                    };
+                    Sight stock;auto& sample=f==719?stock:chorusScreen[a.beat][f%144];
+                    sample.head=project(q);
+                    for(int j:{0,1}){
+                        V3 digit=mix(point(poses[at].hand[j],Z*.12f),
+                                     point(poses[next].hand[j],Z*.12f),weight);
+                        sample.hand[j]=project(point(frame,digit));
+                    }
+                    if(f==719||f==720||f==846||f==863){
+                        auto print=[](V3 p){std::cerr<<" "<<p.x<<","<<p.y;};
+                        std::cerr<<"Screen "<<f<<" "<<a.beat;
+                        print(sample.head);print(sample.hand[0]);print(sample.hand[1]);
+                        print(project(lerp(&Body::chest,{0,.14f,0})));
+                        std::cerr<<'\n';
+                    }
+                }
                 if(d<inView&&dot(normalize(q-eye),normalize(camera.target-eye))>
                         1.f/sqrtf(1+4.18f*slope*slope)){
                     inView=d;where=a.label;inFrame=f;
@@ -697,17 +919,31 @@ struct Troupe {
             auto grasp=poses[0].grasp[j];
             part(mesh(520+2*grasp+j,[&]{return hand(side,grasp);}),a.skin,[&](const Body& b){return b.hand[j];});
         }
+        if(a.job==Tend)part(mesh(552,rake),WHITE,[](const Body& b){return b.prop;});
+        if(a.job==Handle){
+            w.s.place(mesh(553,stop),frame*translate(a.grip-a.axis*.075f),INHERIT,WHITE,support,a.label);
+            ++instances;
+        }
         if(a.job==Coil)part(mesh(551,coiledLine),WHITE,[](const Body& b){return b.prop;});
         if(a.job==Sale)part(mesh(550,sampleFruit),WHITE,[](const Body& b){return b.prop;});
         if(a.burden()){
             Item item=a.job==CarryJar?Item::Amphora:a.job==CarryBale?Item::Sack:
                       a.job==CarryWater?Item::Hydria:a.job==Offer?Item::Bowl:Item::Basket;
-            // The supported items have identity kit frames. Only a sealed
-            // transport jar has a second part, its plug at the same origin.
+            if(item==Item::Basket&&(a.beat==42||a.mark.tag=="porter"))item=Item::Pomegranates;
             vessels.place(item,frame,a.label,a.person,support);
             int sub=item==Item::Amphora?2:1;
             animate(id+1,sub,[](const Body& b){return b.prop;});
             instances+=sub;
+            if(item==Item::Pomegranates){
+                // Preserve the individually seated fruit transforms inside
+                // the moving basket. Conjugate its lift into each local frame.
+                for(uint32_t k=id+2;k<w.s.placementCount();k++){
+                    Affine local=inv*inverse(w.s.placementInstance(k).inv);
+                    Affine undo=inverse(local);
+                    animate(k,1,[&](const Body& b){return undo*b.prop*local;});
+                    ++instances;
+                }
+            }
         }
         numbers[a.label]++;
         if(audit){
@@ -719,7 +955,23 @@ struct Troupe {
     }
     void totals(){
         if(audit){
-            for(auto [label,n]:numbers)std::cerr<<label<<' '<<n<<'\n';
+            for(auto [label,n]:numbers)std::cerr<<label<<' '<<n<<" reach "<<reach[label]<<'\n';
+            if(chorusScreen[0][0].head.x>0)for(int i=0;i<12;i++){
+                float worst=100;int other=-1,at=-1;
+                for(int j=0;j<12;j++)for(int f=0;f<144;f++){
+                    V3 q=chorusScreen[j][f].head;
+                    for(auto p:chorusScreen[i][f].hand){
+                        float gap=sqrtf(sq((p.x-q.x)*16/9)+sq(p.y-q.y))-.119f*q.z-.065f*p.z;
+                        if(gap<worst){worst=gap;other=j;at=f;}
+                    }
+                }
+                std::cerr<<"Sight "<<i<<" hand / "<<other<<" face, clearance "
+                         <<worst<<" of height at "<<720+at<<'\n';
+            }
+            std::cerr<<"Claps: centre mismatch "<<clapGap<<" m, projected overlap "
+                     <<clapOverlap<<" m\n";
+            std::cerr<<"Market reserve: closest party or stallside head "<<marketClear
+                <<" m, closest extended fingertip target "<<handClear<<" m\n";
             std::cerr<<"Life check: maximum planted sole displacement "<<maxPlant
                 <<" m, grip error "<<maxGrip<<" m, load grip "<<maxLoad<<" m, longest arm "<<maxArm
                 <<" m ("<<longest<<"), closest people "<<clear<<" m, closest visible "<<inView<<" m in "
@@ -739,12 +991,12 @@ struct Troupe {
         w.view("life-"+std::string(subject),eye,aim,fov,lighting);
     }
     void views(Name subject,const Actor& a,V3 detail,V3 joint,V3 side,V3 front={.7f,1.5f,3.6f},
-               V3 oblique={-2.7f,1.7f,-2.4f},float h=.886f,float fov=35){
+               V3 oblique={-2.7f,1.7f,-2.4f},float h=.886f,float fov=35,float faceFov=0){
         auto camera=[&](std::string suffix,V3 e,V3 p,float degrees){
             auto f=a.frame();
             show(std::string(subject)+suffix,point(f,e),point(f,p),degrees);
         };
-        camera("-face",front,{0,h,0},fov);
+        camera("-face",front,{0,h,0},faceFov>0?faceFov:fov);
         camera("-oblique",oblique,{0,h,0},fov);
         camera("-join",joint+side,joint,32);
         camera("-detail",detail+side*.59f,detail,26);
@@ -777,6 +1029,8 @@ void Troupe::crews(){
             if(steering){
                 track("helm-detail",at.carrier.velocity,.6f,"-stroke");
                 track("helm-face",at.carrier.velocity,.6f,"-stroke");
+                track("helm-face",at.carrier.velocity,2.8f,"-lean");
+                track("helm-detail",at.carrier.velocity,2.8f,"-lean");
             }
         }else if(at.tag=="crew-rudder"&&i+1<w.anchors.size()&&w.anchors[i+1].tag=="crew-grip"){
             const auto& handle=w.anchors[i+1];
@@ -786,7 +1040,14 @@ void Troupe::crews(){
             if(a.axis.x<0)a.axis=-a.axis;
             a.fabric=0xeadfc2;
             add(a);
-            if(!rudder++)views("helmsman",a,a.grip,{0,.085f,0},{-.771f,.36f,.377f});
+            if(!rudder++){
+                views("helmsman",a,a.grip,{0,.085f,0},{-.992f,.34f,.251f},
+                      {-1.703f,1.557f,.197f},{.33f,1.518f,-1.889f},.929f,63);
+                for(auto s:{"helmsman-face","helmsman-detail"}){
+                    track(s,at.carrier.velocity,1.59236f,"-port");
+                    track(s,at.carrier.velocity,4.77707f,"-starboard");
+                }
+            }
         }else if(at.tag=="crew-inbound"){
             float heading=atan2f(at.carrier.velocity.x,at.carrier.velocity.z);
             float rel=remainderf(at.yaw-heading,TAU);
@@ -794,14 +1055,14 @@ void Troupe::crews(){
             auto a=castAt(at,mid?Coil:rear?Listen:Signal,"life.deckhand",mid?Exomis:Chiton,190+sail);
             a.fabric=mid?0x985735:0xe9dcbc;
             a.turn=mid?-.21f:.17f;
-            if(mid&&sail<3){
+            if(mid&&sail<2){
                 V3 bunch=sample(a,a.phase/TAU).prop.p;
                 views("deckhand",a,bunch,{.073f,.106f,0},
                     {-.59f,.31f,.75f},{-1.37f,1.81f,2.83f},{2.55f,2.29f,-1.63f},.93f,41);
                 show("deckhand-tail",point(a.frame(),bunch+V3{.298f,.206f,.532f}),
                                      point(a.frame(),bunch+V3{.312f,-.123f,0}),37);
             }
-            if(mid&&sail<3)for(auto s:{"deckhand-join","deckhand-face"}){
+            if(mid&&sail<2)for(auto s:{"deckhand-join","deckhand-face"}){
                 track(s,at.carrier.velocity,1.59236f,"-port");
                 track(s,at.carrier.velocity,4.77707f,"-starboard");
             }
@@ -871,6 +1132,28 @@ void Troupe::harbour(){
         }
     }
     if(!berth)return;
+    Actor smith=castAt({"hearth",{96.66f,1.50f,139.21f},-2.05f},Tend,"life.attendant",Exomis,746);
+    smith.height=1;smith.phase=0;smith.period=4.8f;smith.fabric=0x8c4d30;smith.skin=0xbf906c;
+    smith.person=5;
+    auto fire=sample(smith,0);
+    views("attendant",smith,fire.prop.p,point(fire.prop,Z*.64f),{-.923f,.48f,.225f},
+          {-2.88f,1.81f,1.69f},{1.24f,2.17f,-2.46f},.881f,39);
+    show("attendant-side",{96.77f,2.899f,141.98f},{96.23f,2.24f,138.84f},34);
+    add(smith);
+    auto loose=walkOn({116.58f,1.5f,167.75f},{119.42f,1.5f,167.75f},.43f,
+                       CarryBale,"life.porter",Exomis,747);
+    loose.phase=1.993f;loose.fabric=0xb57831;
+    add(loose);
+    for(int i=0;i<3;i++)for(int j:{0,1}){
+        float yaw=i==0?-1.41f:1.24f;
+        V3 base[]={{33.98f,1.5f,148.09f},{-53.f,1.5f,148.39f},{15.82f,1.5f,148.19f}};
+        V3 p=base[i]+rotY(yaw).z*(1.137f*j);
+        auto a=castAt({"quaylight",p,yaw+j*(PI-.162f)},j?Talk:Listen,
+                 "life.neighbours",i%2==j?Chiton:Exomis,751+2*i+j);
+        a.fabric=i==j?0xd2afa1:0xead790;
+        add(a);
+    }
+    show("neighbours-lamps",{34.75f,3.57f,154.17f},{33.49f,2.42f,148.27f},23,8);
     // A free strip down the inner apron, then a handful walking each mole.
     int index=0;
     for(auto& p:w.paths)if(p.tag=="quay"&&p.width>=2.56f){
@@ -911,7 +1194,7 @@ void Troupe::leading(){
         if(stair)views("handler",a,a.grip,a.grip,{.236f,.433f,.58f},
             {.88f,1.52f,3.77f},{.75f,1.87f,-3.71f},.90f,35);
         else views("lead",a,a.grip,a.grip,{-.651f,.313f,.438f},
-            {.90f,1.64f,4.54f},{2.22f,2.34f,-3.73f},.90f,32);
+            {.90f,1.64f,4.54f},{-3.91f,2.29f,-2.31f},.90f,32);
     }
 }
 void Troupe::theatre(){
@@ -920,6 +1203,9 @@ void Troupe::theatre(){
         V3 p=at.p;
         if(at.tag=="chorus"){
             int i=rehearsal++;
+            if(i>0&&i<7){
+                at.yaw=atan2f(-131.f-at.p.x,-43.32f-at.p.z)+.14f*sin(i*2.46f);
+            }
             Actor a=castAt(at,Chorus,i?"life.chorus":"life.leader",i%3?Long:Mantle,1000+i);
             a.beat=i;
             constexpr int hair[]={4,13,6,5,9,12,1,6,4,11,2,9};
@@ -927,20 +1213,24 @@ void Troupe::theatre(){
             if(i==5||i==9)a.cloth={Chiton,i%5};
             if(i==10)a.cloth={Exomis,1};
             if(i==7)a.height*=.917f;
-            a.fabric=i==0?0x882f20:i==4||i==7?0x883321:i==6||i==10?0xc67d24:
+            a.fabric=i==0?0x882f20:i==4?0x9d7b56:i==7?0x883321:i==6||i==10?0xc67d24:
                  i%2?0xeeddb5:0xcbb98f;
             a.drape=!i?0x762219:i==6?0xb27a2c:0xa7522b;
             a.turn=.09f;
             if(!i){
                 a.height=1.055f;a.weight=1.019f;a.person=4;
-                views("leader",a,{.108f,1.279f,.11f},{0,.091f,.02f},
-                   {.214f,.39f,.89f},{-.361f,1.451f,2.28f},{1.14f,1.28f,-2.42f},1.01f,53);
+                views("leader",a,{.118f,1.213f,.124f},{0,.091f,.02f},
+                   {.214f,.39f,.89f},point(inverse(a.frame()),{-129.77f,35.63f,-44.47f}),
+                   {1.14f,1.28f,-2.42f},1.01f,53,77);
                 show("chorus-pair",{-138,37.53f,-51.1f},{-127,34.95f,-45},29);
                 show("chorus-answer",{-121.89f,36.69f,-49.68f},{-122.5f,34.97f,-44.77f},34);
+                show("chorus-reply",{-131.4f,36.57f,-49.71f},{-130.69f,34.92f,-44.41f},36);
+                show("chorus-feet",{-121.3f,34.72f,-46.63f},{-121.93f,34.31f,-44.12f},24);
             }else if(i==3){
                 Body b=sample(a,0);
                 views("chorus",a,point(b.hand[0],{0,0,.079f}),{0,.105f,.026f},
-                     {.662f,.234f,.684f},{.5f,1.57f,2.73f},{.411f,1.73f,-3.42f},.927f,42);
+                     {.662f,.234f,.684f},point(inverse(a.frame()),{-129.58f,35.70f,-46.2f}),
+                     {.411f,1.73f,-3.42f},.927f,42,53);
             }
             add(a);
         }else if(at.tag=="seat"&&p.y>30){
@@ -948,6 +1238,8 @@ void Troupe::theatre(){
             auto a=castAt(at,Sit,"life.spectator",Seated,1051+index);
             a.turn=.23f-.111f*index;a.beat=index;
             a.weight=.98f;
+            constexpr int patrons[]={5,12,1,8,3};
+            a.person=patrons[index%5];
             if(index==0)views("spectator",a,{.1f,.158f,.39f},{.083f,.053f,.103f},
                 {-.79f,.33f,.51f},{.09f,.944f,2.92f},{-2.32f,1.06f,-.78f},.352f,37);
             add(a);
@@ -1033,6 +1325,60 @@ void Troupe::market(){
         }
     }
     if(!seen)return;
+    // A greeting travels through the nearest three walkers at the cut.
+    // At 24 s the nearest mantle passes in front of the stalls, its
+    // raised hand continuing to the chorus leader on the next frame.
+    for(int i=0;i<5;i++){
+        bool near=i<3,signal=i==1;
+        float x0=near?-18.3f:-12.8f;
+        float x1=near?-5.7f:-2.2f;
+        constexpr float x[]={-13.68f,-12,-10.42f,-8.46f,-6.91f};
+        constexpr float z[]={66.68f,67.f,66.54f,63.87f,64.173f};
+        constexpr Tint wear[]={0x275165,0xa03822,0xeace92,0xb77843,0xe9d8ac};
+        constexpr Costume cuts[]={Chiton,Mantle,Peplos,Long,Exomis};
+        Job role=signal?Greeting:i==2?CarryBasket:Stride;
+        auto a=castAt({"crossing",{x0,15,z[i]},PI*.5f},role,"life.walkers",cuts[i],1321+i);
+        a.beat=40+i;
+        a.height=signal?1.023f:i==2?.932f:i==3?.905f:.964f;
+        float radius=near?.906f:.781f;
+        circuit(a,x1-x0,radius);
+        int straight=int(roundf((x1-x0)/((a.cloth.floor()?.403f:.497f)*a.height)));
+        // Splay the party along the road, drawing the carriers back
+        // together as they round each bend.
+        constexpr float drift[]={1.019f,0,.295f,.89f,0};
+        for(auto& k:a.ways){
+            float f=saturate(k.p.z*a.height/(x1-x0));
+            k.p.x+=drift[i]*sq(sinus(f))/a.height;
+            k.yaw+=atanf(drift[i]*PI*sinf(TAU*f)/(x1-x0));
+        }
+        a.period=near?41.6f:34.8f;
+        a.phase=TAU*((.5f+straight*(x[i]-x0)/(x1-x0))/a.steps()-24/a.period);
+        a.fabric=wear[i];a.drape=signal?0x8c281b:i?0x9c6747:0x427282;
+        a.turn=i%2?-.31f:.298f;
+        add(a);
+    }
+    show("walkers-greeting",{-12.58f,16.627f,72.87f},{-12.06f,15.911f,67},26);
+    show("walkers-answer",{-11.88f,17.17f,61.28f},{-12.02f,15.849f,67},34);
+    show("walkers-company",{-11.69f,17.21f,74.45f},{-10.49f,15.86f,66.17f},32);
+    // Nearby observers face each other across the two stalls' outer
+    // approaches. Neither group enters the aisle or its camera reserve.
+    constexpr V3 pairs[]={{-17.69f,15,69.41f},{-3.86f,15,68.12f},
+         {-38.15f,15,46.41f},{-38.22f,15,55.04f},{-30.74f,15,34.12f}};
+    for(int i=0;i<5;i++)for(int j:{0,1}){
+        float yaw=i%2?-.87f:1.127f;
+        V3 p=pairs[i]+rotY(yaw).z*(j*1.145f);
+        auto a=castAt({"stallside",p,yaw+j*(PI-.211f)},j?Talk:Listen,
+                 "life.neighbours",i%2==j?Chiton:i%2?Mantle:Peplos,2900+2*i+j);
+        if(i==0){a.fabric=j?0xe6b45b:0x965132;a.drape=0x883326;}
+        if(i==1){a.fabric=j?0x584e32:0xc4976e;a.drape=0xd2ba71;}
+        add(a);
+    }
+    for(int i=0;i<4;i++)for(int j=0;j<2;j++){
+        V3 p={-20.f+i*9.57f+j*.985f,15.f,33.6f+.32f*sinf(i*2.4f+j)};
+        auto a=castAt({"aisle",p,(j?-1.46f:1.36f)+.23f*cosf(i*2.2f+j)},j?Talk:Listen,
+                       "life.neighbours",i%2==j?Peplos:Chiton,1340+i*2+j);
+        add(a);
+    }
     // Leave the three metre camera corridor and its continuation free.
     // Market travellers cross ahead of the speaking pair, pass behind the
     // donkey and collect water in the avenue east of the fountain.
@@ -1040,7 +1386,7 @@ void Troupe::market(){
     hydria.phase=0;hydria.fabric=0xe4cfac;hydria.drape=0x674137;
     Body water=sample(hydria,0);
     views("water",hydria,point(water.prop,props::hydriaGrip),water.prop.p+Y*.244f,
-         {.621f,.12f,.711f},{2.5f,1.674f,2.39f},{-2.86f,1.26f,-1.94f},.878f,39);
+         {.621f,.12f,.711f},{2.59f,1.54f,2.73f},{-2.86f,1.36f,-2.38f},.885f,39);
     add(hydria);
     auto walk=walkOn({-14,15,51.91f},{-5.01f,15,51.91f},.53f,Stride,"life.walkers",Peplos,1311);
     walk.fabric=0x41536c;walk.drape=0xd1994d;walk.phase=.006f;walk.period=24;
@@ -1049,6 +1395,8 @@ void Troupe::market(){
     views("walkers",walk,{-.13f,1.264f,.087f},{0,.087f,0},{-.79f,.27f,.691f},
           {2.491f,1.46f,2.87f},{-2.32f,1.67f,-2.51f},.891f,34);
     show("walkers-side",{-12.89f,15.83f,55.23f},{-12.96f,15.83f,51.98f},32);
+    show("neighbours-wing",{-12.54f,17.104f,72.54f},{-4.87f,15.99f,63.88f},37);
+    show("neighbours-eaves",{-26.51f,17.458f,38.4f},{-15.01f,15.98f,33.21f},25);
     int n=0;
     auto crossing=[&](float x0,float z0,float x1,float z1,Costume clothing,float t,int copies=1){
         for(int i=0;i<copies;i++){
@@ -1074,6 +1422,7 @@ void Troupe::market(){
         else if(i==2){a.fabric=0xc89747;a.drape=0xb27531;}
         add(a);
     }
+    show("water-second",{-28.67f,16.619f,63.09f},{-28.25f,15.94f,65.19f},48);
     show("water-road",{-25.69f,16.83f,69.216f},{-30.84f,16.01f,65.39f},29);
     show("neighbours-crowd",{-9.86f,17.14f,69.39f},{-7.65f,16.22f,43.42f},39);
 }
@@ -1198,9 +1547,17 @@ void Troupe::lanes(){
         ++home;
         if(home%4!=1)continue;
         auto a=castAt(at,home%3?Listen:Talk,"life.neighbours",home%3?Chiton:Peplos,2100+home);
+        if(home==1){
+            a.job=CarryBasket;
+            a.fabric=0xc39362;
+            a.turn=-.24f;
+            a.attitude=.59f;
+            a.phase=1.06f;
+            a.period=4.8f;
+        }
         add(a);
-        if(home==1)views("house",a,{.109f,1.21f,.11f},{0,.091f,.013f},
-            {.49f,.38f,.541f},{-.74f,1.62f,1.93f},{-1.243f,1.68f,-1.688f},.89f,53);
+        if(home==1)views("house",a,point(sample(a,a.phase/TAU).prop,props::basketGrip),{0,.091f,.013f},
+            {.59f,.46f,.62f},{-.94f,1.68f,2.04f},{-1.467f,1.76f,-1.774f},.89f,53);
     }
     for(auto& path:w.paths){
         if(path.points.size()<2)continue;
@@ -1249,8 +1606,8 @@ void buildPeople(World& w){
     team.sacred();
     team.lanes();
     team.totals();
-    for(int f:{0,216,252,287,324,540,575,576,648,719,720,747,774,792,819,846,864,936,
-                   1008,1044,1080,1116,1152,1259,1260,1296,1584,1764})
+    for(int f:{0,216,252,287,324,540,575,576,648,703,719,720,726,729,747,765,774,784,792,807,812,819,830,833,846,856,863,864,936,
+                   1008,1044,1080,1116,1152,1259,1260,1295,1296,1583,1584,1764,1799})
         w.s.addCamera("life-f"+std::to_string(f),sampleFilm(f));
 }
 const WorldModule people{"life",100,buildPeople};
