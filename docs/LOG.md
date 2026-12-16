@@ -1870,3 +1870,24 @@ Prioritise **east threshold, tower footing and deck**. Trim across the falling g
 | Washing contacts | motion 3 | 3 | 3 | Left attachment and hem motion clear above goods. Far fastening indistinct. |
 
 Prioritise **repair and lime, gateway and bank, plot variety**. Form flakes and remnants with a rough backing. Merge seams and concentrate erosion around sills, splash zones and edges. Embed toe stones and carry wear through the pavement transition. Vary rear ridge length, height and court enclosures near the theatre and shore inside fixed parcels. Coping, roof returns and approaches seen indirectly. Hidden fixings, all route clearances and continuous motion between samples remain unverified visually.
+
+## 70 · Four steps on the landing
+
+**Minimum 3/5 for the ten labels and 2/5 including the gull's contact with water, in clay and final.** A new judge inspected all 13 [neutral sheets](../out/scratch/animals-r2/clay/) before their [colour counterparts](../out/scratch/animals-r2/colour/), also [02 and 09 in clay](../out/scratch/animals-r1/clay/) and [colour](../out/scratch/animals-r1/colour/) for the contents of the loads, both target sheets and all eight originals. See [frame and connection map](evidence/animals.md#round-2-inspection-key), 87d2625, and [ten label names](../out/scratch/animals-r2/full-labels.tsv). Prefix animals. R and C are row and column.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| donkey | trade R1, R2C3, walk 498–578, lane, joint C1–2 | 3 | 3 | Distinct ears, muzzle, mane and tail. Alternating plants, stiff ankles, abrupt cuffs at ridged hooves. Little transfer to loaded back. |
+| pannier | gear R1, R2C1–2, 09 R3C1 | 4 | 4 | Bottom slings take woven baskets with bound rims to pegged arms. Level through stride. |
+| sacks | trade R3C1, 02 R3C2 and R4C2 | 3 | 3 | Gathered cord closure in straw. Two rigid, fluted tops. |
+| packsaddle | gear R1C2–3, trade R3, 02 R4 | 4 | 4 | Arches above pad, lashings to arms, girth and rump strap. Weak compression. |
+| halter | trade R2C2, contact R3C2, joint R1C3 | 4 | 4 | Stitched cheek and nose straps meet ring and bound eye. |
+| lead | lead C1–2, joint C3 | 4 | 4 | Twisted strands with stop, free end and varying slack at 504, 540 and 575. |
+| Hand | same | 3 | 3 | Fingers enclose rope but stay uniformly curled. |
+| jars | gear R1, 09 R2, 02 R2C2 | 4 | 4 | Thick necks and handles bedded in straw, slight rim wear. Bases hidden. |
+| goat | grass R1–2, nibble 53/67/83, bank 53/73/83, contact R3C1 | 3 | 3 | Varied coat, ridged horns and beard above cloven feet. Narrow throat on lift, weight on rock uncertain. |
+| browse | grass R1C3, nibble C2 | 3 | 3 | Shoot to muzzle at 53, stem in mouth by 83. Sparse ribbon leaves, bite unclear. |
+| gull | flight 0/31/44/58, spray 108/136/159 | 3 | 3 | Fanned tail, wrist and primary sweep. Rigid bunched layers, angular webs and smooth chest. |
+| Water contact | spray R2 | 2 | 2 | Little visible response around feet at 136. |
+
+Prioritise **gull, donkey and goat**. Break up the wrist plates and lift spray and ripples from the web. Roll a shaped toe into release and show the load moving through the shoulders and pelvis. Preserve the throat during head lift and bend the shoot before the bite. The lane reads close to 4. The market animal is less distinct than in 3. Gear reads cleaner than 3, 4 and 6. No close reference for gulls or goats. Samples cannot prove continuous timing. The [numerical study](../out/scratch/animals-r2/full.txt) follows the intended bearing point rather than the full hoof. The handler remains planted while the animal takes one stride.
