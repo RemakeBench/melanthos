@@ -24,7 +24,7 @@ The [camera clock](../src/cameras.hpp) supplies 30 frames per second. At 100 BPM
 | 16.1 | 1080 | 36.0 | The camera levels. The high line leaps from G to D as the eye reaches the gate. |
 | 17.1 | 1152 | 38.4 | Painted eaves. A rising bass carries the voices into a suspension. |
 | 18.3 | 1260 | 42.0 | Bronze hand. Two ringing pitches hang above the falling bass level. The lyre picks up D–E. |
-| 19.1 | 1296 | 43.2 | Bowl to harbour. Deep F and drum start at pair 2,073,600. Bowed strings, plucked strings and reed share the opening phrase. A second climb reaches A5. |
+| 19.1 | 1296 | 43.2 | Cut from the bronze bowl to the curve of the theatre, then rise over the harbour. Deep F and drum start at pair 2,073,600. Bowed strings, plucked strings and reed share the opening phrase. A second climb reaches A5. |
 | 23.1 | 1584 | 52.8 | Furled sail. Back to D, single reed, quiet strokes and a thinning drone. |
 | 24.1 | 1656 | 55.2 | Between the spars. The melody returns low on the lyre. |
 | 25.3 | 1764 | 58.8 | Fixed view. Only the last plucks and their reflections remain. |
