@@ -74,7 +74,11 @@ DEV bool triangle(const Tri& t,Ray ray,Hit& hit) {
     return true;
 }
 
-enum Query { CLOSEST, ANY_SOLID, OPAQUE_ONLY };
+enum Query { CLOSEST, ANY_SOLID, OPAQUE_ONLY, BEHIND_FIRE };
+
+// A white emitter triangle is a gas envelope. The dark-tinted emissive
+// fissures of a coal are opaque and remain visible through this layer.
+DEV bool flameGas(const Tri& t) {return t.mat==EMITTER && t.tint==WHITE;}
 
 // Parameter t is in world metres in both hierarchies. A single copy of
 // traversal is shared by paths, visibility tests and refracted floor rays.
@@ -92,6 +96,9 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
             Traversal<BLAS_DEPTH> bot(inst.root,local.d);
             float near=boxNear(world.blas[inst.root],local.o,bot.invD,result.t);
             if(near>=result.t) continue;
+            // An emitter override marks the removable flame over a lamp.
+            // Per-triangle emitters (live embers, kiln fires) persist all day.
+            if(inst.mat==EMITTER && world.lightMode==1) continue;
             float base=fmaxf(near-0.05f,0.f);
             local.o+=local.d*base;
             result.t-=base;
@@ -99,13 +106,15 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
             while(bot.leaf(world.blas,local.o,result.t,j,last)) {
                 for(;j<last;++j) {
                     const Tri& t=world.tris[j];
-                    if(query!=CLOSEST) {
+                    if(query==BEHIND_FIRE) {
+                        if(flameGas(t)) continue;
+                    } else if(query!=CLOSEST) {
                         Mat m=inst.mat==INHERIT?t.mat:inst.mat;
                         if(m==EMITTER || (query==OPAQUE_ONLY && (m==SEA||m==WATER))) continue;
                     }
                     if(!triangle(t,local,result)) continue;
                     result.instance=i; result.tri=j;
-                    if(query!=CLOSEST) { result.t+=base; return result; }
+                    if(query==ANY_SOLID || query==OPAQUE_ONLY) { result.t+=base; return result; }
                 }
                 if(!bot.pop(result.t)) break;
             }

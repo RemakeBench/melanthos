@@ -38,6 +38,16 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
         Hit hit=trace(world,ray,dt);
         bool primary=depth==0 && !reflected;
         V3& radiance=primary?result.direct:result.indirect;
+        // Treat overlapping tongues as one luminous gas layer. The next
+        // true surface supplies normal, depth and reflection guides.
+        if(!clay && hit.instance!=NONE && flameGas(world.tris[hit.tri])) {
+            if(primary) {
+                Medium gas=burning(world,sky,ray,hit,dt);
+                radiance+=gas.inscatter;
+                throughput*=gas.tr;
+            }
+            hit=trace(world,ray,dt,INF,BEHIND_FIRE);
+        }
         if(hit.instance==NONE) {
             V3 background=environment(sky,ray,primary,rng);
             if(primary && !clay && world.plumeCount) {
@@ -58,8 +68,8 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
                 haze.inscatter=haze.inscatter*p.tr+p.inscatter;
                 haze.tr*=p.tr;
             }
-            result.direct=haze.inscatter;
-            throughput=haze.tr;
+            result.direct+=throughput*haze.inscatter;
+            throughput*=haze.tr;
         }
         if(h.mat==WATER) {
             const Affine& inv=world.instances[hit.instance].inv;
@@ -288,6 +298,7 @@ std::vector<uint8_t> Renderer::render(const Camera& camera,const RenderOptions& 
     auto out=r.output.reserve(3*n);
     dim3 block(16,8),grid((opt.w+15)/16,(opt.h+7)/8);
     auto sky=skyPreset(opt.clay?1:camera.lighting,r.sky.reserve(SKY_W*SKY_H),r.world.time);
+    r.world.lightMode=opt.clay?0:(sky.preset==8?2:1);
     prepareSky<<<dim3((SKY_W+15)/16,(SKY_H+7)/8),block>>>(sky,r.sky.ptr);
     check(cudaGetLastError(),"prepareSky");
     float tangent=tanf(radians(camera.vfov)*.5f);

@@ -97,6 +97,13 @@ DEV bool visible(const World& world,const Surface& h,V3 l,float dt,float end=INF
     return trace(world,ray,dt,end,q).instance==NONE;
 }
 
+// Sample the same gusts on the emitter, its surroundings and its reflection.
+DEV float flicker(V3 p,float time) {
+    float a=p.x*.70f+p.z*1.27f;
+    return 1+.093f*__sinf(13.2f*time+a)+.067f*__sinf(25.8f*time-2.3f*a)
+        +.046f*__sinf(43.6f*time+3*a);
+}
+
 // Inverse-square area light approximation. Reservoir selection picks a
 // single lamp in proportion to a visibility-free power bound. Each selected
 // lamp is shadow tested, then divided by its probability of selection.
@@ -104,13 +111,18 @@ __device__ __noinline__ V3 lampLight(const World& world,const Surface& h,V3 v,Ma
                                       Sampler& rng,float dt,bool water) {
     float total=0,choice=0;
     int selected=-1;
+    bool day=world.lightMode==1;
     for(int i=0;i<world.lampCount;++i) {
         Lamp a=world.lamps[i];
+        // Perpetual flames come first. Their pad is a daylight intensity
+        // ratio. Under the sun the local pool falls away within metres.
+        if(day && a.pad==0) break;
         V3 delta=a.pos-h.p;
         float q=length2(delta)+sq(a.radius);
-        if(q>4096) continue;
+        if(q>(day?12.25f:(water&&a.radius>.12f?9216.f:4096.f))) continue;
         float angle=dot(h.normal,delta)*rsqrtf(q);
         float w=luma(a.intensity)*(.022f+fabsf(angle))/q;
+        if(day) w*=a.pad;
         if(water) {
             V3 halfv=normalize(v+delta*rsqrtf(q));
             w*=.0003f+1.e-5f/sq(.0025f+1-sq(dot(halfv,h.normal)));
@@ -125,23 +137,54 @@ __device__ __noinline__ V3 lampLight(const World& world,const Surface& h,V3 v,Ma
     delta+=localToWorld(normalize(delta),jitter);
     float r=length(delta);
     V3 l=delta/fmaxf(r,1.e-5f);
-    V3 brdf=water?glossy(h.normal,v,l,.045f,V3(.0204f)):directBsdf(m,h.normal,v,l);
+    V3 brdf=water?glossy(h.normal,v,l,.052f,V3(.0204f)):directBsdf(m,h.normal,v,l);
     if(!visible(world,h,l,dt,r-.6f*a.radius)) return V3();
-    return a.intensity*brdf*(total/(choice*(r*r+sq(a.radius))));
+    float power=flicker(a.pos,world.time+dt);
+    if(day) power*=a.pad*smoothStep(3.5f,2.5f,r);
+    else if(water && a.radius>.12f) power*=smoothStep(96,83,r);
+    return a.intensity*brdf*(power*total/(choice*(r*r+sq(a.radius))));
+}
+
+// An optically thin hot layer. Estimate path thickness from the normal,
+// the height of the slice and a rising turbulent field. Thin edges let
+// the surroundings show through. The warm core sits above a darker foot.
+__device__ __noinline__ Medium burning(const World& world,const Sky& sky,Ray ray,Hit hit,float dt) {
+    Surface h=surface(world,ray,hit);
+    float time=world.time+dt;
+    float y=saturate(h.local.y);
+    V3 q=h.local*V3(.91f,3.3f,.91f)+V3(h.p.x*.8f,-5.7f*time,h.p.z);
+    float roll=fractal(q,3);
+    float rim=saturate(-dot(ray.d,h.normal));
+    float thickness=smoothStep(.03f,.92f,rim)*smoothStep(1.1f,.15f,y);
+    float fuel=saturate(.85f*thickness+.83f*(roll-.48f)+.11f);
+    float tr=__expf(-1.17f*fuel);
+    float yellow=smoothStep(.0f,.248f,y)*smoothStep(.96f,.21f,y);
+    V3 hot=mix(V3(3.1f,.395f,.012f),V3(14.8f,5.74f,1.17f),fuel*yellow);
+    float power=flicker(h.p,time)*(sky.preset==8?.67f:.47f)*(1-tr);
+    V3 view=air(sky,ray,hit.t).tr;
+    if(world.plumeCount) view*=smoke(world,sky,ray,hit.t).tr;
+    return {V3(tr),view*hot*power};
 }
 
 DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Material m,
                    Sampler& rng,float dt,int depth) {
+    if(h.mat==EMITTER && world.lightMode) {
+        if(depth!=0) return V3();
+        float glow=flicker(h.p,world.time+dt)*(sky.preset==8?1.f:.46f);
+        return V3(9.7f,3.47f,.54f)*h.tint*glow;
+    }
     if(sky.preset==8) {
-        if(h.mat==EMITTER) return depth==0?V3(15.f,4.08f,.54f)*h.tint:V3();
         if(world.lampCount) return lampLight(world,h,v,m,rng,dt,false);
         return V3();
     }
+    V3 fire;
+    if(depth==0 && world.lightMode==1 && world.lampCount)
+        fire=lampLight(world,h,v,m,rng,dt,false);
     V3 l=sunSample(sky,rng);
-    if(dot(h.ng,l)<=0 && m.transmit<=0) return V3();
+    if(dot(h.ng,l)<=0 && m.transmit<=0) return fire;
     V3 f=directBsdf(m,h.normal,v,l);
-    if(maxcomp(f)<1.e-6f || !visible(world,h,l,dt)) return V3();
-    return f*sky.direct;
+    if(maxcomp(f)<1.e-6f || !visible(world,h,l,dt)) return fire;
+    return f*sky.direct+fire;
 }
 
 } // namespace polis::gpu

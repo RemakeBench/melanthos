@@ -279,28 +279,90 @@ DEV Medium air(const Sky& sky,Ray ray,float distance) {
     return {tr,(V3(1)-tr)*color};
 }
 
-// Integrate a wind-sheared column with turbulent density. Project on the
-// column in the plane perpendicular to the view before sampling any noise.
-// No fixed-step marching across the whole city or stochastic volume grain.
-DEV Medium smoke(const World& world,const Sky& sky,Ray ray,float distance) {
+// Intersect a wind-sheared, tapering square frustum before evaluating
+// the scalar field. Clip to the actual hit distance, including a hand,
+// roof edge or tongue of flame inside the volume.
+DEV void clipSmoke(float origin,float slope,float& near,float& far) {
+    float t=-origin*reciprocal(slope);
+    if(slope>0) far=fminf(far,t);
+    else near=fmaxf(near,t);
+}
+
+// The air just above a fire is nearly still. As it mixes with the sea
+// breeze the curl spreads, the centre bends downwind and vortices grow.
+// Use a material height coordinate so a fold rises through consecutive
+// frames. The fine rolls follow the same flow as the large structures.
+__device__ __noinline__ float smokeDepth(const Plume& p,V3 origin,V3 dir,float time,
+                                        float near,float far) {
     float tau=0;
+    float scale=fminf(1,p.height*.17f);
+    float t=near;
+    for(int j=0;j<128 && t<far;++j) {
+        float dt=fminf(far-t,.46f*(p.radius+.09f*fmaxf(0,origin.y+t*dir.y)));
+        V3 a=origin+dir*(t+.5f*dt);
+        t+=dt;
+        float u=a.y/p.height, r=p.radius+.09f*a.y;
+        V3 b=(a-p.drift*(u*(.31f+.69f*u)))/r;
+        if(b.x*b.x+b.z*b.z>6.25f) continue;
+        float s=9.1f*__logf(1+.46f*a.y/scale)-time*2.75f+p.phase;
+        V3 pos(p.phase,.62f*s,1.73f*p.phase);
+        Noise bend=noiseGrad(pos);
+        float spread=smoothStep(0,fminf(.35f,p.height*.11f),a.y);
+        b.x-=(bend.value-.5f)*3.18f*spread;
+        b.z-=(noise(pos+V3(4.87f))-.5f)*3.13f*spread;
+        b.y=.88f*s;
+        Noise roll=noiseGrad(b*.95f+V3(p.phase));
+        V3 warp=b+.47f*cross(roll.grad,V3(.41f,1,.63f));
+        float xz=sq(warp.x)+sq(warp.z);
+        float fine=fractal(warp*2.32f,3);
+        float puff=1+1.03f*(noise(pos+V3(2.16f))-.5f);
+        float density=__expf(-xz*1.77f/sq(puff));
+        density*=.052f+2.67f*smoothStep(.41f,.79f,.73f*roll.value+.84f*fine-.28f);
+        tau+=density*(dt/r)*smoothStep(1,.26f,u)*smoothStep(0,.8f*p.radius,a.y);
+    }
+    return tau*p.density;
+}
+
+__device__ __noinline__ Medium smoke(const World& world,const Sky& sky,Ray ray,float distance) {
+    float tau=0;
+    V3 glow;
     for(int i=0;i<world.plumeCount;++i) {
         const Plume& p=world.plumes[i];
-        V3 axis=p.drift+V3(0,p.height,0), origin=p.base-ray.o;
-        V3 side=axis-ray.d*dot(axis,ray.d);
-        float u=saturate(-dot(origin,side)/fmaxf(1.e-6f,length2(side)));
-        V3 centre=origin+axis*u;
-        float t=dot(centre,ray.d);
-        float radius=p.radius+.075f*u*p.height;
-        if(t<0 || t>distance || length2(centre-ray.d*t)>sq(3.5f*radius)) continue;
-        V3 q=(ray.d*t-origin)/fmaxf(.22f,radius);
-        q.y+=p.phase-1.5f*world.time;
-        float swirl=fractal(q*.41f,4);
-        V3 delta=(centre-ray.d*t)/radius+V3(.87f,.04f,.32f)*(swirl-.5f);
-        tau+=p.density*__expf(-length2(delta))*(1-u)*(1-u)*smoothStep(.18f,.65f,swirl)*2.8f;
+        bool lamplight=p.phase<0;
+        if(lamplight && sky.preset!=8) break;
+        V3 origin=ray.o-p.base;
+        V3 half=(p.drift+V3(0,p.height,0))*.5f;
+        V3 ref=half-origin;
+        float t=clamp(dot(ref,ray.d),0,distance);
+        if(length2(ref-ray.d*t)>sq(.85f*p.height+3*p.radius)) continue;
+        if(lamplight) {
+            // Local warm scattering from the oil-rich smoke. Integrate
+            // a short, tapered core around the flame in world metres.
+            float k=p.height/1.82f;
+            V3 c=V3(0,.162f*k,0)-origin;
+            float proj=dot(c,ray.d);
+            V3 delta=ray.d*proj-c;
+            float d2=length2(delta)/sq(k);
+            float attenuation=smoothStep(0,.58f,proj)*smoothStep(-.12f,.48f,distance-proj);
+            attenuation*=smoothStep(-.44f,-.04f,delta.y/k);
+            glow+=V3(.153f,.038f,.004f)*(attenuation*(__expf(-d2*5.3f)+.11f*__expf(-d2*1.6f)));
+        }
+        V3 shear=p.drift*(.61f/p.height);
+        V3 a=origin-shear*origin.y,b=ray.d-shear*ray.d.y;
+        float near=0,far=distance;
+        clipSmoke(-a.y,-b.y,near,far);
+        clipSmoke(a.y-p.height,b.y,near,far);
+        float base=2.6f*p.radius+.41f*a.y, slope=.41f*b.y;
+        clipSmoke(a.x-base,b.x-slope,near,far);
+        clipSmoke(-a.x-base,-b.x-slope,near,far);
+        clipSmoke(a.z-base,b.z-slope,near,far);
+        clipSmoke(-a.z-base,-b.z-slope,near,far);
+        if(near<far) tau+=smokeDepth(p,origin,ray.d,world.time,near,far);
     }
-    float t=__expf(-tau);
-    return {V3(t),(sky.direct*.12f+sky.ambient*1.27f)*(1-t)};
+    float tr=__expf(-tau);
+    float mu=saturate(dot(sky.sun,ray.d));
+    V3 source=sky.preset==8?sky.ambient*.638f:sky.ambient*1.25f+sky.direct*(.114f+.061f*mu*mu);
+    return {V3(tr),source*(1-tr)+glow};
 }
 
 } // namespace polis::gpu

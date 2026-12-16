@@ -18,6 +18,7 @@ struct World {
     const Wake* wakes;
     int lampCount,plumeCount,wakeCount;
     float time,shutter;
+    int lightMode; // 0 clay (show the flame shapes), 1 daylight, 2 lamps alight
 };
 
 constexpr float INF=1.e20f;
