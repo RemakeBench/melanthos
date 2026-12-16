@@ -147,7 +147,129 @@ DEV V3 sediment(Material& m,const Surface& h,float pixel,bool detail) {
     return g+gravel(m,p,pixel,h.normal.y,.28f+.64f*coarse)*.79f;
 }
 
+// The prepared beds are separate meshes. The two sand floors are laid
+// relative to their terrace datums. The potters use the top of a unit
+// block for the earth between the flags, on the crossing and in the yards.
+enum class Bed { Natural, Square, Orchestra, Lane };
+
+DEV Bed preparedBed(const Surface& h) {
+    if(h.mat==SAND) {
+        float datum=h.p.y-h.local.y;
+        if(fabsf(datum-15)<.001f && fabsf(h.local.y)<.08f) return Bed::Square;
+        if(fabsf(datum-34)<.001f && fabsf(h.local.y)<.32f) return Bed::Orchestra;
+    } else if(h.p.x>=86 && h.p.x<=118 && h.p.z>=4 && h.p.z<=124 &&
+              h.ng.y>.999f && h.local.y>.499f && h.local.y<.501f) {
+        Tint t=tint(h.tint);
+        if(t==0xf5e6d3 || t==0xeedbc4 || t==WHITE) return Bed::Lane;
+    }
+    return Bed::Natural;
+}
+
+// Short oblique slides across a path. A little powder rolls to either
+// side and gathers in front of the hard skid. Keep the ridge inside the
+// 625 mm cell even for the longest slide at a diagonal.
+DEV V3 skid(Material& m,V3 p,V3 across,float pixel,float pressure,float grit) {
+    if(pixel>=.068f) return {};
+    float u=1.6f*p.x, v=1.6f*p.z;
+    uint32_t h=hash32(__float2int_rd(u)*0x9b449f13u+__float2int_rd(v)*0x7d29a77bu);
+    float amount=smoothStep(.068f,.012f,pixel)*smoothStep(-.11f,.11f,.064f+.54f*pressure-unit(h));
+    if(amount<=0) return {};
+    uint32_t s=hash32(h+1);
+    V3 delta{phase(u)-.64f+.28f*(s&255)/255,0,phase(v)-.64f+.28f*((s>>8)&255)/255};
+    float yaw=2.14f*(unit(s)-.5f);
+    V3 crosswise=normalize(across+V3{-across.z,0,across.x}*yaw);
+    V3 along{-crosswise.z,0,crosswise.x};
+    float span=.054f+.071f*unit(hash32(s));
+    float width=.014f+.021f*unit(hash32(s+1));
+    float a=dot(delta,along)*.625f/span;
+    float b=dot(delta,crosswise)*.625f/(width+.33f*pixel)+.53f*grit+.21f*sq(a);
+    float d=sq(a)+sq(b);
+    float scrape=smoothStep(1.17f,.26f,d)*amount;
+    float lip=smoothStep(1.08f,.09f,fabsf(d-1.46f))*amount;
+    m.color*=1+(.211f+.069f*a)*lip-.19f*scrape;
+    m.rough+=.037f*lip-.084f*scrape;
+    return (crosswise*b+along*(a*width/span))*(.361f*scrape-.196f*lip);
+}
+
+// The pressure of feet or a wheel sweeps out coarse material and polishes
+// the harder earth below. Use the actual depressions in the packed surface.
+__device__ __noinline__ V3 packedEarth(Material& m,const Surface& h,Bed bed,float pixel,bool detail) {
+    V3 p=h.p;
+    float drift=field(p,.234f,pixel).value-.5f;
+    V3 q=p+V3(.31f,-.09f,.45f)*drift;
+    Noise pool=field(q*V3(.69f,1.5f,1),1.42f,pixel);
+    float patch=pool.value-.5f;
+    float wear;
+    float across=p.x;
+    V3 slope{1,0,0};
+    if(bed==Bed::Orchestra) {
+        // The orchestra mesh already carries the sweeping arc, paths,
+        // heel pressure and ridges of loose powder in its triangle tint.
+        // Retain a little of the chalk accumulated in the low spots.
+        float chalk=saturate(.49f-1.38f*patch-.84f*drift)-.5f;
+        float packed=h.tint.x*(1+.116f*drift+.131f*patch-.156f*chalk);
+        wear=smoothStep(.56f,.36f,packed);
+        m.color*=V3(1.082f,1.018f,1.177f)*(1+.093f*drift+.204f*patch-.083f*chalk);
+        m.color*=1-.126f*smoothStep(.412f,.254f,packed);
+        V3 f=h.local;
+        across=sqrtf(sq(f.x)+1.99f*sq(f.z)+.06f);
+        slope=V3{f.x,0,1.99f*f.z}/across;
+    } else if(bed==Bed::Square) {
+        // Match the gauge and centre line in Square::earth. Let the pair
+        // of ruts die away into the path to the eastern terrace.
+        float z=p.z;
+        float axle=-10+.218f*__sinf((z-72)*.41f)+.0047f*sq(78-z);
+        float d=fabsf(p.x-axle);
+        float rut=fabsf(d-.707f);
+        float wheels=smoothStep(62,69,z)*smoothStep(.17f,.032f,rut);
+        float crossing=fabsf(.56f*(p.x+10)+.829f*(z-69)+.96f*drift+.38f*patch);
+        float walk=smoothStep(2.26f,.28f,crossing)*smoothStep(-12,-9,p.x);
+        float lane=smoothStep(1.83f,.31f,d+.41f*drift+.3f*patch)*smoothStep(58,70,z);
+        float print=smoothStep(-.002f,-.012f,h.local.y);
+        wear=saturate(.49f*fmaxf(lane,walk)+.31f*wheels+.68f*print);
+        float ridge=smoothStep(.002f,.007f,h.local.y)*smoothStep(.2f,.08f,rut)*lane;
+        m.color*=V3(.81f,.721f,.981f)*(1+.179f*drift+.119f*patch+.101f*ridge);
+        m.color*=mix(V3(1),V3(.723f,.646f,.604f),wear);
+        across=p.x-axle;
+        slope.z=-.089f*__cosf((z-72)*.41f)-.0094f*(z-78);
+    } else {
+        // Thresholds and the uphill walk shed clay dust into the joints.
+        float edge=fabsf(p.x-102+.47f*drift+.121f*patch);
+        float walk=fminf(edge,fabsf(p.z-48+.56f*drift));
+        wear=smoothStep(1.97f,.11f,walk);
+        m.color*=V3(.769f,.849f,1.267f)*(1+.202f*drift+.128f*patch);
+        m.color*=mix(V3(1),V3(.826f,.811f,.792f),wear);
+    }
+    m.rough=.889f+.09f*patch-.15f*wear;
+    if(!detail) return {};
+
+    // Broken smears run with the traffic. Apply the same compression to
+    // the slope as to the coordinates. Keep fines under the loose chips.
+    Noise crumbs=field(p+V3(.029f*patch),12.35f,pixel);
+    float grit=crumbs.value-.5f;
+    float flakes=smoothStep(-.156f,.315f,.48f*patch+.39f*drift+grit);
+    q=V3{across,.206f*p.x,.206f*p.z}+V3(.014f*grit+.03f*patch);
+    Noise drag=field(q,29.8f,pixel);
+    float slip=drag.value-.5f;
+    float loam=smoothStep(-.298f,-.453f,grit+.64f*slip+.112f*patch);
+    loam*=smoothStep(-.17f,.13f,patch+.68f*drift+.09f-.13f*wear);
+    m.color*=mix(V3(1),V3(.703f,.688f,.706f),loam);
+    m.color*=1+.124f*grit+(.097f+.452f*wear)*slip+.04f*(flakes-.5f);
+    m.rough+=.042f*(flakes-.5f)-.069f*loam+.033f*slip;
+    V3 g=crumbs.grad*(.217f+.51f*loam)+pool.grad*.036f;
+    g+=(slope*drag.grad.x+V3{drag.grad.y,0,drag.grad.z}*.206f)*(.107f+.186f*wear);
+    g+=skid(m,p,slope,pixel,wear,grit);
+    float scatter=saturate(.415f+.42f*flakes+.56f*patch-.55f*wear);
+    g+=gravel(m,p,pixel,h.normal.y,scatter)*(1.16f-.223f*wear);
+    // Scattered fragments of the coarse fill show through the fines.
+    V3 fill=chips(m,V3{-p.z,p.y,p.x}+V3(.024f*grit),pixel,scatter*.69f,6.05f);
+    m.rough=clamp(m.rough,.48f,.98f);
+    return g+V3{fill.z,0,-fill.x};
+}
+
 DEV V3 earth(Material& m,const Surface& h,float pixel,bool detail) {
+    Bed site=preparedBed(h);
+    if(site!=Bed::Natural) return packedEarth(m,h,site,pixel,detail);
     V3 p=h.p;
     float slope=smoothStep(.96f,.46f,h.normal.y);
     Noise sweep=field(p,.234f,pixel);
