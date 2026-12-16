@@ -1339,3 +1339,52 @@ Prioritise **furl, blade shoulders and timber wear**. Gather compressed layers a
 | Wheel contact | 17C–F, native A–C | 4 | 4 | Chocks meet packed ground beneath wheel. |
 
 Prioritise **water, aprons and feeds**. Vary the impact crown and rim spill, soften angular ripples and carry splash to the outfall. Bury uneven pavement edges in sediment and wear paths through the boundary. Improve elbow curvature, pack the sleeve continuously and show rubbed bearings. Reference 3 has rougher ground and busier shade. In 2 and 4–6 the stone, wood and pottery show more variation. No original gives a close fountain view. The judge could see neither the underground source nor the end of the drain beyond the pit. The 0.1 s flow sample and the crossing poses leave continuous motion and sliding uncertain.
+
+## 50 · The potters’ court and downhill passage
+
+**Minimum 3/5 clay and final.** A new reviewer recorded scores from all 33 [clay sheets](../out/scratch/potters-r2/clay/) before viewing [all 33 colour matches](../out/scratch/potters-r2/colour/), the [view](../out/scratch/potters-r2/comparison.png) and [surface](../out/scratch/potters-r2/surface.png) comparisons, the overview pair and all eight originals. [Evidence map](evidence/potters.md) for `c432116`. Prefix `potters.` and each four-panel set reads across then down.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| stair | stair, beds | 4 | 4 | Dished edges and grit on individual stone treads. Fluting on some breaks. |
+| grit | way, beds, lane | 3 | 3 | Chips at risers in isolated angular clusters. Flat rippled bed. |
+| crossing | cross, ends | 3 | 3 | Lanes join across curb steps. Regular bands, sharp earth edges. |
+| yard | yard, court, workshop | 3 | 3 | Earth at plinths and thresholds. Smooth piles on lower steps and few signs of use. |
+| retaining | post, port, lane | 4 | 3 | Capped walls carry pots and posts. Corrugated faces and gaps at corners. |
+| threshold | shop, stair, court | 4 | 4 | Sill carries jambs above fitted landing. High lip. |
+| shutters | shutter | 4 | 4 | Nailed crossbars on planks with pivot straps above sill. Light wear. |
+| render | shop, post, shutter, port | 3 | 3 | Thick wash with scalloped losses and sawtooth borders around window. |
+| socle | shop, jars, charge, post | 3 | 3 | Strips project through faceted blocks with large voids below plaster. |
+| wall | shop, door, workshop, yard | 4 | 4 | Substantial reveals, lintel and jambs carry upper work. Concealed interior. |
+| doors | shop, door, way | 3 | 3 | Studs, ring, staple and boards. High floor gap, uncertain brace and pivot. |
+| tiles | roof, homes | 4 | 4 | Pans and covers overlap rafters. Highly regular eaves. |
+| gallery | court, yard | 4 | 4 | Braced beam over capped posts on stone. |
+| loft | loft, stairs | 4 | 4 | Projecting joists and planks with pegged guardrail. Long projecting end. |
+| flight | stairs, loft | 4 | 4 | Stringers join pads to landing beam. Sharp treads. |
+| wheel | wheel, workshop | 4 | 4 | Collared spindle on stone, disc and centred bowl. Scrap clay and stool to hand. Rotation unseen. |
+| basin | brush, wheel | 3 | 3 | Shallow decorated dish. Square tool and ring at surface give little evidence of bristles or wet slip. |
+| stool | wheel, meal | 4 | 4 | Stretched and braced legs with plank seat at working height. |
+| rack | workshop | 4 | 4 | Pegged triangular brackets and drying shelves. Dark and grainy. |
+| unfired | board, workshop, sales, poses | 4 | 4 | Matte thrown pots with attached grips, varied profiles, feet and lips. Similar states of drying. |
+| trestle | board, sales | 4 | 4 | Splayed and braced legs with through tenons keep loaded boards off the path. |
+| amphora | jars, charge, shop | 4 | 4 | Tapered bases in bound collars lean back at wall. Similar chalking. |
+| laundry | post, wash, poses | 4 | 4 | Braced posts, lashings and ties hold woven garments. Stiff folds. |
+| herbs | plant, post | 4 | 4 | Rooted flowers, herbs and trailing vines in handled tubs. Repeated disc leaves. |
+| tableware | meal, well | 4 | 4 | Ring foot, pinched pouring lip, handles and dark bands distinguish finished pots. |
+| hearth | fire, charge | 3 | 3 | Three uneven clay rests on stone ring. Little ash or soot at contact. |
+| wood | fire, charge, kiln | 3 | 3 | Split crossed fuel and stock. Straight, similar lengths with little charring. |
+| cistern | well, soak | 3 | 3 | Lined pool, stone collar and outlet. Fill, drawing and overflow heights unclear. |
+| drain | well, soak | 4 | 4 | Recessed half-round sections lead to gravel bed. Fall unverified. |
+| kiln | kiln | 3 | 3 | Corbelled dome, vent and active firebox. Loading aperture and firing floor hidden. |
+| Lane use | 4, way, port, comparison, surface | 4 | 3 | Freight and pedestrians have space. Repeated transverse bands, sharp cuts and few people. |
+
+| Poses | Frame | Clay | Final | Contact |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 431 | 3 | 3 | Tied lids and woven restraints on harbour jars. Bases below crop. |
+| 2 | 432 | 4 | 4 | Foot rings bear on display planks. Grips visible. |
+| 3 | 503 | 4 | 4 | Foreground bearing holds. Rear collar partly cropped. |
+| 4 | 504 | 3 | 3 | Matched panniers and handler alongside. Grip too small to verify. |
+| 5 | 540 | 3 | 3 | Baskets clear walls, linen still hung. Hoof contact indistinct. |
+| 6 | 575 | 3 | 3 | Passage stays clear. Little evidence of foot roll or sway. |
+
+Prioritise **grit, socle and kiln**. Bury more tread edge and grade fragments into wheel and foot paths. Replace vertical ribs and fins with recessed packing and interlocking corners. Break the plaster against those stones. Show the kiln load opening, closure and bearing above the fire. Distinguish repair, smoke and heat damage. Reference 4 has stronger local use along the timber and paving. The other street and temple views show more differentiated wear and the panoramas a wider range of roofs. Test the jar bases from outside the cut and follow the moving load and hand at closer range. The six frames leave motion between samples and concealed joints uncertain.
