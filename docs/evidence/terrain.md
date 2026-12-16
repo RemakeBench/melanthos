@@ -288,3 +288,56 @@ done
 ./build/director_check $u/city.bin
 '
 ```
+
+## Round 7 · The stair and the seaward faces
+
+Review the [clay](../../out/scratch/terrain-r7/clay/) before the matching [colour](../../out/scratch/terrain-r7/colour/). Each PNG has four panels, read left to right and then down. References 1, 3 and 8 show the spur. Reference 6 looks across the bay. References 4, 5 and 7 look back out towards the islands. This round covers those cliffs, the cut seats beside the turns and the shore interface. The sea shader, ship channels, road, fields and market surface retain their previous construction.
+
+### Evidence map
+
+The [full inventory](../../out/scratch/terrain-r7/labels.tsv) and [cameras](../../out/scratch/terrain-r7/views.tsv) cover the assembled sheets. The [land inventory](../../out/scratch/terrain-r7/land.tsv) and [land cameras](../../out/scratch/terrain-r7/land-views.tsv) cover the single-module inspections. Prefix the labels below with `terrain.`. For a sheet named after a terrain subject, use `terrain-<sheet>-face`, `-oblique`, `-join`, `-detail` in order. The other cameras are listed below.
+
+| Label or contact | Panels | What to inspect |
+| --- | --- | --- |
+| spur | cleared C–D, rebate A–D, ascent D | Steps in the exposed bed below the returns and the lower shelf at the inset. |
+| spur.beds | shoulder A–D, cleared A–B, ascent A–C, rock A–D | Projecting noses, inclined joints, exposed heels and the market opening. Check the same ledges with and without shrubs. |
+| spur.talus | ramp A–B, ascent A, join A–B | Edges of the debris pockets against the ascent. The round 5 fan views cover the apron at the foot. |
+| headlands | cape A–D, headlands A–B, combined C | Channel between the western point and the first island. Two shoulders behind the yard and deck in 6. |
+| headlands.beds | cape C–D, headlands A–D, shelf A, lip D | Breaks through the higher ground, angled ledges in the cove and fragments below the lip. |
+| west-island | west A–D, lee A–B, lookout C | Unequal profiles of the high northern cliff and lower tail. Check the channel in cape A. |
+| west-island.beds | west C–D, shelf B, lee A–C, lip C | The narrow northern face carries dipping outcrops down through the water. Broken benches on the southern slope. |
+| east-island | east A–C, lookout A–C, timing D | Two summits, saddle, channels between the high ribs and the flank seen beyond the orchestra. |
+| east-island.beds | east B–D, shelf C, lee D, lip A–B | Warmer stone, lower dip and a thicker heel under the projecting ledges. |
+| Land and water | lip A–D, lee A–D, dry-lip A–D, dry-lee A–D | The same rocks and cameras across the tide, down to the sand on the sheltered side. Shelf D is the separate slip entrance as a control. |
+| Stair contact | ramp C–D, join B–D, return A–D, rebate A–D, timing A–B | Compare the outer ashlar, rebates and natural rock with the inner curb at the landing. |
+| Root and lens contact | shoulder C–D, lookout C–D, timing C–D | The low olive below the inset and the western branch in 7. Check both islands and the rear rim. |
+
+| Sheet | Camera order or selection |
+| --- | --- |
+| cape, headlands, west, east, shelf, lip, lee | Standard groups on `--only terrain` |
+| dry-lip, dry-lee | Same lip and lee groups on `POLIS_DRY_BED=1` with [section inventory](../../out/scratch/terrain-r7/dry.tsv) and [section views](../../out/scratch/terrain-r7/dry-views.tsv) |
+| cleared | `terrain-shoulder-face`, `terrain-shoulder-join`, `terrain-rebate-face`, `terrain-rebate-join` on terrain alone |
+| return | `acropolis-cut`, `acropolis-seats`, `acropolis-crevice`, `acropolis-toe` on [acropolis alone](../../out/scratch/terrain-r7/court.tsv) with [its cameras](../../out/scratch/terrain-r7/court-views.tsv) |
+| shoulder, ascent, rebate | Standard groups on the complete assembly |
+| rock | `acropolis-oblique`, `acropolis-market`, `acropolis-beds`, `acropolis-cut` |
+| ramp | `acropolis-turns-face`, `acropolis-turns-oblique`, `acropolis-splay`, `acropolis-seats` |
+| join | `acropolis-stair-face`, `acropolis-gutters-oblique`, `acropolis-crevice`, `acropolis-toe` |
+| combined | 1, 3, 6, 8 |
+| lookout | 4, 5, 7, `vegetation-scree` |
+| timing | `acropolis-film-1008` at 33.6 s, `acropolis-film-1038` at 34.6 s, `terrain-film-1296` at 43.2 s, `terrain-film-1583` at 52.766667 s |
+
+### Changes and verification
+
+The limestone now breaks along oblique joints through a dipping bed. The remnant nearest a split loses projection as its thickness falls. Earlier trial views showed an almost horizontal blade below the court and a pale projecting end on the opposite flank. Compare cleared A–B with the occupied shoulder A and C. The cut beside the stair has a seat at each change in return height. A rebate leaves the course ends exposed. The supporting earth steps inside the stair remain at the surveyed levels. At the coast, grooves branch higher up each island. Cross sections inland from deep water locate the rock on the steep face even where its horizontal reach is small. Shorter exposed beds and fallen stone continue below the wash. The seeds of the dredged floor and shoal are fixed separately to preserve the previous rock distribution beneath the ships.
+
+The [site survey](../../out/scratch/terrain-r7/clearance.txt) found zero overlaps with the main stair, house strips, anchors and routes in 72,453 urban stone bounds. It checked 431 sacred-way points. The highest actual rock vertex is at 83.8546 m. The inventory uses conservative transformed boxes. The full agricultural path digest remains `3d98d519eee1c863`. The area digest changes to `01b45384d6bbc810` with the exterior bench cuts. Olive grades measured 100.2796 m to the west and 69.5155 m at the inset. The sampled western passage has at least 14.2443 m depth on the 4 m grid.
+
+The [outcrop test](../../out/scratch/terrain-r7/beds.txt) sampled 172,784 placements across the four bed groups. It found an interior point below ground on 170,324 and a shared interior point with a supported neighbour on the remaining 2,460. None had a shortest placement axis below 10.2 percent of the longest. The check assumes a closed stone centred on an interior origin. It samples connections and axis lengths. Local bevels, the width of individual contacts and apparent projections still require a visual check. The western cliff is in deep shade in lee A. The nearest broken edges in shelf A show some facets. On the east return a smoother strip remains near the planted pocket in rebate C.
+
+The [stair and market test](../../out/scratch/terrain-r7/access.txt) found all 1,200 vertical samples within 14 mm of their treads. All 3,024 fixed-eye rays to Y = 90…95 at the temple cleared during frames 576–719. In return B–D the projecting inside stones survive removal of all terrain. Those are part of the acropolis assembly and warrant a separate curb review. The [theatre check](../../out/scratch/terrain-r7/sight.txt) hit the revetment on all 9,747 rays over frames 1296–1314, with a largest registration error of 0.173 px. On the [224 × 126 first-hit grid](../../out/scratch/terrain-r7/visibility.txt) 56 rays reached the temple in 3 and 1,508 hit the headlands in 6. In 7, 183 hit the eastern island, 59 the western island and 288 the new olive. The [foot probe](../../out/scratch/terrain-r7/foot.txt) found support for all 1,950 trees. The [previous ground-contact test](../../out/scratch/terrain-r7/roots.txt) found one unrelated tree near the west stoa with 23.15 cm of existing stone above its origin at (−64.41,17.4889,42.8).
+
+### Reproduction
+
+The dev build used the shared release lock and copied `build/render` to `build/terrain-r7/orbit`. The terrain seed remains `0x48c2cb56`. Bare terrain had 10,991,179 unique triangles in 623,312 placements. Its 23 labels match the assembled terrain. The dry selection omits the 12 triangles of the water volume for inspection. The complete city built in 128.671 s with 53,579,560 unique triangles, 2,043,875 placements and 84 lamps. It used `POLIS_BOTANY=1` for the log. Use `--quality preview --spp 10` at 1280 × 720, two indirect bounces, seed 42 and the centred 1/60 s shutter. Time is zero except on timing. Render `--clay --exposure -.72` first, then colour at zero compensation, batching the matching cameras by selection and time. Assemble the full images with `build/analyze sheet`, four columns at 514 px each on terrain and its dry sections, 448 px each for cleared and return, 548 px on the assembled views. Timing uses two columns at 588 px each.
+
+Repeat the standalone terrain probe from round 4 under `build/terrain-r7` with the current test file. Run `test --beds` on a fresh terrain-only cache, then `test --views`, `test --roots`, `build/sight_check`, `build/acropolis_check` and the vegetation foot test from round 6 on the same full city cache. The retained city cache on dev is `build/terrain-r7/city.bin`.
