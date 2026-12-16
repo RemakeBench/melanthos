@@ -2062,3 +2062,29 @@ Prioritise **madder, stripe and cargo**. Densify the weave and carry it into the
 Prioritise **stoa roots, ramp shoulders and stacked shims**. Bring small drifts into the root forks and bury tips by degrees. Pack the transition beneath the kerb where the side lane begins. Vary the depth of the wedges and fit to the actual bearing. References 1, 3, 5, 7 and 8 have more gradual transitions through soil, rock and planting. The other three show stronger local wear and joint fill. The [reverse](../out/scratch/terrain-r8/colour/motion.png) holds the rim on 1296 and 1314, with the foot partly cropped but the bank still coherent on 1482 and 1512. Hidden contacts and movement between samples are unverified.
 
 The [depth test](../out/scratch/terrain-r8/roots.txt) puts the earlier 231.5 mm burial at the stoa within 0.01 mm of grade and the largest cover across 1,970 tree centres at 16 mm. [All 6,196 slabs](../out/scratch/terrain-r8/bearing.txt) have bearing at three or more of five test stations. Surface appearance at the edges still needs work.
+
+## 79 · What the water reveals
+
+**Minimum 3/5 clay and final.** Fresh independent review of ten [clay sheets](../out/scratch/sea-r6/clay/) followed by ten [colour sheets](../out/scratch/sea-r6/colour/), both overviews and all eight originals. Source `f001606`. [Panel and timing guide](evidence/sea.md#round-6--shoaling-moving-shorelines-and-underwater-light). Dry sections show the bed, wet clay the opaque water surface. Prefix `terrain.`. Individual wake systems were separate.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| seabed | dry/wet 1–2 | 3 | 3 | Rippled sand under the basin. Colour variations persist, relief hard to trace underwater. |
+| seabed.rubble | dry/wet 3 | 4 | 4 | Angular stones collect at the quay foot, visible below the dark waterline. |
+| Shoal | dry/wet 4–5 | 4 | 4 | Gravel in furrows beneath the berth. Refraction and moving light. |
+| Shoal detail | dry/wet 6 | 3 | 3 | Same pebble group, large pieces soft and similarly rounded. |
+| sea | eye rows 1–2 | 4 | 4 | Outer swell changes shape across 1.36 s. Smaller ripples inside. |
+| Mouth | landfall 1–2 | 3 | 3 | Straight blue to turquoise band across the arms. |
+| Shelf, cape and islands | landfall 3–6 | 3 each | 3 each | Depth follows the ledges. Similar wave trains on different exposures. |
+| East and west islands, cape | wash and across rows 1–3 | 3 each | 3 each | Rock toes cover and uncover. Foam traces a narrow contour and little persists after retreat. |
+| Slipway | wash row 4 | 4 | 4 | Receding water exposes successive sleepers between rails. |
+| Steps | through row 1 | 4 | 4 | Dark band and distorted glints track lower treads. |
+| Armour and submerged slip | through rows 2–3 | 3 each | 3 each | Gaps flooded and rails distorted. Little relief in clay over the slip. |
+| Moving light over rubble | light row 1 | 3 | 3 | Recognisable stones and wavering line shadow under broad, faint bands. |
+| Quay shadow | light row 2 | 4 | 4 | Stable shadow on shifting stones and highlights. |
+| Wide water in 1, 5, 7 | sky and near 1 | 3 each | 3 each | Crosshatch in clay, even glint distribution. |
+| Water in 4, 6, 8 | sky and near 8 | 4 each | 4 each | Distant blue, transparent berth and broken reflections at dusk. Reference 6 has brighter caustics and 8 longer reflections. |
+
+Prioritise **harbour mouth, shelf wash and light over gravel**. Vary depth on either side of the channel. Cross less regular waves at the tips of the arms. Steepen the crest over rock and trap flecks of backwash in recesses. Bring out the intersections of light and local shadow on the submerged stone. References 2 and 3 offer little direct water evidence. Wash and light use 0, 0.94 and 1.83 seconds. Across and through use 0 and 1.42. Continuous travel and the mechanism behind the relief could not be inferred from the views.
+
+The 12 triangles in the inventory bound the water volume. [Intersection and displacement](../src/gpu/swell.cuh) use the surface at ray time. A separate sounding pass takes 20 ms and retains 13.5 MiB. On a quiet A4500 the [previous renderer](../out/scratch/sea-r6/bench-night.log) traced nine views in 7.706 s and the [revised renderer](../out/scratch/sea-r6/bench-locked.log) took 7.955 s at 1248 × 702, eight samples and two indirect bounces. The dedicated 4K probe needs to cover the wake where the cost increase is greatest.
