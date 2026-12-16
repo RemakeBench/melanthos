@@ -253,7 +253,7 @@ void pavement(Yard& y,const char* name,float x0,float x1,float z0,float z1,float
             if(x+r>x1-.59f)r=x1-x;
             V3 p{x+.5f*r,level,z+d*.5f};
             bool clear=!precinct || (fabsf(p.x-48)<2.1f && z>-75)
-               || (z>-74 && z<-71 && x<100 && x>50) || (z<-89 && z>-92 && x>98)
+               || (z>-75 && z<-69.7f && x<100 && x>50) || (z<-89 && z>-92 && x>98)
                || (x>46 && x<99 && z<-80 && z>-102)
                || (x>108 && x<112 && z<-77 && z>-80.5f)
                || (x>99 && x<102 && z<-75 && z>-78)
@@ -666,9 +666,9 @@ void curtain(Yard& y,V3 base,float yaw,float l,bool leftCorner,bool rightCorner,
 }
 void precinct(Yard& y){
     y.w.occupy(22,-126,140,-48);
-    pavement(y,court,22,140,-126,-63,84);
-    pavement(y,court,22,55,-63,-48,84);
-    pavement(y,court,104,140,-63,-48,84);
+    pavement(y,court,22,140,-126,summitRecess,84);
+    pavement(y,court,22,55,summitRecess,-48,84);
+    pavement(y,court,104,140,summitRecess,-48,84);
     curtain(y,{140,84,-126},PI,118,true,true,true);
     curtain(y,{22,84,-126},-PI*.5f,78,true,true,true);
     curtain(y,{140,84,-48},PI*.5f,78,true,true,true);
@@ -681,9 +681,9 @@ void precinct(Yard& y){
         y.row(rampart,f,Masonry,0,length,.81f,-.455f,.91f,.32f);
         y.row(rampart,f,Coping,0,length,1,-.455f,1.016f,.19f);
     };
-    inset({55,84,-48},PI*.5f,15);
-    inset({53.97f,84,-63},0,51.06f);
-    inset({104,84,-63},-PI*.5f,15);
+    inset({55,84,-48},PI*.5f,-48-summitRecess);
+    inset({53.97f,84,summitRecess},0,51.06f);
+    inset({104,84,summitRecess},-PI*.5f,-48-summitRecess);
     // Soil sealed behind a low perimeter, set above the flags.
     for(V3 c:{V3{115,84,-57},V3{133,84,-63.6f},
             V3{134,84,-102},V3{128,84,-119},V3{108,84,-117},

@@ -26,7 +26,9 @@ Ordinary ground along the inhabited slope interpolates the following levels. Sup
 
 ### South curtain · market sightline refinement
 
-Within the original summit limits, step the south curtain back to Z = −63 between X = 55 and 104. Return it to Z = −48 at both ends. Keep the parapet of the inset at Y = 85 and the gateway’s east eave at or west of X = 54.5. Cut the rock back with the wall. Across that inset keep exposed rock below Y = 77 at Z = −48, below Y = 83 at Z = −61 and under the apron at Z = −63. Leave the stair and its supports intact. The market eye at (−10, 16.65, 81.5) sees a point on the painted south frieze at (85, 95, −80) over this wall at Y = 86.75. The gateway still overlaps the west end of the colonnade. All temple dimensions, summit height and outer enclosure limits remain unchanged.
+Within the original summit limits, step the south curtain back to Z = −69.25 between X = 55 and 104. Return it to Z = −48 at both ends. Keep the parapet of the inset at Y = 85 and the gateway’s east eave at or west of X = 54.5. Cut the rock back with the wall. Across that inset keep exposed rock below Y = 77 at Z = −48, below Y = 83 at Z = −67.25 and under the apron at Z = −69.25. Leave the stair and its supports intact. Retain a paved processional route along Z = −71.
+
+The [first assembly and revision](../out/scratch/coord-inset/colour.png) show why the inner recess grew from 15 to 21.25 m. The first wall at Z = −63 cleared the frieze alone. The market eye at (−10,16.65,81.5) now sees the upper columns below it. The ray to (85,90,−80) reaches Y ≈ 85.12 at the parapet. The gateway still overlaps the west end of the colonnade. The eight original references, temple dimensions, summit height and outer enclosure limits remain unchanged.
 
 ### Stair section
 

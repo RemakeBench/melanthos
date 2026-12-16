@@ -261,3 +261,11 @@ The [film driver](evidence/film.md) sampled the first, middle and last frame of 
 | 3.3 | 1296, 1440, 1583 | 119, 127, 132 | Match the bowl, then give the harbour time to open. Try a greater change in angle over four bars. |
 | 3.4 | 1584, 1620, 1655 | 125, 125, 124 | Vivid sky behind a held curve of linen. Protect its right end to the cut. |
 | 3.5 | 1656, 1728, 1799 | 69, 69, 69 | Let the lights replace the highlights in the sky. Leave the sea moving under the camera hold. |
+
+### Market sightline and the processional walk
+
+The [clay check](../out/scratch/coord-inset/clay.png) and [colour check](../out/scratch/coord-inset/colour.png) use a 14° vertical field from the market eye to (85,90,−80), focused at 200 m. First row left uses the cloth revision cache at the old inset of 15 m. Right shows the deeper inset of 21.25 m. A little more than three column tops now appear under the painted band. Compare the corresponding crops of the ordinary 22 mm market view [before](../out/scratch/coord-city-b/colour-ascent.png) and [after](../out/scratch/coord-inset/colour-ascent.png). The gateway and the top transverse stair still dominate this section.
+
+The bottom panels check the new apron and processional walk from (76,105,−36) toward (77,82,−70), field 39°, and (98,85.67,−71.4) toward (73,85.13,−71), field 50°. The [trial](../out/scratch/coord-inset/labels.tsv) uses terrain, acropolis, temple, sculpture, agora, market and life. It includes 115 people. Unbuilt areas are outside the test. All panels use seed 42, time zero, centred 1/60 s, three indirect bounces, seven samples at −0.85 EV in clay and 18 at 0 EV in colour. The four views use 1824 × 1026. The crop uses 682 × 490 at (1110,0) of 1792 × 1008.
+
+The [support check](../tests/terrain.cpp) measured the approach and the court at 125 mm intervals, including the floor under the moving procession. The ray to Y = 90 clears both the rock and the finished parapet. Keep the section as built, check it again in the complete assembly and leave the rest of the sacred way in place.
