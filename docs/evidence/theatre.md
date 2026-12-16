@@ -225,3 +225,65 @@ cat "$o/frames.in" "$o/contact.in" >"$b/probes.in"
 ```
 
 Use `./build/analyze sheet OUTPUT.png 4 464` followed by the eight source images for each construction sheet in the panel order above. Use `3 592` for city, `3 528` for motion and `2 624` for feet. Use the original PNGs for 5 and 7.
+
+## Round 4 · The grade and the runnel
+
+The [city inventory](../../out/scratch/theatre-r4/labels.tsv) and [registered eyes](../../out/scratch/theatre-r4/views.tsv) belong to the assembly shared with the acropolis review. Start in [clay](../../out/scratch/theatre-r4/clay/) and follow the same panels in [colour](../../out/scratch/theatre-r4/colour/). Read across A–D then down, using the filenames below with the extension `.png`. Every panel shows the whole source frame. Numbered views are at time zero.
+
+| Inventory label | Construction and use | Cameras in order | Sheet and panel in both passes | Context |
+| --- | --- | --- | --- | --- |
+| `theatre.benches` | Seat blocks worn by sitting and passing feet. Check the ledge under the next party's feet, the projecting nose and spalls where it meets the stair and side wall | theatre-benches-face, theatre-benches-oblique, theatre-benches-join, theatre-benches-detail · theatre-benches-wear, theatre-benches-rim, theatre-benches-corner, theatre-benches-seated · theatre-benches-flight, theatre-benches-upper, theatre-benches-joint · toe | seats 1A–D and 2A–D · treads 2A–C · feet 1A | 5, 7 |
+| `theatre.aisles` | Dished half-steps. Check the two reaches for each rise, entrance paving and the crossing at the foot | theatre-aisles-face, theatre-aisles-oblique, theatre-aisles-join, theatre-aisles-detail | treads 1A–D | 5, 7 |
+| `theatre.revetment` | Graded bank bearing the tiers. Follow the wall back to its upper walk and compare the two ends. Check bedding, rock and exposed soil, roots and approaches | theatre-revetment-face, theatre-revetment-oblique, theatre-revetment-join, theatre-revetment-detail · theatre-revetment-rear, theatre-revetment-corner, theatre-revetment-hill, theatre-revetment-ridge · theatre-revetment-west, theatre-revetment-east, theatre-revetment-return, theatre-revetment-side · toeast, peak, theatre-revetment-cut, theatre-revetment-ledge · theatre-revetment-walk | cut 1A–D and 2A–D · bearing 1A–D and 2A–D · treads 2D | 5, 7 |
+| `theatre.orchestra` | Earth floor from wing to wing. See the street approach, displaced sediment, turns, heels and the sandalled foot. The worn ground continues into the discharge | theatre-orchestra-face, theatre-orchestra-oblique, theatre-orchestra-join, theatre-orchestra-detail · theatre-orchestra-sweep, theatre-orchestra-light, theatre-orchestra-turn, theatre-orchestra-step · boot720, boot784, boot856 | floor 1A–D and 2A–D · feet 1B, 2A–B · silt 2C–D | 5 |
+| `theatre.drain` | Stone runnel. Recessed slabs on rebated sides, open invert, falling sill and unpaved fan of gravel below the mouth | theatre-drain-face, theatre-drain-oblique, theatre-drain-join, theatre-drain-detail · theatre-drain-run, theatre-drain-exit, theatre-drain-fall, theatre-drain-west | silt 1A–D and 2A–D | 5 |
+
+The seven stage and entrance labels retain the R3 construction panels above. `theatre.platform` uses support 1 and 2, `theatre.stair` and `theatre.porch` use frame 1 and 2 respectively, `theatre.skene` and `theatre.doors` use house 1 and 2, `theatre.roof` uses tiles 1 and 2 and `theatre.parodoi` uses ends 2 and crossing 2D. All are in R4 view 5. Check contact with the new floor at the stair and approaches in floor 1A–C. No new effects.
+
+The first pilot exposed a hard shelf where silt joined the earth and a steep roll beside the trees. The final cut uses a continuous bed for the discharge and longer slopes around root plates. Both channels fall from 61 mm below orchestra datum at midspan to 77 mm at the wings. The removable plates sit on the ledges with their undersides at −44 mm. Beyond them the bed falls across the last stone into fines about 113 mm below datum. The coarse deposits flank an open route for water. The bed ends in a gravel soakaway, with bare earth at −120 mm. The scene represents a dry season.
+
+The shaded recess behind the sitter is deeper, the lower return under the nose more pronounced. Both the extent of polish and profile vary across the front of each seat. Older stone survives between patches of new work. Tints are centred around .75 on the seat and .82 on the stair before local wear. The ledges under the seated party retain their old profiles. The [period decision](../PERIOD.md) remains in force, with shallow open arcs, a flatter centre and a low timber stage.
+
+The stage and rehearsal marks remain at Y = 35 and 34 m respectively. The red channel for the SAND material now starts at .563 with less pressure along the paths between prints. A wider contact at the ball, heel and pivot depresses the surface and increases compression at the centre of these marks. Mixed, worn grains replace most of the larger sharp fragments. The seating and rehearsal checks described for R3 remain active.
+
+### Limits of the cut
+
+The [town plan](../../src/houses.hpp) places the nearest housing strips at X = −175 and −78 and the upper lane at Z = −94. The soil extends out to 45.51 m along the cardinal axes from (−127,−45), spreading further into both corners. The [inventory](../../out/scratch/theatre-r4/labels.tsv) gives combined bounds for wall, rocks, vegetation attached to the bank and earth of X = −173.045…−81.148, Z = −90.782…−39.747. The conservative western bound is 45 mm beyond the nominal edge of the reservation. The gaps to the nearest strips are at least 1.95 m west, 3.14 m east and 3.21 m north. Beyond this the rising streets and house cuts determine the grade. The upper wall still has steep stretches at the corners of the cut.
+
+The new grade turns down around the original tree roots outside the wall. The [survey](../../out/scratch/theatre-r4/contacts.log) lists the nine planted positions in the two upper corners. The cypresses on Z = −92.5 stand at least 1.71 m beyond the bank. The [root test](../../out/scratch/theatre-r4/roots.log) reports 1,970 supported trunks, five on the graded banks and two on the edge of the orchestra, with a maximum sampled gap of 0.7 mm. The [rim test](../../out/scratch/theatre-r4/sight.log) traces 513 rays at each shutter centre from f1296 through f1314. All 9,747 meet the retaining work first. The largest deviation of 21 registered points is 0.173 px at 4K. The [contact test](../../out/scratch/theatre-r4/contacts.log) includes all twelve chorus positions and a maximum planted sole displacement of 2.46 × 10⁻⁷ m across the cast. These are placement checks. Continuous motion between the rendered samples and buried surfaces require separate inspection.
+
+**Motion and feet.** [Clay motion](../../out/scratch/theatre-r4/clay/motion.png) and [colour motion](../../out/scratch/theatre-r4/colour/motion.png) follow the [timing list](../../out/scratch/theatre-r4/frames.in). The three columns show f720, f792, f800 on row 1, f812, f818, f846 on row 2, f863, f864, f936 on row 3 and f1295, f1296, f1314 on row 4. The last row checks the offering against the arc of the outer wall with the new bank present. [Clay feet](../../out/scratch/theatre-r4/clay/feet.png) and [colour feet](../../out/scratch/theatre-r4/colour/feet.png) use the [contact eyes](../../out/scratch/theatre-r4/contact.in) with toe and boot720 on row 1, boot784 and boot856 on row 2. The [probe log](../../out/scratch/theatre-r4/track.log) includes time, lighting, eye, target, both velocities, vertical angle, focus and aperture.
+
+### Reproduction on the development pod
+
+One frozen renderer and cache for all R4 panels, shared with the acropolis. The complete build took 112.289 s on dev with 33,187 meshes, 62,221,741 unique triangles, 2,034,179 placements and 87 lamps. [Theatre alone](../../out/scratch/theatre-r4/alone.log) took 4.127 s for 1,071 meshes, 3,226,212 unique triangles and 99,825 placements. Seeds remain `0x494b524941` for the module, 6602 for the roof and 42 for the renderer. Default denoising and centred 1/60 s shutter. Times are zero or frame / 30 s. Use the original numbered and film presets, lighting 1 for the inspection details, morning for clay. All shots use three indirect bounces.
+
+| Source | Dimensions | Clay spp, EV | Colour spp, EV |
+| --- | --- | --- | --- |
+| [5 and 7](../../out/scratch/theatre-r4/colour/fixed.log) | 1200 × 675 | 8, −.71 | 15, 0 |
+| [Registered details](../../out/scratch/theatre-r4/colour/details.log) | 816 × 459 | 7, −.71 | 12, 0 |
+| Motion, feet, two root views | 928 × 522 | 6, −.75 | 14, 0 |
+
+Use `ops/remote --noslot` for the build, cache and checks. The [probe](../../out/scratch/director-r3/probe.cpp) updates the full scene to each time and renders the clay sequence before colour. Use regular slotted `ops/remote` for rendering. The clay command shows the fixed pair. Repeat for the details with their comma-separated shot names from the panel map, then repeat both sets without `--clay` for colour at the listed exposures and samples.
+
+```sh
+b=build/theatre-r4
+o=out/scratch/theatre-r4
+mkdir -p "$b" "$o"
+flock build/build.lock cmake --build build -j10
+cp build/render build/sight_check build/vegetation_foot "$b/"
+g++ -O3 -std=c++20 -Isrc out/scratch/director-r3/probe.cpp build/libpipeline.a build/libimages.a build/libscene.a -L/usr/local/cuda/lib64 -lcudart -o "$b/probe"
+POLIS_BOTANY=1 POLIS_LIFE_CONTACTS=1 "$b/render" --cache "$b/city.bin" --inventory "$o/labels.tsv" --list-cameras "$o/views.tsv" >"$b/city.log" 2>&1
+"$b/vegetation_foot" "$b/city.bin" >"$o/roots.log"
+"$b/sight_check" "$b/city.bin" >"$o/sight.log"
+
+"$b/render" --load "$b/city.bin" --shot 5,7 --w 1200 --bounces 3 --seed 42 --clay --spp 8 --exposure -.71 --out "$b/clay"
+cat "$o/frames.in" "$o/contact.in" "$o/beds.in" >"$b/probe.in"
+"$b/probe" "$b/city.bin" "$b/track" 928 14 <"$b/probe.in" >"$o/track.log" 2>"$o/time.log"
+```
+
+Two original registered eyes looked into foliage and soil after the changes. Use [toeast and peak](../../out/scratch/theatre-r4/beds.in) for bearing 2A–B. They show the eastern shoulder olive on the theatre bank and the neighbouring trunk on exposed ground. The other two test views in that list are omitted. Use `build/analyze sheet OUTPUT.png 4 391` followed by the eight uncropped sources for each construction sheet in the order given, using the same panel positions for both passes. Use `3 443` for motion and `2 536` for feet. Keep 5 and 7 at their rendered size.
+
+The [clay pair](../../out/scratch/theatre-r4/clay/fixed.log) took 6.913 s including scene load. [Clay details](../../out/scratch/theatre-r4/clay/details.log) took 21.945 s. Colour took 10.175 s and 53.807 s respectively. These are inspection timings on the shared RTX A4500. The [whole-frame levels](../../out/scratch/theatre-r4/stats.log) for 5 are 133.39 ± 45.75 luma against 134.93 ± 52.71 in [reference 5](../../refs/ref5.png). The tread recesses break the sunlit stone into more distinct courses. Some cuts look angular close up, and the occupied low courses remain more even. The marks are strongest at a turn and much less legible in the full reverse. The two groups form straighter lines than in the reference.
+
+The [colour view from the hill](../../out/scratch/theatre-r4/colour/7.png) measures 113.34 ± 51.40 against 112.00 ± 53.61 in [reference 7](../../refs/ref7.png). Both stage and floor are visible from the revised city eye. The outer wall still makes a clear arc at this distance, particularly where the west bank drops sharply toward the nearest houses. The rising bank covers more of the lower courses in cut 2A–D. The surrounding terrace and cypresses limit any further increase in width. No still or film cameras changed in this theatre pass.
