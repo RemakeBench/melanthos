@@ -569,7 +569,9 @@ Mesh tread(uint32_t id,float l,float r,float width,float depth,bool tidal) {
             }
             for(int k=0;k<12;k++) {
                 int j=(k+1)%12;
-                V3 base=v[((k+1)/3)%4];
+                // At the middle sector of each side, span the whole
+                // outer edge before starting the fan at its far end.
+                V3 base=v[((k+2)/3)%4];
                 if(k%3==1)m.tri(v[k/3],base,lip[k],mat,col);
                 m.tri(base,lip[j],lip[k],mat,col);
                 m.quad(lip[k],lip[j],foot[j],foot[k],mat,0xcfbfa6);
