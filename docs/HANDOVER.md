@@ -395,3 +395,31 @@ The carrying case and hand edits in `ddda9ce` and `aee129f` share a [1,690,570-p
 All [3,591 test rays](../out/scratch/union40/sight.log) to the curved rim hit the revetment first from frames 1296 through 1314 at intervals of three frames. Keep the curve from (.308,.429) through (.547,.674) to (.838,.493) on the first of those images. The [test instructions](evidence/director.md) apply with the new cache path `build/props-r5/city.bin`.
 
 Use the [period note](PERIOD.md) on stone seating to interpret the concern in review 39. Stone rings are required by the brief. The segmented, flatter central arcs and simple timber stage are a reconstruction choice. Treat the group as an imagined early installation and keep its paving and stage modest. The theatre should show its bearing on the slope in both the full view and the access passages.
+
+## Reading the first 45 reviews
+
+The [field survey inventory](../out/scratch/terrain-r6/combined.tsv) has 326 named groups in nineteen modules. Each line counts all placements of a construction. The triangle column includes copies. Use the mesh count and unique triangle count from the build log when estimating memory. The [review log](LOG.md) records clay and final scores, subject, observations and panels. The table below indexes those reviews before the next set of repairs. A group can appear in more than one. For example, the judge can see a cargo rack fixed to the decking even when the water contact of the ship that carries it remains unseen. A later pass on the paint alone leaves both previous findings in force. Carry each weakness forward until there is a change and an independent inspection of that specific feature.
+
+| Inventory prefix | Where to start in the log | Checks to carry forward |
+| --- | --- | --- |
+| terrain | 02, 04, 07, 26, 34 | Urban cuts, shale, field packing, talus and road grit. Then the cape, west island, coastal shelves and spur beds. See the separate water tests below. |
+| walls | 13, 19, 25 | Deck timbers and door leaves, bearing at footing and the actual connection between the ring, wall and staff. |
+| acropolis | 06, 27, 28 | Road bed, turns against rock, altar fuel and flame. Recheck the changing light over the tread near 1066. |
+| temple | 05, 30, 39 | Chamber, colour, reliefs and lower west elevation. Confirm directional sunlight under the pediment. |
+| sculpture | 05, 29, 32 | Votive figures and both pediment groups, including animal stance. Protect the rim profile across the cut. |
+| theatre | 14, 19, 39, 44 | Stone seats, dust and the performance. The two side paths and supports read in the newer views. |
+| agora | 15, 21, 30, 39 | Trafficked earth, aprons, both stoas and fountain from feeds to outfall. Check spray through time. |
+| harbour | 09, 33, 40, 43, 45 | Quay joints, steps, moles, armour, coil and bales. The case handles now carry a load. |
+| ships | 10, 36, 37, 40, 42, 45 | Steering pair, cargo restraint, fall, paint, gathered sail, vessel identity and motion in fixed views. |
+| galleys | 11, 38, 42, 45 | Stroke, wrists, benches in use, opposite steering and a clear bearing under the hauled hull. Recheck extraction with falling water. |
+| houses | 18, 19, 25, 28, 39 | Occupation and massing, yards and streets, repairs, beds, overhead supports and living rooms. |
+| potters | 16, 19, 25, 28, 39, 45 | Street levels, visible building fabric, wheel and ware, planting, water, fire, sockets below jars and washing. |
+| market | 17, 33, 37, 40, 45 | Awnings under wind, stocks and carried goods, cart, loaded case, firing and forms specific to each stand. |
+| vegetation | 20, 35, 39 | Species and branch connections, roots in the revised ground, crown clearance in inhabited courts, wind and leaf shadows. |
+| understory | 23, 35 | Garden earth, vines, fruit, scrub and flowers, spatial distribution and motion by species. |
+| animals | 22, 37, 41 | Load, gait, lead through hand, grazing, coat compression under tackle and wing articulation. |
+| life | 24, 32, 37, 41, 44, 45 | Fingers and release, poker, basket contact, walkers, audience and chorus. Keep the answering hands at 719 and 720. |
+| cloth | 25, 30, 37 | Bearing on the city wall, doubled lengths, cuts at neck and hem, gust response and distribution across courts. |
+| effects | 28, 30, 41 | Forge and attendant, hearth and kiln beds, flame, fuel, lamp spill, flicker, vents and the movement of smoke. |
+
+Inspect the [joint and roof studies](evidence/architecture.md) with reviews 01, 03, 08 and 19. For the [goods](evidence/props.md) see 02, 08, 33, 40 and 43. Check the use of these constructions on site as well. For finishes compare 19, 37 and 45. For [water](evidence/sea.md) see 21, 31, 42 and 45. Distinguish open waves, the bed under refraction, the wet boundary on land and boats, displaced water in motion, reflected light and freshwater. Compare [light](evidence/sky.md) in 06, 12 and 30 with the revised city in 39. For movement, registration and continuity read 29 and 32 alongside 41 and 44. The final eight views and the complete timed edit require inspection with all these revisions in place.
