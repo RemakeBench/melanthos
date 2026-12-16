@@ -159,3 +159,40 @@ Geometry `4f2ba38`. [Clay](../out/scratch/sculpture-r1/clay/), [colour](../out/s
 | west.deer | 4E–F | 3 | 3 | Two hoofed animals, one antlered. Thin stiff limbs and generic bodies. |
 
 The weakest three were the **metopes, bull procession and chamber**. Rebuild weight-bearing anatomy from shoulder and hip through knees, hocks and hooves. Vary the drapery, gestures, hands and axes of the human groups. Join the attendant to the harness. Give the chamber a furnished dedication with signs of use. Show it assembled as well as in section, with the west elevation and light through the doorway.
+
+## 06 · The sacred way and light over the gulf
+
+**Minimum 3/5.** A new judge examined the [acropolis clay](../out/scratch/acropolis-r1/clay/), [contact views](../out/scratch/terrain-r3/clay/) and [sky clay](../out/scratch/sky-r1/clay.png) before the [acropolis colour](../out/scratch/acropolis-r1/colour/), [contact colour](../out/scratch/terrain-r3/colour/) and seven light studies. The judge compared both target sheets and all eight individual references. The [inventory](../out/scratch/acropolis-r1/labels.tsv) and [camera index](evidence/acropolis.md) cover all 13 labels. Court `95b29fa`, ground contact `4b53e6e`, sky `a3c6dd2`. Read A–D across the first row and E–H across the second.
+
+### Acropolis · minimum 3/5
+
+| Label after acropolis. | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| approach | 1A–D, front 1–2, access 1 | 4 | 4 | Chipped flags meet the stair on a thick bed. Lip exposed at the handoff to the square. |
+| stair | 1E–H, 12E–H, access 2 | 4 | 4 | Landings, buttressed masonry and capped cheeks carry the walk. Outlet mouths look blind. |
+| turns | 2A–D, 10A–B, 12A–D, access 3–4 | 3 | 3 | Guarded switchbacks work as a route. Tall piers repeat in a scaffold pattern over the crag. |
+| porch | 2E–H, 8A–F | 4 | 4 | Fluted columns and beams shelter the landing. Visible tile thickness and roof timber. |
+| court | 3A–D, 10E–H, study | 4 | 4 | Bevelled flags and edged planting openings. Spacing and spots repeat at distance. |
+| curtain | 3E–H, 7E–H, 13B–D, circuit | 4 | 4 | Courses seat into rock with parapet, regular merlons and stairs to the wall walk. |
+| gateway | 4A–D, 10C–E | 4 | 4 | Ashlar returns and columned entry give clear passage to the summit. |
+| leaves | 4E–H | 5 | 5 | Riveted straps, pivot shoes and ring pulls explain how the heavy planks turn. |
+| west | 5A–D, 8G | 4 | 4 | Four supports on a stepped treasury front, framed door and offering platform. |
+| tripod | 6A–D | 4 | 4 | Braced legs, rings and foot pads support an open bowl. Fine bright seams behind. |
+| north | 5E–H, 8H | 4 | 4 | Shrine with two columns between projecting walls, steps and painted frieze. |
+| krater | 6E–H | 4 | 4 | Ribbed footed hollow vessel on a plinth. Loop attachments could be clearer. |
+| altar | 7A–D, study | 3 | 3 | Jointed base carries a raised fire bed. Faceted rubble for coals and two straight soot tracks. |
+
+### Light · minimum 3/5
+
+See [contact sheet](../out/scratch/sky-r1/day.png) and [native crop settings](evidence/sky.md). The neutral pass establishes geometry and shadow support for views 1–8. Dawn and noon are additional light studies. The reviewer assessed optical effects directly in colour. Motion evidence covers separate still samples.
+
+| Subject | Panels | Clay support | Final | Visual evidence |
+| --- | --- | ---: | ---: | --- |
+| Morning | day 1–6, crest4, bay4 | 4 | 4 | Directional shadows and distinct ridges. Slightly flatter blue than targets. |
+| Golden hour | day 7, even4 | 4 | 3 | Good raking light on land. Abrupt horizon and weak glow to the right. |
+| Blue hour | day 8, glow4, blue4, motion | — | 4 | Peach through blue with cloud banks and reflections. Less distant depth than target 8. |
+| Dawn | day 9 | — | 4 | Warm side light over cool receding hills. |
+| Noon | day 10 | — | 4 | Short shadows from high sun, uniform sky. |
+| Cloud structure | crest4, glow4, motion | — | 3 | Morning wisps smear horizontally. Dusk clouds lack internal relief. |
+
+Return the **upper stair, altar and atmosphere** for another pass. Step individual supports into rock, open working drains, fit charred split wood into clinker and ash, spread soot by runoff and show the rising smoke. Ease the gold horizon into brighter directional haze. Give the cloud banks more relief on the sunward side.
