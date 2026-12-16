@@ -1795,3 +1795,30 @@ Prioritise **horses, riders and pairs, and fruit**. Blend the limbs over the tru
 | 719 → 720 | square 4, cut 1–2 | 3 | 3 | Gesture and red agree. Judge sees a small figure replaced by a larger one farther right. |
 
 Prioritise **buyer, deckhand and spectator**. Bring the thumb across and fingertips below the equator of the fruit. Ease the hand open. Shift the hips against tension, lower the shoulder and show the load moving across the pull. Sink the hand into the cloth, vary the nails and bends of the fingers. Compare 3–6 especially for posture, skin and wear. Reference 1, 2, 7 and 8 give more distant context. No obvious textured primitives. Foot sliding, unseen contacts and continuous timing remain open. The [projected hand centres](HANDOVER.md#passing-through-the-square) agree in X to about 0.1% of frame width. The new reading of the whole figures is weaker than in 41 and warrants renewed attention to the gesture at both scales.
+
+## 67 · Bronze and carved offerings
+
+**Minimum 3/5 in clay and final.** A new judge saw all twelve [neutral sheets](../out/scratch/sculpture-r2/clay/) first, then [colour](../out/scratch/sculpture-r2/colour/), both overview targets and each original reference. All eighteen [labels](../out/scratch/sculpture-r2/labels.tsv) were identified. See [poses and detail key](evidence/sculpture.md#round-2-panel-key) for 85a531d. Prefix sculpture. Numbers after the sheet number run from left to right across rows.
+
+| Label | Sheet and panel | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| libation | 1.1–8, 9.1–4, cuts 1259–1295, native | 4 | 3 | Draped bronze presents a bowl across fingers. Thumb against flute. Blunt fingertips, palm seam and patches of light. |
+| libation.base | 1.1–3, cuts 1259 | 4 | 4 | Studs at corners of plate on capped stone pedestal. Little wear. |
+| libation.phiale | 1.7, 9.1–4, native | 4 | 4 | Fluting, turned lip and boss over palm, bead details look applied. |
+| spray | 2.1–8, 9.5–6 | 4 | 4 | Raised arm and hand at chest above short lifted garment. Planted sandals. |
+| spray.base | 2.1–3,8 | 4 | 4 | Feet on layered metal plate with studs over moulded stone. |
+| spray.olive | 2.4–7 | 3 | 3 | Straight stalk in curled fingers. Flat leaves and little opposing thumb. |
+| east.throne | 3.3–7 | 4 | 4 | Railed chair with finials. Ruler takes wreath, staff rests on bed. Abrupt pigment borders. |
+| east.victory | 3.4,7, 4.1–2 | 4 | 4 | Weighted stance and feathered wings. Offering reaches receiver. Wing roots hidden. |
+| east.procession | 4.2–6 | 3 | 3 | Attendant holds lead at bridle. Bull bears on three hooves. Fourth just above slab. Angular joints. |
+| east.offering | 3.8, 5.1–2 | 4 | 4 | Seated donor holds dish, attendant at side. Braced chair and draped knees. |
+| east.elder | 5.2–3 | 3 | 3 | Gesturing bearded witness on chair with crossbars. Layers stack at seat. |
+| east.shore | 4.7–8, 5.4–6 | 3 | 3 | Reclining bodies supported at hips and arms. Pinched elbows, indistinct cloth. |
+| west.lyre | 6.4–5, 7.1 | 4 | 4 | Braced lyre with yoke, bridge, resonator and pegs. Hand reaches strings. |
+| west.dance | 6.4,6–8, 7.1, 8.1 | 4 | 4 | Cloth suspended between dancers. Folds hang with weight and feet spread. |
+| west.chorus | 7.1–2, 8.1–2 | 3 | 3 | Flanking figures turn in. Grip at lower left unclear and torsos stiff. |
+| west.listeners | 7.2–3, 8.2–3 | 3 | 3 | Seated responses, braced chairs. Similar upright backs and angular drape. |
+| west.deer | 7.3–5, 8.3–5 | 3 | 3 | Doe bears on four feet, antlered deer raises one. Kinks and narrow supports. |
+| west.shore | 7.6–8, 8.6–8 | 3 | 3 | Recline on hips and forearms. Repeated east anatomy, long arms and vague waves. |
+
+Prioritise **deer, procession and libation**. Widen bearing on the sill with a carved supporting motif. Articulate haunches, hocks and cloven hooves, raise the advancing hoof clear and blend neck and shoulder into the bull. At 1295 distinguish finger pads and nails, blend palm and fingers and limit surface mottling without disturbing the contact. Reference 2 has darker metal, finer folds and more localized wear. The other originals provide overall context. Internal dowels and reverse bearings remain hidden. The city reverse at 1296 gives no close evidence for sculpture.
