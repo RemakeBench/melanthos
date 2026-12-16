@@ -380,3 +380,212 @@ EOF
 ```
 
 Use names 1 to 8 or a single frame number prefixed with `f` as shown. For native checks use width 3840 and 16 samples. The final lens logs include eye, target, both velocities, vertical angle of view, focus distance and aperture. Newer changes to geometry, wave simulation or lens paths can change the measurements.
+
+## Round 4 · the painted order, potters’ stair and western wall
+
+The lighting snapshot is `508275e`. The [registered lenses](../../src/world/cameras.cpp) at `9f99b2e` include Stage D1 and Hill E9. Every morning frame, including views 1–6, now uses the same [direction](../../src/gpu/daylight.hpp), normalised (0.884, 1, 0.334). This is about 47° above the horizon and 21° south of east. The sunrise, noon and evening samples use the other [sky presets](../../src/gpu/sky.cuh). The [grade](../../src/gpu/grade.cuh) adjusts exposure, contrast and white balance by setup. It uses linear radiance, with the same curve for the entire image. Clay always uses morning illumination and the neutral response. The sun spans about 0.53°.
+
+### Light choices and compromises
+
+All sheets here are in [sky-r4](../../out/scratch/sky-r4/). The trial assembly uses the [round 3 planting cache](../../out/scratch/vegetation-r3/survey.txt) with both revised lenses supplied explicitly. Start with [baseline clay](../../out/scratch/sky-r4/base-c.png) and [colour](../../out/scratch/sky-r4/base.png). Read [the camera records](../../out/scratch/sky-r4/base.log) for the order in each pass. A 960 × 540 colour trial uses seven samples and zero added exposure. The clay baseline uses 832 × 468 at four samples and −0.8 EV.
+
+- [Low](../../out/scratch/sky-r4/low.png) threw long shadows across the stalls and opened the temple corner but made the near bow too yellow. [West](../../out/scratch/sky-r4/west.png) put sunlight on more of the red wall and a reflection to the left of the stage. It also brought the sun close to the temple viewing axis and flattened the flutes. Turning the evening sun far enough west to hit the outer wall directly lost the bright water on the return.
+- [Middle](../../out/scratch/sky-r4/middle.png), [angled](../../out/scratch/sky-r4/angled.png), [east](../../out/scratch/sky-r4/east.png) and [tack](../../out/scratch/sky-r4/tack.png) bracket the fall of the shadow across the quay and market. [Spar](../../out/scratch/sky-r4/spar.png) and [flax](../../out/scratch/sky-r4/flax.png) use the same warm evening. Flax brings the stair closer to neutral and increases separation in the hull and blue hour. [Spar](../../out/scratch/sky-r4/spar-shade.txt) gave 25,632 transitions between the tree and the sun in the stair survey, [flax](../../out/scratch/sky-r4/flax-shade.txt) gave 26,953. Both use the same old cache. The [coarse survey](../../out/scratch/sky-r4/sweep.txt) sampled sun directions (X, 1, Z) and counted intersections every 60 mm at 0.24 s.
+- For the final evening the solar centre is (−0.412, 0.398, 0.911), normalised. A broad amber contribution from the western sky reaches the outward faces of the tower. It is diffuse fill. The direct beam still comes from one direction and strikes the nearby roofs. The water and air both see that sun. The added return from submerged light in secondary rays is an approximation to green and blue scatter. No change to the wave geometry, lamps or smoke here.
+- Daylight cloud depth increased to 356 m. Denser cells, the three solar extinction samples and a stronger height gradient give the lit tufts brighter edges and darker bases. The previous twilight cloud depth of 142 m and its low sun response remain. The sky model still omits moving shadows from clouds on the ground.
+
+### Transmission
+
+Compare the [neutral cards](../../out/scratch/sky-r4/card-c.png), then the [colour cards](../../out/scratch/sky-r4/card-day.png). The upper panel looks through the material towards the light. From left to right it shows olive leaf material, madder canopy, pale linen and sail. The lower panel faces the lit sides in reverse order. The two main rows in each panel swap which face of the sheet was modelled first. Each card has three blockers, from the top a second sheet within the same placement, one in another placement and a wood strip. The bottom row of short 90 mm slabs tests the thickness limit.
+
+| Backlit material | Single layer | Same placement | Separate placement | Wood |
+| --- | ---: | ---: | ---: | ---: |
+| Leaf | 95.90 | 46.41 | 46.36 | 46.09 |
+| Madder | 35.05 | 22.60 | 22.55 | 22.64 |
+| Linen | 164.13 | 86.90 | 86.40 | 86.96 |
+| Sail | 146.14 | 80.00 | 79.96 | 80.95 |
+
+[Readings](../../out/scratch/sky-r4/cells.txt) are mean display luma over 80 × 8 pixels centred at X 149, 396, 643, 890 and Y 71, 113, 150, 202 in the 1040 × 585 backlight render. These isolated cards use 16 samples and zero indirect bounces. The renderer still accounts for the ambient sky at the end of the path. The [one-layer approximation](../../src/gpu/lighting.cuh) gives pale cloth more diffuse transmission at the expense of reflection. Rays passing through cloth or leaves sample a shorter absorption path. A second sheet blocks the direct solar contribution, as does wood. Additional sheets can scatter light in indirect paths with bounces enabled.
+
+Reproduce with the round 2 card source and commands above, replacing `sky-r2` by `sky-r4` and using `--spp 16`. Add `--exposure -.8` for clay. Include `"gpu/daylight.hpp"` and change the indicated four statements in the source.
+
+```cpp
+V3 n=normalize(morningSun()*V3(1,0,1));
+geo::sheet(mesh,2,2,{a,b,c,d},gauge,m,m==FABRIC&&x>0?0x63070b:WHITE);
+std::array<Mat,4> mats={SAIL,FABRIC,FABRIC,LEAF};
+float gauges[]={.0042f,.014f,.003f,.0014f};
+```
+
+The [assembled clay](../../out/scratch/sky-r4/witness-c.png), [colour](../../out/scratch/sky-r4/witness.png) and [poses](../../out/scratch/sky-r4/witness.log) show the effect with three indirect bounces on the full city, 944 × 531, five samples for clay, thirteen in colour. Read across each row.
+
+| Row | Left | Centre | Right |
+| --- | --- | --- | --- |
+| 1 | market-madder-join | market-madder-detail | market-stripes-join |
+| 2 | cloth-stair-wind | cloth-stair-oblique | cloth-stair-hem |
+| 3 | vegetation-lead | vegetation-potter-detail | vegetation-step-shade |
+| 4 | temple-order-oblique | ships-berth-face | ships-canvas-face |
+
+Look for the shadow crossing the pale stripes from under the stall, the dark double hem on the lifting linen and the patches of sun through the olive. Most of the temple’s long wall sits in the shade of the roof. There is an oblique wedge through the corner and hard shadows under the capitals. Extending that wedge down the entire wall conflicts with the flank direction and the market light. The stage sees blue water with limited glitter from this angle. Its door recesses are deliberately below the brightness of the orchestra.
+
+### Isolated edit frames
+
+[Clay](../../out/scratch/sky-r4/cuts-c.png) at 912 × 513 and four samples precedes [colour](../../out/scratch/sky-r4/cuts.png) at 1056 × 594 and eleven. See [poses and times](../../out/scratch/sky-r4/cuts.log) and [display measurements](../../out/scratch/sky-r4/cuts.txt). The scene is the trial assembly with flax light. Each sample uses the director's moving lens and the city evaluated at frame/30 seconds. These are individual stills. The checks do not establish temporal smoothness between them.
+
+| Row | Frames from left | Inspection |
+| --- | --- | --- |
+| 1 | 0, 215, 216, 310 | Flax against the sunrise water, cut to the berth, then the rowers |
+| 2 | 431, 432, 504, 575 | Sunlit packed jars into the workshop shade, olive and treads |
+| 3 | 576, 648, 719, 720 | High light on awnings, cart, steps and gestures, then the chorus |
+| 4 | 864, 1008, 1152, 1295 | Orchestra and tiers, stone flights, painted order, bronze hand and lip |
+| 5 | 1296, 1583, 1584, 1799 | Stage rim, harbour return, dark yard, lights and reflections |
+
+Frames 431 and 432 change mean luma from 125.21 to 93.67 in shade. Their mean R−B changes from 54.03 to 57.19. At 719 and 720 the camera turns from the square to the tiers under the same noon light. Mean luma rises from 121.71 to 131.41 and the 99th percentile stays near 200. From the bronze to the theatre at 1295 and 1296 luma goes from 120.66 to 118.77, R−B from 65.04 to 66.74. The 99th percentile rises from 211 to 247 with the opening onto the water.
+
+### Detail at native resolution
+
+Compare [clay](../../out/scratch/sky-r4/native-c.png) at three samples with [colour](../../out/scratch/sky-r4/native.png) at fourteen. Each panel is an 848 × 424 crop with its top left below, copied at pixel size from a 3840 × 2160 frame. The [camera log](../../out/scratch/sky-r4/native.log), [whole frames](../../out/scratch/sky-r4/native.txt), [crops](../../out/scratch/sky-r4/nativecrop.txt) and [timings](../../out/scratch/sky-r4/native-time.log) use flax and the same trial assembly.
+
+| Row | Left | Right |
+| --- | --- | --- |
+| 1 | 2 · flutes, bronze and red wall at 1328, 1216 | 6 · raking light and caulking at 656, 1136 |
+| 2 | 648 · cloud crown and shaded base at 984, 368 | 648 · wheel, axle and spokes at 2656, 1504 |
+| 3 | 1295 · bronze lip at 1560, 756 | 1296 · stage and tiers at 1680, 848 |
+| 4 | 1296 · marine glare and ridge at 2992, 0 | 1584 · bindings on the yard at 1480, 1024 |
+
+The lip is optically soft and grain is visible at this sample count. Its mean luma and R−B are 127.15 and 79.46. The corresponding stage and tier crop reads 125.83 and 79.30. For frame 1296 the 99th percentile is 245 in the full image and 250 in the glare crop. All three channels reach 252 together in 0.000% of pixels to the reported precision. The water still has a rippled texture. The blue hour yard has a 5th percentile of 22, and the low light on the lashings is easier to see at pixel size.
+
+### Numbered views with the framing olive
+
+Read [clay](../../out/scratch/sky-r4/day-c.png) first, then [colour](../../out/scratch/sky-r4/day.png), in pairs from 1 to 8. The [first four comparisons](../../out/scratch/sky-r4/pairs-a.png) and [last four](../../out/scratch/sky-r4/pairs-b.png) put each original on the left. The [camera and exposure log](../../out/scratch/sky-r4/day.log) covers the [new planting](../../out/scratch/vegetation-r4/labels.tsv) in the [full city](../../out/scratch/vegetation-r4/survey.txt) with 53,579,560 triangles, 2,029,596 placements and 84 lamps. All stills here use 1664 × 936 at time zero with six samples in clay followed by eighteen in colour. The renderer retained from the flax study reads the new scene, including its additional branches. These results include the planting changes in `2370af8` and the terrain under development during assembly. Later terrain revisions can change the comparisons.
+
+The [reference table](../ART_BIBLE.md), [baseline report](../../out/scratch/sky-r4/base.txt) and [current report](../../out/scratch/sky-r4/day.txt) give full-frame display luma, its standard deviation and HSV saturation. Percentiles below are for the current render. The share of pixels with all channels at or above 252 is 0.000% in each numbered view to the reported precision.
+
+| View | Reference mean ± SD | Baseline mean ± SD | Current mean ± SD | p05 / p50 / p95 | S % ref / current | Current R−B |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| 1 | 100.28 ± 47.12 | 98.55 ± 42.55 | 99.20 ± 45.46 | 49 / 84 / 194 | 40.60 / 41.00 | −20.93 |
+| 2 | 134.91 ± 54.62 | 137.48 ± 48.46 | 135.62 ± 50.27 | 41 / 145 / 199 | 42.85 / 41.84 | +17.89 |
+| 3 | 119.44 ± 60.45 | 111.44 ± 53.47 | 119.53 ± 55.63 | 37 / 123 / 194 | 43.84 / 41.17 | +25.14 |
+| 4 | 119.07 ± 53.37 | 105.94 ± 57.25 | 114.27 ± 51.10 | 34 / 111 / 209 | 36.25 / 36.32 | +34.39 |
+| 5 | 134.93 ± 52.71 | 140.39 ± 53.70 | 136.54 ± 45.98 | 57 / 147 / 201 | 30.86 / 33.94 | +20.25 |
+| 6 | 128.78 ± 61.25 | 123.46 ± 54.77 | 129.50 ± 53.70 | 46 / 136 / 203 | 33.16 / 35.24 | −12.89 |
+| 7 | 112.00 ± 53.61 | 105.86 ± 65.30 | 112.80 ± 52.33 | 40 / 108 / 213 | 40.11 / 39.96 | +42.47 |
+| 8 | 73.60 ± 39.09 | 76.62 ± 32.71 | 74.85 ± 36.36 | 26 / 62 / 136 | 31.69 / 35.10 | −16.17 |
+
+The matching crops use the full reference images and the 1664 px renders. Each box gives X Y width height in pixels. The [original samples](../../out/scratch/sky-r4/refcrop.txt), [baseline](../../out/scratch/sky-r4/basecrop.txt) and [current samples](../../out/scratch/sky-r4/daycrop.txt) include RGB, luma, linear Y, saturation, R−B and histograms. Baseline crop coordinates and dimensions scale by 960/1664, rounding each to the nearest pixel. Different silhouettes admit different proportions of sky, shade and material. Read these together with the comparisons.
+
+| Sample | Ref box | Render box | Ref mean ± SD | Baseline mean | Current mean ± SD |
+| --- | --- | --- | ---: | ---: | ---: |
+| 1 bay | 1184 751 364 173 | 1288 754 292 128 | 82.28 ± 28.46 | 66.55 | 63.83 ± 18.20 |
+| 1 town | 544 209 491 163 | 534 270 499 172 | 111.79 ± 46.53 | 114.42 | 114.92 ± 42.77 |
+| 1 sail | 377 637 175 90 | 372 675 146 66 | 132.53 ± 28.54 | 153.55 | 164.94 ± 29.72 |
+| 2 sky | 430 24 288 110 | 423 34 234 128 | 154.45 ± 3.64 | 150.61 | 145.82 ± 5.19 |
+| 2 flank | 274 436 213 172 | 382 346 262 279 | 92.12 ± 54.78 | 132.20 | 128.64 ± 55.94 |
+| 2 front | 952 355 203 212 | 1003 425 213 218 | 114.83 ± 72.02 | 126.97 | 128.80 ± 65.84 |
+| 2 paving | 312 746 462 86 | 693 780 254 73 | 173.86 ± 28.80 | 171.97 | 169.76 ± 23.33 |
+| 3 cart | 1280 589 220 157 | 1158 666 217 141 | 65.73 ± 34.04 | 63.79 | 63.74 ± 35.11 |
+| 3 crag | 1033 148 197 133 | 968 214 172 158 | 134.17 ± 47.73 | 82.25 | 92.35 ± 33.09 |
+| 3 ground | 582 599 324 168 | 601 746 301 137 | 179.45 ± 23.78 | 173.25 | 183.64 ± 10.67 |
+| 3 canopy | 308 3 184 83 | 51 18 209 86 | 44.66 ± 26.10 | 57.98 | 66.49 ± 26.16 |
+| 4 linen | 919 375 50 70 | 917 155 41 85 | 188.51 ± 21.50 | 138.04 | 144.22 ± 3.48 |
+| 4 pots | 11 545 178 191 | 24 702 239 169 | 115.46 ± 35.47 | 97.85 | 109.96 ± 25.48 |
+| 4 shop | 179 223 109 198 | 18 263 186 287 | 27.91 ± 6.70 | 26.16 | 33.98 ± 7.50 |
+| 4 stair | 794 754 520 178 | 869 707 520 178 | 126.45 ± 36.95 | 127.29 | 133.64 ± 25.08 |
+| 5 sea | 1326 132 140 80 | 942 183 260 42 | 133.71 ± 16.63 | 119.51 | 114.03 ± 4.61 |
+| 5 stage | 999 367 347 125 | 876 317 410 87 | 66.58 ± 23.94 | 45.95 | 59.62 ± 17.23 |
+| 5 seats | 152 418 235 188 | 113 416 169 216 | 166.36 ± 31.66 | 123.59 | 120.16 ± 47.59 |
+| 6 hull | 328 514 312 93 | 335 514 322 96 | 73.20 ± 37.39 | 59.92 | 71.07 ± 26.08 |
+| 6 quay | 1048 545 131 85 | 1092 580 88 62 | 173.69 ± 33.85 | 150.02 | 157.29 ± 45.53 |
+| 7 water | 601 141 287 88 | 546 128 405 112 | 137.01 ± 21.86 | 145.15 | 135.77 ± 10.51 |
+| 7 light | 1436 168 86 112 | 1425 194 110 75 | 175.71 ± 38.79 | 217.20 | 190.13 ± 9.93 |
+| 7 wall | 174 604 244 82 | 102 794 257 56 | 83.46 ± 39.14 | 45.94 | 73.18 ± 12.32 |
+| 7 tower base | 782 517 127 166 | 539 765 58 60 | 85.64 ± 32.87 | 42.05 | 71.22 ± 13.47 |
+| 8 waterfront | 456 397 483 132 | 320 323 713 165 | 66.44 ± 30.96 | 72.30 | 70.49 ± 30.21 |
+| 8 sky | 612 28 237 112 | 673 42 278 124 | 121.69 ± 4.62 | 123.06 | 127.64 ± 2.96 |
+| 7 tower face | 782 517 127 166 | 548 728 53 58 | 85.64 ± 32.87 | 46.00 | 75.50 ± 11.93 |
+| 7 glint | 1436 168 86 112 | 1476 187 124 60 | 175.71 ± 38.79 | 229.87 | 200.07 ± 7.29 |
+
+The [stair detail](../../out/scratch/sky-r4/stair.png) reads reference, clay, colour. Under the stronger sun the olive casts a broken shadow on the worn treads. The crop is brighter, warmer and lower in contrast than the original. The bright edges of individual stones merge more. The pots lighten by twelve levels while the shelf remains dark. The [updated shade survey](../../out/scratch/sky-r4/shade.txt) uses a 20 mm grid at X 100.08–103.90, Z 11.51–19.49. At 0.24 s, 32,456 rays see direct sun. The tree is first on 15,698 rays, 11,854 through Z 15.49 and another 3,844 from Z 15.51. Across the five intervals there are 26,953 changes between sunshine and this tree’s shadow, down from 34,922 under the previous sun. A point can change several times. The new sun gives the same counts at each sample with either planting cache. The probe measures the solar centre. In the render the finite solar disc softens the moving edges.
+
+In view 6 the planks approach the reference mean and match its median at 64. The shadow near the keel stays deep and the lighter red band survives above it. View 7 has a clear reflection under the branch at about 92% across. The two boxes for the reflection and the two for the tower use the same respective reference areas. The facing wall is still darker and flatter than the original, though warmer and about 30 levels brighter than its baseline. The strongest local discrepancies elsewhere include the dark open water and pale sail in view 1, light temple flank, dark crag behind the market, shaded laundry, and shade over the left seating in view 5. At twilight the hull and rigging separate against blue and violet sky. The sea has lower contrast between the lamp reflections.
+
+### Repeat the measurements
+
+Create `build/sky-r4/check.cpp` on the development pod with the following C++20 helper. Names 5 and 7 use the precise trial lens overrides throughout so the camera stays fixed across both caches. The log stores output name, shot, time, width, samples, clay flag, EV, registered lighting preset, eye, target, both velocities, vertical field of view, focus and aperture. The neutral pass forces morning internally. The defaults are seed 42, denoising enabled, three indirect bounces, a 1/60 s shutter and zero EV for colour. All the paired clay here uses −0.8 EV.
+
+```cpp
+#include "render.hpp"
+#include "image.hpp"
+#include "cameras.hpp"
+#include <iostream>
+#include <iomanip>
+#include <sstream>
+using namespace polis;
+int main(int argc,char** argv) {
+    Scene city=Scene::load(argv[1]);
+    city.update(0,FILM_SHUTTER);
+    Renderer renderer(city);
+    RenderOptions o;
+    o.bounces=3;
+    std::string dir, arg, row;
+    while(std::cin>>dir>>arg>>row>>o.w>>o.spp>>o.clay>>o.exposure) {
+        if(arg!="--shot") return 2;
+        std::istringstream s(row);
+        o.h=o.w*9/16;
+        std::string name;
+        while(std::getline(s,name,char(44))) {
+            bool moving=name.starts_with("f")&&name.size()>1&&name[1]>=48&&name[1]<=57;
+            int frame=moving?std::stoi(name.substr(1)):0;
+            float t=float(frame)/FILM_FPS;
+            if(city.time!=t) {
+                city.update(t,FILM_SHUTTER);
+                renderer.update(city);
+            }
+            const Camera* c=city.findCamera(name);
+            if(!moving && !c) { std::cerr<<"Unknown camera "<<name<<"\n"; return 1; }
+            Camera v=moving?sampleFilm(frame):*c;
+            if(name=="5") {
+                v.eye={-135.4f,44.45f,-72.25f}; v.target={-120.7f,33.7f,-38};
+                v.vfov=44; v.focus=13; v.aperture=.001139f;
+            }
+            if(name=="7") {
+                v.eye={-235.77f,105.6f,-160.19f}; v.target={-124,-10,96};
+                v.vfov=50; v.focus=80; v.aperture=.000987f;
+            }
+            std::string path=dir+"/"+name+".png";
+            std::cout<<std::setprecision(9)<<path<<" "<<name<<" "<<t<<" "<<o.w<<" "<<o.spp<<" "<<o.clay<<" "<<o.exposure<<" "<<v.lighting<<" ";
+            for(auto p:{v.eye,v.target,v.velocity,v.targetVelocity}) std::cout<<p.x<<","<<p.y<<","<<p.z<<" ";
+            std::cout<<v.vfov<<" "<<v.focus<<" "<<v.aperture<<std::endl;
+            writePNG(path,Image{o.w,o.h,renderer.render(v,o)});
+        }
+    }
+}
+```
+
+Build and run on dev through `ops/remote` with the complete city cache in the path shown. For the trial assembly substitute `build/vegetation-r3/scene.bin` or rebuild its scene before sampling. Store the individual PNGs in the temporary build directories.
+
+```sh
+flock build/build.lock cmake --build build -j10
+flock build/build.lock g++ -O2 -std=c++20 -Isrc build/sky-r4/check.cpp build/libpipeline.a build/libscene.a build/libimages.a -L/usr/local/cuda/lib64 -lcudart -o build/sky-r4/exe-flax
+mkdir -p build/sky-r4/day-c build/sky-r4/day
+build/sky-r4/exe-flax build/vegetation-r4/scene.bin <<"EOF"
+build/sky-r4/day-c --shot 1,2,3,4,5,6,7,8 1664 6 1 -0.8
+build/sky-r4/day --shot 1,2,3,4,5,6,7,8 1664 18 0 0
+EOF
+./build/analyze stats build/sky-r4/day/*.png
+./build/analyze sheet build/sky-r4/check.png 2 552 build/sky-r4/day/*.png
+./build/analyze crop build/sky-r4/day/4.png build/sky-r4/step.png 869 707 520 178
+```
+
+The corresponding input for the moving lens check uses these two lines after creating the output directories.
+
+```text
+build/sky-r4/cuts-c --shot f0,f215,f216,f310,f431,f432,f504,f575,f576,f648,f719,f720,f864,f1008,f1152,f1295,f1296,f1583,f1584,f1799 912 4 1 -0.8
+build/sky-r4/cuts --shot f0,f215,f216,f310,f431,f432,f504,f575,f576,f648,f719,f720,f864,f1008,f1152,f1295,f1296,f1583,f1584,f1799 1056 11 0 0
+```
+
+For the [stair ray test](../../tests/vegetation_shade.cpp) run the following on dev through `ops/remote --noslot`. It calls the shared sun direction and uses the loaded scene at the centre of each exposure.
+
+```sh
+flock build/build.lock g++ -O3 -std=c++20 -Isrc tests/vegetation_shade.cpp build/libscene.a -o build/sky-r4/shade
+build/sky-r4/shade build/vegetation-r4/scene.bin
+```
