@@ -2285,3 +2285,17 @@ Prioritise **3 with 648, 5 with 792 and 7 with 1296**. Try the market from furth
 | Wick | motion 11–12 | 2 | 2 | Flame height changes. Conical shape in clay and glare at contact in colour. |
 
 Prioritise **hearth flame, window lamp and basket grip**. Reveal the bed of coals, give the logs varied char and reduce smoke near ignition. Shape and seat a blackened wick, give the flame a finer base and vary its lean under an exposure that holds detail through the saucer. Track fingers and opposing thumb throughout the rise. See 2 and 8 for burning fuel, 1, 5 and 7 for roofs and planted breaks, and 3, 4 and 6 for wear in hand-contact areas. Exact locations, hidden joints and motion between instants unverified.
+
+## 89 · Conifers above the western gate
+
+**Minimum 3/5 clay and final.** A fresh judge recorded the five [clay](../out/scratch/vegetation-r6/clay/) sheets before [colour](../out/scratch/vegetation-r6/colour/), both targets and all eight originals. See [guide](evidence/vegetation.md) for `28d266b`. Prefix `vegetation.`.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| spire | S1–8 | 4 | 3 | Cypress in a terrace bed with a flared trunk, rising forks, pruning scar and segmented cone. Sparse wire-like interior, blunt tip. |
+| column | C1–8 | 4 | 4 | Tall cypress in scrub by wall, roots follow slope. Upturned branches and cone distinct. Stretched bark, abrupt root endings. |
+| pine | P1–8 | 4 | 4 | Umbrella grove shading approach. High branching scaffold, needles, flared toes, cut and layered cones. Swollen scales and related silhouettes. |
+| Planting and contact | S C P 3 and 6, city 1–8 | 4 | 3 | Bed, curb and shadows support planting. Sharp soil patches under roots, extensive bare roofs and rock in town and around theatre. |
+| Wind | W rows 1–4 | 3 | 3 | Pine needles move across lens. Cypress shoots bend and return. Little movement visible across the crown of the lower western pine. |
+
+Prioritise **planting, spire and wind**. Bury tapering roots and blend mounds with the slope. Thicken low cover as in 1, 5, 7 and 8. Raise irregular sprays around the leader into a dark, compact taper as in 3 and 5. Hold a pine fork and tips in the same frame to see movement build with distance from the junction and lag between branches. The four times .24, .93, 1.62 and 2.31 s do not establish smoothness. Exact plan positions and hidden contacts unresolved. Street and quay planting outside this study.
