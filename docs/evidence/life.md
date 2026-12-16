@@ -290,3 +290,70 @@ V=life-haul-shoulder,life-haul-quarter,life-haul-hands
 The [timings](../../out/scratch/life-r3/timings.txt) are the wall times printed by the renderer on the RTX A4500, including scene load for each batch. The letter in the filename identifies the frame. Batch z is 0, b–d are 36, 72 and 84, g–i are 504, 540 and 575, j–l are 648, 719 and 720, m–p are 747, 774, 784 and 792, q–u are 819, 830, 846, 856 and 863, and v is the shaded stage at 0. The four names starting with x carry their frame numbers. The decimal batch names are the times in seconds of the close clap sequence. The record for clay at 84 uses the sharper replacement pass. The two names ending in 72 are the replacements for the lifted basket detail.
 
 The measurements sample pose keys or frame centres. The shoulder and wrist checks follow bones. Joint overlaps, individual fingertips, soft tissue and cloth folds have no continuous collision solver. Raking light can still outline an elbow, the base of a thumb or the edge of a finger joint. The longest arm length measured 603 mm on a deckhand, including reach compensation on the existing coil. The release crosses a narrow strip of shadow. The knuckle roots are especially visible on the lead. The dark patch on the short tunic in `feet` follows the shadow cast from the arms. The public harbour views show the whole boarding area. In `apron` 5–7 the upper block hides the grip, which is why the lower block and moving hands have separate fixed eyes in `rig` and `pull`. The short raking movement is small beside the flames. The silhouettes on the left are close to the picture edge by 863. Expressions remain fixed and the poses repeat on cycles.
+
+## Round 4 · Holding weight and answering the call
+
+[Clay](../../out/scratch/life-r4/clay/) · [Colour](../../out/scratch/life-r4/colour/) · [Motion checks](../../out/scratch/life-r4/checks.txt) · [Clay timings](../../out/scratch/life-r4/clay-timings.txt) · [Colour timings](../../out/scratch/life-r4/colour-timings.txt)
+
+Use [figures.hpp](../../src/figures.hpp) for the relief and sections of the hand and [life.cpp](../../src/world/life.cpp) for the joint poses, cast and attachment points. Read across before going down. Prefix figure labels with `life.` and camera names with `life-`. A bare name is time zero. The numbers following names are film frames at 30 fps, except where a time in seconds is written explicitly.
+
+| Sheet | Labels | Inspection order |
+| --- | --- | --- |
+| exchange | buyer, seller | `buyer-face`, `seller-join`, `seller-detail`, `buyer-detail`. At 36 read `buyer-under`, `buyer-pad`, `buyer-lift`. Finish with `buyer-detail` 72, `buyer-release` 84. |
+| home | neighbours | Columns at 0, 0.21 and 0.73 s. The first row holds `house-face`. The second tracks the underside with `house-palm`, `house-curl`, `house-thumb`. The third tracks the other side with `house-back`, `house-rise`, `house-down`. |
+| carriers | amphora, water, basket, porter | `amphora-face`, `amphora-palm`, `amphora-detail`, `water-face`, `water-palm`, `water-heel`, `basket-face`, `basket-detail`, `porter-detail`. |
+| helms | helm, helmsman | Galley `helm-face`, `helm-detail`, `helm-palm`. Merchant `helmsman-face`, `helmsman-nail`, `helmsman-palm`. |
+| work | attendant, deckhand | `attendant-face`, `attendant-palm`, `attendant-draw` 72, `attendant-face` 72, `attendant-iron`, `attendant-oblique`. Then `deckhand-face`, `deckhand-detail`, `deckhand-tail`. |
+| line | deckhand | Columns at 0, 36 and 72. Each row holds one camera. Read `haul-quarter`, `haul-hands`, `haul-tail`, `haul-sole`. Follow the hands down from the high pull and compare the fall of the whipped end against the belt. |
+| lead | handler | `lead-face`, `lead-purchase`, `lead-heel` at the square. On the steps compare `handler-face` and `handler-detail` at 0, 36 and 72. |
+| walk | walkers, neighbours | `walkers-side` and `walkers-toe` at 0, 0.21 and 0.73 s. Then `neighbours-face`, `neighbours-detail`, `shade-east`. |
+| ranks | spectator | `spectator-ranks`, `spectator-face`, `spectator-oblique`. Then `spectator-detail` at 0, 36 and 72. |
+| greeting | walkers, leader, chorus | `walkers-company`, `walkers-greeting` 719. Then `chorus-angle` and `leader-face` at the corresponding opening pose of the 144-frame theatre cycle. |
+| rehearsal | chorus, leader | `chorus-answer` at 0, 36 and 72. `chorus-reply` at 0, 747 and 863. `chorus-rest` at 0 and 747 followed by `chorus-strike` at 747. |
+| cut | chorus, leader | Film views `f846` and `f863`, each at its frame. |
+| steps | ascent | Two fixed cameras at 0, 0.21 and 0.73 s. Read `ascent-face` across the first row and `ascent-join` across the second to see the right foot rise clear of the lower step and take the weight as the left advances. |
+
+### What moved
+
+The seller curls the fingers up to cradle the pomegranate as the buyer's thumb travels below the equator opposite the longer fingers. The buyer tilts the fruit toward the light. The wrist returns, the fingers extend in two stages and the weight settles back into the seller's hand. An earlier top view hid the thumb. The two opposing views of frame 36 show the pad and the span of the grip. At the hearth the free hand opens and moves away from the working arm during the forward stroke.
+
+The finger sections widen over each knuckle and flatten at the pads. The skin has transverse creases on the palm, tendon ridges on the back and a change in tone at the knuckles. Each nail is curved across the last joint and has a separate free edge. The wrist follows the load. For a side loop the hand has an oblique palm and a thumb wrapped back over the shaft. The elbow and palm roll are solved together around the stationary handle axis. The lead handler can pronate about the rope but the rope centre stays put. Both handlers stand where the animals stop. The walking close views follow a separate traveller in the square and another on the long stair.
+
+The rope at the block now has an independently turning end past the second hand. The pelvis tips and rotates as the crew member sinks and bears back. The free bend swings at the last straight section, with a short red whipping on its tip. The loaded length between the worker and block stays taut. There is no simulated payout through the sheave. The other sailor checks a coil with both hands.
+
+The greeting now opens the free arm. The caller and the traveller have an extra turn of madder wool, with the loose end flaring away from the back. The answering five shift across the level parts of their marks, turning and bending at different points of the phrase. Their palms rise on different sides of the body and return to a common strike plane. The shorter performer answers from lower on the ribcage. The twelve published marks and all six accents remain fixed. Seven more seated listeners occupy the middle tiers in loose pairs and singles. The hip and sandal heights come from separate vertical intersections with the actual dressed stones. The seated skirts have a hollow under the resting hands.
+
+### Repeat the poses
+
+The full cache and frozen renderer are in `build/director-r5` on dev. The paired sheets share the cast seed `0x75a8cb416fe`, 768 × 432 frame size, six samples per pixel, two indirect bounces, seed 42, the camera lighting and default denoising. The shutter interval is zero so the finger edges can be compared at each instant. Exposure is −0.78 EV for clay and 0 EV for colour. The diagnostic cameras cover whole views at the indicated times. There are no crops. To repeat a pair, use a fresh output directory and run the two render calls via a slotted `ops/remote` command. The full build uses `ops/remote --noslot`, `flock build/build.lock cmake --build build -j10` and `POLIS_LIFE_CONTACTS=1` on the frozen renderer with `--cache`, `--inventory` and `--list-cameras` as in round 3.
+
+```sh
+B=build/director-r5
+V=life-buyer-under,life-buyer-pad,life-buyer-lift
+"$B/render" --load "$B/city.bin" --shot "$V" --w 768 --spp 6 --time 1.2 \
+  --shutter 0 --clay --exposure -.78 --out build/life-r4/verify-clay
+"$B/render" --load "$B/city.bin" --shot "$V" --w 768 --spp 6 --time 1.2 \
+  --shutter 0 --out build/life-r4/verify-colour
+```
+
+The timing logs use `z` for zero, `a` for 0.21 s and `b` for 0.73 s. Numbers denote film frames. Each batch includes a scene reload. The contact sheet tool is `build/life-r4/sheet`, a copy of the C++ `analyze` target. The two-column sheets are greeting and cut. The rest have three columns.
+
+### Evidence from the complete city
+
+The director's assembly took 138.888 s for 33,850 meshes, 71,532,125 unique triangles, 2,272,314 instances and 87 lamps. The cast contributes 317 people, 3,488,250 unique triangles and 8,472 placements. The shortest chest-centre separation among the cast at film frame centres was 0.665 m. A test point on the crosser's greeting hand projects at (0.43591, 0.60403) at 719 and the matching point on the caller at (0.43693, 0.50946) at 720. Their horizontal positions agree within 0.0011 of frame width. There is still a vertical and scale change at the cut. The least projected clearance between the theatre hand and face discs was 0.00248 of image height at frame 834. Corners of the planted sandal test rectangles fall within 0.435 m of each protected mark.
+
+The log reports cosines between the forearm and hand direction at animation keys. For an oblique cradle grip this follows the skew of the palm toward the thumb. Minima were 0.974 for the house basket, 0.956 for the two water carriers, 0.902 for the amphorae, 0.916 for the buyers, 0.972 for the two halters, 0.976 for the poker, 0.996 for the pull, 0.938 for the merchant tillers and 0.966 for the galley. For a clapping hand the target is 19.5 mm below its back axis at 46 mm from the wrist. The worst error at the measured claps was below 0.00000027 m. The maximum planted-foot displacement was below 0.00000025 m. The galley, merchant and halter grip centres held within 0.00000012 m. The corresponding moving load test was below 0.000001 m.
+
+The [quay clearance run](../../out/scratch/life-r4/quay.txt) uses `build/quay_check build/director-r5/city.bin` on the CPU. At 181 samples it found at least 113.7 mm between the walking party and awning, 160 mm to the tripod and 160.1 mm to the brazier. The coil was at least 494.5 mm from any tested person and 163.1 mm from the net. Those are conservative bounds on boxes at 10-frame intervals, including frame 1799. The cart check uses projected head, chest, fingertip and foot points against the cart footprint and gave at least 3.616 m clearance.
+
+### The two cuts
+
+The director's [clay frames](../../out/scratch/director-r5/frames-clay.png) and [colour frames](../../out/scratch/director-r5/frames-colour.png) use the same assembly. Compare 3 and 5 in panels 2 and 3. Panels 6 through 10 run through 648, 719, 720, 792 and 864. The [clay details](../../out/scratch/director-r5/detail-clay.png) and [colour details](../../out/scratch/director-r5/detail-colour.png) include the five performers seen from the left in panel 3 and native crops of the greeting in panels 5 and 6. Compare those with the market and theatre in [reference 3](../../refs/ref3.png) and [reference 5](../../refs/ref5.png). The two red mantles and greeting hands remain distinct from the surrounding groups. The market greeting is still smaller and a little lower. In 5, the middle three of the far five are quite close in projection. The side view at 720 opens those silhouettes.
+
+### What the close views can show
+
+In exchange 5 and 6 the pad of the thumb passes the lower edge of the fruit against the column and sky. In panel 9 the empty hand opens over the counter. On the basket the large loop remains between the thumb and the curled fingers through the rise. The fingers stay closed at the same pitch relative to the loop. The forearm changes angle more than the fingers. Home 4–6 show the lower side more clearly than 7–9, where shade partially conceals the thumb. The merchant grip is dark from underneath. The attendant's elbow and the front of the hauling shoulder remain angular in grazing light. The line's upper bend is briefly obscured behind the hand. The shaded lower hand on the halter moves only slightly. The long tunic hides one shin in walk 5. Walk 8 shows a sleeve and the side of the belt. Use 7 and 9 for the actual gestures.
+
+The checks concern sampled joint centres, projected discs and bounds. Skin, nails, sandals, cloth and individual fingers have no continuous collision solver. An edge may still compress into another surface. The lap fabric uses shaped folds under the hand, and the loaded finger pads have their compressed section modelled in the grasp. Neither surface solves for contact forces. The face expressions remain fixed.
+
+On the RTX A4500 the ten main batches took 86.474 s in clay and 86.263 s in colour, including scene loads. The full frames remain on dev in `build/life-r4` under pass name and time code. To limit transfers the clay sheet widths per panel in table order are 255, 253, 252, 251, 249, 241, 248, 249, 259, 304, 264 and 431 pixels. Colour thumbnails use 209 pixels in the first nine sheets and 251, 219 and 358 for greeting, rehearsal and cut. The input frames are matched at full resolution in both passes. The [supplementary steps](../../out/scratch/life-r4/steps-timings.txt) use the same source settings and 173 pixels per panel, adding 19.184 s in clay and 18.342 s in colour. These use `build/life-r4/steps`. The complete review has 99 pairs.
