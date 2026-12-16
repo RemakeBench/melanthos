@@ -1,0 +1,1244 @@
+#include "world.hpp"
+#include "geom.hpp"
+#include "architecture.hpp"
+#include "props.hpp"
+#include "terrain.hpp"
+#include "cameras.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <stdexcept>
+
+namespace polis {
+namespace {
+using namespace geo;
+constexpr V3 X{1,0,0},Y{0,1,0},Z{0,0,1};
+constexpr uint64_t quarry=0x504f525441ull;
+constexpr auto stair="acropolis.stair",bend="acropolis.turns",entry="acropolis.approach",
+    court="acropolis.court",rampart="acropolis.curtain",porch="acropolis.porch",
+    gate="acropolis.gateway",leaves="acropolis.leaves",altar="acropolis.altar",
+    tripod="acropolis.tripod",jar="acropolis.krater";
+Tint pale(float a,float warm=1) {return tint({a,a*warm,a*warm*warm});}
+float sq(float a){ return a*a; }
+
+// Four families of stone. The top is a bedding plane. Around it the
+// individual losses in the arris vary independently of joint width.
+enum Cut { Flag, Step, Masonry, Coping };
+Mesh quarried(Rng& g,Cut k){
+    Mesh m;
+    float w=k==Step?.76f:.58f,d=k==Flag?.42f:k==Step?.157f:.303f;
+    float h=k==Flag?.174f:k==Step?.224f:k==Masonry?.503f:.203f;
+    float b=(k==Flag?.039f:k==Step?.014f:k==Masonry?.042f:.018f)*g.range(.77f,1.17f);
+    constexpr int n=8, count=4*n;
+    std::array<V3,count> loop[5];
+    Tint scar[count];
+    int notch=g.index(count);
+    for(int i=0;i<4;i++){
+        auto u=i==0?X:i==1?Z:i==2?-X:-Z;
+        auto v=i==0?-Z:i==1?X:i==2?Z:-X;
+        float a=i%2?d:w,r=i%2?w:d;
+        float chip=g.range(1.24f,2.19f)*b;
+        float start=std::min(.24f*a,chip*g.range(.82f,1.81f));
+        float end=std::min(.24f*a,chip*g.range(.77f,1.28f));
+        for(int j=0;j<n;j++){
+            int t=i*n+j;
+            float l=mix(-a+start,a-end,(j+(j && j<n-1?g.range(-.21f,.21f):0))/(n-1.f));
+            float loss=g.range(.56f,1.35f)*b;
+            if(t==notch)loss*=2.62f;
+            if(k==Step && i==2)loss*=1.22f-.44f*sq(l/a);
+            loss=std::min({loss,h*.41f,r*.29f});
+            float drift=g.range(0,b*.42f);
+            if(j==0 || j==n-1){
+                float maxCut=.86f*(j?end:start);
+                drift=std::min(drift,.21f*maxCut);
+                loss=std::min(loss,maxCut-drift);
+            }
+            if(k==Masonry)drift-=b*(1-sq(l/a))*g.range(.06f,.41f);
+            V3 edge=u*l+v*(r-drift);
+            loop[0][t]=edge-v*(b*.58f)-Y*h;
+            loop[1][t]=edge-Y*(h-b*.49f);
+            loop[2][t]=edge-Y*(loss*.94f);
+            loop[3][t]=edge-v*(loss*.29f)-Y*(loss*.28f);
+            loop[4][t]=edge-v*loss;
+            scar[t]=pale(g.range(.68f,.98f),g.range(.93f,1.04f));
+        }
+    }
+    for(int j=0;j<count;j++){
+        int next=(j+1)%count;
+        m.tri(-Y*h,loop[0][j],loop[0][next],LIMESTONE,0xcdb9a0);
+        for(int k=0;k<4;k++)m.quad(loop[k][j],loop[k+1][j],loop[k+1][next],loop[k][next],
+            LIMESTONE,k==1?WHITE:scar[j]);
+        m.tri({},loop[4][next],loop[4][j],LIMESTONE);
+    }
+    Mesh norm;
+    append(norm,m,scale({.5f/w,1/h,.5f/d}));
+    return norm;
+}
+
+// Sparse tufts grow out of the thin layer of fines just below the joints.
+Mesh tuft(Rng& g){
+    Mesh m;
+    for(int i=0;i<23;i++){
+        float a=g.range(0,TAU);
+        V3 v{cosf(a),0,sinf(a)},u=cross(Y,v);
+        float h=g.range(.056f,.195f), r=g.range(.045f,.141f);
+        float w=g.range(.0028f,.0065f);
+        V3 p=v*g.range(.012f,.032f)-Y*.04f;
+        auto tip=p+v*r+Y*h;
+        auto mid=mix(p,tip,.69f)+Y*(.45f*r);
+        auto c=g.chance(.59f)?0xe3bb66:0xd8d0aa;
+        sheet(m,2,3,{p-u*w,p+u*w,mid-u*w,mid+u*w,tip-u*(.1f*w),tip+u*(.1f*w)},.0006f,GRASS,c);
+        if(i%9==0) {
+            tube(m,{{p,.0019f},{mid,.0014f},{tip,.0012f},{tip+.021f*Y,.0003f}},GRASS,4,c);
+            for(int t=0;t<6;t++){
+                auto b=tip+Y*(.004f*t);
+                post(m,b,b+Y*.009f+u*(t%2?.004f:-.004f),.0026f,.0005f,GRASS,4,.0003f,c);
+            }
+        }
+    }
+    for(int i=0;i<22;i++){
+        float r=g.range(.008f,.041f);
+        ashlar(m,{g.range(-.11f,.11f),-.014f,g.range(-.03f,.03f)},
+               {r,r*.91f,r*g.range(.56f,1.42f)},SOIL,g.next(),r*.14f,pale(g.range(.42f,1)));
+    }
+    return m;
+}
+
+// Two inclined fracture planes cross a run of beds. Spalled ends,
+// short opening cracks and a flaking shoulder break up each profile.
+Mesh spall(Rng& g,Mat mat,Tint tint0){
+    Mesh m;
+    constexpr int n=13;
+    V3 ring[5][n];
+    float dy=g.range(-.23f,.32f),dz=g.range(-.22f,.27f);
+    for(int i=0;i<n;i++){
+        float a=(i+g.range(-.26f,.26f))*TAU/n;
+        float r=g.range(.78f,1.14f);
+        float x=cosf(a)*r,z=sinf(a)*r;
+        float lift=.64f+dy*x+dz*z;
+        V3 p{x,0,z};
+        float loss=g.range(0,.23f);
+        ring[0][i]=p*g.range(.37f,.8f)-.77f*Y;
+        ring[1][i]=p*g.range(.81f,.98f)+Y*(-.46f+dy*x+dz*z);
+        ring[2][i]=p*g.range(.91f,1.11f)+Y*(lift-.46f-loss);
+        ring[3][i]=p*g.range(.69f,1.03f)+Y*(lift-loss);
+        ring[4][i]=p*g.range(.36f,.62f)+Y*(lift+.11f-.4f*loss);
+    }
+    for(int j=0;j<n;j++){
+        int k=(j+1)%n;
+        auto c=tint(untint(tint0)*g.range(.69f,1.15f));
+        m.tri(-.77f*Y,ring[0][j],ring[0][k],mat,c);
+        for(int i=0;i<4;i++){
+            m.quad(ring[i][j],ring[i+1][j],ring[i+1][k],ring[i][k],mat,
+                g.chance(.12f)?tint(untint(c)*.57f):c);
+        }
+        m.tri(.821f*Y,ring[4][k],ring[4][j],mat,c);
+    }
+    return m;
+}
+
+// Wall plants spring from wet joints in the rubble. Short branches
+// turn back toward the light above a tangle of fallen dry stems.
+Mesh wallHerb(Rng& g){
+    Mesh m;
+    for(int i=0;i<24;i++){
+        float theta=i*2.39996f;
+        V3 u=rotY(theta).z,v=cross(Y,u);
+        V3 root{0,-.091f,0};
+        float h=g.range(.174f,.48f);
+        V3 knee=h*.37f*Y+u*g.range(.046f,.214f);
+        V3 end=h*Y+u*g.range(.216f,.46f);
+        tube(m,{{root,.015f},{knee,.009f},{end,.005f}},BARK,5);
+        for(int j:{-1,0,1}){
+            V3 p=mix(knee,end,j?.68f:1);
+            V3 tip=p+Y*g.range(.054f,.212f)+v*(j*.138f)+u*.073f;
+            tube(m,{{p,.0056f},{tip,.0022f}},BARK,4);
+            for(int k=0;k<10;k++){
+                auto stem=mix(p,tip,.1f+.1f*k);
+                float a=g.range(-.3f,.3f)+k*2.58f;
+                V3 forward=rotY(a).x;
+                V3 across=rotY(a).z*g.range(.011f,.024f);
+                V3 half=stem+.041f*forward+Y*g.range(.018f,.036f);
+                V3 point=half+.044f*forward+g.range(-.019f,.034f)*Y;
+                V3 s=across+.01f*Y;
+                sheet(m,2,3,{stem-s*.18f,stem+s*.18f,half-s,half+s,point-s*.06f,point+s*.06f},
+                    .00072f,LEAF,g.chance(.27f)?0xb37337:0xb19781);
+            }
+        }
+    }
+    return m;
+}
+
+struct Yard {
+    World& w;
+    arch::Kit kit;
+    props::Kit ware;
+    Rng g{quarry};
+    std::array<std::array<MeshId,16>,4> stone;
+    std::array<MeshId,4> herbs;
+    std::array<MeshId,6> scrub;
+    std::array<MeshId,17> stones;
+    MeshId shaft,motif;
+    explicit Yard(World& w):w(w),kit(w.s),ware(w.s){
+        for(auto k:{Flag,Step,Masonry,Coping})for(auto& id:stone[k])
+            id=w.s.addMesh("acropolis.quarry",quarried(g,k));
+        for(auto& id:herbs)id=w.s.addMesh("acropolis.tuft",tuft(g));
+        Rng grove(22892);
+        for(auto& id:scrub)id=w.s.addMesh("acropolis.wallherb",wallHerb(grove));
+        for(auto& id:stones)id=w.s.addMesh("acropolis.scree",spall(grove,CRAG,WHITE));
+    }
+    void put(const char* label,Mesh m,Affine pose){
+        if(!m.tris.empty())w.s.place(w.s.addMesh(label,std::move(m)),pose);
+    }
+    void repeat(MeshId id,const char* label,Affine pose,Tint t=WHITE,Mat mat=INHERIT){
+        w.s.place(id,pose,mat,t,{},label);
+    }
+    void cut(Cut k,const char* name,Affine f,V3 top,V3 size,Tint t,float slope=0){
+        Affine a{X+Y*slope,Y,Z,top};
+        repeat(stone[k][g.index(16)],name,f*a*scale(size),t);
+    }
+    // A single row in a local setting-out frame. Shear each stone to
+    // rake its bed and top surface while keeping the end joints plumb.
+    void row(const char* name,Affine f,Cut k,float a,float b,float y,float z,
+             float deep,float h,float fall=0,float mean=1.32f,float tone=1){
+        float t=a;
+        while(t+.001f<b){
+            float run=g.range(.67f,1.39f)*mean;
+            if(t+run>b-.48f*mean)run=b-t;
+            float x=t+.5f*run;
+            float d=g.range(.979f,1);
+            float stain=g.range(.69f,.99f)*tone;
+            if(k==Step) stain=g.range(.83f,1.f)*tone;
+            if(k==Masonry && g.chance(.125f))stain*=g.range(.67f,.91f);
+            cut(k,name,f,{x,y+(x-a)*fall,z},{run-.004f,h,deep*d},
+                pale(stain,g.range(.915f,1.053f)),fall);
+            t+=run;
+        }
+    }
+    void wall(const char* name,Affine f,float a,float b,float z,float top,float bottom,float depth){
+        float y=top;
+        while(y>bottom){
+            float h=std::min(y-bottom+.13f,g.range(.38f,.57f));
+            row(name,f,Masonry,a,b,y,z,depth,h,0,2.63f*h);
+            y-=h;
+        }
+    }
+    // Buried packed stone, stopped behind the cut stone faces.
+    void fill(const char* name,Affine f,V3 lo,V3 hi,Mat mat=CRAG){
+        Mesh m;
+        block(m,{},hi-lo,mat,.012f,0xb7a293);
+        put(name,std::move(m),f*translate(.5f*(lo+hi)));
+    }
+    void lamp(const char* name,Affine f,float h);
+    void cover(const char* name,Affine f,float halfWidth,float halfLength,float inner,float height,bool shrine=false,bool closed=false);
+    void offering(const char* name,Affine f);
+};
+
+// A thin bed and flags of irregular outline. Leave the thickest growth
+// along the wall feet and in the lee of the temple. No green centreline
+// along the route to the porch or round the altar.
+void pavement(Yard& y,const char* name,float x0,float x1,float z0,float z1,float level){
+    bool precinct=name==court;
+    y.fill(name,{}, {x0,level-.19f,z0},{x1,level-.033f,z1},SOIL);
+    auto& g=y.g;
+    Rng wear(quarry+int(x0*67)-int(z0*379));
+    float z=z0;
+    while(z<z1-.004f){
+        float d=g.range(.69f,1.14f);
+        if(z+d>z1-.49f)d=z1-z;
+        float x=x0;
+        while(x<x1-.002f){
+            float r=g.range(.82f,1.87f);
+            if(x+r>x1-.59f)r=x1-x;
+            V3 p{x+.5f*r,level,z+d*.5f};
+            bool clear=!precinct || (fabsf(p.x-48)<2.1f && z>-75)
+               || (z>-74 && z<-71 && x<100 && x>50) || (z<-89 && z>-92 && x>98)
+               || (x>46 && x<99 && z<-80 && z>-102)
+               || (x>108 && x<112 && z<-77 && z>-80.5f)
+               || (x>99 && x<102 && z<-75 && z>-78)
+               || (x>108 && x<112 && z<-83 && z>-85);
+            float brightness=g.range(.68f,1);
+            if(g.chance(.22f))brightness*=g.range(.62f,.9f);
+            bool broken=!clear && wear.chance(.176f);
+            if(broken)p.y-=wear.range(.004f,.017f);
+            float seam=broken?.031f:.008f;
+            y.cut(Flag,name,{},p,{r-seam,.163f,d-seam},pale(brightness,g.range(.87f,1.118f)));
+            bool sheltered=x<30 || x>132 || z<-111 || (x>46 && x<99 && z<-77 && z>-106);
+            if(!clear && (broken || wear.chance(sheltered?.48f:.26f))){
+                float h=wear.range(.62f,broken?1.63f:sheltered?1.37f:1.12f);
+                V3 root{x+wear.range(.16f,.84f)*r,level,z};
+                for(int i=0;i<(broken?3:1);i++){
+                    y.repeat(y.herbs[wear.index(4)],name,translate(root+X*(i*.108f))*rotY(wear.range(-.69f,.69f))*scale(h),
+                        pale(wear.range(.63f,.99f)));
+                    h*=.79f;
+                }
+                for(int j=0;j<6;j++){
+                    float r=wear.range(.008f,.063f);
+                    V3 at=root+V3{wear.range(-.256f,.256f),-.016f,wear.range(-.054f,.054f)};
+                    y.repeat(y.stones[wear.index(17)],name,translate(at)*rotY(wear.range(-.34f,.34f))*scale({r,r*.644f,r*.81f}),
+                            pale(wear.range(.36f,.88f)),LIMESTONE);
+                }
+            }
+            x+=r;
+        }
+        z+=d;
+    }
+}
+
+void coping(Yard& y,const char* name,Affine f,float a,float b,float z,float base,
+            float d=.54f,float slope=0){
+    y.row(name,f,Masonry,a,b,base+.39f,z,d,.50f,slope);
+    y.row(name,f,Masonry,a,b,base+.764f,z,d-.047f,.374f,slope,1.06f);
+    y.row(name,f,Coping,a,b,base+.94f,z,d+.074f,.176f,slope,1.44f,1.05f);
+}
+void pier(Yard& y,const char* name,V3 p,float size=.71f){
+    for(int i=0;i<5;i++){
+        float h=i==0?.265f:i==4?.151f:.246f;
+        float d=size*(i==0?1:i==4?1.058f:i==3?.96f:.875f);
+        p.y+=h;
+        y.cut(i==4?Coping:Masonry,name,{},p,{d,h,d},pale(y.g.range(.84f,.98f)));
+    }
+}
+
+// Embed each battered spur into the retaining face. Deep footings
+// step back at offsets, leaving small pockets for blown soil. A
+// longitudinal stone gutter falls beside the coping to a projecting
+// chute at each landing. It throws the discharge clear of the face.
+void pocket(Yard& y,const char* name,Affine f,float spread,Rng& g){
+    float a=spread;
+    for(int i=0;i<8;i++){
+        float r=g.range(.15f,.44f)*a;
+        V3 p{g.range(-a,a)*.53f,.094f*r,g.range(-.19f,.19f)*a};
+        y.repeat(y.stones[g.index(17)],name,f*translate(p)*rotY(g.range(-2,2))*scale({r,r*.51f,r*.63f}),
+            pale(g.range(.62f,.9f)));
+    }
+    float h=a*g.range(.65f,1.34f);
+    y.repeat(y.scrub[g.index(6)],name,f*rotY(g.range(0,PI))*scale({1.45f*h,h,h}),
+             pale(g.range(.62f,.95f)));
+}
+void spur(Yard& y,const char* name,Affine f,float height,float w,float reach,Rng& g){
+    float top=height;
+    bool hat=true;
+    // Cantilever a longer water table over a course of header blocks.
+    while(top>.01f){
+        float r=(height-top)/height;
+        float depth=reach*(.64f+.36f*r);
+        float width=w*(.73f+.28f*r);
+        float h=hat?.185f:g.range(.35f,.59f);
+        bool footing=top<h+.6f;
+        if(hat || footing){depth+=.119f;width+=.084f;}
+        y.cut(hat?Coping:Masonry,name,f,{0,top,.5f*depth-.141f},
+                {width,h,depth+.282f},pale(g.range(.66f,.95f),g.range(.92f,1.01f)));
+        top-=h;
+        hat=false;
+    }
+    if(g.chance(.73f))pocket(y,name,f*translate({0,height,.433f*reach}),.74f*reach,g);
+}
+void band(Yard& y,const char* name,Affine f,float l,float slope,float mouth=-1){
+    // The lower frieze of projecting headers casts a stronger shadow
+    // than the upper cap. A course of dark, harder stone fronts it.
+    y.row(name,f,Masonry,0,l,-.473f,-.008f,.26f,.389f,slope,1.62f,.767f);
+    y.row(name,f,Coping,0,l,-.281f,.057f,.486f,.192f,slope,1.93f,.647f);
+    y.row(name,f,Coping,0,l,-.133f,.138f,.475f,.149f,slope,1.45f,1.07f);
+    if(mouth>0){
+        y.row(name,f,Coping,0,mouth-.238f,.022f,.302f,.122f,.156f,slope,1.81f,1.08f);
+        y.row(name,f,Coping,mouth+.238f,l,.022f,.302f,.122f,.156f,slope,1.81f,1.08f);
+    }else y.row(name,f,Coping,0,l,.022f,.302f,.122f,.156f,slope,1.81f,1.08f);
+}
+void outlet(Yard& y,const char* name,Affine f,float l){
+    Mesh m;
+    slab(m,{-.26f,.012f,.169f},{-.26f,-.089f,l},{.26f,-.089f,l},{.26f,.012f,.169f},
+            .149f,LIMESTONE,.018f,0xc0b5a6);
+    for(int s:{-1,1}){
+        float x=.213f*s;
+        beam(m,{x,.099f,.249f},{x,-.003f,l},.108f,.183f,LIMESTONE,.013f,0xf2eadd);
+    }
+    // Narrow stained trough in the channel with a fractured outer lip.
+    Rng worn(5847);
+    for(int i=0;i<13;i++){
+        float x=worn.range(-.14f,.14f);
+        float z=worn.range(.421f,l-.015f);
+        float h=mix(.012f,-.089f,(z-.169f)/(l-.169f));
+        append(m,spall(worn,LIMESTONE,0x8c7360),translate({x,h+.001f,z})*scale({.018f,.009f,.039f}));
+    }
+    for(int i=0;i<3;i++)
+        ashlar(m,{0,-.238f-.143f*i,.244f-.091f*i},{.412f,.173f,.742f-.194f*i},LIMESTONE,
+                48+i,.026f,pale(.75f-.064f*i));
+    y.put(name,std::move(m),f);
+}
+void trussing(Yard& y){
+    Rng g(524013);
+    for(int i=0;i<6;i++){
+        float s=i%2?-1:1;
+        Affine f{{s,0,0},Y,Z,{48-s*6.5f,42+7.f*i,-19-4.f*i}};
+        constexpr float k=7.f/13;
+        band(y,bend,f,13,k);
+        Affine ret=f*translate({13,7,0});
+        band(y,bend,ret,3.46f,0,1.47f);
+        if(i)for(float x:{2.34f,6.11f,9.51f,12.89f}){
+            if(i%2==1 && x<3)continue;
+            if(x<12)x+=g.range(-.55f,.45f);
+            float foot=-x*k-.44f;
+            spur(y,bend,f*translate({x,foot,0}),x*k-g.range(.95f,1.6f)-foot,g.range(.92f,1.38f),g.range(.63f,.85f),g);
+        }
+        // Reinforce the turn and carry the end drain on its own pad.
+        for(float x:{.497f,2.931f}){
+            if(i && x<1)continue;
+            float foot=i?-14.32f:-7.42f;
+            spur(y,bend,ret*translate({x,foot,0}),-.947f-foot,1.055f,.87f,g);
+        }
+        outlet(y,bend,ret*translate({1.47f,-.141f,0}),.947f);
+        if(i==0)continue;
+        for(int j=0;j<6;j++){
+            float x=g.range(2,15.8f),h=std::min(13.f,x)*k-.847f;
+            float ledge=g.range(.32f,.92f);
+            y.cut(Coping,bend,f,{x,h-.058f,.113f},{ledge*1.63f,.176f,.724f},pale(.75f));
+            pocket(y,bend,f*translate({x,h-.054f,.325f}),ledge,g);
+        }
+        // Distinct offset halfway down the high return, between the
+        // crown of the lower wall and the spring of the transverse run.
+        y.row(bend,ret,Masonry,-8.88f,3.487f,-7,.028f,.473f,.471f,0,1.36f,.74f);
+        y.row(bend,ret,Coping,-9.54f,3.487f,-6.796f,.093f,.617f,.204f,0,1.73f);
+        for(int n=0;n<9;n++){
+            float x=g.range(-7.85f,3.16f);
+            pocket(y,bend,ret*translate({x,-6.793f,.307f}),g.range(.312f,.845f),g);
+        }
+    }
+    // Project the apron over the last change of direction.
+    Affine head=translate({41.5f,84,-43});
+    band(y,bend,head,13.47f,0,11.045f);
+    for(float x:{3.06f,6.43f,9.47f,12.92f}){
+        float foot=-x*7/13-.49f;
+        spur(y,bend,head*translate({x,foot,0}),-.926f-foot,1.12f,.845f,g);
+    }
+    outlet(y,bend,head*translate({11.045f,-.141f,0}),.836f);
+    // The lower flanks overlap a ragged rock shoulder. Outcrops die
+    // away under the toe. Keep the outermost edges in the reservation.
+    for(float s:{-1,1}){
+        for(int i=0;i<4;i++){
+            float level=21+5.25f*i,z=26-10.15f*i;
+            Affine f{-Z,Y,X*s,{48+s*5.617f,level,z}};
+            band(y,stair,f,8.55f,5.25f/8.55f);
+            if(i<3){
+                Affine rest=f*translate({8.55f,5.25f,0});
+                band(y,stair,rest,1.6f,0,.654f);
+                outlet(y,stair,rest*translate({.654f,-.141f,0}),.98f);
+            }
+            for(float x:{1.15f,4.96f,8.54f}){
+                V3 p=point(f,X*x);
+                float start=ground(p.x,p.z)-level-.61f;
+                float top=x*(5.25f/8.55f)-.963f;
+                if(top>start+.35f)spur(y,stair,f*translate({x,start,0}),top-start,1.09f,1.265f,g);
+            }
+            for(int j=0;j<117;j++){
+                float x=g.range(0,i==3?8.4f:10.1f);
+                float d=g.range(.59f,3.075f);
+                V3 p=point(f,{x,0,d});
+                float floor=ground(p.x,p.z);
+                float diff=std::min(5.25f,x*5.25f/8.55f)+level-floor;
+                float a=g.range(.21f,1.511f);
+                float h=std::min(a*g.range(.72f,1.94f),std::max(.17f,diff*(1-d*.21f)*g.range(.34f,.93f)));
+                float depth=std::min({a*.836f,d*.71f,(4.3f-d)*.741f});
+                V3 size{a,h,depth};
+                Affine face=f*translate({x,floor-level-.039f,d})*scale(size);
+                y.repeat(y.stones[g.index(17)],stair,face,pale(g.range(.59f,.97f)));
+                if(j%7==0 && h>.23f){
+                    auto f1=f*translate({x,floor-level+h*.626f,d});
+                    y.repeat(y.scrub[g.index(6)],stair,f1*rotY(g.range(0,PI))*scale(g.range(.51f,1.83f)));
+                }
+            }
+        }
+    }
+}
+
+// Foot of a flight at local X=0. A single incline of packed rubble
+// under stepped headers. The exposed wall remains level-bedded below
+// its sloping top course. Cut one skew stone where each bed runs out.
+void flight(Yard& y,Path& path,const char* name,Affine f,int steps,float rise,float going,
+            float width,float bed,bool traverse=false){
+    float h=steps*rise,l=steps*going,k=rise/going,b=.5f*width;
+    Mesh m;
+    float t=traverse?.31f:.062f;
+    slab(m,{0,bed,b-t},{l,bed,b-t},{l,h-.03f,b-t},{0,-.03f,b-t},width-2*t,CRAG,.011f,0xc7b3a7);
+    y.put(name,std::move(m),f);
+    for(int i=0;i<steps;i++){
+        // Standing edge, middle line of wear and back joint at the next toe.
+        float x=(i+.5f)*going,v=rise*(i+1);
+        Affine across{Z,Y,-X,{x,v,0}};
+        y.row(name,f*across,Step,-b,b,0,0,going+.016f,rise+.087f,0,traverse?1.51f:1.79f);
+        V3 p=point(f,{x,v,0});
+        if(ground(p.x,p.z)>p.y-.025f)throw std::runtime_error("sacred stair bed too high");
+        path.points.push_back(p);
+    }
+    for(int side:{1,-1}){
+        if(side<0 && traverse) continue;
+        float edge=traverse?b-.246f:b+.307f,d=traverse?.50f:.63f;
+        Affine outer=f*scale({1,1,float(side)});
+        Mesh skews;
+        int n=steps/2;
+        for(int i=0;i<n;i++){
+            float lo=h*(n-i-1)/n-.107f,hi=h*(n-i)/n-.107f;
+            float x0=l*(n-i-1)/n,x1=l*(n-i)/n;
+            float x2=std::min(l,x1+y.g.range(.69f,1.25f));
+            if(x1>l-.01f) {
+                // Last short triangular joint closes against the return pad.
+                slab(skews,{x0,lo,edge+.5f*d},{l,lo,edge+.5f*d},
+                     {l,hi,edge+.5f*d},{l-.07f,hi,edge+.5f*d},d,LIMESTONE,.012f);
+            }else{
+                slab(skews,{x0,lo,edge+.5f*d},{x2,lo,edge+.5f*d},
+                     {x2,hi,edge+.5f*d},{x1,hi,edge+.5f*d},d,LIMESTONE,.016f,
+                     pale(y.g.range(.71f,.94f)));
+            }
+            if(x2<l-.16f)y.row(name,outer,Masonry,x2,l,hi,edge,d,hi-lo);
+            else if(x2<l-.001f)y.cut(Masonry,name,outer,{(x2+l)*.5f,hi,edge},{l-x2,hi-lo,d},0xd4cbc1);
+        }
+        y.put(name,std::move(skews),outer);
+        y.wall(name,outer,0,l,edge,-.107f,bed,d);
+        coping(y,name,outer,0,l,edge,0,d,k);
+    }
+}
+
+// Both sides of the broad lower stairs. Stretcher courses enter the
+// sloping cheeks at each end. Wide coping stones overhang the face.
+void crossRest(Yard& y,Path& route,const char* name,float level,float z,float depth,float bottom){
+    pavement(y,name,43,53,z-depth,z,level);
+    y.fill(name,{}, {43.04f,bottom,z-depth},{52.96f,level-.104f,z});
+    Affine base=translate({48,level,z})*rotY(PI*.5f);
+    for(int s:{-1,1}){
+        y.wall(name,base,0,depth,s*5.307f,0,bottom-level,.63f);
+        coping(y,name,base,0,depth,s*5.307f,0,.63f);
+        pier(y,name,{48+5.307f*s,level,z-depth*.43f},.778f);
+    }
+    route.points.push_back({48,level,z-depth*.5f});
+}
+
+void ascent(Yard& y){
+    auto& w=y.w;
+    w.occupy(34,26,54,44);
+    w.occupy(38,-48,58,26);
+    // Give pedestrians a body's width around the first cheek. The
+    // survey corner (48,42) itself is the toe of the first rise.
+    Path p{"steps",{{34,15,42},{40,15,42},{41.8f,15,43},{48,15,43},{48,15,42}},1.10f};
+    pavement(y,entry,34,42,40,44,15);
+    pavement(y,entry,42,54,42,44,15);
+    for(int i=0;i<2;i++){
+        float level=15+3*i,z=42-8*i;
+        flight(y,p,entry,translate({48,level,z})*rotY(PI*.5f),20,.15f,.30f,10,14-level);
+        crossRest(y,p,entry,level+3,z-6,2,14);
+        for(int s:{-1,1})if(!i)pier(y,entry,{48+s*5.307f,level,z-.24f},.79f);
+    }
+    for(int i=0;i<4;i++){
+        float level=21+5.25f*i,z=26-10.15f*i;
+        flight(y,p,stair,translate({48,level,z})*rotY(PI*.5f),30,.175f,.285f,10,
+               std::min(-3.2f,ground(48,z)-level-1.2f));
+        if(i<3)crossRest(y,p,stair,level+5.25f,z-8.55f,1.6f,ground(48,z-8.55f)-1);
+    }
+    // At the bottom turn, the landing opens to the west beside the
+    // last pair of columns. Continue the cheeks round both corners.
+    y.fill(porch,{}, {38.3f,34,-19},{57.7f,41.92f,-13.32f});
+    pavement(y,porch,38,58,-19,-13,42);
+    for(int s:{-1,1}){
+        float a=s==-1?38:53.61f,b=s==-1?42.39f:58;
+        y.wall(porch,{},a,b,-13.286f,41.91f,33,.57f);
+        coping(y,porch,{},a,b,-13.286f,42,.57f);
+        float x=48+s*9.71f;
+        Affine f=translate({x,42,-13.57f})*rotY(PI*.5f);
+        y.wall(porch,f,0,5.43f,0,-.07f,-10,.57f);
+        coping(y,porch,f,0,5.43f,0,0,.57f);
+        pier(y,porch,{x,42,-13.286f});
+        pier(y,stair,{48+5.3f*s,42,-13.286f});
+    }
+    y.cover(porch,translate({48,42,-15.98f}),4.14f,1.86f,1.52f,3.97f);
+    for(int s:{-1,1})y.lamp(porch,translate({48+s*2.96f,42,-15.14f}),1.13f);
+    p.points.insert(p.points.end(),{{48,42,-16.91f},{40,42,-16.91f}});
+
+    // One eastward flight, one westward flight, repeated three times.
+    // The entire 3.5 m outer return is level between neighbouring runs.
+    for(int i=0;i<6;i++){
+        float sign=i%2?-1:1,level=42+7*i,z=-21-4*i;
+        Affine f{{sign,0,0},Y,Z,{48-sign*6.5f,level,z}};
+        p.points.push_back(point(f,{-1.67f,0,0}));
+        flight(y,p,bend,f,40,.175f,.325f,4,-15.42f,true);
+        p.points.push_back(point(f,{14.67f,7,0}));
+    }
+    for(int i=0;i<=6;i++){
+        float sign=i%2?1:-1,level=42+7*i;
+        float a=i==0?-19:-15-4*i,b=i==6?-43:-23-4*i;
+        float x0=48+6.5f*sign,x1=x0+3.5f*sign;
+        Affine f{{sign,0,0},Y,Z,{x0,level,a}};
+        y.fill(bend,f,{0,-16,b-a},{3.23f,-.089f,-.23f});
+        pavement(y,bend,std::min(x0,x1),std::max(x0,x1),b,a,level);
+        Affine side=f*translate({3.215f,0,0})*rotY(PI*.5f);
+        y.wall(bend,side,0,a-b,0,-.098f,-16,.57f);
+        coping(y,bend,side,0,a-b,0,0,.57f);
+        if(i){
+            y.wall(bend,f,0,2.93f,-.246f,-.098f,-16,.5f);
+            coping(y,bend,f,0,2.93f,-.246f,0,.5f);
+        }else {
+            // Hidden cheek under the opening into the shade porch.
+            y.wall(bend,f,0,2.95f,-.18f,-.098f,-8,.34f);
+        }
+        pier(y,bend,{x1-sign*.293f,level,a-.264f});
+        if(i<6)pier(y,bend,{x1-sign*.293f,level,b+.23f});
+    }
+    // The top cross-walk only extends to X55. The low cut in the rock
+    // continues east. Face the stop end down to the return below.
+    pavement(y,bend,38,55,-48,-43,84);
+    y.fill(bend,{}, {38.29f,68,-48},{54.78f,83.92f,-43.34f});
+    for(int x:{38,55}){
+        Affine f=translate({x==38?38.288f:54.712f,84,-43})*rotY(PI*.5f);
+        y.wall(bend,f,0,5,0,-.09f,-16,.57f);
+        coping(y,bend,f,0,5,0,0,.57f);
+        pier(y,bend,{f.p.x,84,-43.26f});
+    }
+    y.wall(bend,{},41.5f,54.48f,-43.28f,83.892f,68,.56f);
+    coping(y,bend,{},41.5f,54.48f,-43.28f,84,.56f);
+    pier(y,bend,{41.69f,84,-43.28f});
+    // Cross the clear strip on the seaward side of the outer shafts.
+    p.points.insert(p.points.end(),{{39.85f,84,-44.38f},{48,84,-44.38f},{48,84,-48},
+        {48,84,-55},{48,84,-68},{60,84,-72},{98,84,-72}});
+    w.paths.push_back(std::move(p));
+    for(auto q:{V3{46.33f,18,35.04f},V3{49.6f,21,26.71f},V3{49.13f,26.25f,16.68f},
+        V3{50.24f,26.25f,16.31f},V3{44.9f,36.75f,-3.61f},V3{45.2f,42,-16.1f},
+        V3{55.87f,49,-23.05f},V3{39.39f,56,-26.53f},V3{56.31f,63,-30.65f}})
+        w.anchors.push_back({"person",q,q.x<41?PI*.5f:q.x>54?-PI*.5f:PI-.23f});
+}
+
+// The outer face lies on the survey line. Back from it a second skin
+// retains a raised wall walk. Corner courses alternate full headers.
+void curtain(Yard& y,V3 base,float yaw,float l,bool leftCorner,bool rightCorner,bool access=false){
+    Affine f=translate(base)*rotY(yaw);
+    constexpr float w=2.38f;
+    auto interval=[&](int k){
+        return std::pair<float,float>{leftCorner && (k&1)?w:0,l-(rightCorner && (k&1)?w:0)};
+    };
+    y.fill(rampart,f,{.3f,-.8f,-w+.49f},{l-.3f,1.02f,-.66f});
+    for(int i=0;i<7;i++){
+        auto [a,b]=interval(i);
+        float y0=.998f-i*.476f;
+        bool through=(i%3==1);
+        y.row(rampart,f,Masonry,a,b,y0,through?-.5f*w:-.392f,through?w:.81f,.476f,0,1.45f);
+        if(!through)y.row(rampart,f,Masonry,a,b,y0,-w+.312f,.64f,.476f);
+    }
+    auto [a,b]=interval(7);
+    y.row(rampart,f,Coping,a,b,1.161f,-w*.5f,w+.042f,.163f,0,1.16f);
+    // Rubbed breastwork and spaced high merlons. A header closes
+    // the unbonded reveal at either end of a gate or set-back.
+    float lo=leftCorner?.61f:0,hi=rightCorner?l-.61f:l;
+    coping(y,rampart,f,lo,hi,-.307f,1.161f,.61f);
+    int n=std::max(1,int((hi-lo)/2.21f+.5f));
+    float q=(hi-lo)/n;
+    for(int i=0;i<n;i++){
+        float c=lo+(i+.5f)*q;
+        float d=std::min(q*.7f,1.28f);
+        y.cut(Masonry,rampart,f,{c,2.526f,-.307f},{d,.425f,.592f},pale(y.g.range(.73f,.97f)));
+        y.cut(Coping,rampart,f,{c,2.66f,-.307f},{d+.069f,.134f,.656f},pale(y.g.range(.8f,.99f)));
+    }
+    for(int i=0;i<2;i++){
+        bool corner=i?rightCorner:leftCorner;
+        float x=i?l-.305f:.305f;
+        if(corner && !i)continue;
+        if(corner){
+            pier(y,rampart,point(f,{x,1.161f,-.307f}),.74f);
+        }else {
+            Affine end=f*translate({x,0,-.61f})*rotY(.5f*PI);
+            coping(y,rampart,end,0,w-.61f,0,1.161f,.61f);
+            y.wall(rampart,end,0,w-.61f,0,.998f,-.37f,.61f);
+        }
+    }
+    if(access){
+        // The last step lands flush with the rear edge of the walk.
+        float x=l*.42f;
+        for(int i=0;i<7;i++){
+            float h=1.161f*(i+1)/7;
+            y.row(rampart,f,Step,x-1.15f,x+1.15f,h,-w-(6.5f-i)*.324f,.32f,h+.029f);
+        }
+        for(int s:{-1,1}){
+            Affine side=f*translate({x+s*1.317f,0,-w-7*.324f})*rotY(-PI*.5f);
+            for(int i=0;i<7;i++){
+                float h=1.161f*(i+1)/7;
+                y.cut(Masonry,rampart,side,{(i+.5f)*.324f,h,0},{.322f,h+.031f,.328f},pale(y.g.range(.75f,.98f)));
+            }
+            y.row(rampart,side,Coping,0,2.268f,.231f,0,.43f,.241f,1.161f/2.268f);
+        }
+    }
+}
+void precinct(Yard& y){
+    y.w.occupy(22,-126,140,-48);
+    pavement(y,court,22,140,-126,-63,84);
+    pavement(y,court,22,55,-63,-48,84);
+    pavement(y,court,104,140,-63,-48,84);
+    curtain(y,{140,84,-126},PI,118,true,true,true);
+    curtain(y,{22,84,-126},-PI*.5f,78,true,true,true);
+    curtain(y,{140,84,-48},PI*.5f,78,true,true,true);
+    curtain(y,{22,84,-48},0,20.45f,true,false);
+    curtain(y,{104,84,-48},0,36,false,true,true);
+    auto inset=[&](V3 p,float yaw,float length){
+        Affine f=translate(p)*rotY(yaw);
+        y.wall(rampart,f,0,length,-.564f,.062f,-10,1.136f);
+        y.row(rampart,f,Masonry,0,length,.49f,-.475f,.95f,.428f);
+        y.row(rampart,f,Masonry,0,length,.81f,-.455f,.91f,.32f);
+        y.row(rampart,f,Coping,0,length,1,-.455f,1.016f,.19f);
+    };
+    inset({55,84,-48},PI*.5f,15);
+    inset({53.97f,84,-63},0,51.06f);
+    inset({104,84,-63},-PI*.5f,15);
+    // Soil sealed behind a low perimeter, set above the flags.
+    for(V3 c:{V3{115,84,-57},V3{133,84,-63.6f},
+            V3{134,84,-102},V3{128,84,-119},V3{108,84,-117},
+            V3{81,84,-118},V3{44,84,-118},V3{29,84,-105},
+            V3{30,84,-69},V3{27,84,-54},V3{36,84,-54}}){
+        Affine frame=translate(c);
+        for(int i=0;i<4;i++){
+            Affine f=frame*rotY(.5f*PI*i);
+            y.row(court,f,Coping,-1.28f,1.02f,.192f,1.15f,.26f,.236f,0,.83f);
+        }
+        y.fill(court,frame,{-1.04f,-.088f,-1.04f},{1.04f,.119f,1.04f},SOIL);
+        y.w.anchors.push_back({"tree",c+.119f*Y,0});
+        for(int i=0;i<14;i++){
+            float r=y.g.range(.5f,1.36f);
+            V3 root{y.g.range(-1,1),.119f,y.g.range(-1,1)};
+            y.repeat(y.herbs[y.g.index(4)],court,frame*translate(root)*rotY(y.g.range(-PI,PI))*scale(r));
+        }
+    }
+    for(auto p:{V3{57,84,-73},V3{58.1f,84,-72.4f},V3{71,84,-76.1f},V3{73.1f,84,-76.4f},
+            V3{90,84,-76},V3{107.1f,84,-81.1f},V3{105.9f,84,-81.6f},
+            V3{101,84,-89.5f},V3{102.3f,84,-89.78f},V3{42,84,-70},V3{44.2f,84,-75}})
+        y.w.anchors.push_back({"person",p,p.x>100?-1.24f:PI-.34f});
+}
+
+void Yard::lamp(const char* name,Affine f,float h){
+    Mesh stand;
+    ashlar(stand,{0,.083f,0},{.68f,.166f,.68f},LIMESTONE,g.next(),.018f);
+    lathe(stand,{},{{.155f,.29f},{.17f,.3f},{.218f,.297f},{.25f,.27f},{.26f,.223f},
+        {.29f,.209f},{.324f,.207f},{h-.229f,.176f},{h-.214f,.191f},{h-.201f,.203f},
+        {h-.181f,.203f},{h-.164f,.185f},{h-.153f,.202f},{h-.106f,.285f},{h-.07f,.29f}},MARBLE);
+    ashlar(stand,{0,h-.041f,0},{.584f,.082f,.584f},MARBLE,g.next(),.008f);
+    put(name,std::move(stand),f);
+    w.anchors.push_back({"lamp",point(f,Y*h),0});
+}
+
+// Drums have shallow interlocking beds. A recessed taper on each
+// channel keeps the bright arris sharp at grazing angles.
+Mesh doric(){
+    Mesh m;
+    constexpr int ribs=18,n=6;
+    auto fluted=[](float y,float r,int i,int j){
+        float u=j/float(n),a=(i+u)*TAU/ribs;
+        float loss=.054f*(4*u*(1-u));
+        V3 e{cosf(a),0,sinf(a)},v{-sinf(a),0,cosf(a)};
+        return std::pair{e*(r*(1-loss))+Y*y,normalize(e+v*((.216f-.432f*u)*ribs/TAU)+.018f*Y)};
+    };
+    auto radius=[](float h){return .497f-.088f*h/5.04f+.026f*sinf(h*PI/5.04f);};
+    for(int d=0;d<6;d++){
+        float a=.84f*d,b=a+.84f;
+        float ys[]={a,a+.008f,mix(a,b,.54f),b-.007f,b};
+        float cut[]={.009f,0,0,0,.008f};
+        for(int i=0;i<ribs;i++)for(int j=0;j<n;j++){
+            auto facet=[&](int k,int q){return fluted(ys[k],radius(ys[k])-cut[k],i,j+q);};
+            for(int k=0;k<4;k++){
+                auto [p,u]=facet(k,0); auto [q,v]=facet(k+1,0);
+                auto [r,o]=facet(k+1,1); auto [s,t]=facet(k,1);
+                auto c=pale(.988f-.024f*((i%3)+d%3));
+                if(k==0 || k==3)m.quad(p,q,r,s,MARBLE,0xcebfb0);
+                else {
+                    m.smooth(p,q,r,u,v,o,MARBLE,c);
+                    m.smooth(p,r,s,u,o,t,MARBLE,c);
+                }
+            }
+            m.tri(Y*a,facet(0,0).first,facet(0,1).first,MARBLE);
+            m.tri(Y*b,facet(4,1).first,facet(4,0).first,MARBLE);
+        }
+    }
+    lathe(m,{},{{5.033f,.375f},{5.045f,.417f},{5.058f,.416f},{5.072f,.397f},{5.107f,.397f},
+        {5.11f,.424f},{5.129f,.434f},{5.136f,.42f},{5.148f,.441f},{5.165f,.441f},{5.17f,.433f},
+        {5.183f,.455f},{5.197f,.455f},{5.205f,.441f},{5.245f,.499f},{5.304f,.56f},{5.356f,.597f},
+        {5.397f,.607f},{5.42f,.592f},{5.43f,.569f}},MARBLE,72);
+    ashlar(m,{0,5.53f,0},{1.238f,.214f,1.238f},MARBLE,927,.011f);
+    block(m,{0,5.643f,0},{1.239f,.025f,1.239f},MARBLE,.004f);
+    return m;
+}
+
+Mesh ornament(){
+    Mesh m;
+    for(int i=0;i<3;i++){
+        float x=(i-1)*.136f;
+        block(m,{x,.238f,.004f},{.091f,.482f,.068f},BLUE_PAINT,.008f,0xdecce4);
+        for(int s:{-1,1})beam(m,{x+s*.045f,.012f,.014f},{x+s*.045f,.46f,.014f},
+            .024f,.02f,BLUE_PAINT,.002f,0x94b8e2);
+    }
+    block(m,{0,.483f,.009f},{.424f,.057f,.088f},BLUE_PAINT,.007f);
+    block(m,{0,-.071f,.008f},{.452f,.044f,.072f},RED_PAINT,.004f);
+    for(int i=0;i<6;i++){
+        V3 a{(i-2.5f)*.071f,-.092f,.018f};
+        post(m,a-Y*.056f,a,.023f,.019f,MARBLE,10,.002f);
+    }
+    return m;
+}
+
+// A four-column front. The longer lintels are directly above the
+// passages. Continue the architrave round the side on close bearings.
+void Yard::cover(const char* name,Affine f,float a,float d,float inner,float h,bool shrine,bool closed){
+    float k=h/5.6555f,th=.84f*k;
+    for(int side:{1,-1}){
+        if(!shrine || side>0)for(float x:{-a,-inner,inner,a}){
+            if(shrine && !closed && fabsf(x)==a)continue;
+            repeat(shaft,name,f*translate({x,0,side*d})*scale(k),pale(g.range(.79f,.96f),.976f));
+        }
+        if(!shrine && name==porch)
+            repeat(shaft,name,f*translate({side*a,0,0})*scale(k),pale(.863f,.964f));
+    }
+    // Gable and flank members meet over the corner blocks.
+    for(int i=0;i<4;i++){
+        float width=i%2?d:a,depth=i%2?a:d;
+        Affine frame=f*rotY(PI*.5f*i)*translate({0,h,depth});
+        Mesh beams;
+        float limit=width+(i%2?-1:1)*th*.5f;
+        std::vector<float> joint{-limit};
+        if(i%2==0)joint.insert(joint.end(),{-inner,inner});
+        else joint.push_back(0);
+        joint.push_back(limit);
+        for(size_t j=1;j<joint.size();j++){
+            float l=joint[j-1],r=joint[j];
+            ashlar(beams,{.5f*(l+r),.22f*k,0},{r-l,.441f*k,th},MARBLE,g.next(),.012f*k,
+                    pale(g.range(.84f,.96f),.974f));
+        }
+        block(beams,{0,.466f*k,0},{2*limit,.052f*k,th+.068f*k},MARBLE,.005f*k);
+        int bays=std::max(2,int(std::round(2*width/(1.61f*k))));
+        if(!(i%2))bays=6;
+        for(int j=0;j<bays;j++){
+            float l=mix(-width,width,float(j)/bays),r=mix(-width,width,float(j+1)/bays);
+            if(!j)l=-limit;
+            if(j==bays-1)r=limit;
+            ashlar(beams,{.5f*(l+r),.739f*k,0},{r-l,.5f*k,th*.98f},MARBLE,g.next(),.01f*k,
+                pale(g.range(.71f,.87f),.92f));
+        }
+        for(int j=0;j<=bays;j++){
+            float x=mix(-width-.152f*k,width+.152f*k,float(j)/bays);
+            repeat(motif,name,frame*translate({x,.49f*k,.499f*th})*scale(k));
+        }
+        float end=width+(i%2?-1:1)*(.5f*th+.119f*k);
+        block(beams,{0,1.02f*k,0},{2*limit,.064f*k,th+.097f*k},MARBLE,.009f*k);
+        block(beams,{0,1.095f*k,0},{2*end,.09f*k,th+.238f*k},MARBLE,.01f*k);
+        block(beams,{0,1.151f*k,.5f*th},{2*end,.024f*k,.197f*k},RED_PAINT,.003f*k);
+        block(beams,{0,1.185f*k,0},{2*end,.055f*k,th+.276f*k},MARBLE,.006f*k);
+        put(name,std::move(beams),frame);
+    }
+    float base=h+1.212f*k;
+    float width=2*a+th,length=2*d+th;
+    arch::Roof roof{length,width,shrine?.29f:.246f,.44f*k,false,shrine?OCHRE:RED_PAINT};
+    roof.seed=g.next();
+    roof.tile=name==porch?0xffebd1:0xfff3dc;
+    kit.roof(f*translate(Y*base)*rotY(PI*.5f),name,roof);
+    Mesh tympanum;
+    float span=.5f*width;
+    for(int side:{-1,1}){
+        V3 apex{0,.136f+span*roof.pitch,.066f};
+        V3 edge{side*span,.136f,.066f};
+        beam(tympanum,apex,edge,.185f,.105f,MARBLE,.009f);
+        beam(tympanum,apex-.061f*Y,edge-.061f*Y,.14f,.021f,BLUE_PAINT,.002f);
+    }
+    // Pressed rosette fixed through its central boss at the gable.
+    float r=.138f*span*roof.pitch;
+    V3 c{0,.146f+.39f*span*roof.pitch,0};
+    post(tympanum,c-.044f*Z,c+.048f*Z,1.81f*r,1.74f*r,BLUE_PAINT,44,.004f);
+    for(int i=0;i<12;i++){
+        float theta=i*PI/6;
+        Mesh petal;
+        ellipsoid(petal,{0,.98f*r,.053f},{.206f*r,.642f*r,.037f},MARBLE,12,7,0xeecd8b);
+        append(tympanum,petal,translate(c)*rotZ(theta));
+    }
+    ellipsoid(tympanum,c+.05f*Z,{.46f*r,.46f*r,.058f},GOLD,18,9,0x9c845a);
+    auto id=w.s.addMesh(name,std::move(tympanum));
+    for(int s:{-1,1})repeat(id,name,f*translate({0,base,s*.5f*length})*scale({1,1,float(s)}));
+}
+
+// Bronze strips let into the meeting stiles continue round the ends of
+// two ledged leaves. The socket in the threshold and the top gudgeon
+// share the actual rotation line, behind the thick jamb.
+void doors(Yard& y,Affine f){
+    constexpr float h=5.152f,w=1.776f;
+    Mesh m;
+    for(int j=0;j<9;j++){
+        float x=w*(j+.5f)/9-.058f;
+        ashlar(m,{x,h*.5f,0},{w/9-.001f,h,.113f},WOOD,y.g.next(),.004f,
+            pale(y.g.range(.69f,.94f),y.g.range(.85f,1)));
+    }
+    for(float x:{.025f,w-.151f}){
+        ashlar(m,{x,h*.5f,.067f},{.168f,h,.059f},WOOD,y.g.next(),.008f,0xcdab84);
+        block(m,{x,h*.5f,.104f},{.104f,h-.029f,.018f},BRONZE,.003f);
+    }
+    for(float b:{.187f,1.618f,3.454f,h-.194f}){
+        Mesh batten;
+        ashlar(batten,{},{.174f,w-.092f,.079f},WOOD,y.g.next(),.007f,0xd4ba96);
+        for(float z:{-.087f,.079f})append(m,batten,translate({.5f*w-.058f,b,z})*rotZ(PI*.5f));
+        block(m,{w*.5f-.058f,b,.122f},{w-.023f,.088f,.012f},BRONZE,.003f,0xc9c7b0);
+        for(int i=0;i<9;i++){
+            V3 p{w*(i+.5f)/9-.058f,b,0};
+            post(m,p-.159f*Z,p+.134f*Z,.012f,.016f,BRONZE,10,.002f);
+            ellipsoid(m,p+.133f*Z,{.031f,.031f,.018f},BRONZE,12,6);
+            ellipsoid(m,p-.155f*Z,{.021f,.021f,.011f},BRONZE,12,6);
+        }
+    }
+    // Braced back. Tenons retained by the peened strap pins.
+    for(int i=0;i<3;i++){
+        float a=i==0?.187f:i==1?1.618f:3.454f,b=i==0?1.618f:i==1?3.454f:h-.194f;
+        beam(m,{.07f,a+.063f,-.096f},{w-.19f,b-.063f,-.096f},.117f,.077f,WOOD,.007f,0xcdb8a8,Z);
+    }
+    for(float sign:{-1,1}){
+        float lo=sign<0?0:h;
+        post(m,{0,lo,0},{0,lo+sign*.142f,0},.053f,.044f,BRONZE,20,.003f);
+        lathe(m,{0,lo,0},{{-.021f,.071f},{-.01f,.094f},{.01f,.094f},{.023f,.073f}},BRONZE,24);
+        for(float z:{-.066f,.066f}){
+            block(m,{.176f,lo-sign*.048f,z},{.452f,.082f,.021f},BRONZE,.004f);
+            for(int j=0;j<3;j++)ellipsoid(m,{.094f+j*.118f,lo-sign*.048f,z*1.145f},
+                {.017f,.017f,.009f},BRONZE,10,5);
+        }
+    }
+    V3 lock{w-.344f,1.285f,.063f};
+    post(m,lock-Z*.02f,lock+Z*.014f,.156f,.148f,BRONZE,32,.005f);
+    for(int i=0;i<12;i++){
+        auto p=lock+V3{.124f*cosf(i*PI/6),.124f*sinf(i*PI/6),.017f};
+        ellipsoid(m,p,{.012f,.012f,.009f},BRONZE,10,4,0xffe4c9);
+    }
+    tube(m,{{lock+Y*.032f,.014f},{lock+Y*.025f+Z*.068f,.014f},{lock+Z*.078f,.014f},
+        {lock-Y*.026f+Z*.069f,.014f},{lock-Y*.034f,.014f}},BRONZE);
+    std::vector<Knot> ring;
+    for(int j=0;j<28;j++){
+        float a=j*TAU/28;
+        ring.push_back({lock+V3{.112f*sinf(a),.112f*cosf(a)-.119f,.048f-.015f*cosf(a)},.013f});
+    }
+    ring.push_back(ring.front());
+    tube(m,ring,BRONZE,10);
+    block(m,{w-.226f,1.9f,-.07f},{.277f,.291f,.03f},BRONZE,.007f);
+    tube(m,{{{w-.226f,2.006f,-.062f},.022f},{{w-.226f,2.006f,-.248f},.022f},
+        {{w-.226f,1.79f,-.248f},.022f},{{w-.226f,1.79f,-.062f},.022f}},BRONZE);
+    MeshId panel=y.w.s.addMesh(leaves,std::move(m));
+    for(int side:{1,-1}){
+        V3 axis{side*1.73f,.047f,-.767f};
+        y.repeat(panel,leaves,f*translate(axis)*rotY(-side*PI*.5f)*scale({-float(side),1,1}));
+        Mesh seat;
+        for(float v:{.012f,5.236f}){
+            lathe(seat,{0,v,0},{{-.027f,.138f},{.005f,.138f},{.016f,.114f},
+                   {.018f,.079f},{.012f,.058f},{-.03f,.057f}},BRONZE,32);
+        }
+        y.put(leaves,std::move(seat),f*translate({axis.x,0,axis.z}));
+    }
+}
+
+void propylaia(Yard& y){
+    Affine f=translate({48,84,-48});
+    y.cover(gate,f*translate({0,0,-.69f}),5.08f,2.92f,1.94f,5.6555f);
+    for(float s:{-1,1}){
+        Affine side=f*scale({s,1,1});
+        // The paired jambs are monoliths under a deep, projecting head.
+        y.wall(gate,side,2.37f,5.56f,-.402f,5.655f,-.482f,.802f);
+        Mesh jamb;
+        ashlar(jamb,{2.099f,2.615f,-.42f},{.562f,5.23f,.936f},MARBLE,y.g.next(),.023f,0xeee2d9);
+        block(jamb,{1.872f,2.61f,.092f},{.178f,5.22f,.116f},MARBLE,.011f);
+        block(jamb,{2.121f,2.61f,.075f},{.337f,5.22f,.082f},MARBLE,.01f,0xdfc9b6);
+        ashlar(jamb,{2.098f,.174f,-.135f},{.671f,.348f,.645f},MARBLE,y.g.next(),.015f);
+        y.put(gate,std::move(jamb),side);
+        y.lamp(gate,side*translate({3.085f,0,1.05f}),1.302f);
+    }
+    Mesh lintel;
+    ashlar(lintel,{0,5.438f,-.453f},{5.121f,.435f,1.103f},MARBLE,271,.016f);
+    block(lintel,{0,5.554f,.128f},{5.337f,.201f,.105f},MARBLE,.013f);
+    block(lintel,{0,5.42f,.099f},{5.215f,.057f,.066f},RED_PAINT,.007f);
+    // Bronze jamb stops. They sit in front of the swinging heel.
+    for(float s:{-1,1})block(lintel,{s*1.787f,2.614f,-.498f},{.11f,5.182f,.165f},BRONZE,.01f);
+    y.put(gate,std::move(lintel),f);
+    doors(y,f);
+}
+
+// Dedications in the small shrines. A hammered cauldron held below
+// its lip in a three-legged stand, and a fluted krater with two
+// separate raised handles. Both mouths have a continuous inside wall.
+void Yard::offering(const char* name,Affine f){
+    Mesh m;
+    bool legs=name==tripod;
+    float plinth=legs?.378f:.709f;
+    ashlar(m,{0,.08f,0},{1.72f,.16f,1.522f},LIMESTONE,g.next(),.016f);
+    ashlar(m,{0,(plinth+.052f)*.5f,0},{1.39f,plinth-.266f,1.23f},MARBLE,g.next(),.012f);
+    ashlar(m,{0,plinth-.054f,0},{1.493f,.108f,1.339f},MARBLE,g.next(),.009f);
+    put(name,std::move(m),f);
+    auto at=f*translate(Y*plinth);
+    Mesh v;
+    if(legs){
+        lathe(v,{},{{.655f,.142f},{.678f,.23f},{.724f,.312f},{.811f,.398f},{.917f,.468f},
+            {1.005f,.502f},{1.085f,.51f},{1.162f,.502f},{1.221f,.477f},{1.242f,.489f},
+            {1.266f,.519f},{1.29f,.529f},{1.306f,.526f},{1.311f,.508f},{1.287f,.49f},
+            {1.239f,.46f},{1.213f,.457f},{1.086f,.488f},{1.012f,.48f},{.928f,.448f},
+            {.83f,.377f},{.759f,.307f},{.705f,.224f},{.683f,.121f}},BRONZE,72);
+        lathe(v,{},{{1.081f,.508f},{1.09f,.525f},{1.105f,.533f},{1.134f,.533f},
+            {1.153f,.523f},{1.162f,.493f},{1.081f,.502f}},BRONZE,72,0xbfa889);
+        for(int j=0;j<3;j++){
+            Mesh leg;
+            lathe(leg,{0,0,.566f},{{0,.077f},{.009f,.08f},{.018f,.071f},{.023f,.045f},
+                {.107f,.037f},{.119f,.044f},{.141f,.044f},{.149f,.031f}},BRONZE);
+            tube(leg,{{{0,.12f,.566f},.03f},{{0,.45f,.564f},.026f},{{0,.82f,.545f},.035f},
+                {{0,1.109f,.545f},.045f},{{0,1.24f,.542f},.027f}},BRONZE,12);
+            for(int i:{1,-1})tube(leg,{{{0,.52f,.556f},.019f},{{i*.079f,.88f,.501f},.021f},
+                {{i*.141f,1.11f,.507f},.028f}},BRONZE,10);
+            for(float x:{-.146f,0.f,.146f}){
+                float z=x==0?.55f:.513f;
+                V3 p{x,1.115f,z};
+                post(leg,p-Z*.041f,p+Z*.048f,.014f,.019f,BRONZE,12,.002f);
+                ellipsoid(leg,p+Z*.049f,{.027f,.027f,.018f},BRONZE,14,6);
+            }
+            std::vector<Knot> grip;
+            for(int i=0;i<33;i++){
+                float a=TAU*i/33;
+                grip.push_back({{.168f*sinf(a),1.396f+.168f*cosf(a),.541f},.015f});
+            }
+            grip.push_back(grip.front());
+            tube(leg,grip,BRONZE,10);
+            append(v,leg,rotY(.32f+j*TAU/3));
+        }
+    }else {
+        lathe(v,{},{{0,.287f},{.018f,.301f},{.032f,.297f},{.042f,.256f},{.061f,.224f},
+            {.099f,.178f},{.122f,.137f},{.201f,.131f},{.219f,.178f},{.231f,.178f},{.24f,.159f},
+            {.272f,.228f},{.322f,.31f},{.446f,.405f},{.57f,.461f},{.711f,.498f},{.856f,.523f},
+            {.894f,.518f},{.936f,.464f},{.976f,.432f},{1.06f,.416f},{1.125f,.432f},{1.177f,.483f},
+            {1.192f,.527f},{1.218f,.543f},{1.236f,.54f},{1.24f,.514f},{1.157f,.424f},
+            {1.069f,.399f},{.971f,.409f},{.845f,.498f},{.72f,.477f},{.583f,.438f},
+            {.467f,.39f},{.356f,.298f},{.296f,.206f}},BRONZE,80,0xcfbe9e);
+        for(int i=0;i<44;i++){
+            Mesh rib;
+            tube(rib,{{{0,.27f,.221f},.008f},{{0,.323f,.31f},.015f},{{0,.445f,.404f},.018f},
+                {{0,.57f,.46f},.019f},{{0,.714f,.498f},.019f},{{0,.836f,.525f},.013f},
+                {{0,.87f,.52f},.002f}},BRONZE,8);
+            append(v,rib,rotY(i*TAU/44));
+        }
+        for(int side:{-1,1}){
+            Mesh loop;
+            for(int i:{-1,1}){
+                float z=.082f*i;
+                tube(loop,{{{.487f,.711f,z},.033f},{{.582f,.741f,z},.039f},
+                    {{.647f,.798f,z},.031f},{{.679f,.893f,z},.029f},{{.68f,.972f,z},.027f},
+                    {{.641f,1.053f,z},.029f},{{.577f,1.097f,z},.026f},
+                    {{.488f,1.117f,z},.024f},{{.414f,1.11f,z},.042f}},BRONZE,14);
+                ellipsoid(loop,{.48f,.718f,z},{.043f,.081f,.054f},BRONZE,18,9);
+            }
+            for(float h:{.82f,.954f,1.02f}){
+                float x=h==.954f?.68f:.66f;
+                post(loop,{x,h,-.095f},{x,h,.095f},.023f,.023f,BRONZE,12,.004f);
+            }
+            append(v,loop,rotY(side<0?PI:0));
+        }
+    }
+    put(name,std::move(v),at);
+}
+
+void shrine(Yard& y,bool west){
+    const char* name=west?"acropolis.west":"acropolis.north";
+    Affine f=west?translate({33,84,-78})*rotY(.5f*PI):translate({96,84,-116});
+    float a=west?2.85f:2.483f,d=west?3.672f:2.526f,h=west?3.93f:3.251f;
+    float wall=.84f*h/5.6555f;
+    float width=a+.5f*wall,depth=d+.5f*wall;
+    for(int i=0;i<3;i++){
+        float w=width+.913f-.337f*i,z=depth+.913f-.337f*i;
+        int n=std::max(2,int(2*z/.756f));
+        float q=2*z/n;
+        for(int j=0;j<n;j++)y.row(name,f,Step,-w,w,.173f*(i+1),-z+(j+.5f)*q,q,.188f,0,1.58f);
+    }
+    f=f*translate({0,.519f,0});
+    y.cover(name,f,a,d,west?1.011f:.896f,h,true,west);
+    float front=west?1.298f:depth;
+    for(int s:{1,-1}){
+        auto side=f*translate({s*a,0,front})*rotY(.5f*PI);
+        y.wall(name,side,0,front+depth,0,h,-.04f,wall);
+        Mesh mould;
+        block(mould,{.5f*(front+depth),.231f,0},{front+depth,.462f,wall+.091f},MARBLE,.018f,0xd0b6a0);
+        block(mould,{.5f*(front+depth),.505f,0},{front+depth,.086f,wall+.125f},MARBLE,.008f);
+        block(mould,{.5f*(front+depth),h-.183f,0},{front+depth,.24f,wall+.062f},
+              west?RED_PAINT:BLUE_PAINT,.011f,0xb5968a);
+        block(mould,{.5f*(front+depth),h-.031f,0},{front+depth,.063f,wall+.16f},MARBLE,.008f);
+        for(int i=0;i<7;i++){
+            float l=(front+depth)*(i+.5f)/7;
+            for(int sign:{1,-1})ellipsoid(mould,{l,h-.183f,sign*(wall*.5f+.029f)},
+                {.073f,.073f,.021f},MARBLE,12,7,0xe1be76);
+        }
+        y.put(name,std::move(mould),side);
+        if(west){
+            Affine sideWall=f*scale({float(s),1,1});
+            y.wall(name,sideWall,1.268f,a-wall*.5f,front-.22f,3.091f,-.09f,.44f);
+        }
+    }
+    y.wall(name,f,-a+wall*.5f,a-wall*.5f,-d,h,-.17f,wall);
+    if(west){
+        y.wall(name,f,-a+wall*.5f,a-wall*.5f,front-.22f,h,3.132f,.44f);
+        y.kit.door(f*translate({0,0,front}),name,{2.536f,3.096f,.44f,PI*.5f,PI*.5f,false,391});
+    }
+    float back=west?-2.063f:-1.122f;
+    y.offering(west?tripod:jar,f*translate(Z*back));
+    for(int s:{-1,1})y.lamp(name,f*translate({s*1.44f,0,back+.03f}),.972f);
+    y.ware.place(props::Item::Bowl,f*translate({-.437f,0,back+1.015f}),name,43);
+    y.ware.place(props::Item::Jug,f*translate({.436f,0,back+1.06f})*rotY(-.79f),name,24);
+    y.w.anchors.push_back({"person",point(f,{.36f,-.519f,depth+1.78f}),west?-PI*.5f:PI});
+}
+
+// Blackening follows the top and two rough streaks down the south
+// face. Subdivide each exposed stone so a wash can cross its moulding
+// and continue through broken edges onto the orthostate below.
+void burnt(Yard& y){
+    Mesh m;
+    Rng g(60881);
+    Affine base=translate({110,84,-79});
+    auto stain=[&](V3 p){
+        float zeta=1.133f-p.y;
+        float grain=g.range(-.084f,.084f)+.022f*sinf(177*p.x-9*p.z);
+        float wander=.042f*sinf(27*p.x-6*p.y)+.052f*sinf(71*p.x+13*p.y);
+        float streak=.96f*expf(-sq(6*(p.x+.26f)))+.59f*expf(-sq(11*(p.x-.21f)));
+        float dark=.89f*expf(-sq(zeta*15))+1.27f*expf(-sq((zeta-.12f)/(streak+.286f+wander)));
+        dark*=expf(-sq(.99f*p.x-.11f))*(.88f+.107f*sinf(7*p.z));
+        dark+=.8f*expf(-sq((zeta-.88f)*6)-sq(p.x*3));
+        dark+=.16f*expf(-sq((p.y)*7));
+        float factor=clamp(1-dark+grain+wander,.049f,1);
+        return pale(factor,.805f+.168f*factor);
+    };
+    auto decorate=[&](auto&& self,V3 a,V3 b,V3 c,int limit)->void{
+        float ab=length2(b-a),bc=length2(c-b),ca=length2(a-c);
+        if(!limit || std::max({ab,bc,ca})<.00072f){
+            m.tri(a,b,c,LIMESTONE,stain((a+b+c)/3));
+            return;
+        }
+        if(ab>=bc && ab>=ca){
+            V3 p=.5f*(a+b);
+            self(self,a,p,c,limit-1);self(self,p,b,c,limit-1);
+        }else if(bc>=ca){
+            V3 p=.5f*(b+c);
+            self(self,b,p,a,limit-1);self(self,p,c,a,limit-1);
+        }else {
+            V3 p=.5f*(c+a);
+            self(self,c,p,b,limit-1);self(self,p,a,b,limit-1);
+        }
+    };
+    auto course=[&](float bottom,float top,float w,float d,float bevel){
+        Mesh slab;
+        ashlar(slab,{0,(top+bottom)*.5f,0},{w,top-bottom,d},LIMESTONE,g.next(),bevel);
+        for(auto& t:slab.tris){
+            V3 n=normalize(cross(t.e1,t.e2));
+            int count=n.y<-.2f?4:n.y>.8f && top<1.08f?7:13;
+            decorate(decorate,t.a,t.a+t.e1,t.a+t.e2,count);
+        }
+    };
+    for(int i=0;i<3;i++)ashlar(m,{(i-1)*.778f,.083f,0},{.777f,.166f,1.568f},
+        LIMESTONE,g.next(),.017f,pale(g.range(.61f,.86f)));
+    course(.166f,.229f,2.248f,1.481f,.012f);
+    course(.229f,.905f,2.171f,1.394f,.013f);
+    course(.905f,.949f,2.233f,1.441f,.007f);
+    course(.949f,1.075f,2.364f,1.574f,.021f);
+    // Bed of wood ash confined by a low fire rim.
+    for(int s:{-1,1}){
+        ashlar(m,{0,1.104f,.709f*s},{2.317f,.071f,.122f},LIMESTONE,g.next(),.011f,0x433632);
+        ashlar(m,{s*1.104f,1.106f,0},{.122f,.073f,1.294f},LIMESTONE,g.next(),.009f,0x7b6856);
+    }
+    for(int i=0;i<118;i++){
+        float a=g.range(-PI,PI),b=g.range(.04f,.91f),r=g.range(.114f,.192f);
+        append(m,spall(g,SOIL,0x555660),translate({.888f*b*cosf(a),1.075f,.485f*b*sinf(a)})
+            *rotY(a)*scale({r,.097f-.057f*b,r*.68f}));
+    }
+    for(int i=0;i<225;i++){
+        float a=g.range(-PI,PI),b=g.range(.12f,1),r=g.range(.032f,.122f)*(1.13f-.47f*b);
+        float x=.854f*cosf(a)*b,z=.463f*sinf(a)*b;
+        float height=1.099f+.072f*(1-b*b)-.014f*b;
+        Tint shade=g.chance(.084f)?0x852308:g.chance(.13f)?0x63564b:0x14151d;
+        auto charred=spall(g,SOIL,shade);
+        append(m,charred,translate({x,height,z})*rotY(g.range(0,PI))*rotZ(g.range(-.71f,.71f))
+            *scale({r*1.07f,.82f*r,r*.65f}));
+    }
+    for(int i=0;i<94;i++){
+        float a=g.range(-1.15f,1.15f),b=g.range(.816f,1.149f),r=g.range(.011f,.038f);
+        append(m,spall(g,SOIL,0x241e19),translate({a,.12f*r,b})*scale({r*.76f,r*.48f,r*.64f}));
+    }
+    // End grain survives in only a few of the longer pieces. Fissures
+    // open where the brittle layer has broken away from their edges.
+    for(int j=0;j<7;j++){
+        Mesh kindling;
+        float length=g.range(.196f,.416f);
+        post(kindling,-X*length*.5f,X*length*.5f,.036f,.033f,SOIL,9,.003f,0x1b1621);
+        for(int side=0;side<10;side++){
+            float x=-length*.5f;
+            while(x<length*.5f){
+                float h=g.range(.019f,.076f);
+                auto chip=spall(g,SOIL,g.chance(.091f)?0xb3420a:0x28252c);
+                append(kindling,chip,rotX(TAU*side/10)*translate({x,.035f,0})*scale({h*.72f,.009f,.014f}));
+                x+=h;
+            }
+        }
+        append(m,kindling,translate({(j-3)*.147f,1.188f+.009f*(j%3),.116f*(j%3-1)})
+            *rotY(g.range(.56f,2.16f))*rotZ(g.range(-.17f,.17f)));
+    }
+    y.put(altar,std::move(m),base);
+    y.w.anchors.push_back({"hearth",{110,85.18f,-79},0});
+}
+
+void inspect(World& w){
+    struct View {V3 eye,target;float fov;};
+    auto inspect=[&](std::string object,View face,View oblique,View join,View detail){
+        const char* end[]={"face","oblique","join","detail"};
+        int i=0;
+        for(auto v:{face,oblique,join,detail})
+            w.view("acropolis-"+object+"-"+end[i++],v.eye,v.target,v.fov);
+    };
+    inspect("approach",{{47,27,58},{46,17.6f,35},42},{{26,27,44},{46,17,35},38},
+        {{30,16.6f,42.2f},{37,15,42},35},{{45.1f,15.94f,42.64f},{43.25f,15.62f,40.89f},37});
+    inspect("stair",{{48,27,63},{48,29.4f,7},42},{{12,47,31},{48,30,7},46},
+        {{40,28,18},{42.2f,25.9f,16.3f},48},{{47,29.25f,14.01f},{47.65f,28.21f,12.46f},32});
+    inspect("turns",{{48,72,27},{48,63,-32},53},{{11,80,-1},{48,63,-30},52},
+        {{54.7f,67.1f,-26},{54.2f,62.9f,-31.4f},47},{{39.9f,58.35f,-26.58f},{38.44f,57,-23.43f},40});
+    inspect("porch",{{48,43.9f,2},{48,44.6f,-16},29},{{35,48,-6},{48,44,-16},32},
+        {{40.2f,43.78f,-14.32f},{44,42,-14.1f},35},{{44.6f,46.32f,-11.86f},{43.9f,46.06f,-14.1f},38});
+    inspect("court",{{118,100,-61},{82,84,-74},38},{{39,92,-65},{86,84,-70},22},
+        {{115.7f,86.1f,-59.7f},{115,84,-57},46},{{107.6f,84.8f,-75},{106.5f,84,-76.2f},36});
+    inspect("curtain",{{160,95,-12},{118,80,-49},26},{{10,119,-42},{67,83,-81},51},
+        {{129,90,-62},{125,85,-49},22},{{129,86.89f,-50.9f},{128.22f,85.82f,-48.37f},34});
+    inspect("gateway",{{48,86.49f,-27},{48,88.57f,-48},34},{{33,90,-32},{48,88,-48},37},
+        {{48,86.7f,-57},{43.67f,85.05f,-51.5f},37},{{47,90.18f,-42.41f},{46.1f,89.95f,-45.64f},31});
+    inspect("leaves",{{48,86.53f,-54.31f},{48,86.4f,-48.76f},57},{{48.8f,86.13f,-47.6f},{46.28f,86.29f,-49.65f},65},
+        {{47.4f,84.56f,-49.42f},{46.3f,84.14f,-48.77f},30},{{47.21f,85.43f,-50.52f},{46.36f,85.29f,-50.18f},35});
+    inspect("west",{{46,86.6f,-78},{33,87.2f,-78},49},{{43,91,-68},{33,86.4f,-78},41},
+        {{38.7f,85.96f,-79.2f},{37.21f,84.33f,-79.69f},42},{{36.01f,86.12f,-77.47f},{34.34f,85.91f,-78.57f},66});
+    inspect("north",{{96,86.6f,-105.12f},{96,86.87f,-116},46},{{89,89,-108.1f},{96,86.2f,-116},44},
+        {{99.77f,86.5f,-111.98f},{98.4f,84.87f,-113.5f},46},{{94.4f,88.4f,-111.83f},{93.59f,88.13f,-113.48f},38});
+    inspect("tripod",{{34.23f,85.71f,-78},{30.89f,85.49f,-78},44},{{32.6f,86.4f,-76.21f},{30.87f,85.61f,-78},56},
+        {{31.95f,85.21f,-77.31f},{31.46f,84.95f,-78.17f},32},{{32.13f,86.63f,-78.52f},{31.43f,86.23f,-78.167f},47});
+    inspect("krater",{{96,85.97f,-114},{96,85.61f,-117.14f},46},{{97.6f,86.23f,-115.31f},{96,85.58f,-117.22f},57},
+        {{96.9f,85.7f,-115.01f},{96,85.24f,-116.57f},38},{{96.86f,86.79f,-116.12f},{96.42f,86.16f,-117.08f},36});
+    inspect("altar",{{110.34f,85.59f,-75.33f},{110,84.61f,-79},33},{{112.75f,86.63f,-76.41f},{110,84.76f,-79},36},
+        {{111.3f,84.69f,-77.07f},{110.63f,84.21f,-78.26f},33},{{110.63f,85.62f,-77.91f},{110.23f,85.13f,-78.97f},24});
+    inspect("circuit",{{78,88.6f,-33},{79,82.8f,-62},25},{{148,103,-137},{109,84,-123},28},
+        {{62,89,-51},{54.4f,84,-56},44},{{101.3f,86.9f,-60},{104.35f,84.36f,-61.97f},33});
+    inspect("eaves",{{48,92,-41.7f},{48,92.1f,-45.4f},41},{{55.8f,96.1f,-41},{49.1f,91,-48},35},
+        {{47.6f,87.32f,-47},{43.01f,90.76f,-46.45f},39},{{54.4f,91.74f,-44.58f},{53.86f,91.04f,-45.7f},37});
+    inspect("shade",{{46.55f,44.1f,-13.23f},{45.01f,43,-15.11f},43},{{51.9f,86.39f,-45.14f},{51.011f,85.09f,-47},43},
+        {{33.56f,85.8f,-78.74f},{32,84.62f,-78},33},{{95.1f,85.71f,-114.98f},{95.64f,84.66f,-116.12f},32});
+    inspect("gutters",{{48,76,-29},{44,73,-35},47},{{61,71,-21},{51,67,-31},43},
+        {{56.6f,63.69f,-24.77f},{56,62.77f,-27},41},{{55.8f,63.44f,-25.52f},{55.98f,62.8f,-26.32f},46});
+    inspect("flank",{{67,31,9},{53.51f,28.77f,11},43},{{64,42,-9},{53.43f,35,1},47},
+        {{57,32.9f,9.7f},{53.64f,30.21f,9.33f},44},{{55.28f,26.8f,18.57f},{54.25f,26.05f,16.79f},35});
+    w.view("acropolis-olive-study",{123,88.1f,-57},{96,90.4f,-80},32.2f);
+    w.view("acropolis-walk-head",{83,90,-106},{90.3f,85,-122.6f},25);
+    w.view("acropolis-walk-foot",{115,87.6f,-56},{119,84.68f,-51.15f},31);
+    w.view("acropolis-walk-end",{123.2f,87.3f,-55.2f},{119,85.54f,-49.39f},29);
+    for(int n:{1008,1038,1068,1080,1102,1113,1127,1151,1152,1220,1259,1260})
+        w.s.addCamera("acropolis-film-"+std::to_string(n),sampleFilm(n));
+}
+void buildAcropolis(World& w){
+    Yard y(w);
+    y.shaft=w.s.addMesh("acropolis.order",doric());
+    y.motif=w.s.addMesh("acropolis.triglyph",ornament());
+    ascent(y);
+    trussing(y);
+    precinct(y);
+    propylaia(y);
+    shrine(y,true);
+    shrine(y,false);
+    burnt(y);
+    inspect(w);
+}
+const WorldModule module{"acropolis",30,buildAcropolis};
+} // namespace
+} // namespace polis
