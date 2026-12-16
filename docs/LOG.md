@@ -418,3 +418,42 @@ Rework the **orchestra, benches and stage house**. Model scuffs, traffic, embedd
 | hydriae | 13A–D | 4 | 4 | Footed jars with lifting and pouring handles. One filling, two on bench. |
 
 Rebuild the **submerged jar support, water and worn surface of the square**. Show a shaped and bedded pedestal, worn rim, seal to the lined floor and a continuous turn into the overflow. Add a disturbed impact surface, stream breakup, transmission and reflection. Concentrate wear and grit around doors, cross the trails, blend abrupt edges, vary plumbing, benches and doorways, then show the market in use.
+
+## 16 · Potters’ stair, shop and houses
+
+**Minimum 2/5.** A fresh judge inspected all 26 [clay sheets](../out/scratch/potters-r1/clay/) before the 26 [colour sheets](../out/scratch/potters-r1/colour/), [street comparison](../out/scratch/potters-r1/comparison.png), two target sheets and eight full-size originals. All 30 `potters.*` [labels](../out/scratch/potters-r1/labels.tsv) appeared across 102 named [views](../out/scratch/potters-r1/views.tsv). [Panel guide](evidence/potters.md), geometry `3c1ced7`. Read across then down. Future additions to the line, planters, fire, animals and people are separate. Concealed cores and upper floors remain unverified.
+
+| Label | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| stair | stair 1–4, beds 1–2 | 4 | 3 | Stone steps with eased edges. Wide angular joints repeat. |
+| grit | way 4, beds 3–4 | 3 | 3 | Sparse chips at paving edges. Little bedding. |
+| crossing | cross, ends 3–4 | 3 | 3 | Courses meet across the lateral street. Backing cuts the risers. |
+| yard | court 2, workshop 2, homes | 2 | 2 | Furniture on flat ground without visible wear or transitions. |
+| retaining | post 1–3, port 1, 3–4 | 3 | 3 | Capped terrace walls. Rounded faces repeat and gaps are dark. |
+| threshold | shop 3, port 3–4, court 3 | 3 | 3 | Sills link raised rooms to lane. Plain vertical sides and little bedding. |
+| shutters | shutter | 4 | 4 | Battens, boards, strap hinges and pins in projecting frame. |
+| render | shop 2, shutter 1–2, post 3 | 3 | 3 | Plaster skin over stone looks cut out at sawtooth edges and stellate patches. |
+| socle | shop 1–2, jars 1, way 3 | 3 | 3 | Bonded lower courses. Soft arrises and wedge gaps. |
+| wall | workshop 1–2, shop 3–4 | 2 | 2 | Flat rectangle at room corners and reveals. Hidden structure unclear. |
+| doors | shop, port 3–4, loft 1 | 4 | 3 | Planks turn inside jambs under lintels. Ring pulls lost in shade. |
+| tiles | roof | 4 | 4 | Overlapping pans, covers, boards, rafter ends and ridge termination. |
+| gallery | court 1, 4, loft 2–3 | 4 | 4 | Braces and pegged posts on pads support courtyard beam. |
+| loft | loft, stairs 4 | 4 | 4 | Joists and girder support railed landing at upper door. |
+| flight | stairs | 4 | 4 | Individual steps and pegged rails on two supported stringers. |
+| wheel | wheel | 3 | 3 | Bowl on head above collar, shaft and plinth. Clean turning, loose beads. |
+| basin | wheel 1, workshop 2 | 3 | 3 | Shallow vessel and possible wetting tool beside wheel. Contents hard to see. |
+| stool | wheel 2, meal 2–3 | 4 | 4 | Two boards over splayed braced legs for seated work. |
+| rack | workshop 2–4 | 4 | 4 | Pinned shelves on braced frame hold drying pots. |
+| unfired | board 1–2, 4, sales 4 | 4 | 3 | Footed pots with attached handles. Similar proportions and cloudy bands. |
+| trestle | board 1–3, sales 1–3 | 4 | 3 | Display on pegged and braced legs joined by stretcher. Exaggerated wood stripes. |
+| amphora | jars, stair 1 | 3 | 3 | Pointed vessels by wall. Rings leave space under toes. |
+| laundry | post | 4 | 3 | Projecting sockets and lashings for line supports. Parallel turns lack finish. |
+| herbs | plant | 3 | 3 | Handled tubs on coping. Soil looks like separate disc with balls. |
+| tableware | meal 2, 4, well 2 | 4 | 4 | Slip bands on pouring vessel and serving bowl. |
+| hearth | fire | 2 | 2 | Three pot rests and stone ring with radial spikes on every top. |
+| wood | fire 2, 4, kiln 1–3 | 3 | 3 | Stacked and crossed sticks. Rods and repeated pointed coal ends. |
+| cistern | well | 3 | 3 | Segmented lip above hollow body. Jagged waterline and turned profile. |
+| drain | well 1–3 | 3 | 3 | Elevated trough under outlet. Receiving bed unclear. |
+| kiln | kiln | 3 | 3 | Courses over firebox reach a vent. Regular octagonal mouth with little firing wear. |
+
+Rebuild the **hearth, yard and walls**. Split the tops of individual stones irregularly and seat the rests. Model traffic, apron wear and embedded rubble in the earth. Return the plaster at sills and jambs with patches of worn backing visible. Inspect the backing at all crossings, show the supports of the pointed jars, and recover shaded workshop detail. Preserve the sightline to both sails.
