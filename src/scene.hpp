@@ -81,6 +81,8 @@ public:
     // Stable placement order, also available before the TLAS is built.
     // The transform and velocity follow the current time and shutter.
     uint32_t placementCount() const { return uint32_t(placements_.size()); }
+    // Original rest transform for static cutaways without inverse roundoff.
+    Affine placementPose(uint32_t id) const { return placements_.at(id).pose; }
     Instance placementInstance(uint32_t id) const {
         if (id>=placementCount()) throw std::out_of_range("placement id");
         V3 lo,hi;
