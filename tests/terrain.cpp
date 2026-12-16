@@ -130,7 +130,7 @@ void inspect(World& w) {
             if(std::abs(ground(x,z)-83.88f)>.002f) ++plateau;
 
     int stone=0,plots=0,routes=0,fixtures=0,stair=0,terrain=0,masonry=0;
-    int intrusions=0,berth=0,proud=0;
+    int intrusions=0,berth=0,proud=0,pine=0,road=0;
     float highest=0;
     const V3 eye{-10,16.65f,81.5f},target{85,90,-80};
     for(uint32_t id=0;id<s.placementCount();id++) {
@@ -147,6 +147,18 @@ void inspect(World& w) {
         // and loose stones have separate transformed placements.
         if(!land || length2(inv.p)==0) continue;
         auto box=transform(s.blas[instance.root],frame);
+        if(box.overlap({{-238.1f,59.8f,-98.6f},{-237,65,-97.5f}})) ++pine;
+        if(box.overlap({{-939,-2,-81},{-193,138,117}}) && label!="terrain.road.gravel") {
+            for(float x=box.lo.x;x<=box.hi.x+.125f;x+=.125f) {
+                float centre=farmRoadZ(x);
+                if(centre>=box.lo.z-1.6f && centre<=box.hi.z+1.6f) {
+                    if(road<5) std::printf("Road at %.2f %.2f overlaps %.*s %u\n",
+                                           x,centre,int(label.size()),label.data(),id);
+                    ++road;
+                    break;
+                }
+            }
+        }
         if(label=="terrain.seabed.rubble" && box.overlap({{107,-2.799f,171},{134,0,181}}))
             ++berth;
         if(!box.overlap({{-198,-5,-152},{198,110,138}})) continue;
@@ -188,7 +200,17 @@ void inspect(World& w) {
     std::printf("Highest rock on the spur %.4f m, %d above the court bed\n",highest,proud);
     std::printf("Inset %.2f, market line to Y=90 encounters %d terrain and %d other placements\n",
                 summitRecess,terrain,masonry);
-    faults=plots+routes+fixtures+plateau+grades+stair+intrusions+berth+proud+terrain+masonry;
+    float passage=-1e6f;
+    for(float z=1376;z<=1460;z+=4) for(float x=-2016;x<=-404;x+=4)
+        passage=std::max(passage,ground(x,z));
+    float root=ground(-237.55f,-98.05f),lookout=ground(-236,-104);
+    std::printf("Pine seat %.4f m, %d stone bounds across trunk, shot 7 eye height above grade %.4f m\n",
+                root,pine,69-lookout);
+    std::printf("%d rock or wall bounds in the 3.2 m farm road\n",road);
+    std::printf("West passage least sampled depth %.4f m, 4 m grid across X -2016..-404, Z 1376..1460\n",
+                -passage);
+    faults=plots+routes+fixtures+plateau+grades+stair+intrusions+berth+proud+terrain+masonry+
+           pine+road+(passage>-3)+(lookout>=69);
 }
 const WorldModule verify{"test",72,inspect};
 }

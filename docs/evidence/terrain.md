@@ -168,3 +168,60 @@ grep -E "Houses |^plot 175" build/terrain-r4/town.txt
 The terrain build took 21.933 s for 9,813,231 unique triangles and 344,863 placements. The ordinary, dry and assembled caches are `build/terrain-r4/final.bin`, `section.bin` and `town.bin`. Each source view is 1280 × 720 with `--quality preview --spp 12`, two indirect bounces, terrain seed 0x48c2cb56, sampling seed 42, time 0 s and a centred 1/60 s shutter. Clay uses `--clay --exposure -0.70`. Colour uses the camera lighting at zero exposure compensation. Assemble sheets as in Round 3 except `ascent`, two columns at 1008 pixels each, and `bluff`, a single full-size view.
 
 The assembled terrain entries match the bare inventory exactly. The dry inventory differs by one water placement. For the external review, look closely at the narrow strip of prepared ground under the parapet in `ascent` 4, broken shadows in the steepest channels in `gulch` 4 and the bright line pattern over the dark ballast in `shoal` 3–4.
+
+## Round 5 · Western headland, cliff beds and the berth
+
+Review [clay](../../out/scratch/terrain-r5/clay/) first, followed by the same filenames in [colour](../../out/scratch/terrain-r5/colour/). The [bare inventory](../../out/scratch/terrain-r5/labels.tsv) and [camera list](../../out/scratch/terrain-r5/views.tsv) cover the first table. Compare the full town using the [combined inventory](../../out/scratch/terrain-r5/combined.tsv) and [combined camera list](../../out/scratch/terrain-r5/combined-views.tsv). The two sets use identical terrain. Compare `combined` with the eight [numbered targets](../../refs/).
+
+### Panel map
+
+In each directory `name` means `name.png`. Four-panel rows use cameras `terrain-name-face`, `terrain-name-oblique`, `terrain-name-join`, `terrain-name-detail` in that order. `key` ends in `-heel` and `-toe`. `bluff` is the full `terrain-headlands-detail` frame. The [sectional inventory](../../out/scratch/terrain-r5/dry.tsv) uses `POLIS_DRY_BED=1`. Both `dry-` sheets repeat the cameras named after that prefix, with the single water volume removed. `places` and `combined` show the numbered views 1–8 at time zero, read across the rows.
+
+| Exact label | Sheets and panels | Form and contact | Context |
+| --- | --- | --- | --- |
+| `terrain.ridges` | `ridges` 1–4, `gulch` 1–2 | Front scar, recessed middle saddle and higher watershed behind the valley | 1, 8 |
+| `terrain.ridges.beds` | `ridges` 2–4, `gulch` 1, 3–4 | Remnant slabs emerge from the flanks where drainage intersects an inclined layer | 1 |
+| `terrain.hills` | `hills` 1–4, `road` 1 | Approach through the pass, pine shoulder and upper olive seat | 1, 7 |
+| `terrain.hills.lenses` | `hills` 2–4, `road` 1–2 | Buried basal ledge, oblique fractures and fragments towards the drains | 7 |
+| `terrain.hills.shale` | `drift` 1–4, `shards` 4 | Flakes and tilted broken leaves on the slope below the olive | 7 |
+| `terrain.headlands` | `cape` 1–4, `headlands` 1–2 | Mainland connection, western passage and successive folds behind the ship | 4, 5, 6, 7 |
+| `terrain.headlands.beds` | `bluff`, `headlands` 1–4, `shelf` 1 | Exposed nose, erosion channel and the two rock beds separated by it | 6, 7 |
+| `terrain.west-island` | `west` 1–4, `cape` 1 | Inclined scarp tapers to an eastern tail, separated from the mainland | Beyond the right edge of 7 |
+| `terrain.west-island.beds` | `west` 3–4, `shelf` 2 | Deeply cut ledge with the lower fragments resting in the bay | Beyond the right edge of 7 |
+| `terrain.east-island` | `east` 1–4 | Unequal paired ridges, saddle and long inlets on the opposite slope | 4, 5, 7 |
+| `terrain.east-island.beds` | `east` 3–4, `shelf` 3 | Lower shell limestone bench and dipping lip under the weathered top | 4, 7 |
+| `terrain.seabed` | `dry-seabed` 1–4, `dry-shoal` 1–2, `seabed` 1–4 | Cross-bars thin out in the dredged channel and near the quay | 6 |
+| `terrain.seabed.rubble` | `dry-seabed` 3–4, `dry-shoal` 3–4, `shoal` 3–4 | Quay spalls, pale shell fragments and planes of mineral rubble under the surface | 6 |
+| `terrain.sea` | `shoal` 1–4, `shelf` 1–4 | Existing water at the berth, coast and slips. Wave work is separate | 4, 5, 6, 7 |
+| `terrain.polis` | `places` 1, 3–6, 8, `slopes` 3 | Exposed pads, occupied quays and slip approach | 1, 3, 4, 5, 8 |
+| `terrain.spur` | `spur` 1–3, `ascent` 1–4, `shoulder` 1–4 | Return stair bed and the southern recess through the upper shoulder | 1, 3 |
+| `terrain.spur.beds` | `spur` 1–4, `shoulder` 1–3, `ascent` 2–4, `bearing` 1–4 | Joint planes cross several successive buttresses. Recessive layers leave a lip on the heavier beds | 1, 3 |
+| `terrain.spur.talus` | `fan` 1–4, `shards` 3 | Fallen blocks, lateral gravel and a taper of fines onto open grade | 1, 3 |
+| `terrain.terraces.wall` | `terraces` 1–4, `caps` 1, 3 | The battered fieldstone wall carries the backfill and capping course | 1, 7 |
+| `terrain.terraces.coping` | `caps` 1–4, `terraces` 2–3 | Varying joints, tipped crowns, projecting toes and longer buried tails | 1, 7 |
+| `terrain.terraces.pinning` | `key` 1–3, `terraces` 4 | Wedges and packing below the capping course | 7 |
+| `terrain.terraces.talus` | `key` 4, `terraces` 3–4 | Loose fragments at the toe | 7 |
+| `terrain.road.gravel` | `road` 2–4, `shards` 1–2 | Wheel grooves, verge debris and passage between outcrops | 1, 7 |
+
+### Assembled checks
+
+| Sheet | Camera order across rows | Check |
+| --- | --- | --- |
+| `combined` | 1 to 8 | Landfall silhouette, temple, curtain, street, theatre, cape behind the merchantman, pine and blue-hour shore |
+| `bearing` | `terrain-ascent` quartet | Built flights and parapet over the bare beds in `ascent` |
+| `lip` | `terrain-lip` quartet from the combined camera list | East island across the water and from below the lip, west island toe, mainland waterline |
+| `checks` | `terrain-shoulder-detail`, `terrain-homes-detail`, `terrain-terraces-face`, `terrain-road-oblique` | View through the market awnings, occupied court of plot 175, planting above wall caps and road clearance |
+| `slopes` | `terrain-hills-face`, `terrain-drift-face`, `terrain-polis-join`, `terrain-spur-face` | Vegetated shoulder, higher olive seat, slips in use and occupied slope |
+| `timing` | `terrain-film-1296`, `terrain-film-1583` | Individual still checks at 43.2 s and 52.7666667 s with the moving lens at the two ends of the reverse |
+
+### Site survey and reproduction
+
+The extension behind the merchant hull belongs to the mainland. Two adjoining ridges, centred near X −911 m and −1,578 m at their tips, continue the western shoulder. The coast turns back before Z 1,376 m. The offshore islands remain centred near (−760, 1,700) and (470, 2,350). The [survey](../../tests/terrain.cpp) sampled a 4 m grid across the western passage from Z 1,376 to 1,460 m and found a minimum depth of 14.24 m there. The grid describes a strip across the gap. It is not a hydrographic chart.
+
+Run the Round 4 survey command with directory `build/terrain-r5`. The [results](../../out/scratch/terrain-r5/clearance.txt) include the published residential and court contacts, the 3.2 m road envelope, pine root, revised eye and market ray. The road check uses transformed bounds at 0.125 m intervals along X and excludes the gravel within the track. The pine seat is at Y 60.3821 m. The revised eye sits 7.2524 m above bare grade. The physical olive seat at Y 123.3 m is behind this camera. The ground at the temple still meets the inset at Z −69.25 m.
+
+The development pod built `--only terrain` with 10,294,093 unique triangles and 427,408 placements. The dry pass removed one placement of 12 triangles. The mesh generator seed is 0x48c2cb56. All views use `--quality preview --spp 12` at 1280 × 720, two indirect bounces, sampling seed 42 and a centred 1/60 s shutter. Time is 0 s except the two `timing` stills. Render `--clay --exposure -.68` first. The colour pass uses the same lighting numbers at zero compensation. Each assembled sheet reads across two columns. Use `build/analyze sheet` with 584 pixels per view for bare ground and 620 for the dry section. The assembled widths per view are 760 for `combined`, 864 for `bearing`, 731 for `lip`, 718 for `checks`, 672 for `slopes` and 944 for `timing`. The assembled build includes every registered module with `POLIS_BOTANY=1` for the planting log.
+
+The full city at 14:46 UTC on 16 December built in 59.49 s with 37,702,038 unique triangles, 1,688,307 placements and 84 lamps. All 23 terrain inventory entries matched the bare build. The main assembled batch of 24 cameras took 42.94 s in clay and 42.04 s in colour on the development pod. The two timed camera checks used separate scene updates.
+
+In `combined` 6 the lower ochre shoulder and higher blue ridge lie behind the shrouds. In 7 the high part of the island stays open, while fine pine tips overlap the low right end. The temple columns remain visible above the wall in `checks` 1. Inspect the narrow level bed directly under the parapet in `bearing` 4 and the smoother rock behind the shell beds in `lip` 1–2. The light patterns in `shoal` change the apparent edges of the rubble. Use `dry-shoal` to see the actual extent of the chips.
