@@ -127,3 +127,115 @@ The [paired comparison](../../out/scratch/galleys-r1/compare.png) shows photogra
 The [whole-frame statistics](../../out/scratch/galleys-r1/stats.txt) include the open terrain where the rest of the city will appear. Shot 1 has mean luma 105.15 and standard deviation 38.34 against 100.28 and 47.12 in the photograph. Shot 6 has similar mean luma to the photograph, 126.71 against 128.78, with stronger average saturation of 42.98% against 33.16%. Keep these differences in view when assessing the assembled city, planting, standing crew and evening lights.
 
 For the harbour selection on the shared RTX A4500, the frame 324 native colour test traced in 11.109 seconds and took 11.491 seconds with readback and PNG, 12.437 seconds including startup. The corresponding clay frame took 5.084 seconds with readback and PNG, 5.912 seconds including startup. The native panel shows the waist overlap and the raised blades. Check the sole and foot braces in load panel 4 and the working grips in freeze panels 2–4.
+
+# Galleys · round 2
+
+The hull, crew positions, steering blade axes, wake origin and sweep paths are retained. Current sea optics and displacement belong to the [water assembly](sea.md). For the working parts in the following panels, the revision replaces the earlier cut of the linen, steering heads, support timbers and seated crew.
+
+- **Long gear.** Eleven hanging sections share pinched cross sections at twelve gaskets, with one to three turns, seized ends and a braided foot rope. The upper returns roll back out over the next layer on each face. Follow the header up over the yard, the interrupted seams and the free hem. The end view shows the edge of the roll and the clew loop.
+- **Steering.** A broad lever shoulder bears against the inner face of a square eye in the rudder head. A reduced tail passes through and takes a tapered key on the far side. A smaller transverse pin keeps the key in place. Two cheeks on a projecting beam retain the leather sleeve near the point of rotation. The helm grip still passes through world point (−100.43, 3.21, 210.533) at time zero. The steering shaft between local (−14.12, 3.211, ±1.526) and (−16.19, −.772, ±2.385) has its old rake and the same intersection with mean water.
+- **Hands, bodies and oars.** Each seated figure now has one of twelve outfits and an independently chosen head. Twenty head variants differ in growth, parting, length, curls, facial hair and ties. Tunics bunch and return over the girdle. Each hand closes four shaped digits and a thumb at a fixed station along a rubbed section of the loom. The load turns in the fingers during feathering. Per-person reach, height, build, shoulder rotation, elbow plane, grip span, gaze, wrist rotation and lag vary within the common beat. The head turns at the neck while partly countering the lean of the trunk. At long reach the rower leans a little sooner to keep both elbows bent.
+- **Supports.** Five different cuts of timber share the same lower and upper bearing planes. The broad cut foot sits on the narrow running timber. Tapered cross keys retain each transverse pin. Arched cheeks contain the thrust. At the head the hewn saddle and its replaceable leather packing follow the slope of the fifth strake. Short checks in the wood and rubbed faces concentrate along the grain and at the hammered ends.
+
+## Motion and sea interface after displacement
+
+There are 72 stored samples around the 2.4 second cycle with the endpoint omitted. This is one per film frame before individual phase shifts. The scene builder checks the shoulder–elbow and elbow–palm reach and both grip stations at each stored pose for all 170 active men. It tests adjacent blade spacing at 144 phases on both sides and rejects less than .193 m between blade centre lines. Positions between stored keys are interpolated by the existing scene sampler. All components translate at 1.2 m/s as before. The [blade equations](#blade-contact-lower-to-upper) still apply.
+
+Wave geometry now moves above and below the old mean-water plane. The sole is raised 24 mm to Y .042 and the lower footrests to .063. The lower heel is moved back 24 mm to keep it clear of the seat ahead. The water solver can use the following conservative interior test at a converged sea hit. This is an interface description for the water owner. The vessel does not modify the shader.
+
+Relative to the origin above, the planking begins to rise and narrow 12 m either side of amidships. The local unpitched plank profile is piecewise linear between the edge heights in the source. The plank is 54 mm thick. Leave 19 mm of shell outside the exclusion, measured after scaling for the ends, with the margin inside the outer plank face. Restrict the test to the region above Y .026, 16 mm below the sole. With the sole following max(.042, rise − .400), water below h −.425 is also hidden. The deepest side at the keel projects 1.02 m below still water. The shoe reaches mean water at local X approximately −16.446 and +17.14.
+
+```cpp
+// For a moving rowing wake w, after root convergence at p and ray time time.
+float x=p.x-w.stern.x-w.velocity.x*time-16.446f;
+float z=fabsf(p.z-w.stern.z);
+float u=saturate((fabsf(x)-12.f)/5.24f);
+float h=p.y-u*u*u*(x<0?1.67f:1.082f);
+float b=1-u*u*(1.52f-.556f*u);
+float r=h<-.404f?mix(1.167f,1.346f,(h+.587f)/.183f)
+       :h<-.195f?mix(1.346f,1.457f,(h+.404f)/.209f)
+       :h< .034f?mix(1.457f,1.517f,(h+.195f)/.229f)
+       :h< .254f?mix(1.517f,1.559f,(h-.034f)/.220f)
+                :mix(1.559f,1.633f,(h-.254f)/.352f);
+bool interior=fabsf(x)<17.15f && p.y>=.026f && h>=-.425f && z<r*b-.019f;
+```
+
+## Round 2 inspection map
+
+The [isolated inventory](../../out/scratch/galleys-r2/dry.tsv), [harbour inventory](../../out/scratch/galleys-r2/harbour.tsv) and [city inventory](../../out/scratch/galleys-r2/labels.tsv) agree on the count, effective triangles and shutter bounds of each galley label. The [harbour cameras](../../out/scratch/galleys-r2/hviews.tsv) and [assembled cameras](../../out/scratch/galleys-r2/views.tsv) include the named shots below. The isolated selection contains 112 meshes, 1,157,148 unique triangles and 3,549 placements, including 1,530 parts for 170 working rowers. Rig, steering, rowers and shores are the four revised assemblies. The other labels are shown where the new pieces bear on them. The standing crew belong to `life`.
+
+Read left to right, then down, in both passes. Each [clay](../../out/scratch/galleys-r2/clay/) panel has the same lens, seed, geometry, time and shutter in [colour](../../out/scratch/galleys-r2/colour/). The main four pairs show the face, oblique, join and detail in that order.
+
+| Label | Two-column panel order | Checks | Numbered context |
+| --- | --- | --- | --- |
+| `galleys.rig` | [Rig clay](../../out/scratch/galleys-r2/clay/rig.png) · [colour](../../out/scratch/galleys-r2/colour/rig.png) · galleys-rig-face, galleys-rig-oblique, galleys-rig-join, galleys-rig-detail | Standing and running lines, mast and yard attachment, uneven brailing from aft | 1 |
+| `galleys.rig` | [Cloth clay](../../out/scratch/galleys-r2/clay/cloth.png) · [colour](../../out/scratch/galleys-r2/colour/cloth.png) · galleys-rig-linen, galleys-rig-fold, galleys-rig-gasket, galleys-rig-clew | Opposite face, return folds, seized ends and edge of the rolled sail | 1 |
+| `galleys.steering` | [Steering clay](../../out/scratch/galleys-r2/clay/steering.png) · [colour](../../out/scratch/galleys-r2/colour/steering.png) · galleys-steering-face, galleys-steering-oblique, galleys-steering-join, galleys-steering-detail | Rudders, braced beam, lashings and through joint | 1 |
+| `galleys.steering` | [Helm clay](../../out/scratch/galleys-r2/clay/helm.png) · [colour](../../out/scratch/galleys-r2/colour/helm.png) · galleys-steering-key, galleys-steering-pad, galleys-steering-collar, galleys-steering-grip | Outer key, jaw, chafe sleeve and the lever in use | 1 |
+| `galleys.hull` and `galleys.steering` against `life.helm` | [Contact clay](../../out/scratch/galleys-r2/clay/contact.png) · [colour](../../out/scratch/galleys-r2/colour/contact.png) · galleys-hull-stern, galleys-steering-detail, galleys-steering-grip, life-helm-detail | Follow the right hand back through the lever to the shaft on the starboard quarter | 1 |
+| `galleys.rowers` | [Rowers clay](../../out/scratch/galleys-r2/clay/rowers.png) · [colour](../../out/scratch/galleys-r2/colour/rowers.png) · galleys-rowers-face, galleys-rowers-oblique, galleys-rowers-join, galleys-rowers-detail | Assembly, varied postures, seat and wrist, fingers closing on the loom | 1 |
+| `galleys.rowers` against `galleys.hull` and `galleys.banks` | [Posture clay](../../out/scratch/galleys-r2/clay/posture.png) · [colour](../../out/scratch/galleys-r2/colour/posture.png) · galleys-rowers-catch, galleys-rowers-collar, galleys-rowers-water, galleys-rowers-sandal | Fore and aft of the mast, the lowest board and the toes against the stretcher | 1 |
+| `galleys.banks` and `galleys.oars` | [Bearings clay](../../out/scratch/galleys-r2/clay/bearings.png) · [colour](../../out/scratch/galleys-r2/colour/bearings.png) · galleys-banks-face, galleys-banks-join, galleys-oars-join, galleys-oars-detail | Rowing stations, frames, leathered shaft and thole | 1 |
+| `galleys.shores` | [Shores clay](../../out/scratch/galleys-r2/clay/shores.png) · [colour](../../out/scratch/galleys-r2/colour/shores.png) · galleys-shores-face, galleys-shores-oblique, galleys-shores-join, galleys-shores-detail | Through the shed, shoe to centre way and full prop on the side way | 1, 6 |
+| `galleys.shores` | [Pads clay](../../out/scratch/galleys-r2/clay/pads.png) · [colour](../../out/scratch/galleys-r2/colour/pads.png) · galleys-shores-foot, galleys-shores-bolt, galleys-shores-seat, galleys-shores-loaded | Cheeks, pin, angled saddle and a second prop one station back | 1, 6 |
+| `galleys.shores` | [Bare clay](../../out/scratch/galleys-r2/clay/bare.png) · [colour](../../out/scratch/galleys-r2/colour/bare.png) · galleys-shores-foot, galleys-shores-bolt, galleys-shores-seat, galleys-shores-underside | Same details without the shed and way, plus the underside showing how the foot pins go down into the running timber | 1, 6 |
+| `galleys.hauled` and `galleys.shores` | [Ways clay](../../out/scratch/galleys-r2/clay/ways.png) · [colour](../../out/scratch/galleys-r2/colour/ways.png) · galleys-hauled-face, galleys-hauled-join, galleys-shores-face, galleys-shores-loaded | View in from sea to the bowed keel and its bearings | 1, 6 |
+
+### Paired phases, crops and assembled views
+
+| Labels or subject | Panel order, timing and framing | Pair |
+| --- | --- | --- |
+| `galleys.rowers`, `galleys.oars` | galleys-backs-0, galleys-blades-0, galleys-backs-1, galleys-blades-1, galleys-backs-2, galleys-blades-2, galleys-backs-3, galleys-blades-3. Rows at 0, .3, .6 and .9 s cover the end of the drive, release and initial recovery. The lenses follow the same rowing stations throughout. | [Drive clay](../../out/scratch/galleys-r2/clay/drive.png) · [colour](../../out/scratch/galleys-r2/colour/drive.png) |
+| `galleys.rowers`, `galleys.oars` | galleys-backs-4, galleys-blades-4, galleys-backs-5, galleys-blades-5, galleys-backs-6, galleys-blades-6, galleys-backs-7, galleys-blades-7. Rows at 1.2, 1.5, 1.8 and 2.1 s cover the return, catch and first pull. | [Return clay](../../out/scratch/galleys-r2/clay/return.png) · [colour](../../out/scratch/galleys-r2/colour/return.png) |
+| `galleys.rowers`, `galleys.banks`, `galleys.hull` | galleys-bottom-0, galleys-feet-0, galleys-bottom-2, galleys-feet-2, galleys-bottom-4, galleys-feet-4, galleys-bottom-6, galleys-feet-6. Rows at 0, .6, 1.2 and 1.8 s show the lower bench, hands and stretcher. | [Feet clay](../../out/scratch/galleys-r2/clay/feet.png) · [colour](../../out/scratch/galleys-r2/colour/feet.png) |
+| Water contact under the rowers | galleys-feet-6 at 1.8 s, 1088 × 418 crop from (170,302) in the preceding eighth panel. Light reflected along the wet boards to either side of the cleat reveals the wave intruding at this phase. Retest this view after changing the water solver. | [Sole clay](../../out/scratch/galleys-r2/clay/sole.png) · [colour](../../out/scratch/galleys-r2/colour/sole.png) |
+| Entire assembled crossing | galleys-film-288, galleys-film-306, galleys-film-324, galleys-film-342, galleys-film-359 at 9.6, 10.2, 10.8, 11.4, 11.96666667 s. Panel 6 shows numbered view 1 at time zero. | [Film clay](../../out/scratch/galleys-r2/clay/film.png) · [colour](../../out/scratch/galleys-r2/colour/film.png) |
+| `galleys.rowers`, `galleys.oars`, `galleys.banks` | galleys-film-324 at 10.8 s, a single 1480 × 878 crop from (1180,744) in the full 3840 × 2160 image. Check release height, elbow and hand position, clothing at the waist. | [Native clay](../../out/scratch/galleys-r2/clay/native.png) · [colour](../../out/scratch/galleys-r2/colour/native.png) |
+| Assembled city | 1, 6, galleys-steering-face, galleys-rig-oblique at 0 s. The passing and stowed hulls are on the west side of the harbour. The berth in 6 is on the opposite side. | [Port clay](../../out/scratch/galleys-r2/clay/port.png) · [colour](../../out/scratch/galleys-r2/colour/port.png) |
+
+### Round 2 capture settings
+
+Geometry seed `0xacedcc31`, render seed 42. All measurements use a centred shutter. Time zero unless given above. The stationary checks use a zero-width shutter. The port, film, native, bare, shores and pads sheets use 1/60 s, as do panels 3 and 4 of ways. All use the registered camera's light and optics. Clay forces the neutral morning sky. Denoising is on. Read 704 × 396 panels in rows of two except the two crops and the reference comparison.
+
+| Panel | Width × height, indirect bounces | Samples per pixel, clay / colour | EV, clay / colour |
+| --- | --- | --- | --- |
+| Standard face, oblique and detail unless specified below | 1280 × 720, 2 | 9 / 15 | −.70 / 0 |
+| Rowers 4, contact 4, bearings 2, ways 2 | 1280 × 720, 2 | 18 / 18 | +.15 / +.70 |
+| Posture 3 and 4 | 1280 × 720, 2 | 20 / 20 | +.95 / +2.02 |
+| Bare | 1280 × 720, 2 | 16 / 16 | +.91 / +2.39 |
+| Shores, pads, ways 3 and 4 | 1280 × 720, 3 | 32 / 32 | +3.31 / +5.22 |
+| Feet and sole | 1280 × 720, 2 | 9 / 15 | +.95 / +2.02 |
+| Drive and return | 1152 × 648, 2 | 9 / 15 | −.70 / 0 |
+| Port and film except film 3 | 1440 × 810, 2 | 9 / 15 | −.70 / 0 |
+| Film 3 and native | 3840 × 2160, 2 | 16 / 16 | −.70 / 0 |
+
+The frozen renderer has SHA-256 `6250ec1660c550ee6f1f73b19f3e31c755523128b56bc33a5f335fe37816329d`. Files on the development pod are under `build/galleys-r2/`. Use `dry.bin` from `--only galleys` for bare, `city.bin` with all modules for port, film and native, and `harbour.bin` from `--only terrain,harbour,ships,galleys,life` for all other panels except the three steering sheets below. The city cache has 39,512,554 unique triangles, 1,690,163 placements and 84 lamps. The harbour selection has 16,935,803 triangles and 484,312 placements.
+
+The first assembled close view exposed a groove where the curved lever met the straight palm grip. I replaced this transition with one contoured length, leaving the steering axis and grip centre fixed. The steering, helm and contact sheets use the updated harbour selection `helm.bin` for both passes. [Final inventory](../../out/scratch/galleys-r2/helm.tsv) · [final isolated inventory](../../out/scratch/galleys-r2/helm-dry.tsv) · [helm cameras](../../out/scratch/galleys-r2/helmviews.tsv). The last fitting adds 898 unique triangles to the galley total, now 1,158,046 with unchanged placement count. The moving hull, rowers, shore supports, sail and blade paths are identical. The standing actors reflect the contemporaneous life build. The city and main harbour sheets precede that final adjustment under the wrapping.
+
+After a locked build, the following reproduces the water check on current sources. For the other panels use the selections, overrides, exact names and times recorded above.
+
+```sh
+ops/remote 'set -e
+b=build/galleys-r2-check
+o=out/scratch/galleys-r2-check
+mkdir -p "$b" "$o"
+cp build/render "$b/render"
+"$b/render" --only terrain,harbour,ships,galleys,life --cache "$b/harbour.bin" \
+    --inventory "$o/harbour.tsv" --list-cameras "$o/hviews.tsv"
+for pass in clay colour; do
+    opts=(--clay --spp 9 --exposure .95)
+    if [ "$pass" = colour ]; then opts=(--spp 15 --exposure 2.02); fi
+    "$b/render" --load "$b/harbour.bin" "${opts[@]}" --time 1.8 --shutter 0 \
+        --shot galleys-bottom-6,galleys-feet-6 --w 1280 --out "$b/$pass"
+    ./build/analyze crop "$b/$pass/shotgalleys-feet-6.png" "$o/$pass.png" 170 302 1088 418
+done'
+```
+
+### What the assembled views show
+
+The [side-by-side comparison](../../out/scratch/galleys-r2/comparison.png) places references 1 and 6 at left and the city selections at right, in that order. In view 1 the moving vessel crosses the water behind the western mole with the sheds directly beyond. Its position remains farther left than in the reference. At the berth the right side of the frame hides much of the sheds behind other boats and the awnings. The large gathered sail at this berth belongs to the merchant. Compare its reference folds against the galley's own cloth sheet. The [whole-frame statistics](../../out/scratch/galleys-r2/stats.txt) give mean luma 98.81 against 100.28 in view 1 and 123.10 against 128.78 in view 6. Saturation averages 40.74% against 40.60% in 1 and 37.63% against 33.16% in 6.
+
+In drive, follow the man in the light tunic and blue sash as his shoulders move back. The man to his right carries his elbow and chin lower on the return. The seats and foot braces stay fixed in the ship. In contact panel 4 the tiller enters the bindings continuously and the right fingers wrap its reduced section. The current sea intrudes above the inner boards at 1.8 s, shown in sole. The current marine wear also places some blue-green staining too high along the central passage and the painted rail. The X-grain mesh has local X directed down, so a wear calculation using height in the timber frame should reverse that component here. Both observations have been passed to the coordinator for the respective shader work.
+
+On the shared development RTX A4500, the full-city native colour test at frame 324 traced in 16.948 s and took 17.329 s with readback and PNG. The corresponding clay test took 8.228 s with readback and PNG. The shuttered film panels and the fixed-phase samples leave continuous motion between those instants for the next assembled rehearsal.
