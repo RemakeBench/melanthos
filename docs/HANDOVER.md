@@ -354,3 +354,34 @@ To reproduce from a complete cache on a clean pod, invoke the [driver](evidence/
 ```
 
 The [sequence tool](evidence/sequence.md#scored-animatic) supplies the check and encoder commands. Use the [master](../audio/score_map.md) from its first sample. The [first encode](../out/scratch/rough/encode.log) combines H.264 at 30 fps and AAC-LC stereo at 48 kHz. Its first metadata check flagged a difference of exactly the encoder's priming interval. The [corrected reader](../src/sequence_mp4.cpp) verifies [every time slot](../out/scratch/rough/checked.txt) and the programmed trim independently. The original [file](../out/scratch/rough/signature.txt) spans exactly 60 seconds, 1,800 distinct picture times and 2,880,000 stereo periods. This validates the sources and the mux tables. A listener still needs to assess musical balance at the gate.
+
+## The city after the first material and planting revisions
+
+These eight pairs bring the last four reviews together on the same ground. They use the [vegetation assembly](../out/scratch/assembly37/labels.tsv) of 27,898 meshes, 38,950,254 unique triangles and 1,689,667 placements with the surface response of `da1c261`. This includes the revised cape, 30 taller courtyard olives, new evening rig, changed deck cargo and the revised helmsman positions. It precedes the next pass on people, galleys and fruit. The [tests](../out/scratch/union36/ctest.log) of traversal, image I/O and the three geometry kits passed.
+
+Use the [camera table](../out/scratch/assembly37/views.tsv) at time zero. The pod ran these commands with the frozen executable and cache. The [clay pass](../out/scratch/assembly37/clay.log) and [colour pass](../out/scratch/assembly37/colour.log) include per-frame timings on the shared A4500. The foreground foliage in 7 was the most expensive of these angles.
+
+```sh
+build/assembly37/render --load build/vegetation-r2/scene.bin --shot all --quality preview \
+  --w 1664 --h 936 --bounces 3 --seed 42 --clay --exposure -.70 --spp 10 --out build/assembly37/clay
+build/assembly37/render --load build/vegetation-r2/scene.bin --shot all --quality preview \
+  --w 1664 --h 936 --bounces 3 --seed 42 --spp 28 --out build/assembly37/colour
+./build/analyze stats refs/ref{1..8}.png build/assembly37/colour/shot{1..8}.png
+```
+
+Read across rows in [clay 1–4](../out/scratch/assembly37/clay/plate-1.png), [clay 5–8](../out/scratch/assembly37/clay/plate-5.png), [colour 1–4](../out/scratch/assembly37/colour/plate-1.png) and [colour 5–8](../out/scratch/assembly37/colour/plate-5.png). Open the numbered pairs below at larger scale. Each [measurement](../out/scratch/assembly37/stats.txt) gives the reference first and the assembled city second. Luma and red minus blue are display code values, saturation is a percentage.
+
+| Pair | Mean luma | Median luma | Mean saturation | Mean red minus blue |
+| --- | ---: | ---: | ---: | ---: |
+| [1 Landfall](../out/scratch/assembly37/pair-1.png) | 100 / 99 | 91 / 85 | 41 / 41 | −28 / −22 |
+| [2 Eaves](../out/scratch/assembly37/pair-2.png) | 135 / 136 | 148 / 149 | 43 / 39 | 21 / 6 |
+| [3 Market](../out/scratch/assembly37/pair-3.png) | 119 / 118 | 118 / 122 | 44 / 41 | 35 / 17 |
+| [4 Stair](../out/scratch/assembly37/pair-4.png) | 119 / 120 | 117 / 115 | 36 / 44 | 34 / 46 |
+| [5 Theatre](../out/scratch/assembly37/pair-5.png) | 135 / 136 | 144 / 148 | 31 / 33 | 30 / 16 |
+| [6 Unloading](../out/scratch/assembly37/pair-6.png) | 129 / 123 | 140 / 130 | 33 / 38 | −15 / −19 |
+| [7 Last sun](../out/scratch/assembly37/pair-7.png) | 112 / 92 | 104 / 64 | 40 / 29 | 44 / 19 |
+| [8 Mole](../out/scratch/assembly37/pair-8.png) | 74 / 76 | 67 / 67 | 32 / 38 | −16 / −18 |
+
+The same morning sky accounts for very different fractions of 2, 3 and 5. Inspect local colour on a column, the earth under the stoa, the bright stair and the quay. Preserve the direction of light and check how the walls and foreground cloth bounce it into the shade. In 4 the yellow paving and ochre in shadow both contribute to the extra warmth. Keep the potter's shelves readable. The skyline is open above the landing in 6, with a longer sweep of headland to carry outcrops and scrub.
+
+The largest remaining mismatch is in 7. The camera under the pine puts much of the foreground in deep shade. Keep the dark silhouettes against the glint. Look for a wider band of warm light along the near wall, through the branches and over the house fronts. At the same setting check the sweep out over the moles from frame 1296. The lit rim and water there already approach display white. Check the two angles together before changing exposure. At dusk compare the open water between the two bows and the heights of the reflections beneath each group of lamps.
