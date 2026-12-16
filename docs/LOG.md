@@ -330,3 +330,25 @@ The judge's three priorities were **hull finish, working rig and repeated loadin
 | Contact | freeze, load 4, stroke 1–8, shores 2–4 | 4 | 4 | Grips, feet, seats, pivots, blades and pads bear correctly in sampled poses. |
 
 Rebuild the **rowers, tiller joint and bundled sail**. Vary reach, wrist rotation, hair and garment compression without losing synchrony. Show the fitted joint and wear on all bearing faces, including shores. Pinch and overlap sail folds, vary ties, carry grain along oars and polish grips. Check clearance and lower-bank contact through a full cycle.
+
+## 12 · Marine haze, clouds and transmission
+
+**Minimum 3/5.** A fresh judge inspected five neutral sheets, six colour sheets, eight native 4K crops, motion stills, two backlight probes, both target sheets and all eight original references. Every subject appeared. See [inspection set](../out/scratch/sky-r2/), [panel guide and measurements](evidence/sky.md). Transmission `0633bc4`, sky and grade `54ce498`. The fixed morning clay pass establishes occlusion, cloth curvature and shadow support. Scores below concern light and optical effects. Dawn and noon have no separate reference photographs.
+
+| Subject | Panels | Final | Visible evidence |
+| --- | --- | ---: | --- |
+| Morning 1 | day 1, bay | 3 | Blue ridges behind warmer slopes. Mauve air flattens the middle distance. |
+| Morning 2 | day 2 | 4 | Clear gradient and sunlight describe the columns. Slightly purple stone in shade. |
+| Morning 3 | day 3, wisp | 3 | Crisp shadows. Cool, dense shade on cliff loses warm bounce. |
+| Morning 4 | day 4, sail | 3 | Soft island against pale horizon. Flat sky and brown backlit cloth. |
+| Morning 5 | day 5, coast | 4 | Haze separates distant sails and headland from slope. Uniform horizon. |
+| Morning 6 | day 6, deck, jade | 3 | Ropes, folds and flags hold their shape in the sun. Bow closes up despite open sky. |
+| Golden hour | day 7, warm | 4 | Long shadows and warm glow to right. Smooth cream transition. |
+| Blue hour | day 8, peach, motion | 3 | Violet gradient, peach glow and cool cloud bases. Land and foreground lose midtones. |
+| Dawn | hours left | 4 | Amber sail and ridge over lavender distance. Uniform pink fill. |
+| Noon | hours right | 4 | Short shadows, shaded eaves, legible paving and high sky. |
+| Cloud shape | deck, wisp, peach, motion | 3 | High streaks and lower groups. Airbrushed lobes, few connected banks. |
+| Cloud light | same | 4 | Peach rims, blue bases and softer daylight whites indicate light direction. |
+| Thin transmission | cloth, isolated, sail, probes | 4 | Light crosses a shaded sail with seams intact. Three blockers shadow the reverse, lit side unchanged. |
+
+Address **shadow fill, haze and cloud structure**. Recover open-sky midtones in the cliff, berth and evening town while keeping the recesses dark. Thin the mauve cast over the middle ground, vary brightness near the marine horizon, and join some dusk puffs with flatter cloud banks and sharper torn margins. Reassess with the town assembled, including vegetation and lamp light. Water glints and surface colours belong to their own reviews.
