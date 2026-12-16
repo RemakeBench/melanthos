@@ -94,3 +94,84 @@ Use `build/analyze sheet OUTPUT.png 2 640` in the listed order for each sheet ex
 The first clay tests showed radiating facets in the stone, unfinished low courses under the stair landing and individual coping blocks stepping at every tread. A shared vertex grid now carries the bevel through the stone corners. The stair returns continue to the lowest foundation stone. The crest takes longer capstones over two or three short steps. The first colour test showed too little difference between quarried limestone above and packed stone below. The revised courses include paired and three-piece repairs with matching angled edges, darker near the foot.
 
 In shot 7 the surveyed tower is smaller and farther left than in the concept. A foreground boulder covers part of its near corner. Inspect `bend.png` for this junction and recheck the framing with the full town and olive canopy. In 1 and 8 the freestanding gate stands on the open quay as specified by the site plan. In this selection it leads to the bare stair bed. The proof includes the harbour paving, terrain and gate, with the market steps, town streets, trees, staff cloth and people still to come from their respective owners. Recheck the edge returns of those steps and the hanging edge of each banner after assembly.
+
+## Second inspection · fittings under load
+
+The [clay](../../out/scratch/walls-r2/clay/) and [colour](../../out/scratch/walls-r2/colour/) pictures cover the revised assemblies and the adjoining surfaces. Use the original round for the rest of the circuit. Read each row from left to right. The [inventory](../../out/scratch/walls-r2/labels.tsv), [closed test](../../out/scratch/walls-r2/closed.tsv), [camera list](../../out/scratch/walls-r2/views.tsv) and [survey](../../out/scratch/walls-r2/survey.txt) accompany the pictures.
+
+| Label | What to inspect | Panels in each pass | Context |
+| --- | --- | --- | --- |
+| `walls.eyes` | Shoulder drawn down into the empty eye, plate on a dressed seat, forked stay, transverse pins, inside plate and outside heads, contact with staff | iron 1–2, shoe 1–4, staff 1–4, wind 1–6 | entries 1, view 7 |
+| `walls.deck` | Unequal plank ends, pegs either side of butt repairs, supporting joists and through pins around the hatch | deck 1–6 | bend 2, view 7 |
+| `walls.leaves` | First and second leaves above their two shoes, corresponding ground contacts in the next row, upper bearing at the east gate, bar in open and closed positions | west, east, quay 1–4 each, entries 4, latch 1–4, closed 1–6, braces 1–4 | entries 1–3, views 1, 7, 8 |
+| `walls.tower` | Lower joint, split packers, toe exposed on the downslope side, return into the bank | bend 1–4, crag 1–4 | entries 1–2, views 1, 7 |
+
+The bronze stays belong to the walls. `cloth.staff` and `cloth.banner` supply the member through the eyes, retaining collars, end fittings, loops and hanging textile visible in staff, shoe and wind. The road passes through `walls.land` and the built market steps through `walls.quay` in entries. The upper bearing in entries 4 sits under a bank of timber lintels.
+
+| PNG stem | Camera names in panel order |
+| --- | --- |
+| context | 1, 7, 8, walls-film-1296 |
+| bend | walls-bend-face, walls-bend-oblique, walls-bend-pad, walls-bend-slope |
+| crag | walls-crag-foot, walls-crag-pad, walls-cape-foot, walls-cape-pad |
+| iron | walls-eyes-join, walls-eyes-detail |
+| shoe | walls-shoe-face, walls-shoe-oblique, walls-shoe-join, walls-shoe-detail |
+| staff | walls-staff-face, walls-staff-oblique, walls-staff-join, walls-staff-detail |
+| wind | walls-cloth-wind twice, cloth-banner-wind twice, cloth-tower3 twice |
+| deck | walls-deck-face, walls-deck-oblique, walls-deck-join, walls-deck-detail, walls-gallery-join, walls-gallery-detail |
+| entries | walls-west-oblique, walls-east-face, walls-quay-face, walls-bearings-join |
+| west | walls-west-bar, walls-west-opposite, walls-west-sill, walls-west-second |
+| east | walls-east-bar, walls-east-opposite, walls-east-sill, walls-east-second |
+| quay | walls-quay-bar, walls-quay-opposite, walls-quay-sill, walls-quay-second |
+| latch | walls-latch-face, walls-latch-oblique, walls-latch-join, walls-latch-detail |
+| closed | walls-west-shut, walls-west-lock, walls-east-shut, walls-east-lock, walls-quay-shut, walls-quay-lock |
+| braces | walls-west-rail, walls-west-brace, walls-east-rail, walls-east-brace |
+
+### Contact checks
+
+Each socket stone fills the height of two courses. Its inside and outside faces are dressed flat under the plates. Four through bolts fix the shank and fork at each seat. The two pairs of keepers on the inside can be inspected in shoe 3. The shaft runs in a 98 mm bore with centreline radius 62 mm and bronze section radius 13 mm. The timber axis is 4 mm below the two points in the [original survey](#connections). The support points are unchanged. From first to second the unit axis is (−0.07568, 0, −0.99713) at tower 3 and (0.99974, 0, −0.02281) at towers 10 and 14. Keep the inside faces of the end collars at 16 mm or more beyond the centres. The 13 mm half width of the eye leaves 3 mm for end play at either stop.
+
+The fixed shots in wind use 0 and 1.20 s on each row. The cloth builder's cycle bounds give inward excursions of 102, 93 and 100 mm from the attachment line over periods 2.40, 2.69 and 2.98 s. The nearest approach to the nominal masonry plane is therefore 410 mm. The loops and collars occupy the staff by design. The moving lower edge stays clear of the wall.
+
+At the three gates the live scene uses open leaves. For closed and braces, set `POLIS_WALL_SHUT=1` **only when building the separate fit test**. This rotates the same leaves to their stops and shifts the timber bar, grip and pin 819 mm. The bar spans the 18 mm meeting gap and both keepers on the opposite leaf. Compare latch with closed 6. The opening and closing tests are static. The calculated clearance to bare grade uses a sampled sweep, with a nominal allowance of 112 mm before board-end variation. At the east gate the crossfall exposes more of one heel and the lower ends meet at different heights. The pivot beds and market approach remain as surveyed in round one.
+
+Deck boards now vary in width. A short board ends above a joist with paired pegs across the joint. The beam and board meshes have broken arrises, tapering checks cut into the timber face, and dark end grain. Each diagonal is cut to land flat on the rail. The tower foot steps between existing course heights and the measured bare ground under each block. Local slope determines the angle and depth of the packers. Loose talus and vegetation can obscure a joint.
+
+### Sweep and bearing levels
+
+With `POLIS_WALL_BED=1` each board's lowest dressed edge is compared with six stations across its width at both faces and along the middle. This second check uses 73 orientations from closed to open. Heights and gaps below are metres. The two levels in each cell correspond to the left and right columns of west, east and quay. Read the last line against the level apron. The turn remains seaward of the stairs.
+
+| Gate | Pivot beds | Stile bases | Least board clearances sampled | Bolt axis |
+| --- | --- | --- | --- | --- |
+| West | 17.5000 / 17.5000 | 17.6120 / 17.6120 | 0.1004 / 0.1001 | 18.929 |
+| East | 17.6477 / 17.3449 | 17.7792 / 17.6090 | 0.1109 / 0.1112 | 18.929 |
+| Harbour | 1.5000 / 1.5000 | 1.6120 / 1.6120 | 0.0997 / 0.1004 | 2.929 |
+
+The eastern stile bases differ by **170.2 mm**. The longer sleeve takes up the change above the low pivot in east 4. The corresponding difference at the lower rail can be seen in braces 3. The meeting rail above it carries the bar at a single height in closed 3–4. Compare the split near the pegged end in braces 4 with the cleaner bearing in braces 2, the rubbed rail at the foot of the quay leaf in quay 3 and the handling wear in latch 3–4.
+
+### Reproduction and observations
+
+Use `build/walls-r2/final`, the shared Release renderer frozen for the pictures on the RTX A4500. The [nineteen-module scene](../../out/scratch/walls-r2/labels.tsv) took 108.35 s to build with 57,519,358 unique triangles and 2,057,935 placements. It provides every picture except iron, closed and braces. The isolated circuit for iron took 1.64 s with 1,390 meshes, 1,704,272 unique triangles and 64,467 placements. The closed test included terrain, walls, harbour and houses, took 40.87 s and has 18,359,227 unique triangles and 1,189,745 placements. The last diagnostic addition only prints measurements. To repeat the survey set both `POLIS_WALL_BED=1` and `POLIS_CLOTH=1` for `--only walls,cloth` with the current build.
+
+All views use 1088 × 612, a centred 1/60 s shutter, two indirect bounces, denoising, sampling seed 42, wall seed `0x2106fea9`, time zero except the right column of wind at 1.2 s and the registered film pose in context 4 at frame 1296, 43.2 s. Build the sheets with `build/analyze sheet` in two columns. Panel widths in pixels are 616 for context, 520–524 for bend and crag, 560 for iron and deck, 576 for shoe and staff, 488 for wind, 528 for entries, 512 for west, east and quay, 588 for latch and 568 for closed and braces.
+
+| Pass | Samples | EV | Pictures |
+| --- | ---: | ---: | --- |
+| Clay | 7 | −0.68 | Context, crag 1–2, deck 1–2, 4 and 6, shoe 3, entries 2–3, latch, quay 1 and 3 |
+| Clay | 8 | +0.63 | West, east, staff, wind, shoe 1–2 and 4, entries 4 |
+| Clay | 8 | +0.99 | Bend, crag 3–4, entries 1, quay 2 and 4 |
+| Clay | 8 | +0.47 | Iron |
+| Clay | 12 | +2.38 | Deck 3 and 5 |
+| Clay | 10 | −0.46 | Closed 1–2 and braces 1 |
+| Clay | 10 | +1.05 | Closed 3–6 and braces 2–4 |
+| Colour | 11 | 0 | Whole town except the rows below |
+| Colour | 14 | +1.12 | Crag 1–2 and east 1 |
+| Colour | 14 | +1.35 | West 1 and 3, east 2 and 4, quay 2 and 4, entries 4 |
+| Colour | 18 | +4.47 | Deck 3 and 5 |
+| Colour | 12 | 0 | Iron, closed 1–2 and braces 1 |
+| Colour | 14 | +1.75 | Closed 3–6 and braces 2–4 |
+
+Use morning light for closed and braces. Elsewhere keep the registered preset. The two deck underside views expose for the shaded joists and let the sky through the hatch run bright. The first inspection from behind the open land gate looked into the adjacent pier. The new reverse views use the closed pair to expose this space. At the bend, shifting above the foliage and taking the opposite side of the corner clears the lower course. In crag 1 a tongue of the neighbouring rock still hides the far corner of the foundation. The ground checks use the bare earthen surface and exclude loose rubble.
+
+The approach in 1 shows both arms and the stair through the built waterfront. Individual footing blocks are too small to resolve at that distance. In 7 the raised camera looks across the wall to the theatre and the bright gap beyond the bough. Compared with the reference, the nearest tower is still smaller and the slope hides more of its base. The ground views show the turn without moving the tower or clearing the foreground.
+
+The colour renders for context 1–4 took 3.217, 4.562, 1.297 and 1.702 seconds each including PNG output on the shared device. The six closed gate views took 0.344–0.486 seconds each after loading. These rates describe the inspection resolution. The fifteen sheets in each pass hold 64 panels. Source changes are confined to `src/world/walls.cpp` and this evidence file.
