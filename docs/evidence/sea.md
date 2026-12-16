@@ -616,3 +616,88 @@ The five full 4K sources took 26.432 seconds in clay and 76.846 seconds in colou
 Compare the left panels of the [approach](../../out/scratch/assembly85/pair-1.png), [theatre](../../out/scratch/assembly85/pair-5.png), [berth](../../out/scratch/assembly85/pair-6.png), [sunset](../../out/scratch/assembly85/pair-7.png) and [dusk](../../out/scratch/assembly85/pair-8.png) pairs. The entrance highlights cluster to the right, and small daylight glints now show behind the stage. The theatre target has a wider glittering patch. Through the berth water the light shifts across the gravel and breaks around the hull shadow. In the wide view the blade still looks sharp. The closer pair and Immersion resolve the change of direction of its stripe. Berth row 3 sees only a sliver of water beneath the strake. The wider angles in Mirror show how the hull interrupts the bright reflected sky.
 
 The lamp strokes are strongest near the quay and taper towards the eye. More grain is visible along their margins at 10 samples. In the two low tender views the coloured paint survives above the water while the reflection below the planking is dark and broken. The target has stronger vertical images of the dark hulls between the lamps. The matched pairs show discrete changes of level, foam and lighting. Travel between those instants is unverified.
+
+## Round 8 · Submerged bearings and broken reflections
+
+### Inspection order
+
+Use the full [lighting 91 inventory](../../out/scratch/lighting91/labels.tsv) and [camera table](../../out/scratch/lighting91/views.tsv). All rows below concern `terrain.sea`. Read panels A onward across then down in each sheet. Start with **all [clay](../../out/scratch/sea-r8/clay/)**. Dry and Ebb expose the bearings. Wet and Return show the actual opaque surface at the same frame times and from exactly the same eyes. Then compare all four in [colour](../../out/scratch/sea-r8/colour/). The separate small pilot sheets in the parent folder are earlier trials and excluded from this inspection.
+
+| Time and state | Clay | Colour |
+| --- | --- | --- |
+| 0 s, sea removed | [Dry](../../out/scratch/sea-r8/clay/dry.png) | [Dry](../../out/scratch/sea-r8/colour/dry.png) |
+| 0 s, normal surface | [Wet](../../out/scratch/sea-r8/clay/wet.png) | [Wet](../../out/scratch/sea-r8/colour/wet.png) |
+| 1.47 s, sea removed | [Ebb](../../out/scratch/sea-r8/clay/ebb.png) | [Ebb](../../out/scratch/sea-r8/colour/ebb.png) |
+| 1.47 s, normal surface | [Return](../../out/scratch/sea-r8/clay/return.png) | [Return](../../out/scratch/sea-r8/colour/return.png) |
+
+| Contact | Dry and Wet at 0 s | Ebb and Return at 1.47 s |
+| --- | --- | --- |
+| `harbour.slip` launch rails | A `harbour-slip-detail` where the rail meets the water | A |
+| `harbour.slip` submerged sleepers | B crosspiece, C pin from the opposite side, D `harbour-slip-sleeper` looking along the submerged runners, E from above | B repeats D |
+| `harbour.quay` with `terrain.seabed.rubble` | F `terrain-seabed-join` at the block courses, G rake from the opposite side, H looking down at spalls on the sand | C repeats F |
+| Berth shoal, `terrain.seabed` and `terrain.seabed.rubble` below `ships.berth` | I `terrain-shoal-face` beneath the rope and hull, J `terrain-shoal-join` below the sweep, K reverse, L `terrain-shoal-detail` overhead | D repeats I |
+
+| Contact or effect | Panels | Paired sheets |
+| --- | --- | --- |
+| `ships.berth` planking and `ships.rudders` | A–B `ships-wear-join`, C–D `ships-scarf-face` at 0 and 1.47 s. E–F at the blade at .26 and .93 s | [Clay Plank](../../out/scratch/sea-r8/clay/plank.png) · [Colour Plank](../../out/scratch/sea-r8/colour/plank.png) |
+| Hull, tender and quay reflections | A–B at the red strakes of `ships.berth`, C–D at the blue `ships.west`, E–F `ships.left` and `ships.right` beneath `ships.net` at dusk, G near the steering stock in `ships-wear-oblique`, H `harbour.quay` in lamplight | [Clay Mirror](../../out/scratch/sea-r8/clay/mirror.png) · [Colour Mirror](../../out/scratch/sea-r8/colour/mirror.png) |
+| Sky, glints, sunset and lamp paths | A–D numbered 1, 5, 7, 8 at 0 s. E–F `effects-town-water` at 0 and 1.47 s | [Clay Path](../../out/scratch/sea-r8/clay/path.png) · [Colour Path](../../out/scratch/sea-r8/colour/path.png) |
+| Glint detail and frame 6 context | A–D original 176 × 99 pixel windows of Path A–D at (723,425), (303,64), (824,45), (327,335). E view 6, F window at (124,404) in 6. The [measurements](../../out/scratch/sea-r8/window.log) concern these 1008-wide sources | [Clay Window](../../out/scratch/sea-r8/clay/window.png) · [Colour Window](../../out/scratch/sea-r8/colour/window.png) |
+
+### Camera and rendering conditions
+
+All tests used the same `build/city.bin` on light with 73,235,522 unique triangles, 2,272,343 placements, 87 lamps, ray seed 42, two indirect bounces and the centred 1/60 s shutter. Bed views used 832 × 468 sources at 7 samples in clay, 14 in colour. Plank, Mirror and Path used 1008 × 567 at 7 and 18 respectively. Clay exposure −.69 EV, colour 0 EV. Registered lenses use the cached values. Custom lenses have `--aperture 0`.
+
+```
+sheet      panel   --shot  --pos                 --target             --vfov   --time
+Dry/Wet    B       1       -117.53,.47,155.2     -118.79,-.835,155.90 29       0
+           C       1       -120.22,.42,156.84    -119.08,-.787,155.9  32       0
+           E       1       -118.66,2.042,156.12  -118.88,-.68,155.77  48       0
+           G       1       29.3,1.57,152.52      32.1,-1.81,150.98    37       0
+           H       1       32,2.42,151.95        32,-1.91,150.93      31       0
+           K       6       132.9,1.28,174.92     132,-2.44,172.7      29       0
+Plank      E–F     6       130.31,.316,174.29    129.725,.018,174.87  39       .26 .93
+Mirror     A       6       132,.32,172           121,-.42,174.92      19       0
+           B       6       130.56,.20,171.86     126.4,-.3,174.72     34       0
+           C       1       -34,.185,167.7        -40,-.38,158.66      22       0
+           D       1       -30,.34,167           -39.2,-.58,158.24    21       1.47
+           E       8       51,.49,225            43,-.22,233.65       20       58.8
+           F       8       48,.46,232            56,-.17,230.22       24       58.8
+           H       8       25,.42,173            28,-.2,150           17       58.8
+```
+
+The dry views used a private diagnostic binary `build/sea-r8/section` (SHA-256 prefix `6b57840b31c2c59a`) with `POLIS_DRY_BED=1`. This cleared the GPU sea triangle index when loading the renderer. It skipped the survey and displacement test while leaving the proxy instance excluded from triangle traversal. The cache, lighting, materials and placement transforms were left intact. The diagnostic was removed from source before compiling the wet version. Production rendering of a loaded cache has no such switch. With the switch disabled, all nine control PNGs in the [section run](../../out/scratch/sea-r8/bench-section.log) matched the [original](../../out/scratch/sea-r8/bench-reference.log) byte for byte.
+
+At 0 and 1.47 s the exposed rails have the same mean display luma to two decimals. The small change at the berth includes the rocking ship and its shadow. See the [clay](../../out/scratch/sea-r8/dry-clay.log) and [colour](../../out/scratch/sea-r8/dry-colour.log) dry measurements. The dry repeat images are separate renders. The clay water remains opaque throughout the wet passes.
+
+### Water changes
+
+The harbour now attenuates the last three short gravity waves as the available wind fetch decreases. The analytic slopes include the derivative of this attenuation. Moving calm patches reduce both the slope and the unresolved spread of capillary waves. Local returns off masonry and timber, incoming swells and ship wakes remain separate. A shallower return over the launch runners entrains less air, exposing the transverse timber through the film. The wet contact uses the actual traced material and bed depth.
+
+At the fixed berth sweep a 2–7 mm displaced wave travels out from the blade, with phase speed set by its wavenumber and the source advancing along the stock as the water rises. Its origin approximates the mean bearing and roll of the moored merchant in `Fleet::plans`. Side probes at the actual posed timber drive the finest wrinkles and meniscus. Suspended air close to the planking changes transmission on the submerged side. This small return is specific to the present berth placement and would need moving with the berth if the fleet layout changes.
+
+The water still traces the reflected scene. Grazing rays retain more of their Fresnel response, with smaller dispersion in sheltered patches. The solar reflection has a tighter lobe for low sun and the windward lips contribute more brief highlights. A broad secondary lobe around the lamp image varies with the roughness of its crest and distance from the light. Both lobes use the same visibility test and flicker.
+
+### What the sections show
+
+Read Dry A–E first. The bearing blocks stand clear of the floor on the runners. B and C show a pegged stop from either side, with the shade of the crossing timber just behind it. Wet B–C keep the stops in view under the moving sheen. In Wet A the water covers almost the entire top of the rail. At 1.47 s the upper face is exposed in Return A. The long white strokes that obscured the connection in the [previous slip study](../../out/scratch/sea-r7/colour/slip.png) have receded. Display luma at the 99th percentile in this pair is 113 and 118. See the [wet clay](../../out/scratch/sea-r8/wet-clay.log) and [wet colour](../../out/scratch/sea-r8/wet-colour.log) measurements.
+
+Dry F–H show the smaller chips nestled below the broken stones at the quay foot. Wet G–H show the light bending across the tops and into gaps, with a darker band along the foot of the masonry. The sediment and rubble at I–L are easier to separate in Dry. In Wet the shadow of the rope wanders across the floor, and highlights on the shoal can obscure the smallest individual stones. These tests sample two instants. They do not test continuity through the interval.
+
+Plank A–B show the thin dark contact under the strake, with more of the reflected side in Mirror A–B. The red hull still reads chiefly as a dark silhouette at this angle. Plank C–F show the light strip on the sweep following the ripples immediately below the crossing. Compare the [earlier sweep](../../out/scratch/sea-r7/colour/blade.png). In Mirror C–D the warmer strakes and darker painted bands show beneath the blue hull. E–F show the two dark tenders and broken reflections of their gear. In H look below the lamp for the quay posts and wall caught between the returning ripples.
+
+Compare Path A–D with the left panels of [1](../../out/scratch/assembly85/pair-1.png), [5](../../out/scratch/assembly85/pair-5.png), [7](../../out/scratch/assembly85/pair-7.png) and [8](../../out/scratch/assembly85/pair-8.png). The revised 7 uses the lower camera in the lighting 91 cache. The sunset sheen still spans more of the right side and appears less bright than the reference. Daylight sparkles behind the theatre are small. In Path E–F the warm strokes spread and narrow as the surface changes. The reference has more long strokes reaching towards the foreground.
+
+### Cost on light
+
+The baseline is `build/sea-r8/reference` with SHA-256 prefix `a73e483c2595b763`. All wet evidence uses `build/sea-r8/locked` with prefix `d489cace573d1e78`. The primary integrator stayed at 168 registers per thread. Its stack rose from 1256 to 1264 bytes. The shelf stayed at 18 MiB and took .015 s in each first run. Compare [before](../../out/scratch/sea-r8/bench-reference.log) and [after](../../out/scratch/sea-r8/bench-locked.log) at .85 s on the RTX 4090. The nine 1248 × 702 views used 8 samples each. Times below are trace seconds.
+
+| Views | Original | Round 8 |
+| --- | ---: | ---: |
+| 1, 5, 6, 7 | .333, .215, .170, .448 | .337, .213, .171, .447 |
+| 8, effects-town-water | .332, .382 | .372, .425 |
+| harbour-slip-sleeper, ships-scarf-face | .198, .165 | .196, .169 |
+| galleys-hull-wake | .169 | .111 |
+| Total | 2.412 | 2.441 |
+
+The [revised](../../out/scratch/sea-r8/repeat-locked.log) and [original](../../out/scratch/sea-r8/repeat-reference.log) versions repeated in reverse order to within .001 s per view. All repeat images matched the first run of their respective version byte for byte. The nine views together cost 1.2% more, the five numbered views 2.8% more. View 8 alone rose by 12%. The close galley wake was faster in both runs. These samples measure the two builds on this cache. No film timing is inferred from the wake improvement.
