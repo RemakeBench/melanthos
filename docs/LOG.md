@@ -1626,3 +1626,41 @@ Prioritise **spur bark, hillside roots and wild junctions**. Branch and twist th
 | Root and lens contact | shoulder C–D, lookout C–D, timing C–D | 3 | 3 | Scrub on ledges leaves sightlines open. Trunks enter bare rock. |
 
 Prioritise **spur cuts, stair contact and headland beds**. Carry fractures into quarry risers, chip their edges and add local working marks. Finish exposed courses against a stepped rebate and trim the rock to meet them. The inside curb issue persists in return without terrain. Connect coastal outcrops along shared planes. Bed fragments in fallen stone and feather the submerged slope. The [outcrop check](../out/scratch/terrain-r7/beds.txt) finds support at sample points on all 172,784 beds. The judge cannot verify concealed depth, buried roots, wave movement or clearance between samples.
+
+## 61 · The city and the cost frames
+
+**Minimum 3/5 in clay and final for each set.** A fresh judge saw [clay A](../out/scratch/assembly60/clay/plate-1.png), [B](../out/scratch/assembly60/clay/plate-5.png), [timed A](../out/scratch/cost/clay-a.png), [B](../out/scratch/cost/clay-b.png) and [native crops](../out/scratch/cost/native-clay.png) before colour. See [assembled colour A](../out/scratch/assembly60/colour/plate-1.png), [B](../out/scratch/assembly60/colour/plate-5.png), [time A](../out/scratch/cost/colour-a.png), [B](../out/scratch/cost/colour-b.png), the [sampling study](HANDOVER.md#motion-samples-at-release-resolution) and pairs below. Both target boards and all eight originals were inspected. These pictures use a8744a1, before the revisions to headlands, moving water, slipways and rowers. The ridge, walls, theatre and harbour read as a single town.
+
+| Pair | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| [1](../out/scratch/assembly60/pair-1.png) | 3 | 3 | Sailing ship enters between two narrow arms. Oars and covered slips, cliffs and towers establish scale. Sparse quay and trees, repeated façades. |
+| [2](../out/scratch/assembly60/pair-2.png) | 4 | 4 | Fluted order carries painted entablature and pediment above offerings. Strong silhouette. Even cream and red, dim entrance. |
+| [3](../out/scratch/assembly60/pair-3.png) | 4 | 3 | Tied awnings above produce in wicker, spoked cart before busy portico. Saturated fringe, smooth pots, dispersed crowd, steep ascent. |
+| [4](../out/scratch/assembly60/pair-4.png) | 4 | 4 | Projecting tiled roof on rafters, pottery on display, laundry and laden donkey under dappled shade. Regular paving and frames. |
+| [5](../out/scratch/assembly60/pair-5.png) | 3 | 3 | Chorus below braced timber stage, tiers around orchestra. Broad orange floor, regular seats with little visible wear, actors in lines. |
+| [6](../out/scratch/assembly60/pair-6.png) | 4 | 3 | Loaded vessel, tackle, steering oar, moorings, net and carriers with ramp to shore. Regular folds, tidy lines and small cargo. |
+| [7](../out/scratch/assembly60/pair-7.png) | 3 | 3 | Circuit encloses housing, theatre and port. Miniature effect from glowing isolated bowl, similar roofs, high eye and light traffic. |
+| [8](../out/scratch/assembly60/pair-8.png) | 3 | 3 | Rigged hulls frame lit waterfront and cliff. Strong colour and reflections, little warm spill onto people. Pale gables and sail folds repeat. |
+
+| Frame | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| 108 | 3 | 3 | Wake in warm light, similar fronts and bare basin. |
+| 252 | 4 | 3 | Transfer route convincing. Clean swags and rig. |
+| 324 | 3 | 3 | Seated banks with similar builds and pose. |
+| 431 | 3 | 3 | Cork, straps and wicker. Handle roots look applied and wear repeats. |
+| 432 | 3 | 3 | Mouth, handles and foot visible. Smooth and similar jars. |
+| 540 | 4 | 4 | Convincing load and handler in lane. Regular walls. |
+| 648 | 4 | 3 | Good frame between stand and cart. Scattered people, red saturation. |
+| 792 | 3 | 3 | Rehearsal. Same gestures, even seats, isolated audience. |
+| 936 | 3 | 3 | Same port seen from theatre. Repeated seats and empty floor. |
+| 1068 | 3 | 3 | Gateway with columns and doors frames temple. Soft foreground hides entry. |
+| 1206 | 4 | 4 | Deep porch, visitors, flutes and joints visible. Pediment cut. |
+| 1295 | 3 | 3 | Offering bowl on bronze hand. Soft contact, stiff wrist, mottled metal. |
+| 1296 | 3 | 3 | Uniform bright seats over exposed wall. Roof band repeats. |
+| 1512 | 3 | 3 | Credible layout. Small roofs, thin moles and few vessels. |
+| 1620 | 3 | 3 | Yard, ties and tackle visible. Smooth bag shapes in sail. |
+| 1764 | 3 | 3 | Rigging in silhouette around warm lights and distant labour. Windows repeat. |
+
+Prioritise **7, 5 and 1**. Evaluate lower cover near the hillside camera against the clear sightline to the stage in 57. Blend the rear of the seats into the hill. Temper haze, open courts among the roofs and plant larger crowns. Vary the seating joints, noses and tread wear, distinguish the performers' groups and ground the stage. Break up the submerged toes of both moles, make incoming ship and shore teams more prominent. The judge flagged the date of the extensive stone seating and raised stage for review. Motion and concealed joints were outside scope.
+
+[48 samples](../out/scratch/cost/native-colour.png) and [80 samples](../out/scratch/cost/native-dense.png) both show speckle behind the cork at 431, soft bowl at 1295 and fine aliasing on roofs and tier noses at 108 and 1296. Repeated lime marks persist at 1764. The [denser pictures](../out/scratch/cost/dense.png) look similar at display scale. Check those details again after changes to optics and architecture.
