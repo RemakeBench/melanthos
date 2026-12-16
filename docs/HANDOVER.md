@@ -454,3 +454,24 @@ for pic in 320 160; do
   sha256sum "$b/test-$pic.mp4"
 done
 ```
+
+## The square and the residential blocks together
+
+These [329 labels](../out/scratch/assembly51/labels.tsv) include new civic counters, market stocks in the colonnade and household stores (`agora.counters`, `agora.goods`, `houses.stock`). The [camera list](../out/scratch/assembly51/views.tsv) and render cache are from the nineteen-module housing assembly of 17:44 UTC on December 16. It includes the revised fleet, fountain and earth and the housing designs in `1bf9eee`. It predates the last changes to the soil and scattered chips on the lane and steps in `c432116`. See the separate [potters’ views](evidence/potters.md) for those. The assembly used 29,867 meshes, 45,976,098 unique triangles, 1,919,560 placements and 84 lamps.
+
+The [five tests](../out/scratch/union51/ctest.log) passed. The [clearance check](../out/scratch/union51/director.log) found 1.642 m in the square and 1.323 m in the stair still. During the move past the workshop, frame 432 has 1.218 m clearance to the plaster, and on the cut at 719 the ground lies 1.215 m from the moving lens after allowing for aperture and shutter travel. The nearest point remains at 864 as in the previous assembly. The [rim probe](../out/scratch/union51/sight.log) kept the same clear span of stone beyond the bowl.
+
+Read [neutral 1–4](../out/scratch/assembly51/clay/plate-1.png) and [5–8](../out/scratch/assembly51/clay/plate-5.png) before [colour 1–4](../out/scratch/assembly51/colour/plate-1.png) and [5–8](../out/scratch/assembly51/colour/plate-5.png). The commands for the [neutral](../out/scratch/assembly51/clay.log) and [colour](../out/scratch/assembly51/colour.log) runs follow the earlier eight-view comparison. Substitute `build/houses-r2/render`, `build/houses-r2/city.bin`, 1920 × 1080 and 12 and 32 samples respectively. Retain three indirect bounces and a 1/60 s exposure centred at time zero. The GPU was shared during these runs. The [native measurements](../out/scratch/assembly51/stats.txt) show each target first and then the city. Values below are display code levels, rounded to the nearest integer.
+
+| Target and city | Mean luma | Luma SD | Median luma | 95th percentile | Red minus blue |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [1 Landfall](../out/scratch/assembly51/pair-1.png) | 100 / 98 | 47 / 43 | 91 / 84 | 197 / 190 | −28 / −23 |
+| [2 Eaves](../out/scratch/assembly51/pair-2.png) | 135 / 136 | 55 / 50 | 148 / 149 | 214 / 195 | 21 / 6 |
+| [3 Market](../out/scratch/assembly51/pair-3.png) | 119 / 113 | 60 / 54 | 118 / 120 | 202 / 185 | 35 / 14 |
+| [4 Stair](../out/scratch/assembly51/pair-4.png) | 119 / 108 | 53 / 58 | 117 / 97 | 217 / 213 | 34 / 37 |
+| [5 Theatre](../out/scratch/assembly51/pair-5.png) | 135 / 136 | 53 / 52 | 144 / 154 | 209 / 209 | 30 / 16 |
+| [6 Unloading](../out/scratch/assembly51/pair-6.png) | 129 / 123 | 61 / 55 | 140 / 129 | 210 / 200 | −15 / −18 |
+| [7 Last sun](../out/scratch/assembly51/pair-7.png) | 112 / 92 | 54 / 65 | 104 / 64 | 212 / 220 | 44 / 19 |
+| [8 Mole](../out/scratch/assembly51/pair-8.png) | 74 / 77 | 39 / 33 | 67 / 68 | 140 / 130 | −16 / −18 |
+
+The hard stripe across the stair still divides the scene in two. In 4 the treads get sun while the shelves and wall on the left stay dark. Seek a broken shadow from the olive and a little more light on the stored pots. In 7 the dark end absorbs much of the foreground and the bright end already exceeds the target. Hold the sea and catch the upper course of the wall with warm light. Compare the road into the agora with the shade beneath the stalls. Keep the middle of the crossing open as the group nearer the front moves through it.
