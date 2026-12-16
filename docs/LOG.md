@@ -352,3 +352,25 @@ Rebuild the **rowers, tiller joint and bundled sail**. Vary reach, wrist rotatio
 | Thin transmission | cloth, isolated, sail, probes | 4 | Light crosses a shaded sail with seams intact. Three blockers shadow the reverse, lit side unchanged. |
 
 Address **shadow fill, haze and cloud structure**. Recover open-sky midtones in the cliff, berth and evening town while keeping the recesses dark. Thin the mauve cast over the middle ground, vary brightness near the marine horizon, and join some dusk puffs with flatter cloud banks and sharper torn margins. Reassess with the town assembled, including vegetation and lamp light. Water glints and surface colours belong to their own reviews.
+
+## 13 · Circuit and gates
+
+**Minimum 3/5.** Fresh judge, all 19 [clay sheets](../out/scratch/walls-r1/clay/) and [combined clay](../out/scratch/coord-civic/clay.png) before the [colour sheets](../out/scratch/walls-r1/colour/), [combined colour](../out/scratch/coord-civic/colour.png), both reference sheets and all eight targets. All 13 [labels](../out/scratch/walls-r1/labels.tsv) appeared. Geometry `cfd1ffa`, [camera guide](evidence/walls.md). Prefix `walls.`, panels numbered across then down. The inspections demonstrate representative contact and access. Check the closed hatches and doors separately.
+
+| Label | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| tower | bend, cape, spur 1–2 | 4 | 4 | Rough faces with dressed corners receive walks. Rock cuts abruptly into spur base. |
+| gallery | gallery 2, bend and spur 3–4 | 4 | 4 | Walk enters a floored chamber under lintels and beams. |
+| deck | gallery 1, 3, hatch 2 | 4 | 3 | Planks across joists at a framed opening. Continuous stripes overwhelm the seams. |
+| hatch | hatch, gallery 4 | 4 | 4 | Pegged ladder rises through the roof to a hinged plank cover. |
+| curtain | curtain | 4 | 4 | Varied stones, packers and chipped edges. Uniform mottling. |
+| walk | walk 1, 3, spur 3 | 4 | 4 | Paved flights and landings continue into towers. |
+| parapet | walk 2, 4, curtain 2 | 4 | 4 | Guard edges rise with the path. Uprights and caps repeat. |
+| stair | stairs | 4 | 4 | Masonry supports flight to opening in parapet. |
+| eyes | eyes 3–4 | 3 | 3 | Hanging rings project on braced shanks. Narrow connections and unclear plate fastenings. |
+| land | east, west 1–2, 4 | 4 | 4 | Two towers flank timber headers on stepped jambs under a connecting walk. |
+| leaves | leaves, bearings, latch | 4 | 3 | Strapped doors turn on paired pivot seats. Stretched grain and square-edged braces and bolt. |
+| quay | quay | 4 | 4 | Piers on plinths carry a lintel over the freestanding entry. |
+| quay.roof | roof | 4 | 4 | Overlapping pans, covers and capped ridge above rafters and edge boards. Similar wear. |
+
+Prioritise **timber, rings and footing**. Give boards, locking bar and braces individual directional fibres, checks and handling wear. Forge a broader transition at the ring, expose plate fastenings and show contact with the banner staff. Fit lower masonry to the rock and vary damage by exposure. Keep the rings at the measured attachment centres for the cloth module.
