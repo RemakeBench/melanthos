@@ -24,7 +24,7 @@ DEV Ray cameraRay(Camera c,int x,int y,float tanHalf,int w,int h,Sampler& rng,fl
     return {eye,normalize(d)};
 }
 
-DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
+DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray ray,float dt,float cone,
                Sampler& rng,int maxBounces,bool clay) {
     V3 throughput(1);
     Pixel result{};
@@ -93,7 +93,8 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
             radiance+=throughput*haze.inscatter;
             throughput*=haze.tr;
         }
-        Material m=evaluate(h,footprint,depth==0,clay,&world.instances[hit.instance]);
+        const Instance* inst=&world.instances[hit.instance];
+        Material m=evaluate(h,footprint,depth==0,clay,inst,hit.tri,grain,&world.blas[inst->root]);
         if(dot(h.normal,ray.d)>.0f) h.normal=h.ng;
         if(primary) {
             result.depth=1/fmaxf(.01f,hit.t);
@@ -126,7 +127,7 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
     return result;
 }
 
-__global__ void integrate(World world,Sky sky,Camera camera,RenderOptions opt,
+__global__ void integrate(World world,wood::Lookup grain,Sky sky,Camera camera,RenderOptions opt,
                           Pixel* film,float tanHalf,int sample) {
     int x=blockIdx.x*blockDim.x+threadIdx.x,y=blockIdx.y*blockDim.y+threadIdx.y;
     if(x>=opt.w || y>=opt.h) return;
@@ -134,7 +135,7 @@ __global__ void integrate(World world,Sky sky,Camera camera,RenderOptions opt,
     Sampler rng{hash32(uint32_t(i)^hash32(opt.seed)),uint32_t(sample)};
     float dt=world.shutter*(rng.next()-.5f);
     Ray ray=cameraRay(camera,x,y,tanHalf,opt.w,opt.h,rng,dt);
-    Pixel value=path(world,sky,ray,dt,2*tanHalf/opt.h,rng,opt.bounces,opt.clay);
+    Pixel value=path(world,grain,sky,ray,dt,2*tanHalf/opt.h,rng,opt.bounces,opt.clay);
     if(sample) {
         Pixel prev=film[i];
         value.normal+=prev.normal; value.depth+=prev.depth;
@@ -179,6 +180,10 @@ using namespace gpu;
 
 struct Renderer::Impl {
     World world{};
+    wood::Lookup grain{};
+    Device<wood::Fitting> fittings;
+    Device<uint32_t> slots;
+    Device<wood::Piece> pieces;
     Device<Tri> tris;
     Device<Smooth> normals;
     Device<Node> tlas,blas;
@@ -203,6 +208,14 @@ Renderer::Renderer(const Scene& scene) : impl_(std::make_unique<Impl>()) {
     r.world.tris=r.tris.upload(scene.tris);
     r.world.smooth=r.normals.upload(scene.smooth);
     r.world.blas=r.blas.upload(scene.blas);
+    auto start=std::chrono::steady_clock::now();
+    wood::Stock stock(scene);
+    r.grain={r.fittings.upload(stock.fittings),r.slots.upload(stock.slots),r.pieces.upload(stock.pieces)};
+    double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
+    size_t bytes=sizeof(wood::Fitting)*stock.fittings.size()+sizeof(uint32_t)*stock.slots.size()+
+                 sizeof(wood::Piece)*stock.pieces.size();
+    std::fprintf(stderr,"Timber %zu pieces, %zu panels, %zu pulls, %.1f MiB in %.3f s\n",
+                 stock.pieces.size(),stock.panels,stock.pulls,bytes/1048576.,seconds);
     update(scene);
 }
 Renderer::~Renderer()=default;
@@ -237,7 +250,7 @@ std::vector<uint8_t> Renderer::render(const Camera& camera,const RenderOptions& 
     check(cudaGetLastError(),"prepareSky");
     float tangent=tanf(radians(camera.vfov)*.5f);
     for(int s=0;s<opt.spp;++s) {
-        integrate<<<grid,block>>>(r.world,sky,camera,opt,film,tangent,s);
+        integrate<<<grid,block>>>(r.world,r.grain,sky,camera,opt,film,tangent,s);
         check(cudaGetLastError(),"integrate");
     }
     check(cudaDeviceSynchronize(),"integrate sync");

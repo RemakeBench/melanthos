@@ -2,6 +2,7 @@
 
 #include "trace.cuh"
 #include "../terrain.hpp"
+#include "../timber.hpp"
 
 namespace polis::gpu {
 
@@ -23,11 +24,11 @@ DEV Material palette(Mat m) {
         case PLASTER:    return {{.795f,.738f,.642f},.82f};
         case OCHRE:      return {{.635f,.354f,.122f},.79f};
         case MUD_BRICK:  return {{.411f,.241f,.132f},.89f};
-        case TERRACOTTA: return {{.485f,.174f,.079f},.72f};
-        case CERAMIC:    return {{.568f,.249f,.126f},.46f};
-        case DRY_CLAY:   return {{.795f,.738f,.642f},.82f};
-        case WOOD:       return {{.293f,.157f,.071f},.67f};
-        case DARK_WOOD:  return {{.128f,.066f,.036f},.62f};
+        case TERRACOTTA: return {{.554f,.257f,.131f},.75f};
+        case CERAMIC:    return {{.563f,.275f,.167f},.49f};
+        case DRY_CLAY:   return {{.88f,.838f,.756f},.84f};
+        case WOOD:       return {{.286f,.173f,.092f},.69f};
+        case DARK_WOOD:  return {{.152f,.092f,.054f},.65f};
         case BARK:       return {{.157f,.105f,.065f},.91f};
         case BRONZE:     return {{.538f,.315f,.138f},.32f,.91f};
         case IRON:       return {{.179f,.154f,.127f},.47f,.87f};
@@ -239,7 +240,15 @@ DEV V3 masonry(Material& m,const Surface& h,float pixel,bool detail) {
     float base=1.47f;
     Noise mass=field(p,base,pixel);
     float warm=mass.value-.5f;
-    m.color*=V3(1.02f,.963f,.891f)*(1+.213f*warm);
+    if(marble) m.color*=V3(1.02f,.963f,.891f)*(1+.213f*warm);
+    else {
+        // Keep the value of each block while limiting pink and yellow
+        // casts. Salt bleaches exposed courses nearest the water.
+        float salt=smoothStep(3.9f,1.34f,p.y-.48f*warm)*smoothStep(.18f,.85f,p.y);
+        V3 baseTint=mix(h.tint,V3(luma(h.tint)),.61f);
+        m.color=V3(.584f,.461f,.328f)*baseTint*(1+.137f*warm);
+        m.color=mix(m.color,V3(.519f,.519f,.504f)*baseTint,salt*(.749f+.384f*warm));
+    }
     if(!detail) return {};
     V3 q=p+V3(.41f,.259f,-.36f)*(warm/base);
     Noise face=field(q,base*4.13f,pixel);
@@ -262,14 +271,23 @@ DEV V3 masonry(Material& m,const Surface& h,float pixel,bool detail) {
     float flawMask=smoothStep(.10f,.34f,fabsf(chalk+.64f*chip)+stain*.16f);
     float seam=flawMask*line;
     float cavity=smoothStep(-.227f,-.397f,pit+.36f*dust+.23f*chip)*(.29f+.7f*stain);
-    float strength=marble?.27f:.73f;
+    float strength=marble?.27f:.48f;
     m.color*=1+strength*(.34f*chalk+.29f*chip+.232f*dust+.15f*pit+.077f*white
                    -.56f*seam-.395f*cavity);
-    m.color*=mix(V3(1),V3(.798f,.693f,.604f),stain*(marble?.59f:1));
+    m.color*=mix(V3(1),V3(.798f,.693f,.604f),stain*(marble?.59f:.55f));
     m.color*=mix(V3(1),V3(1.14f,1.177f,1.24f),bleed*strength);
     if(marble) m.color*=mix(V3(1),V3(.81f,.73f,.57f),line);
+    else {
+        // Sloped lips and broken arrises expose lighter calcite under
+        // the weathering on the flats. Vary the width at inclusions.
+        float lip=smoothStep(.09f,.36f,h.ng.y)*smoothStep(.995f,.73f,h.ng.y);
+        float polish=lip*smoothStep(-.37f,.21f,chip+.53f*dust+.46f*pit);
+        m.color=mix(m.color,V3(.724f,.657f,.551f)*(.72f+.28f*luma(h.tint)),.68f*polish);
+        m.color*=1+.162f*dust+.197f*pit-.22f*cavity;
+        m.rough-=.115f*polish;
+    }
     m.rough=clamp(m.rough+.1f*stain+.075f*cavity-.074f*bleed,.19f,.99f);
-    float relief=marble?.032f:.123f;
+    float relief=marble?.032f:.089f;
     V3 g=mass.grad*.18f+face.grad*.54f+flaw.grad*.81f+grit.grad*(.64f+.41f*stain)+
            pore.grad*(.71f+.82f*cavity);
     return g*relief;
@@ -404,12 +422,33 @@ DEV V3 limewash(Material& m,const Surface& h,float pixel,bool detail) {
 // The impervious slip on finished ware takes a polish. Unfired pots
 // keep the throwing lines and a powdery bloom. Fired tiles and freight
 // jars carry patchy mineral salts on a rougher, iron-rich body.
-DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
+DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst,
+              const Node* bounds) {
     bool dry=h.mat==DRY_CLAY, fired=h.mat==TERRACOTTA;
+    V3 span=bounds?bounds->hi-bounds->lo:V3{};
+    bool jar=fired && span.y>.24f && span.y>.87f*fmaxf(span.x,span.z);
+    float saltAir=jar?smoothStep(5.6f,2.75f,h.p.y):0;
     V3 p=h.local+V3(.714f,1.29f,-1.57f)*stock(inst);
     Noise batch=field(p,5.71f,pixel);
     float kiln=batch.value-.5f;
-    m.color*=1+kiln*(dry?.12f:.34f);
+    if(fired) {
+        // A pale fired core and iron-rich slip. Low, open tile courses
+        // dry in the sun; tall thrown jars retain more mineral deposits.
+        V3 tint=mix(h.tint,V3(luma(h.tint)),jar?.47f:.29f);
+        if(jar) {
+            m.color=mix(V3(.628f,.292f,.178f),V3(.606f,.323f,.222f),saltAir)*tint;
+            m.color*=1+kiln*.169f;
+        } else {
+            // Retain the firing batch of each moulded tile. Pale streaks
+            // from mineral runoff collect in patches across the courses.
+            float weather=smoothStep(.13f,.405f,kiln+.52f*(tint.y-.73f));
+            m.color=palette(TERRACOTTA).color*tint*(1+kiln*.316f);
+            m.color=mix(m.color,V3(.698f,.524f,.33f)*tint,weather*.43f);
+        }
+    } else if(dry) {
+        m.color=mix(m.color,V3(luma(m.color)),.32f);
+        m.color*=1+.051f*kiln;
+    } else m.color*=1+.21f*kiln;
     if(!detail) return {};
     Noise iron=field(p+V3(kiln*.027f),23.6f,pixel);
     Noise bloom=field(p,91.3f,pixel);
@@ -419,25 +458,37 @@ DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instan
     V3 g=iron.grad*.41f+bloom.grad*.66f+temper.grad*.79f;
     float up=saturate(h.normal.y);
     if(fired) {
-        float trace=smoothStep(.163f,.342f,salt-.061f*up);
-        float salts=smoothStep(.314f,.406f,salt-.044f*up);
+        float scuff=0;
+        if(jar) {
+            float y=(h.local.y-bounds->lo.y)/span.y;
+            float level=y+.021f*(kiln+red)+.018f*slip;
+            scuff=smoothStep(.095f,.015f,fabsf(level-.518f))+.52f*smoothStep(.22f,.03f,y);
+            Noise ridge=field(p*V3(.016f,1,.016f)+V3(.0016f*red),84.f,pixel);
+            g.y+=.43f*ridge.grad.y;
+            m.color*=1+.145f*(ridge.value-.5f);
+        }
+        float deposit=salt+.137f*scuff-.058f*up+.043f*saltAir;
+        float trace=smoothStep(.115f,.319f,deposit);
+        float salts=smoothStep(.296f,.393f,deposit);
         float scorch=smoothStep(-.064f,-.304f,salt);
-        m.color*=mix(V3(1),V3(.824f,.846f,.887f),scorch);
-        m.color=mix(m.color,V3(.696f,.514f,.306f)*h.tint,(.101f*trace+.50f*salts)*(1-.54f*up));
-        m.color*=1+.17f*red+.165f*slip+.176f*pit;
+        m.color*=mix(V3(1),V3(.84f,.867f,.914f),scorch);
+        V3 chalk=jar?V3(.792f,.717f,.608f):V3(.738f,.583f,.396f);
+        float coat=jar?.415f+.14f*saltAir:.484f;
+        m.color=mix(m.color,chalk,(.061f*trace+coat*salts)*(1-.42f*up));
+        m.color*=1+.127f*red+.119f*slip+.163f*pit;
         m.rough+=.11f*salts-.086f*red;
-        return modelGradient(inst,g*(.112f+.038f*trace));
+        return modelGradient(inst,g*((jar?.07f:.102f)+.028f*trace));
     }
     Noise turn=field(p*V3(.014f,1,.014f)+V3(red*.001f),81.f,pixel);
     float ridge=turn.value-.5f;
     Noise score=field(p*V3(.006f,1,.006f)+V3((slip+red)*.0007f),271.f,pixel);
     float thrown=(ridge+.6f*(score.value-.5f))*(1-up);
     float lip=smoothStep(.59f,.96f,up+.12f*red);
-    m.color*=1+red*.083f+slip*.079f+pit*.13f+thrown*(dry?.261f:.135f)+lip*.066f;
+    m.color*=1+red*.072f+slip*.079f+pit*.13f+thrown*(dry?.299f:.135f)+lip*(dry?.165f:.066f);
     g+=turn.grad*V3(.014f,1.037f,.014f)+score.grad*V3(.006f,.74f,.006f);
     m.rough-=.061f*lip;
     if(dry) {
-        m.color*=mix(V3(.869f,.655f,.58f),V3(.992f,.831f,.756f),smoothStep(-.32f,.34f,salt));
+        m.color*=mix(V3(.956f,.891f,.837f),V3(1.013f,.959f,.913f),smoothStep(-.32f,.34f,salt));
         m.rough+=.084f*slip;
     } else {
         float rub=smoothStep(.204f,.339f,salt+.24f*ridge);
@@ -448,7 +499,8 @@ DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instan
     return modelGradient(inst,g*(dry?.066f:.032f));
 }
 
-DEV V3 metalwork(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
+DEV V3 metalwork(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst,
+                 const Node* bounds) {
     V3 p=h.local+V3(.54f,.97f,.43f)*stock(inst);
     bool bronze=h.mat==BRONZE, gold=h.mat==GOLD;
     Noise age=field(p,9.7f,pixel);
@@ -458,7 +510,20 @@ DEV V3 metalwork(Material& m,const Surface& h,float pixel,bool detail,const Inst
     float b=hammer.value-.5f, c=spot.value-.5f;
     float stain=.43f*a+.46f*b+.48f*c-.046f*h.normal.y;
     float dark=smoothStep(-.19f,.24f,stain);
-    float oxide=smoothStep(.202f,.328f,stain)*(gold?0.f:.83f);
+    float oxide=smoothStep(.236f,.352f,stain)*(gold?0.f:.68f);
+    float polish=0;
+    if(bounds && !gold && wood::pullSize(bounds->hi-bounds->lo)) {
+        // The fingers lift the lower arc. Knocks thin the patina on
+        // the proud lip of the plate behind the iron ring.
+        float grip=smoothStep(-.008f,-.071f,h.local.y+.016f*b);
+        float lip=smoothStep(.037f,.049f,length(h.local+V3(0,.012f,0))+.004f*c);
+        polish=saturate(.24f+grip*.86f+lip*.36f);
+        oxide*=1-.93f*polish;
+        dark*=1-.87f*polish;
+        m.color=mix(m.color,bronze?V3(.78f,.48f,.197f):V3(.311f,.264f,.228f),.82f*polish);
+        m.metal-=.179f*polish;
+        m.rough-=.093f*polish;
+    }
     // Oiled iron, brown bronze with islands of deeper green oxidation,
     // burnished high points and a rougher response across the patina.
     V3 rust=bronze?V3(.071f,.089f,.062f):V3(.128f,.063f,.029f);
@@ -467,7 +532,7 @@ DEV V3 metalwork(Material& m,const Surface& h,float pixel,bool detail,const Inst
     m.metal*=1-.96f*oxide;
     m.rough=clamp(m.rough+.121f*dark+.32f*oxide-.032f*(1-dark)+.087f*c,.19f,.89f);
     if(!detail) return {};
-    return modelGradient(inst,hammer.grad*.076f+spot.grad*(.081f+.24f*oxide));
+    return modelGradient(inst,(hammer.grad*.063f+spot.grad*(.075f+.19f*oxide))*(1-.49f*polish));
 }
 
 // Alternate the raised thread at crossings. Weight the three projections
@@ -531,80 +596,127 @@ DEV V3 textile(Material& m,const Surface& h,float pixel,bool detail,const Instan
     return modelGradient(inst,g);
 }
 
-DEV V3 timber(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
-    float seed=stock(inst);
+// Work in metres along a single member, including when a stock mesh has
+// been stretched for a particular joint. The transformed basis doubles
+// as the inverse for taking slopes back to the lighting frame.
+DEV V3 timber(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst,
+              uint32_t tri,wood::Lookup map) {
+    V3 X(1,0,0),Y(0,1,0),Z(0,0,1);
     V3 p=h.local;
-    // Decking, rafters and shutters can contain several boards in the
-    // same local frame. Limit the radius to that of a typical log. This
-    // keeps lateral cuts curved even far from the assembly's origin.
-    V3 center=p+V3(.036f*(seed-.5f),0,.038f*(seed+.37f));
-    center.x-=.263f*floorf(center.x/.263f+.5f);
-    center.z-=.263f*floorf(center.z/.263f+.5f);
-    V3 origin=V3(seed*1.8f,seed-.73f,seed*2.4f);
-    Noise curl=field(p*V3(1,.52f,1)+origin,9.7f,pixel);
-    float knot=smoothStep(.68f,.91f,curl.value);
-    float bend=.008f*(curl.value-.5f)+.012f*knot;
-    V3 warped=p+origin+V3(bend,0,-.82f*bend);
-    Noise cut=field(warped*V3(1,.097f,1),29.f,pixel);
+    float seed=stock(inst);
+    float bearing=0,edge=0,grip=0;
+    if(inst && map.fittings && tri!=NONE) {
+        wood::Fitting fitting=map.fittings[h.id];
+        auto piece=map.pieces[map.slots[tri+fitting.offset]];
+        Affine pose=inverse(inst->inv);
+        V3 scale(length(pose.x),length(pose.y),length(pose.z));
+        V3 size=piece.halfSize*scale;
+        V3 a=piece.axis;
+        float reach=piece.halfLength*length(vector(pose,a));
+        // An almost cubic source block can be instanced as a long rail.
+        if(maxcomp(absv(a))>.9999f && maxcomp(size)>reach*1.18f) {
+            reach=maxcomp(size);
+            a=size.y==reach ? V3(0,1,0) : size.x==reach ? V3(1,0,0) : V3(0,0,1);
+        }
+        Y=normalize(vector(pose,a));
+        V3 localX=cross(a,fabsf(a.z)>.9f?V3(0,1,0):V3(0,0,1));
+        Z=normalize(cross(vector(pose,localX),Y));
+        X=cross(Y,Z);
+        V3 d=p-piece.centre;
+        V3 q=vector(pose,d);
+        p={dot(q,X),dot(q,Y),dot(q,Z)};
+        V3 key=piece.centre+piece.halfSize*V3(1.3f,3.7f,4.6f);
+        seed=phase(seed+dot(key,V3(8.396f,4.337f,7.836f)));
+        if(detail) {
+            float end=fmaxf(0,reach-fabsf(p.y));
+            float seat=fminf(reach*.43f,.126f);
+            bearing=smoothStep(seat+.001f,0,end);
+            // The second closest plane measures distance to an arris.
+            V3 plane=(piece.halfSize-absv(d))*scale;
+            float rim=fmaxf(fminf(plane.x,plane.y),fminf(plane.z,fmaxf(plane.x,plane.y)));
+            edge=smoothStep(fminf(mincomp(size)*.63f,.018f),.0003f,rim);
+            if(fitting.grip.z!=0) {
+                V3 thumb=(h.local-fitting.grip)*scale;
+                thumb.y+=.063f;
+                grip=length(thumb*V3(9.5f,8.1f,33.f));
+                grip=smoothStep(1.16f,.42f,grip);
+            }
+        }
+    }
+    V3 origin(seed*3.19f,.73f-seed,seed*5.33f);
+    Noise curl=field(p*V3(1,.66f,1)+origin,8.3f,pixel);
+    float knot=smoothStep(.678f,.948f,curl.value);
+    float bend=.009f*(curl.value-.5f)+.018f*knot;
+    V3 warped=p+origin+V3(bend,0,-.72f*bend);
+    Noise cut=field(warped*V3(1,.058f,1),37.f,pixel);
     float grain=cut.value-.5f;
-    float tone=.816f+.483f*grain-.203f*knot;
+    float tone=.934f+.34f*grain-.21f*knot;
     if(!detail) { m.color*=tone; return {}; }
 
-    V3 axis=modelGradient(inst,{0,1,0});
-    float end=smoothStep(.56f,.97f,fabsf(dot(axis,h.ng)));
-    float figure=grain*.0038f;
-    V3 q=warped+V3(figure,0,figure*.79f);
-    Noise fibre=field(q*V3(1,.038f,1),137.f,pixel);
-    Noise splinter=field(q*V3(1,.081f,1),354.f,pixel);
-    Noise gouge=field(warped*V3(1,.48f,1),57.f,pixel);
-    Noise pore=field(p+origin,292.f,pixel);
-    float wear=gouge.value-.5f, f=fibre.value-.5f, s=splinter.value-.5f;
-    float split=smoothStep(-.242f,-.369f,f+.23f*grain+.39f*s+.11f*wear);
-    float checks=smoothStep(-.19f,-.286f,s+.22f*f+.15f*wear);
+    float end=smoothStep(.59f,.94f,fabsf(dot(Y,h.ng)));
     float side=1-end;
-    float wash=smoothStep(.016f,.26f,.41f*wear+.4f*grain+.55f*f+.79f*s+.103f*h.ng.y);
-    m.color*=mix(V3(.93f,.93f,.94f),V3(1.055f,1.21f,1.48f),wash);
-    tone+=side*(.58f*f+.69f*s)+.194f*wear+.42f*(pore.value-.5f);
-    tone*=1-side*(.48f*split+.33f*checks);
-    V3 g=(cut.grad*.166f+fibre.grad*(.25f+.28f*split)+splinter.grad*.195f)
-          *V3(side,.068f*side,side)+gouge.grad*.071f+pore.grad*.12f;
-    if(pixel<.00082f) {
-        Noise husk=field((q+V3(.00068f*(s+wear)))*V3(1,.123f,1),1471.f,pixel);
-        Noise grit=field(p,2146.f,pixel);
-        tone+=.37f*(husk.value-.5f)+.286f*(grit.value-.5f);
-        g+=husk.grad*V3(.162f,.016f,.162f)+grit.grad*.103f;
+    V3 q=warped+V3(.0035f,0,.0028f)*grain;
+    Noise fibre=field(q*V3(1,.035f,1),168.f,pixel);
+    Noise splinter=field(q*V3(1,.054f,1),476.f,pixel);
+    Noise gouge=field(warped*V3(1,.63f,1),61.f,pixel);
+    Noise pore=field(p+origin,307.f,pixel);
+    float wear=gouge.value-.5f,f=fibre.value-.5f,s=splinter.value-.5f,burr=pore.value-.5f;
+    float split=smoothStep(-.272f,-.391f,f+.17f*grain+.37f*s+.14f*wear-.063f*bearing);
+    float checks=smoothStep(-.219f,-.341f,s+.22f*f+.11f*burr);
+    float old=.58f*wear+.28f*grain+.37f*f+.5f*s+.29f*burr;
+    float bleach=smoothStep(.018f,.332f,old+.105f*h.ng.y+.067f*bearing);
+    float rub=saturate(grip*(.964f+.72f*old)+.46f*edge+.14f*bearing);
+    float scuff=smoothStep(.015f,.283f,old+.33f*edge+.166f*grip)*rub;
+    m.color*=mix(V3(.948f),V3(1.093f,1.186f,1.421f),bleach);
+    if(h.mat==DARK_WOOD) {
+        float rubbed=smoothStep(.068f,.303f,old+.09f*h.ng.y+.132f*edge);
+        m.color=mix(m.color,V3(.323f,.236f,.147f)*h.tint,.235f*rubbed);
+    }
+    m.color=mix(m.color,V3(.375f,.243f,.136f)*h.tint,scuff*.52f);
+    tone+=side*(.42f*f+.51f*s)+.165f*wear+.276f*burr;
+    tone*=1-side*(.37f*split+.35f*checks)-.14f*bearing*(1-edge);
+    tone*=1+.42f*scuff+.17f*grip-.109f*grip*(1-scuff);
+    V3 g=(cut.grad*.092f+fibre.grad*(.164f+.23f*split)+splinter.grad*.153f)
+          *V3(side,.054f*side,side)+gouge.grad*.064f+pore.grad*.096f;
+    if(pixel<.00115f) {
+        Noise husk=field((q+V3(.00056f*(s+wear)))*V3(1,.092f,1),961.f,pixel);
+        Noise grit=field(p,2236.f,pixel);
+        float pore=smoothStep(-.18f,-.374f,husk.value-.5f+.23f*s+.35f*burr);
+        tone+=.55f*(husk.value-.5f)+.32f*(grit.value-.5f)-.34f*pore*side;
+        g+=husk.grad*V3(.146f,.013f,.146f)+grit.grad*.089f;
     }
 
-    // Irregular annual increments continue from the end into the side
-    // grain. Radial splits narrow toward the heart of the tree.
-    float pass=smoothStep(.0036f,.00054f,pixel);
+    // Rings continue around corners without resetting at the boundaries
+    // of a repeated texture. Stagger the heart and drying checks per cut.
+    float pass=smoothStep(.0038f,.00063f,pixel);
     if(pass>0) {
-        V3 r=V3(center.x+bend,0,center.z-.61f*bend)*V3(1,1,.925f);
+        V3 r(p.x+bend+.069f*(seed-.5f),0,.939f*p.z-.61f*bend+.048f*(phase(7*seed)-.5f));
         float rad=length(r);
-        float angle=TAU*(rad*(181.f+44.f*rad)+grain*.76f+wear*.26f+.51f*knot);
+        float angle=TAU*(rad*(147.f+38.f*seed)+grain*.61f+wear*.27f+.26f*knot);
         float sap,delta;
         __sincosf(angle,&delta,&sap);
         float ring=sq(.5f+.5f*sap);
         float weight=pass*(.31f+.69f*end);
-        tone*=1+(.071f-.303f*ring)*weight;
-        g+=normalize(r)*(.192f*weight*delta);
+        tone*=1+(.064f-.25f*ring)*weight;
+        g+=normalize(r)*(.152f*weight*delta);
         if(end>0) {
-            float a=r.x+.316f*r.z+wear*.003f;
-            float b=r.z-.773f*r.x+(f+wear)*.0022f;
+            float a=r.x+(1.7f*seed-.85f)*r.z+wear*.003f;
+            float b=r.z-(.773f-seed)*r.x+(f+wear)*.0022f;
             float taper=smoothStep(.002f,.048f,rad);
             float seam=smoothStep(.0019f,.00016f,fminf(fabsf(a),fabsf(b)));
-            tone*=1-end*pass*(.102f+.82f*seam*taper);
+            tone*=1-end*pass*(.102f+.74f*seam*taper);
         }
     }
-    m.color*=fmaxf(tone,.065f);
-    m.rough=clamp(m.rough+.11f*wash+.08f*split-.11f*grain,.39f,.91f);
-    return modelGradient(inst,g);
+    m.color*=fmaxf(tone,.085f);
+    m.rough=clamp(m.rough+.11f*bleach+.08f*split-.11f*grain-.33f*rub,.32f,.91f);
+    return (X*g.x+Y*g.y+Z*g.z)*(1-.44f*rub);
 }
 
 // World projection for building materials, model projection for moving
 // objects. Roll off fine noise as one pixel approaches the feature size.
 __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail,bool clay,
-                                          const Instance* inst=nullptr) {
+                                          const Instance* inst=nullptr,uint32_t tri=NONE,
+                                          wood::Lookup grain={},const Node* bounds=nullptr) {
     if(clay) return {V3(.48f),.84f};
     Material m=palette(h.mat);
     m.color*=h.tint;
@@ -619,9 +731,9 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
     } else if(h.mat>=PLASTER && h.mat<=MUD_BRICK) {
         g=limewash(m,h,footprint,detail);
     } else if(h.mat==TERRACOTTA || h.mat==CERAMIC || h.mat==DRY_CLAY) {
-        g=pottery(m,h,footprint,detail,inst);
+        g=pottery(m,h,footprint,detail,inst,bounds);
     } else if(h.mat==WOOD || h.mat==DARK_WOOD) {
-        g=timber(m,h,footprint,detail,inst);
+        g=timber(m,h,footprint,detail,inst,tri,grain);
     } else if(h.mat==BARK) {
         V3 q=h.local*V3(9.4f,1.23f,8.7f);
         q.z+=stock(inst)*17.f;
@@ -636,7 +748,7 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
             g=modelGradient(inst,streak.grad*(fine*.111f));
         }
     } else if(h.mat==BRONZE || h.mat==IRON || h.mat==GOLD) {
-        g=metalwork(m,h,footprint,detail,inst);
+        g=metalwork(m,h,footprint,detail,inst,bounds);
     } else if(h.mat==SAIL || h.mat==FABRIC || h.mat==ROPE) {
         g=textile(m,h,footprint,detail,inst);
     } else if(h.mat==LEAF || h.mat==GRASS) {
