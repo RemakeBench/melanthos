@@ -2215,3 +2215,39 @@ Prioritise **rowers, keel and slip**. Blend the moving shoulder under the strap 
 | Water contacts | W1–6 | 3 | 3 | Water advances over steps and exposes rocks differently at 0 and 1.47 s. Thin continuous foam stripe crosses gaps in W3 and W6. |
 
 Prioritise **armour, moles and landing**. Shape faces and bury chips in the crevices, vary shell cups, interlock the corners and vary caps and pale wear at the exposed edges. See silhouettes in 1 and 7. Bond the landing into the stair base and vary local wear and profile against 5 and 6. No evidence here of a complete wave cycle, fully buried foundations or a ship crossing the entire entrance.
+
+## 87 · Light, depth and use across the city
+
+**Minimum 3/5 in clay and final for both sets.** A fresh reviewer scored the [neutral plates](../out/scratch/assembly85/clay/), [A](../out/scratch/union85/clay-a.png) and [B](../out/scratch/union85/clay-b.png) before opening [colour](../out/scratch/assembly85/colour/), [A](../out/scratch/union85/colour-a.png), [B](../out/scratch/union85/colour-b.png), both boards, all eight pairs and all eight originals. See [build, contacts and measurements](HANDOVER.md#the-occupied-district-and-the-second-timing-study) for the precise assembly. The stair, sacred precinct, theatre, sheds and breakwaters make the location consistent across all the views. Each score here is for the whole composition. Keep the separate construction scores for the parts.
+
+| Pair | Clay | Final | Visible evidence |
+| --- | ---: | ---: | --- |
+| [1](../out/scratch/assembly85/pair-1.png) | 3 | 3 | Square sail approaches stone arms with sheds on shore. Good blue sea and sail placement. Straight quay compresses depth, roofs hide square and cliff looks faceted. |
+| [2](../out/scratch/assembly85/pair-2.png) | 4 | 4 | Fluted order under painted entablature and pediment. Bronze dedications and smoking altar. Strong daylight and colour, partly obscured door, small statues and regular paving. |
+| [3](../out/scratch/assembly85/pair-3.png) | 3 | 3 | Lashed canopy, tables and cart lead to occupied portico. Stair and cliff dominate at the expense of the summit. Orange ground shows little wear. |
+| [4](../out/scratch/assembly85/pair-4.png) | 4 | 4 | Timber shop opens onto paved pack route to sea, framed by plastered masonry. Clear scale. Cleaner sills and flatter light on road. |
+| [5](../out/scratch/assembly85/pair-5.png) | 3 | 3 | Radial tiers around rehearsal with braced timber stage. High and wide, deep stage shadow, open sea and repetitive sharp seat edges. |
+| [6](../out/scratch/assembly85/pair-6.png) | 4 | 4 | Moored planked vessel, gangplank and packed jars for unloading. Clear depth. Smoother timber, less waterline dirt and sparse activity on shore. |
+| [7](../out/scratch/assembly85/pair-7.png) | 4 | 3 | Masonry circuit around theatre, houses and port. Coherent layout. Wall and tower too distant, orange haze on roofs, excess sea and right hillside. |
+| [8](../out/scratch/assembly85/pair-8.png) | 3 | 3 | Hulls frame the anchorage below sanctuary. Good dusk and reflections. Repetitive boats, lamps and stairs flatten the shore into bands. |
+
+| Frame | Clay | Final | Visible evidence |
+| --- | ---: | ---: | --- |
+| 108 | 3 | 3 | Sailing ship heads for the gap. Wake and warm dawn support approach. City compressed as in 1. |
+| 252 | 4 | 4 | Mooring rope and plank link cargo to landing, porter gives scale. |
+| 324 | 3 | 3 | Galley passes sheds. Repeated crew and oars. Tips look suspended above foam at this phase. |
+| 431 | 4 | 4 | Stoppered cargo jars in cord and wicker. Convincing weight, repeated profiles and scuffs. |
+| 432 | 4 | 4 | Open footed pots on plank display at door. Clear match on vessels, abrupt handle joins. |
+| 540 | 4 | 4 | Pottery leads to laden animal, walker and laundry in warmer softer light. |
+| 648 | 3 | 3 | Market and cart before occupied colonnade. Broad standing poses, stalls small against cliff. |
+| 792 | 3 | 3 | Robed group before seats. Similar gestures, spacing and audience cluster look arranged. |
+| 936 | 4 | 4 | Raked seating, aisles and braced stage connect to houses, market and port. Good scale. |
+| 1068 | 3 | 3 | Gateway and columns frame access to temple. Blurred blockwork across bottom quarter obscures approach. |
+| 1206 | 4 | 4 | Steps and painted order around visitors, altar and bronze. Tight pediment crop. |
+| 1295 | 3 | 3 | Bronze hand presents fluted vessel. Fingers visually merge with metal, even gold colour. |
+| 1296 | 3 | 3 | Theatre on exposed bank above harbour. Abrupt change in scale. Near house backs and stage lack depth. |
+| 1512 | 4 | 4 | Strongest link between theatre, square, slips, arms and ships. Golden haze and repeated roofs. |
+| 1620 | 4 | 4 | Rigging and ties support gathered sail at dusk. Strong transition despite even folds. |
+| 1764 | 3 | 3 | Foreground boats bring the viewer back to the harbour. Lights evenly spaced, quay and stair compressed. |
+
+Prioritise **3 with 648, 5 with 792 and 7 with 1296**. Try the market from further to one side, nearer the stalls and with a sightline to the summit. Vary scrub and ledges at the stair. Follow the seating arc toward town, expose joints and wear, vary performers’ gaze and grouping and lift the stage shadow. Approach the perimeter tower and cool the roofs at sunset. Improve the foreground landmark below the bowl without disturbing the measured alignment. These samples do not settle edit timing, flicker or motion through a stride or rowing cycle. No separate target pictures for inserts.
