@@ -540,3 +540,56 @@ Pine 8 uses the `vegetation-pine-detail` lens with `--pos -239.220627,29.104572,
 ## Comparison and limits
 
 Compared with the daylight [coast](../../out/scratch/assembly85/pair-1.png) and [dusk](../../out/scratch/assembly85/pair-8.png), the additional spires reach above the house fronts at the west return and beyond the theatre. Long runs of roofs are still exposed between groups of trees. The [performance](../../out/scratch/assembly85/pair-5.png) keeps the opening beyond the seats on the left. The [western view](../../out/scratch/assembly85/pair-7.png) retains the illuminated olive and both island summits. On the western slope the column cone and back of the trunk are in shadow, and some narrow laterals show their section. The root clods on the pine have sharp edges on the sunny side. The joint view from below the pine looks along one arm. The needle and scale motion is pronounced close to the camera and subtle across the whole western tree. The four wind samples cannot show continuity between times.
+
+# Olive at the western fracture · planting inspection 7
+
+## Placement and contact
+
+The [first test](../../out/scratch/director-r5/spur-first.log) missed the bough. The old ground query under the new camera sampled earth below a thick limestone lens. A [survey](../../out/scratch/vegetation-r7/ledge.txt) sampled the top of the lens every 15 cm along both axes. The [survey source](../../out/scratch/vegetation-r7/ledge.cpp) takes the cache and horizontal coordinates `-224.29 -116.88`. The centre of the table is the level of the new trunk, Y 67.750046 m. Across this point the rock steps up to the west, from Y 67.53 m at X −224.59 m to Y 69.19 m at X −224.74 m. The roots and exposed soil follow the lower face with a surveyed 30 cm grid. The western roots extend into the fracture. Fallen leaves, grit and stone collect around the flares. The trunk enters the pocket once. Its axis leans out toward the open sky.
+
+G48 looks from (−222, 74.5, −131) toward (−51, −21, 90) with 43° vertical field of view. The supporting knee of the main east arm sits at (−221.59, 74.26, −116.93), the elbow near (−220.248, 74.922, −116.66). The registration probe uses a 24 m local extent to include this more distant limb. Pruning limits measure the swept arc of each tip about the living socket. They bound the opening under the arm and leave its outer sprays free to hang down beyond the side of the window.
+
+The three dry olive forms have twisting fork ridges, unequal burls, overgrown storm cuts and paired lateral roots. Their leaf blades curl away from the raised midrib. Two scales enclose a bud at a leaf axil. Fruit stalks split at the knee. This separates the fruit and joins both stems to a shared pedicel.
+
+The [second test](../../out/scratch/director-r5/seven-colour.png) let the outer leaves cross the island crest. The last pass lifts that arm slightly and shortens drooping tips. The former ray to (−760, 8, 1700) would fall beyond the new frame at x 1.52. The revised [test](../../tests/vegetation_spur.cpp) casts to two points on the island now in view, (345, 8, 2350) and (470, 8, 2350). The tested region over the island extends left to x .75 from .895. The glint window remains x .88–1, y .20–.42.
+
+The second test also found the lower end of the trunk from four rays starting below the upper rock. The axial root now bends west and narrows as the fracture closes. The soil and weathered shale above it form a solid tapered deposit, with chips below the side roots. The [theatre bank check](../../out/scratch/director-r5/seven-roots.log) found stone 0.48 m over the root at (−159.57, −92.73). A [second grid](../../out/scratch/vegetation-r7/bank-grid.txt) through that point located the next patch of bare earth to the east. This one spire moved to X −157.82, Z −93.06. The four height limits behind the theatre stay in place.
+
+## Inspection order
+
+Read [clay](../../out/scratch/vegetation-r7/clay/) before [colour](../../out/scratch/vegetation-r7/colour/), across rows in each sheet. Compare with the [earlier camera](../../out/scratch/assembly85/pair-7.png) and [original](../../refs/ref7.png). The [camera list](../../out/scratch/vegetation-r7/views.tsv) is in world metres, the [inventory](../../out/scratch/vegetation-r7/labels.tsv) includes the placed shoots and root meshes under each tree's label.
+
+| Label or contact | Sheet | Camera names and panel order |
+| --- | --- | --- |
+| `vegetation.spur` | spur | 1–8 use `vegetation-spur-` and face, oblique, join, fork, ledge, reverse, cut, detail |
+| `vegetation.hillside` | hillside | Same suffixes after `vegetation-hillside-` |
+| `vegetation.wild` | wild | Same suffixes after `vegetation-wild-` |
+| Spur and wild in use | scene | 7, vegetation-rim, vegetation-elbow, vegetation-scree, 3, vegetation-market |
+| Root at the lens and `vegetation.spire` near the theatre | base | 1–4 vegetation-spur-root, vegetation-fissure, vegetation-belly, vegetation-underside. 5–6 vegetation-bank, vegetation-f1296 |
+| Stone pocket and storm cuts | rind | 1 vegetation-spur-root with `--pos -222.917,69.26,-115.735 --target -223.605,68.291,-116.613 --vfov 50`. 2–4 vegetation-spur-rind, vegetation-hillside-rind, vegetation-wild-rind |
+| Wind | wind | Rows use vegetation-spur-gust, vegetation-hillside-gust, vegetation-wild-gust and vegetation-elbow. Time by column is 0.24, 0.93, 1.62 and 2.31 s. |
+
+## Reproduction
+
+In a CPU session run `flock build/build.lock cmake --build build -j10` and copy the renderer to `build/vegetation-r7/orbit`. Set `d=build/vegetation-r7` and `o=out/scratch/vegetation-r7`. Generate the [survey](../../out/scratch/vegetation-r7/survey.txt) and cache using `POLIS_BOTANY=1 "$d/orbit" --cache "$d/scene.bin" --inventory "$o/labels.tsv" --list-cameras "$o/views.tsv"`. The west root grid used `c++ -std=c++20 -O3 -Itests -Isrc "$o/ledge.cpp" build/libscene.a -o "$d/grade"`, then `"$d/grade" CITY -224.29 -116.88`. Use `-159.57 -92.73` for the theatre bank grid. Both grids looked through the same terrain before moving the trees.
+
+For each graphics pass run `"$d/orbit" --load "$d/scene.bin" --quality preview --seed 42 --bounces 3` with comma-separated camera names after `--shot`. Set `--w`, `--spp`, `--exposure`, `--time` and `--out` per batch. Use `--clay` first, followed by colour. Default denoising on with a 1/60 s shutter. Time is zero except in wind. Use `build/analyze sheet OUTPUT COLUMNS WIDTH INPUTS...` in the order above.
+
+| Panels | Image width | Clay samples, exposure | Colour samples, exposure |
+| --- | --- | --- | --- |
+| Wild 3–8 | 724 | 10, +0.09 | 18, +1.47 |
+| Wind | 544 | 7, −0.33 | 12, +0.44 |
+| Rind | 700 | 9, −0.56 | 16, +0.41 |
+| All others | 764 | 8, −0.68 | 13, +0.12 |
+
+Trees use two columns at 266 px, scene two at 292 px, base two at 254 px, rind two at 249 px and wind four at 174 px. The [clay times](../../out/scratch/vegetation-r7/clay-times.txt) and [colour times](../../out/scratch/vegetation-r7/colour-times.txt) include a cache load per batch. Rind has separate [clay](../../out/scratch/vegetation-r7/clay-extra.txt) and [colour](../../out/scratch/vegetation-r7/colour-extra.txt) timings. The full scene built in 136.994 s, with 73,251,079 unique triangles and 2,272,333 placements.
+
+## Checks and limitations
+
+The contact probes ran against this one cache in 95 s. Use the executable matching each text file with the cache as its only argument, except for banks and frame hits. For these two use the standalone `terrain` program compiled as in the [director's registration check](director.md).
+
+* [Root supports](../../out/scratch/vegetation-r7/vegetation_foot.txt) found all 2,020 centres supported. The surface lies 0.012 mm below the new western origin. Of 2,592 rays toward the axial end from six heights, none saw bare wood at the end. This includes sightlines from inside the upper rock. [Banks](../../out/scratch/vegetation-r7/banks.txt) used `tests/terrain.cpp` with `--roots CITY`. The new cypress bank at (−157.82, 45.3401, −93.06) is 0.01 mm above the root, and no tree centre is more than 25 mm below the surface.
+* [The west olive](../../out/scratch/vegetation-r7/vegetation_spur.txt) occupies 1,973–2,055 of 33,969 samples in the upper right. At seven times between 0 and 3.69 seconds, the leftmost leaf ranges from x .8075 to .8125 and the lowest point is at y .0725. The sampled branch misses the glint and island windows. A second ray through every branch hit also misses the actual island silhouette, including the crest above the rectangular window. The olive is at least 9.839 m from still 7 and 82.010 m from the sampled reverse. The [frame hits](../../out/scratch/vegetation-r7/frame-hits.txt) run with `terrain --views CITY` records 160 hits on the olive and 312 on the island at 224 × 126 for still 7.
+* [Sight](../../out/scratch/vegetation-r7/sight_check.txt) retains all 9,747 first hits on the theatre trim at frames 1296–1314. The [market](../../out/scratch/vegetation-r7/acropolis_check.txt) has zero obstructed poses in the 144-frame sample. The [62 olive courts](../../out/scratch/vegetation-r7/vegetation_court.txt) and [22 lane trees](../../out/scratch/vegetation-r7/vegetation_lanes.txt) meet the tested clearances. Permanent wood at the workshop stays at least 0.5897 m from the line and posts.
+
+The arm is thinner in 7 than the gnarled branch in the original, with a shorter hanging spray. The wall and roof line occupy more of the foreground than in the earlier camera. At the foot there are visible angular chips and smooth rock between the fingers. Thick shoulders obscure parts of the recessed cut on the spur and hillside, especially in rind 2–3. The wild cut is in deep shade. These views cannot establish the fit of roots inside solid rock. The four sampled wind positions show changes near the tips, with little change at the limb or when seen across the city. They do not establish continuity between samples.
