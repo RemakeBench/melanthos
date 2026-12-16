@@ -1405,3 +1405,52 @@ Prioritise **grit, socle and kiln**. Bury more tread edge and grade fragments in
 | [8 Mole](../out/scratch/assembly51/pair-8.png) | 3 | 3 | Strongest atmosphere. Blue hills, rigging and warm reflections. Similar façades, even fires and tiny dock workers. |
 
 Prioritise **5, 1 and 7**. Tie seat ends more closely into the slope. Compare a closer foreground and brighter light under the roof with the present rehearsal view. Separate roof clusters with planting and orientation changes. Increase variety in mole footings and show the slips in use. Break up the face of the ascent and show the depth of landings. Expose more of the theatre interior and tower face in 7. Reassess camera height and lighting together. The judge allowed for plan constraints. The stills do not establish exact dates, dimensions, concealed construction or navigability.
+
+## 52 · The residential blocks and both gates
+
+**Minimum 3/5 in clay and final.** A new judge read all 50 [clay sheets](../out/scratch/houses-r2/clay/) first, then their [colour pairs](../out/scratch/houses-r2/colour/), both targets and all eight originals. The [38 housing labels](../out/scratch/houses-r2/houses.tsv) below omit the houses prefix. Panel numbers read across and then down. See [survey and camera notes](evidence/houses.md) for 1bf9eee and d8698bf.
+
+| Subject | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| lane | lane 1,3–4 | 4 | 4 | Walks raised clear of dirt path with shallow channels along the edges. |
+| gravel | lane 4, steps 4, ramp 4 | 3 | 3 | Angular chips on paving margins interrupted by very clean stretches. |
+| street | steps 1–4, port 3–4 | 4 | 4 | Jointed steps with side curbs and pedestrians travelling between landings. |
+| drain | drain 1–4, stock 1 | 4 | 4 | Bars and lintel protect court inlet to channel across walk. Clean mouth. |
+| gateway | ramp 1–4, gate 1–3, crossing 2 | 3 | 3 | Curbed earthen path joins paving with shoulders exposed above the slope. |
+| market | market 1–4 | 4 | 4 | Wide staggered stair reaches stalls. Similar patches of wear. |
+| terrace | open 1–3, hearth 2, garden 2 | 3 | 3 | Stair and upper path on retaining wall serve a flat, bare court. |
+| gallery | upper 1–3, loft 3 | 4 | 4 | Post braces and projecting joists under railed walkway. |
+| stair | loft 1–4, return 3 | 4 | 4 | Steep timber stair over twin stringers with a supported landing. |
+| socle | drain 1,3, lane 4, stock 1 | 3 | 3 | Stone protects base of wall. Rounded blocks and broad smooth mortar look applied. |
+| lime | wing 1–3, repair 2, line 3 | 3 | 3 | Plaster over stone. Isolated stains on flat planes with few exposed layers. |
+| inner | screen 1–4, room 2, store 1 | 3 | 3 | Pegged screen separates storage area. Feet and bracing unclear. |
+| repair | repair 1–4, wing 1 | 3 | 3 | Crack and raised edge above lintel. Loose flakes with little sign of patching. |
+| shutter | wing 4, lowwing 1, upperwing 3–4 | 4 | 4 | Pivoted leaves on battens with pegs in deep surround. |
+| bench | food 2–3, room 3 | 4 | 4 | Board and apron on pegged legs tied by low stretchers form work surface. |
+| jars | seat 4, food 2, screen 1 | 4 | 4 | Foot, rim and grip distinguish pourers from stores. Similar sheen. |
+| meal | room 4, food 1 | 3 | 3 | Pitcher and bowl on table. Little prepared food. |
+| couch | couch 1–4 | 3 | 3 | Bedding over webbing on timber frame. Stiff mattress and jagged pillow. |
+| water | water 1–4 | 4 | 4 | Hydria by cistern on ring base. Two lifting grips and one vertical pouring grip. |
+| loft | upperroom 1–4, loft 2 | 3 | 3 | Sleeping loft with planked floor and threshold. Little visible bearing or fastening. |
+| cross | cross 1–4, annex 3 | 4 | 4 | Raised porch meets tiled wing at right angles. Valley drainage uncertain. |
+| return | raised 1–3, annex 1–4, porch 1–3 | 4 | 4 | Gables descend to lower attached roof enclosing court. |
+| wing | vent 1–4, upperwing 1–2, lowwing 1–3 | 3 | 3 | Shutters and high ventilation. Gable seams, square ends and identical slats. |
+| cap | coping 1–4 | 4 | 4 | Bevelled coping projects beyond render and meets taller wall on very even bed. |
+| entry | door 1–4 | 4 | 4 | Timber frame and inward swing over sill open directly into court. |
+| cistern | cistern 2–4, dipper 1–4 | 4 | 4 | Offset courses under wedge coping, water, vessel and line wound on peg. |
+| trellis | vine 1–4 | 4 | 4 | Shade frame on braced posts, tied cross members. |
+| vine | vine 2,4, bunch 3 | 3 | 3 | Stem trained across supports. Sparse, similar flat leaves. |
+| fruit | bunch 1–4 | 4 | 4 | Grapes on branching stalks with consistent surface finish. |
+| roof | upper 4, porch 4, lane 2 | 4 | 4 | Thick overlapping pan and cover courses, support at eaves, ridge ends. Straight rows. |
+| portico | shade 1–4, cross 3 | 4 | 4 | Rafters span wall to braced posts along raised walk. |
+| shade | shelter 1–4, door 4 | 3 | 3 | Triangular brackets carry entry roof. Square beam overlaps, fixings obscure. |
+| hook | line 2–4, motion 1–2 | 3 | 3 | Pegs and plates carry twisted line with knot. Right eye routing unclear. |
+| figs | food 3–4 | 5 | 4 | Pinched fruit in woven basket with grips. Simplified matte skin against 3. |
+| seat | seat 1–4 | 3 | 3 | Slab over masonry supports sitter or pots. Pristine rectangular profile. |
+| garden | garden 1–4 | 4 | 3 | Soil retained by broken stone ring at roots. Soft trunk detail, bare ground. |
+| stock | stock 1–4, store 1–4 | 5 | 4 | Wicker support for pointed jar beside fruit. Red, noisy recess hides part of sack and bale. |
+| hearth | hearth 1–4, fuel 3–4, embers 3–4 | 3 | 3 | Fire ring and fuel on bearers. Faceted stones, angular split wood and stiff flames. |
+| Plot variation | survey 1–5, city 1,5–6 | 3 | 3 | Differing widths, wings and gardens under largely parallel roofs and similar fronts. |
+| Moving contacts | motion 1–6 | 3 | 3 | Laundry on cord, flames in fuel and trunk in soil. No timed sequence on sheet. |
+
+Prioritise **gateway, socle and plot variation**. Bed the ramp shoulders in rubble and carry scuffing and curbs into the grade. Vary stone depth, recess mortar and feather the patch across exposed lime. Vary setbacks and secondary ridge lengths and heights along the waterfront. Compare the canopy gaps in 1, 7 and 8. The stair comes closest to 4 but needs more irregular wear. Compare timber, wicker, glaze and stone with 2, 3, 5 and 6. The camera notes identify samples at 0 and 1.53 s. These leave the intervening motion, hidden drainage and some interior joins unresolved.
