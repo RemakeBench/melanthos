@@ -9,6 +9,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
+#include <iostream>
 #include <stdexcept>
 
 namespace polis {
@@ -26,7 +28,8 @@ constexpr Label quay="harbour.quay", stair="harbour.steps", arms="harbour.moles"
     cover="harbour.roof", berth="harbour.berth", pile="harbour.piles",
     tie="harbour.bollard", coil="harbour.coil", shade="harbour.awning",
     net="harbour.net", hang="harbour.mending", freight="harbour.freight",
-    crate="harbour.crates", bale="harbour.bales", basket="harbour.baskets";
+    crate="harbour.crates", bale="harbour.bales", basket="harbour.baskets",
+    rack="harbour.racks";
 
 Tint fade(Tint t,float v) { return tint(untint(t)*v); }
 V3 at(float x,float z) { return {x,deck,z}; }
@@ -59,7 +62,7 @@ Mesh dressing(uint32_t id,bool paving,bool salt=false) {
     const V3 tangent[]={X,Z,-X,-Z};
     float notch=rng.range(.4f,3.8f), sideLoss=rng.range(.5f,3.7f);
     float corners[4];
-    for(float& a:corners) a=rng.range(.010f,.049f);
+    for(float& a:corners) a=salt?rng.range(.015f,.038f):rng.range(.010f,.049f);
     for(int i=0;i<count;i++) {
         int d=i/spans;
         V3 u=tangent[d],v=tangent[(d+3)%4];
@@ -71,11 +74,25 @@ Mesh dressing(uint32_t id,bool paving,bool salt=false) {
         V3 p=u*s+v*(.50f-rng.range(0,.005f));
         float scuff=rng.range(.008f,.021f)+rng.range(.018f,.075f)*a, spall=rng.range(.012f,.042f)*c;
         if(salt) {
-            float lip=saturate(1-5*fabsf(notch-(d+t)))+.33f*saturate(1-8*fabsf(.52f-t));
-            float soft=saturate(1-3*fabsf(sideLoss-(d+t)))+.62f*(1-sinf(PI*t));
-            p-=u*((t-.5f)*.066f*soft)+v*rng.range(0,.009f);
-            scuff=std::min(paving?.073f:.121f,scuff+.055f*lip+.021f*soft);
-            spall+=rng.range(.032f,.112f)*soft;
+            // The mason dresses both beds flat and the ends square
+            // before the face is pitched. Restrict salt loss to short
+            // pockets along the arris. A continuous land behind each
+            // hollow prevents an undercut from reaching the next joint.
+            float chip=saturate(1-4.9f*fabsf(notch-(d+t)));
+            float hollow=saturate(1-5.8f*fabsf(sideLoss-(d+t)));
+            float loss=chip*chip+.66f*hollow*hollow;
+            float split=saturate(1-4.2f*fabsf(t-(.5f+.46f*sinf(notch*3+d*4.5f))));
+            float w=rng.range(.015f,.031f)+(paving?.021f:.039f)*loss;
+            float h=rng.range(.016f,.032f)+(paving?.032f:.069f)*loss;
+            V3 bed=u*s+v*(.499f-rng.range(0,.003f));
+            float spall=.010f+.029f*split*split;
+            ring[0][i]=bed*(.993f-spall);
+            ring[1][i]=bed+Y*(spall+rng.range(.004f,.011f))-v*spall*.23f;
+            ring[2][i]=bed+Y*height*rng.range(.42f,.54f)-v*(.016f*hollow+rng.range(-.006f,.014f));
+            ring[3][i]=bed+Y*(height-h)-v*rng.range(0,.003f);
+            ring[4][i]=bed*(1-.57f*w)+Y*(height-h*.241f);
+            ring[5][i]=bed*(1-1.44f*w)+Y*height;
+            continue;
         }
         ring[0][i]=p*.97f;
         ring[1][i]=p+Y*rng.range(.009f,.031f)-v*(spall*.5f);
@@ -115,16 +132,28 @@ Mesh dressing(uint32_t id,bool paving,bool salt=false) {
 Mesh breaker(uint32_t id) {
     Rng rng(id); Mesh m;
     std::vector<V3> joint;
+    // Limestone spalls, steeply jointed upright slabs and compact
+    // rubble occupy different beds. Incline the pair of main faces
+    // together so single stones read as sections of those strata.
+    int kind=id%4;
+    V3 rake{rng.range(-.51f,.45f),0,rng.range(-.47f,.67f)};
     for(V3 v:{X,-X,Y,-Y,Z,-Z}) {
-        V3 dev{rng.range(-.18f,.18f),rng.range(-.20f,.20f),rng.range(-.16f,.16f)};
-        joint.push_back(normalize(v+dev)*rng.range(1.03f,1.27f));
+        V3 dev{rng.range(-.28f,.27f),rng.range(-.31f,.37f),rng.range(-.29f,.27f)};
+        if(v.y) dev=rake*v.y+dev*.35f;
+        joint.push_back(normalize(v+dev)*rng.range(.99f,1.31f));
     }
     bool cleft=(id%5)==0 || id%7==2;
-    for(int j=0;j<(cleft?6:12);j++) {
-        float a=TAU*(j%5+rng.range(-.36f,.36f))/5;
-        V3 v{cosf(a),rng.range(.21f,1.26f)*(j<6?-1:1),sinf(a)};
-        joint.push_back(normalize(v)*rng.range(.82f,1.35f));
+    int cuts=kind==0?4:kind==1?7:kind==2?12:17;
+    float offset=rng.range(0,TAU);
+    for(int j=0;j<cuts;j++) {
+        float a=offset+2.39996f*j+rng.range(-.37f,.38f);
+        V3 v{cosf(a),rng.range(.09f,1.41f)*((j&1)?-1:1),sinf(a)};
+        joint.push_back(normalize(v)*rng.range(.77f,kind==1?1.53f:1.29f));
     }
+    // Break the acute points where two near-parallel joint sets would
+    // leave a needle rather than a rock capable of supporting its bed.
+    for(float x:{-1.f,1.f}) for(float y:{-1.f,1.f}) for(float z:{-1.f,1.f})
+        joint.push_back(normalize(V3{x,y,z})*.682f);
     int n=joint.size();
     std::vector<std::vector<V3>> faces(n);
     for(int i=0;i<n;i++) for(int j=i+1;j<n;j++) for(int k=j+1;k<n;k++) {
@@ -174,14 +203,14 @@ Mesh breaker(uint32_t id) {
     V3 split{rng.range(-.31f,.29f),1,rng.range(-.20f,.26f)};
     auto seam=[&](V3 v){return saturate(1-7*fabsf(dot(split,v)-level+.03f*sinf(v.x*5+phase)));};
     auto wash=[&](V3 v) {
-        float f=.035f*sinf(dot(v,{7,13,-8})+phase)+.016f*cosf(dot(v,{29,15,17}));
-        float loss=f-.073f*seam(v)-.045f*saturate(3*(length(v)-1));
+        float f=.028f*sinf(dot(v,{5,9,-6})+phase)+.008f*cosf(dot(v,{14,7,11}));
+        float loss=f*(kind<2?.56f:1)-.030f*seam(v)-.069f*saturate(2*(length(v)-1));
         V3 p=v*(1+loss*(cleft?.74f:1.f));
         if(cleft) {
             float along=dot(v,{2.7f,1.4f,3.04f});
             float depth=saturate(1-3*fabsf(dot(v,fault)-plane));
-            float ledge=.079f*sinf(2.11f*along+phase)+.036f*sinf(6.1f*along-.43f*phase)
-                       +.018f*cosf(13*along);
+            float ledge=.052f*sinf(1.81f*along+phase)+.017f*sinf(3.3f*along-.43f*phase)
+                       +.013f*cosf(5*along);
             p+=fault*(depth*ledge);
         }
         return p;
@@ -198,30 +227,34 @@ Mesh breaker(uint32_t id) {
         bool fallen=cleft&&((i>=whole&&i<2*whole)||i==n-1);
         float grain=rng.range(.78f,1)*(i>=2*whole?.64f:1);
         V3 shift=fallen?fault*.039f-(Y-fault*fault.y)*drop:V3{};
-        auto tri=[&](V3 a,V3 b,V3 c) {
-            auto displace=[&](V3 v) {
+        auto displace=[&](V3 v) {
                 V3 p=wash(v)+shift;
                 if(fallen) p+=fault*(.071f*saturate(v.y+.32f)*(.83f+.41f*sinf(v.x*11)));
                 return p;
-            };
+        };
+        auto tri=[&](V3 a,V3 b,V3 c) {
             V3 p=displace(a),q=displace(b),r=displace(c);
             V3 N=normalize(cross(q-p,r-p));
             if(dot(N,norm)<.01f) N=norm;
-            N=normalize(N+norm*.66f);
+            N=normalize(N+norm*2.9f);
             float streak=seam((a+b+c)/3);
             auto arris=[&](V3 v) {
-                float wear=saturate(1-4*length(v-centre));
-                return normalize(mix(N,norm,.43f*wear)+normalize(v)*(cleft?.045f:.17f));
+                V3 u=normalize(cross(norm,fabsf(norm.y)<.93f?Y:Z)),w=cross(norm,u);
+                V3 r=displace(v+u*.062f)-displace(v-u*.062f);
+                V3 s=displace(v+w*.062f)-displace(v-w*.062f);
+                V3 p=normalize(cross(r,s));
+                if(dot(p,N)<.3f) return N;
+                return normalize(mix(p,norm,.56f)+N*.21f+normalize(v)*(kind<2?.07f:.20f));
             };
             m.smooth(p,q,r,arris(a),arris(b),arris(c),CRAG,fade(WHITE,grain*(1-.29f*streak)));
         };
         for(size_t e=0;e<face.size();e++) {
             V3 a=face[e],b=face[(e+1)%face.size()];
-            int count=cleft?7:5;
+            int count=cleft?7:6;
             auto at=[&](int j,int k){
-                float f=j==count?1:.85f*j/(count-1);
+                float f=j/float(count);
                 V3 p=mix(centre,mix(a,b,k/float(std::max(1,j))),f);
-                return p+norm*(j==count?0.f:cleft?.015f:.026f);
+                return p;
             };
             for(int j=0;j<count;j++) for(int k=0;k<=j;k++){
                 tri(at(j,k),at(j+1,k),at(j+1,k+1));
@@ -301,7 +334,7 @@ Mesh board(uint32_t id,float span) {
 
 struct Port {
     World& w; Scene& s; arch::Kit roofs; props::Kit goods;
-    MeshId rock[23],stone[16],flag[16],wood[13],peg,quarry[25];
+    MeshId rock[23],stone[16],flag[16],wood[13],peg,quarry[68];
     MeshId battered[25],walk[25];
     Port(World& v) : w(v),s(v.s),roofs(s),goods(s) {
         Rng g(seed);
@@ -309,7 +342,9 @@ struct Port {
         for(auto& id:stone) id=s.addMesh(arms,dressing(g.next(),false));
         for(auto& id:flag) id=s.addMesh(quay,dressing(g.next(),true));
         for(auto& id:wood) id=s.addMesh(pile,board(g.next(),3.4f));
-        for(auto& id:quarry) id=s.addMesh(toe,breaker(g.next()));
+        Rng fracture(seed+851);
+        for(auto& id:quarry) id=s.addMesh(toe,breaker(fracture.next()));
+        for(int i=0;i<25;i++) g.next();
         for(auto& id:battered) id=s.addMesh(arms,dressing(g.next(),false,true));
         for(auto& id:walk) id=s.addMesh(quay,dressing(g.next(),true,true));
         Mesh pin;
@@ -338,11 +373,15 @@ struct Port {
         bool thin=height<.27f;
         MeshId id=(thin?flag:stone)[g.index(16)];
         float f=g.range(.76f,1);
-        if(name==arms||name==quay) {
+        if(name==arms||name==quay||name==stair) {
             id=(thin?walk:battered)[g.index(25)];
-            f=g.range(.56f,.96f);
+            V3 p=pose.p;
+            float salt=.058f*sinf(.36f*p.x+.72f*p.z)+.046f*cosf(p.x*.87f-.4f*p.z);
+            f=g.range(.797f,.933f)+salt;
         }
-        Tint color=tint(untint(tone)*V3{f,f*g.range(.93f,1.04f),f*g.range(.88f,1.04f)});
+        bool salt=name==arms||name==quay||name==stair;
+        Tint color=tint(untint(tone)*V3{f,f*g.range(salt?.963f:.93f,salt?1.02f:1.04f),
+                                        f*g.range(salt?.922f:.88f,salt?1.017f:1.04f)});
         put(id,name,pose*scale({width,height/(thin?.18f:.53f),depth}),color,mat);
     }
     void chips(Rng& g,Label name,V3 p,int count,float length,float width,float size) {
@@ -364,6 +403,61 @@ struct Port {
     void access();
     void inspection();
 };
+
+// A narrow groove in the walking line breaks into the front arris.
+// Its two shoulders stand proud of the rounded lip worn by footfall.
+// Sample the nosing as a succession of sections rather than pulling
+// down the end of a single top polygon.
+Mesh tread(uint32_t id,float l,float r,float width,float depth,bool tidal) {
+    Mesh m; Rng rng(id);
+    constexpr int N=40,K=14;
+    V3 row[N+1][K];
+    float crush=rng.range(.66f,1.15f),chip=rng.range(.13f,.86f);
+    auto bell=[](float x){return expf(-x*x);};
+    float centre=rng.range(-.084f,.061f);
+    for(int i=0;i<=N;i++) {
+        float u=i/float(N),x=mix(l,r,u),s=x/width;
+        float run=crush*(.78f*bell((s-centre-.11f)*6)+bell((s-centre+.14f)*7));
+        float loss=bell(26*(u-chip))*rng.range(.67f,1);
+        float edge=run*.056f+.014f+.026f*loss+rng.range(-.004f,.005f);
+        float cut=.032f*run+.021f*loss;
+        float gap=i==0||i==N?.006f:0;
+        V3 a{x,0,-depth*.5f}, b{x,0,depth*.5f};
+        row[i][0]=a-Y*.306f+Z*.006f;
+        row[i][1]=a-Y*.293f;
+        row[i][2]=a-Y*(.009f+gap);
+        row[i][3]=a+Z*.010f-Y*gap;
+        row[i][4]=a+Z*.098f-Y*(gap+.002f*run);
+        row[i][5]=a+Z*.154f-Y*(gap+.009f*run);
+        row[i][6]=b-Z*(.081f+edge*.61f)-Y*(gap+.015f*run+.0035f*loss);
+        row[i][7]=b-Z*(cut+edge*.65f)-Y*(gap+.020f*run+.009f*loss);
+        row[i][8]=b-Z*(cut+edge*.27f)-Y*(gap+edge*.46f);
+        row[i][9]=b-Z*(cut+.001f)-Y*(edge*.82f);
+        row[i][10]=b-Z*(cut*.84f)-Y*(edge+.014f);
+        row[i][11]=b-Z*(.001f+cut*.23f)-Y*.134f;
+        row[i][12]=b-Y*.294f;
+        row[i][13]=b-Y*.309f-Z*.012f;
+    }
+    Mat mat=tidal?WET_ROCK:LIMESTONE;
+    for(int i=0;i<=N;i++) for(int k=0;k<K;k++) {
+        int j=(k+1)%K;
+        V3 a=row[i][k],b=row[i][j];
+        if(i==0||i==N) {
+            V3 centre{a.x,-.151f,0};
+            m.tri(centre,i? a:b,i? b:a,mat);
+        }
+        if(i==0) continue;
+        V3 c=row[i-1][j],d=row[i-1][k];
+        auto n=[&](int i,int k){
+            V3 v=normalize(row[i][(k+1)%K]-row[i][k])+normalize(row[i][k]-row[i][(k+K-1)%K]);
+            return normalize(cross(v,row[std::min(N,i+1)][k]-row[std::max(0,i-1)][k]));
+        };
+        Tint col=fade(WHITE,rng.range(.925f,1)*(k>=10?.74f:k<3?.77f:1));
+        m.smooth(d,c,b,n(i-1,k),n(i-1,j),n(i,j),mat,col);
+        m.smooth(d,b,a,n(i-1,k),n(i,j),n(i,k),mat,col);
+    }
+    return m;
+}
 
 void Port::apron() {
     // The projecting coping covers the buried break in slope at Z150.
@@ -387,6 +481,10 @@ void Port::apron() {
                 slab(fit,{edge(z),deck,z},{shoulder,deck,z},{shoulder,deck,back},{edge(back),deck,back},
                      2.15f,LIMESTONE,.018f,0xd9c7b2);
             float a=std::min(shoulder,far), b=std::max(shoulder,far);
+            // Fine packing inside each joint leaves a narrow recessed
+            // line between flags even where the arris has broken away.
+            block(fit,{(a+b)*.5f,deck-(j>12?.166f:.074f),(z+back)*.5f},
+                  {b-a-.002f,.118f,back-z+.004f},CRAG,.002f,0x8e7e61);
             auto course=[&](float left,float right) {
                 divisions(g,left,right,j==17?1.32f:g.range(.87f,1.39f),[&](float l,float r){
                     float worn=j==17?g.range(0,.064f):0,step=h;
@@ -426,6 +524,7 @@ void Port::apron() {
                         .208f,drop,end-z-.003f,LIMESTONE);
                 }
                 if(j==17) {
+                    block(fit,{x,1.231f,150.176f},{.55f,.239f,.263f},CRAG,.009f,0x918067);
                     for(int side:{-1,1}) for(int k=0;k<3;k++)
                         lay(g,quay,translate({x+side*.136f,.254f+.285f*k,150.22f+.059f*k}),
                             .268f,.286f,.232f,LIMESTONE,k==0?0x796854:0xb9b495);
@@ -445,6 +544,7 @@ void Port::apron() {
         float a=std::min(150.f*sign,edge(150)), b=std::max(150.f*sign,edge(150));
         Mesh core;
         block(core,{(a+b)*.5f,-1.935f,148.65f},{b-a,6.06f,2.20f},CRAG);
+        block(core,{(a+b)*.5f,-1.770f,149.886f},{b-a-.053f,5.80f,.556f},CRAG,.015f,0x756c5b);
         install(std::move(core),quay);
         float levels[]={-4.96f,-3.94f,-3.f,-2.21f,-1.34f,-.54f,.16f,.65f,1.11f};
         for(int j=0;j<8;j++) divisions(g,a,b,1.54f,[&](float l,float r){
@@ -471,7 +571,7 @@ void Port::apron() {
             float y=deck-.163f*i, z=150.28f+.33f*(i-.5f);
             block(m,{x,.5f*(y-5.3f)-.15f,z},{3.07f,5.f+y,.35f},WET_ROCK,.019f);
             divisions(g,-1.53f,1.53f,1.31f,[&](float l,float r){
-                lay(g,stair,translate({x+.5f*(l+r),y-.31f,z}),r-l-.005f,.31f,.33f,i>=8?WET_ROCK:LIMESTONE);
+                append(m,tread(g.next(),l+.002f,r-.002f,3.06f,.329f,i>=8),translate({x,y,z}));
             });
             if(y>.1f) walk.points.push_back({x,y,z});
         }
@@ -495,6 +595,7 @@ void Port::apron() {
 
 void Port::moles(int sign) {
     Rng g(seed+20+sign);
+    const auto firstMember=s.placementCount();
     V3 knee{145.f*sign,0,sign<0?240.f:226.f},nose=sign<0?V3{-38,0,267}:V3{43,0,250};
     V3 direction=normalize(nose-knee);
     float mitre=fabsf(direction.x)/(1+direction.z);
@@ -512,6 +613,7 @@ void Port::moles(int sign) {
                  h,mat,cut);
         };
         wedge(-4.25f,4.25f,0,reach?.55f:0,1.207f,14.5f,WET_ROCK);
+        wedge(-4.452f,4.452f,0,.05f,1.462f,.302f,CRAG,.007f);
         for(int j=0;j<10;j++) {
             float l=-4.50f+.90f*j,r=l+.90f;
             float a=std::max(start(l),start(r))+1.18f,b=std::min(end(l),end(r))-1.16f;
@@ -546,13 +648,13 @@ void Port::moles(int sign) {
                     float bulge=(side<0?.55f:1.f)*(.7f+.35f*sinf(.55f*p)+.28f*cosf(1.3f*p));
                     V3 c{x+g.range(-.065f,.14f),y+g.range(-.32f,.12f),(p+q)*.5f};
                     float r=(.74f+g.range(-.18f,.18f))*std::max(.77f,bulge);
-                    put(j<2?quarry[g.index(25)]:rock[g.index(23)],toe,pose*translate(c)*rotY(g.range(-.62f,.65f))*rotZ(g.range(-.54f,.54f))
+                    put(j<2?quarry[g.index(68)]:rock[g.index(23)],toe,pose*translate(c)*rotY(g.range(-.62f,.65f))*rotZ(g.range(-.54f,.54f))
                         *scale({r*1.17f,r*1.05f,(q-p)*.98f}),
                         fade(WHITE,g.range(.61f,1)),j==0&&side>0&&g.chance(.55f)?CRAG:WET_ROCK);
                     if(j==0 && side>0) for(int k=0;k<3;k++) {
                         V3 c2=c+V3{g.range(.25f,.88f),g.range(-.46f,-.06f),g.range(-.6f,.6f)};
                         float t=g.range(.24f,.68f);
-                        put(quarry[g.index(25)],toe,pose*translate(c2)*rotY(g.range(0,TAU))*scale({t,t*.9f,t*1.14f}),
+                        put(quarry[g.index(68)],toe,pose*translate(c2)*rotY(g.range(0,TAU))*scale({t,t*.9f,t*1.14f}),
                             fade(WHITE,g.range(.58f,1)),WET_ROCK);
                     }
                 });
@@ -566,11 +668,11 @@ void Port::moles(int sign) {
         Rng sea(seed+887+sign+reach*17);
         auto swell=[&](float t) {
             float corner=saturate(1-(reach?t-a:b-t)*.057f);
-            return .45f+.45f*cosf(.227f*t)+.32f*sinf(.42f*t)
-                +.48f*cosf(.093f*t+sign)+1.63f*corner;
+            return .67f+.39f*cosf(.227f*t)+.42f*sinf(.42f*t)
+                +.63f*cosf(.093f*t+sign)+1.43f*corner+.86f*saturate(1-(b-t)*.055f);
         };
-        auto bed=[&](int k,float t) {return .20f+swell(t)*.52f-.61f*k;};
-        for(int k=0;k<5;k++) {
+        auto bed=[&](int k,float t) {return .89f+swell(t)*.53f-.485f*k;};
+        for(int k=0;k<7;k++) {
             float x=5.05f+k*1.18f;
             float first=start(x),last=end(x);
             divisions(sea,first,last,1.96f,[&](float p,float q){
@@ -582,7 +684,7 @@ void Port::moles(int sign) {
                 if(k>0) block(bedding,{x,(h-14.01f)*.5f,t},{1.17f,h+11.99f,width*.988f},WET_ROCK,.084f,0x5c5953);
                 for(int j=0;j<2;j++) {
                     V3 c{x+.088f*(j-1),h-.44f-.72f*j,t};
-                    put(quarry[sea.index(25)],toe,pose*translate(c)*rotY(sea.range(-.22f,.15f))
+                    put(quarry[sea.index(68)],toe,pose*translate(c)*rotY(sea.range(-.22f,.15f))
                             *scale({.80f,.64f,width*.71f}),fade(WHITE,sea.range(.31f,.58f)),WET_ROCK);
                 }
                 if(h<-.97f) return;
@@ -591,49 +693,96 @@ void Port::moles(int sign) {
                 for(int j=0;j<10;j++) {
                     V3 c{x+sea.range(.22f,.78f),h-sea.range(.01f,.42f),mix(p,q,sea.unit())};
                     float r=sea.range(.15f,.39f);
-                    put(quarry[sea.index(25)],toe,pose*translate(c)*rotZ(-.43f)
+                    put(quarry[sea.index(68)],toe,pose*translate(c)*rotZ(-.43f)
                         *rotY(sea.range(-1.6f,1.6f))*scale({r*1.26f,r*.63f,r*.85f}),
                         fade(WHITE,sea.range(.42f,.93f)),WET_ROCK);
                 }
             });
-            divisions(sea,first,last,1.19f+.21f*(k==0),[&](float p,float q){
+            divisions(sea,first,last,sea.range(1.28f,2.02f),[&](float p,float q){
                 float t=(p+q)*.5f,h=bed(k,t);
                 if(h<-.76f) return;
-                float thick=sea.range(.31f,.83f)*(k==0?1.16f:1);
-                float length=(q-p)*sea.range(.51f,.64f);
-                float r=sea.range(.55f,.78f);
-                V3 c{x+sea.range(-.09f,.17f),h+thick*.48f-.16f,t};
-                put(quarry[sea.index(25)],toe,pose*translate(c)*rotZ(sea.range(-.78f,.04f))*
-                    rotY(sea.range(-.36f,.39f))*rotX(sea.range(-.34f,.37f))*scale({r,thick,length}),
+                bool slab=sea.chance(.36f),stand=!slab&&sea.chance(.25f);
+                float thick=slab?sea.range(.31f,.51f):stand?sea.range(.95f,1.29f):sea.range(.56f,.91f);
+                float length=(q-p)*sea.range(.54f,.77f);
+                float r=stand?sea.range(.46f,.69f):sea.range(.71f,1.03f);
+                V3 c{x+sea.range(-.21f,.40f),h+thick*.31f-.17f,t};
+                put(quarry[sea.index(68)],toe,pose*translate(c)*rotZ(sea.range(-.79f,.17f))*
+                    rotY(sea.range(-1.12f,1.11f))*rotX(sea.range(-.52f,.57f))*scale({r,thick,length}),
                     fade(WHITE,sea.range(.30f,.84f)),CRAG);
                 for(int j=0;j<3;j++) {
                     V3 off{sea.range(.15f,.66f),sea.range(-.17f,.13f),q-t-.045f};
                     float chip=sea.range(.18f,.42f);
-                    put(quarry[sea.index(25)],toe,pose*translate(V3{x,h,t}+off)*rotZ(-.45f)
+                    put(quarry[sea.index(68)],toe,pose*translate(V3{x,h,t}+off)*rotZ(-.45f)
                         *rotY(sea.range(0,TAU))*scale({chip,chip*.89f,chip*.71f}),
                         fade(WHITE,sea.range(.36f,.84f)),CRAG);
                 }
             });
         }
-        for(int j=0;j<3;j++) {
-            float u=j==2?(reach?b-10.6f:b-12.f):a;
-            if(j==1&&!reach) u=a+2.8f;
-            divisions(g,u,b,j==0?1.66f:1.19f,[&](float p,float q) {
-                bool deep=p>u+7 && q<b-14;
-                float erosion=sinf(p*.31f+sign)+.55f*cosf(.68f*p);
-                if(j==1 && deep && erosion>.81f) return;
-                float offset=g.range(-.081f,.078f);
-                float h=j==0?.43f:j==1&&deep?g.range(.29f,.58f):.43f;
-                if(j==1&&deep&&erosion>.44f) h*=.49f;
-                float w=1.12f-.113f*j;
-                lay(g,arms,pose*translate({3.91f+offset,deck+.43f*j,(p+q)*.5f}),
-                    w,h,q-p-.008f,j==0&&g.chance(.31f)?CRAG:LIMESTONE,j==0?0xb8ada1:0xe9e0d1);
-                if(j==1&&deep&&erosion<-.20f)
-                    lay(g,arms,pose*translate({3.91f+offset,1.93f+h,(p+q)*.5f}),
-                        w+.067f,g.range(.134f,.254f),q-p-.02f);
-                if(j==2)
-                    lay(g,arms,pose*translate({3.91f+offset,2.79f,(p+q)*.5f}),
-                        1.08f,g.range(.169f,.241f),q-p-.006f);
+        // Opposed headers cross the mitre on alternate courses.
+        // Displacing the quoin ends along the bisector gives identical
+        // world coordinates on the two local axes of the bend.
+        constexpr float rise=.584f;
+        constexpr int headCourses=5;
+        float seat=deck+rise*headCourses;
+        auto crestWidth=[](int j){return 1.55f-.111f*j;};
+        for(int j=0;j<7;j++) {
+            float y=deck+rise*j,w=crestWidth(j),cx=4.49f-.5f*crestWidth(0);
+            float l=cx-w*.5f,r=cx+w*.5f;
+            float bias=j%2==0?.253f:-.253f;
+            float elbow=reach?start(l)+1.21f+j%2*.29f:end(l)-1.43f-j%2*.39f;
+            auto endstone=[&](float x){return V3{x+(reach?1:-1)*mitre*bias,y+rise,
+                                              (reach?start(x):end(x))+bias};};
+            if(reach) slab(bedding,endstone(l),{l,y+rise,elbow},{r,y+rise,elbow},
+                              endstone(r),rise,LIMESTONE,.029f,0xc7b8aa);
+            else slab(bedding,{l,y+rise,elbow},endstone(l),endstone(r),
+                            {r,y+rise,elbow},rise,LIMESTONE,.029f,0xc7b8aa);
+            bool lap=(j&1)!=0;
+            auto course=[&](float lo,float hi,bool broken) {
+                if(hi-lo<.22f)return;
+                divisions(g,lo,hi,g.range(1.21f,1.86f),[&](float p,float q){
+                    float off=g.range(-.033f,.037f);
+                    float h=broken?g.range(.33f,.68f):rise;
+                    float along=(p+q)*.5f;
+                    if(broken) {
+                        float erosion=.81f*sinf(along*.43f+sign)+.31f*cosf(.81f*along);
+                        if(erosion>.81f) return;
+                        if(erosion>.52f) h*=.49f;
+                    }
+                    Affine at=pose*translate({cx+off,y,along});
+                    float width=w+g.range(-.042f,.039f);
+                    Mat mat=j<2&&g.chance(.38f)?CRAG:LIMESTONE;
+                    if(g.chance(.17f)&&!broken) {
+                        float h1=h*g.range(.35f,.54f);
+                        lay(g,arms,at,width+.02f,h1,q-p-.004f,CRAG,0xc3b19b);
+                        lay(g,arms,at*translate({-.019f,h1,0}),width,h-h1,q-p-.006f,mat);
+                    } else lay(g,arms,at,width,h,q-p-.004f,mat,j<2?0xc0b5a2:WHITE);
+                    if((broken&&h>.50f&&g.chance(.60f))||j==6)
+                        lay(g,arms,at*translate(Y*h),width+.089f,g.range(.157f,.325f),
+                                 q-p-.012f,LIMESTONE,0xe7dbca);
+                });
+            };
+            float u=reach?elbow:a,v=reach?b-(lap||j>=headCourses?0:w):elbow;
+            float apron=reach?u+17-j*1.58f:v-17+j*1.58f;
+            float tip=reach?v-14+j*1.82f:u+4.f;
+            if(j<3) course(u,v,false);
+            else if(j==3) {
+                course(u,reach?apron:u+5,false);
+                course(reach?apron:u+5,reach?tip:apron,true);
+                course(reach?tip:apron,v,false);
+            } else if(reach) {
+                course(u,apron,false);
+                if(j<headCourses) course(tip,v,false);
+            } else course(apron,v,false);
+            if(!reach||j>=headCourses) continue;
+            // Alternate the end return and side stretcher. The inner
+            // end stops at the walking edge, short of the dusk fittings.
+            float left=-4.47f+.055f*j,right=lap?l:r;
+            divisions(g,left,right,lap?1.61f:1.28f,[&](float p,float q){
+                lay(g,arms,pose*translate({(p+q)*.5f,y,L-.5f*w}),q-p-.005f,rise,
+                    w-.004f,LIMESTONE,0xe2d3c2);
+                if(j==4&&(p>=2.05f||q<=-1.63f))
+                    lay(g,arms,pose*translate({(p+q)*.5f,seat,L-.5f*w}),q-p-.011f,
+                        g.range(.246f,.42f),w+.043f);
             });
         }
         // Timber ladders would rot here. Let the inner face down into
@@ -642,21 +791,16 @@ void Port::moles(int sign) {
         Path stairPath{"steps",{point(pose,{-4.23f,deck,landing})},1.64f};
         for(int i=0;i<11;i++) {
             float x=-4.664f-.328f*i,y=deck-.159f*(i+1);
-            block(bedding,{x,(y-11.33f)*.5f,landing},{.328f,10.68f+y,2.64f},WET_ROCK,.034f);
-            lay(g,stair,pose*translate({x,y-.331f,landing}),.33f,.331f,1.878f,i<7?LIMESTONE:WET_ROCK);
+            block(bedding,{x,(y-11.31f)*.5f,landing},{.328f,10.74f+y,2.64f},WET_ROCK,.006f);
+            append(bedding,tread(g.next(),-.939f,.939f,1.878f,.327f,i>=7),
+                    translate({x,y,landing})*rotY(-PI*.5f));
             if(i<9) stairPath.points.push_back(point(pose,{x,y,landing}));
             for(int q:{-1,1}) {
-                lay(g,stair,pose*translate({x,y-.335f,landing+1.136f*q}),.327f,.615f,.387f,
+                lay(g,stair,pose*translate({x,y-.306f,landing+1.136f*q}),.327f,.585f,.387f,
                     i<8?LIMESTONE:WET_ROCK);
             }
         }
         w.paths.push_back(std::move(stairPath));
-        if(reach) {
-            for(int i=0;i<5;i++)
-                lay(g,arms,pose*translate({3.91f,2.36f,a+.69f+i*1.38f}),.88f,.454f,1.371f);
-            for(int i=0;i<3;i++)
-                lay(g,arms,pose*translate({3.91f,2.79f,a+1+i*1.92f}),1.053f,.21f,1.909f);
-        }
         if(reach) {
             for(int j=0;j<15;j++) {
                 float top=j<3?1.2f-.54f*j:-.42f-(j-3)*.91f;
@@ -666,16 +810,13 @@ void Port::moles(int sign) {
                         q-p-.008f,h,1,j<2?LIMESTONE:WET_ROCK,j==1?0xb1aa9b:WHITE);
                 });
             }
-            for(int j=0;j<3;j++) divisions(g,-4.4f,3.4f,1.25f,[&](float p,float q) {
-                lay(g,arms,pose*translate({(p+q)*.5f,deck+.43f*j,L-.58f}),q-p-.004f,.43f,1.10f-.126f*j);
-            });
             // White seamark secured in a packed stone socket.
-            lay(g,arms,pose*translate({.25f,2.79f,L-.58f}),1.86f,.39f,.97f);
-            lay(g,arms,pose*translate({.25f,3.18f,L-.58f}),1.61f,.39f,.92f);
-            lay(g,arms,pose*translate({.25f,3.57f,L-.58f}),1.74f,.16f,.985f);
-            lay(g,arms,pose*translate({.25f,3.73f,L-.58f}),.73f,.18f,.71f);
+            lay(g,arms,pose*translate({.25f,seat,L-.58f}),1.86f,.39f,.97f);
+            lay(g,arms,pose*translate({.25f,seat+.39f,L-.58f}),1.61f,.39f,.92f);
+            lay(g,arms,pose*translate({.25f,seat+.78f,L-.58f}),1.74f,.16f,.985f);
+            lay(g,arms,pose*translate({.25f,seat+.94f,L-.58f}),.73f,.18f,.71f);
             for(int side:{-1,1})
-                lay(g,arms,pose*translate({.25f+1.32f*side,2.79f,L-.58f}),.77f,.43f,.943f);
+                lay(g,arms,pose*translate({.25f+1.32f*side,seat,L-.58f}),.77f,.43f,.943f);
             // A tapered hewn marker. Two mortised wedges bed the foot.
             Mesh mark;
             float h[]={-.13f,.04f,.126f,.81f,.90f,1.06f,1.245f,1.316f};
@@ -698,7 +839,20 @@ void Port::moles(int sign) {
                 mark.tri(Y*1.314f,edge[7][k],edge[7][i],LIMESTONE);
             }
             for(int s:{-1,1}) ashlar(mark,X*(.237f*s)+Y*.066f,{.116f,.172f,.437f},CRAG,sea.next(),.022f);
-            install(std::move(mark),arms,pose*translate({.25f,3.91f,L-.58f}));
+            install(std::move(mark),arms,pose*translate({.25f,seat+1.12f,L-.58f}));
+            // Project the toe in front of the head. Leave the last
+            // two metres of its lee side clear for the mooring leads.
+            for(int k=0;k<6;k++) divisions(g,-3.48f,6.4f,1.45f,[&](float p,float q){
+                float x=(p+q)*.5f;
+                float z=L+.57f+.94f*k;
+                float h=1.27f-.47f*k+.31f*sinf(x*.92f)+.11f*x;
+                for(int i=-2;i<=0;i++) {
+                    float l=g.range(.71f,1.18f);
+                    put(quarry[g.index(68)],toe,pose*translate({x,h+.95f*i,z})*rotY(g.range(0,TAU))*
+                        rotX(g.range(-.62f,.56f))*rotZ(g.range(-.29f,.51f))*scale({l,.77f,l*.97f}),
+                        fade(WHITE,g.range(.39f,.86f)),h+i<-.21f?WET_ROCK:CRAG);
+                }
+            });
             for(int k=0;k<9;k++) for(int i=-6;i<=6;i++) {
                 float r=g.range(.58f,1);
                 put(quarry[g.index(25)],toe,pose*translate({i*.68f,-.19f-.72f*k,L+.47f+.29f*k})
@@ -710,6 +864,23 @@ void Port::moles(int sign) {
         for(int i=0;i<40;i++)
             chips(g,arms,point(pose,{g.range(2.6f,3.3f),deck,g.range(2,L-2)}),11,.18f,.46f,.046f);
         w.paths.push_back({"quay",{point(pose,{0,deck,0}),point(pose,{0,deck,reach?L-3:L})},3.9f});
+    }
+    if(std::getenv("POLIS_SHIPS_AUDIT")) {
+        // Project the complete fittings, crossbeds and submerged toe
+        // onto the entrance width, using all eight corners of every
+        // root bound. Compare against the swept ship envelope in plan.
+        float limit=1e4f,toSea=0;
+        for(auto i=firstMember;i<s.placementCount();i++) {
+            auto ob=s.placementInstance(i);
+            auto f=inverse(ob.inv);
+            const Node& b=s.blas[ob.root];
+            for(float x:{b.lo.x,b.hi.x}) for(float y:{b.lo.y,b.hi.y}) for(float z:{b.lo.z,b.hi.z}) {
+                V3 p=point(f,{x,y,z});
+                limit=std::min(limit,sign*p.x); toSea=std::max(toSea,p.z);
+            }
+        }
+        std::cerr<<(sign<0?"west":"east")<<" arm incl armour and steps, inner X "<<sign*limit
+                 <<", outer Z "<<toSea<<" m\n";
     }
 }
 
@@ -1267,11 +1438,88 @@ void settle(std::vector<V3>& line,float radius) {
         line[i].y=mix(line[i].y,.5f*(line[i-1].y+line[i+1].y),.34f);
 }
 
+// Deposit the fall at constant arc intervals. Its earlier turns form
+// the bed of the later ones. Let tension raise neighbouring vertices
+// across each crossing and project back to the new contact envelope.
+std::vector<V3> fallLine(const std::vector<V3>& path) {
+    std::vector<V3> p;
+    auto curve=smoothLine(path);
+    float station=0;
+    for(size_t i=1;i<curve.size();i++) {
+        V3 a=curve[i-1],b=curve[i]; a.y=b.y=.0218f;
+        float d=length(b-a);
+        while(station<d) {
+            p.push_back(mix(a,b,station/d));
+            station+=.006f;
+        }
+        station-=d;
+    }
+    std::vector<std::vector<std::pair<int,float>>> contact(p.size());
+    for(int i=0;i<int(p.size());i++) for(int j=0;j+16<i;j++) {
+        float dd=length2(p[i]-p[j]);
+        if(dd<.0504f*.0504f) contact[i].push_back({j,.044f*sqrtf(1-dd/(.0504f*.0504f))});
+    }
+    for(int k=0;k<240;k++) {
+        for(int i=1;i<int(p.size());i++) {
+            float h=.0218f;
+            for(auto [j,rise]:contact[i]) h=std::max(h,p[j].y+rise);
+            p[i].y=std::max(h,p[i-1].y-.0045f);
+            if(k&&i+1<int(p.size()))
+                p[i].y=std::max(p[i].y,.5f*(p[i-1].y+p[i+1].y)-.000126f);
+        }
+        for(int i=int(p.size())-2;i>=1;i--) {
+            float y=.5f*(p[i-1].y+p[i+1].y)-.000126f;
+            p[i].y=std::max({p[i].y,y,p[i+1].y-.0045f});
+        }
+    }
+    return p;
+}
+
+// Shape one of the three strands over its complete length. The outer
+// lobes are round and the inside is flattened where the fibres meet.
+// The same vertices and normals serve both sides of the label boundary.
+void layStrand(Mesh& post,Mesh& slack,const std::vector<V3>& p,
+               const std::vector<V3>& radial,size_t join,Tint tone) {
+    constexpr int n=15;
+    using Section=std::array<V3,n>;
+    std::vector<Section> band(p.size());
+    for(size_t i=0;i<p.size();i++) {
+        V3 d=normalize(p[std::min(p.size()-1,i+1)]-p[i?i-1:0]);
+        V3 v=normalize(cross(d,radial[i])),u=cross(v,d);
+        float height=mix(.973f,.864f,saturate((float(i)-join+8)/17));
+        for(int j=0;j<n;j++) {
+            float a=TAU*j/n;
+            float r=.0116f+.00185f*cosf(a);
+            V3 q=radial[i]*.01215f+u*(r*cosf(a))+v*(.01142f*sinf(a));
+            q.y*=height;
+            band[i][j]=p[i]+q;
+        }
+    }
+    auto normal=[&](size_t i,int k){
+        V3 a=band[i][(k+1)%n]-band[i][(k+n-1)%n];
+        V3 b=band[std::min(p.size()-1,i+1)][k]-band[i?i-1:0][k];
+        return normalize(cross(a,b));
+    };
+    for(size_t i=0;i+1<p.size();i++) {
+        Mesh& m=i<join?post:slack;
+        for(int j=0;j<n;j++) {
+            int k=(j+1)%n;
+            V3 a=band[i][j],b=band[i][k],c=band[i+1][k],d=band[i+1][j];
+            V3 A=normal(i,j),B=normal(i,k),C=normal(i+1,k),D=normal(i+1,j);
+            m.smooth(a,b,c,A,B,C,ROPE,tone);
+            m.smooth(a,c,d,A,C,D,ROPE,tone);
+            if(i==0) m.tri(p[i]+radial[i]*.012f,b,a,ROPE,tone);
+            if(i+2==p.size()) m.tri(p[i+1]+radial[i+1]*.012f,d,c,ROPE,tone);
+        }
+    }
+}
+
 // Parallel transport along the entire working length. Split the meshes
 // at the coil only after computing the strands across that joint.
 void twisted(Mesh& m,const std::vector<V3>& line,float radius,float turns,
              Mesh* slack=nullptr,size_t cut=0) {
     std::array<std::vector<Knot>,3> strands;
+    std::array<std::vector<V3>,3> radials;
     float arc=0,angle=0;
     V3 u{},old{};
     for(int i=0,n=int(line.size());i<n;i++) {
@@ -1281,35 +1529,38 @@ void twisted(Mesh& m,const std::vector<V3>& line,float radius,float turns,
         else {
             V3 axis=cross(old,d);
             u=normalize(u+cross(axis,u)+cross(axis,cross(axis,u))/(1+dot(old,d)));
+            if(slack) u=normalize(u-d*dot(u,d));
         }
         old=d;
         float s=length(p-a); arc+=s;
         angle+=TAU*turns*s*(1+.10f*sinf(8*arc)+.054f*cosf(13*arc));
-        bool laid=!slack||i>=int(cut)-2;
-        float bed=laid?.71f:.86f;
-        float press=laid?.85f:.97f;
         for(int k=0;k<3;k++) {
             float t=angle+TAU*k/3;
             V3 v=u*cosf(t)+cross(d,u)*sinf(t);
-            v.y*=bed;
+            if(slack) {
+                radials[k].push_back(v);
+                continue;
+            }
+            v.y*=.71f;
             float w=radius*(1+.025f*sinf(14*arc+k*2));
-            if(laid&&p.y<radius) v*=1.07f;
-            strands[k].push_back({p+v*(w*.469f),w*.552f*(.61f+.39f*press)});
+            if(p.y<radius) v*=1.07f;
+            strands[k].push_back({p+v*(w*.469f),w*.552f*(.61f+.39f*.85f)});
         }
     }
     for(int k=0;k<3;k++) {
         auto& v=strands[k];
         Tint t=k==0?0xc7bba8:k==1?0xdbcbb3:0xc0b4a8;
-        tube(m,std::span<const Knot>(v.data(),slack?cut+1:v.size()),ROPE,8,t);
-        if(slack) tube(*slack,std::span<const Knot>(v.data()+cut,v.size()-cut),ROPE,8,t);
+        if(slack) layStrand(m,*slack,line,radials[k],cut,t);
+        else tube(m,v,ROPE,8,t);
     }
     // The end has been whipped short. A few fibres escape the binding.
     V3 p=line.back(),d=normalize(p-line[line.size()-2]),v=cross(d,u);
     std::vector<Knot> binding;
     for(int i=0;i<=128;i++) {
         float t=TAU*i/16.f;
-        binding.push_back({p-d*(radius*(.31f+1.57f*i/128))
-            +(u*cosf(t)+v*sinf(t))*(radius*.93f),radius*.109f});
+        V3 band=u*cosf(t)+v*sinf(t);
+        if(slack) band.y*=.84f;
+        binding.push_back({p-d*(radius*(.31f+1.57f*i/128))+band*(radius*.93f),radius*.109f});
     }
     Mesh& end=slack?*slack:m;
     tube(end,binding,ROPE,6,0x74695b);
@@ -1437,25 +1688,24 @@ void Port::posts() {
     }
     turns.insert(turns.end(),{{.212f,.233f,.067f},{.222f,.212f,.019f},
            {.213f,.186f,-.029f},{.187f,.16f,-.073f},{.172f,.132f,-.105f},
-           {.199f,.087f,-.121f},{.267f,.045f,-.122f},{.359f,.026f,-.107f},
-           {.484f,.022f,-.095f}});
+           {.222f,.097f,-.135f},{.291f,.049f,-.142f},{.371f,.026f,-.123f},
+           {.484f,.0218f,-.106f}});
     std::vector<V3> path=smoothLine(turns);
-    std::vector<V3> loose{path.back(),{.595f,0,-.104f},{.686f,0,-.143f}};
-    for(int i=0;i<=242;i++){
-        float u=i/54.f,t=TAU*u-.60f;
-        float x=.91f+.036f*sinf(3.3f*u)+.028f*u;
-        float z=-.464f+.027f*cosf(3.7f*u);
-        float r=.34f-.029f*u+.024f*cosf(3.7f*u)+.016f*sinf(3*t-.74f*u);
-        loose.push_back({x+r*sinf(t),0,z+(.77f*r+.043f*cosf(4.9f*u))*cosf(t)});
+    std::vector<V3> loose{path.back(),{.59f,0,-.105f},{.705f,0,-.123f},{.799f,0,-.129f}};
+    for(int i=0;i<=247;i++) {
+        float u=i/54.f,t=TAU*u-.05f;
+        float x=.92f+.029f*sinf(3.3f*u)+.028f*u;
+        float z=-.443f+.023f*cosf(3.7f*u);
+        float r=.343f-.035f*u+.022f*cosf(3.7f*u)+.006f*sinf(3*t-.74f*u);
+        loose.push_back({x+r*sinf(t),0,z+(.76f*r+.018f*cosf(4.9f*u))*cosf(t)});
     }
-    loose.insert(loose.end(),{{1.015f,0,-.643f},{.933f,0,-.589f},{.904f,0,-.506f},
-                {.963f,0,-.433f},{1.09f,0,-.396f},{1.239f,0,-.36f},
-                {1.34f,0,-.315f},{1.422f,0,-.247f},{1.513f,0,-.224f}});
-    auto slack=smoothLine(loose);
-    settle(slack,.025f);
+    loose.insert(loose.end(),{{.91f,0,-.555f},{.874f,0,-.484f},{.91f,0,-.415f},
+                {1.016f,0,-.371f},{1.138f,0,-.353f},{1.239f,0,-.323f},
+                {1.34f,0,-.274f},{1.422f,0,-.248f},{1.513f,0,-.232f}});
+    auto slack=fallLine(loose);
     size_t join=path.size()-1;
     path.insert(path.end(),slack.begin()+1,slack.end());
-    twisted(post,path,.025f,5.65f,&fall,join);
+    twisted(post,path,.025f,5.13f,&fall,join);
     MeshId grip=s.addMesh(tie,std::move(post));
     MeshId tail=s.addMesh(coil,std::move(fall));
     auto add=[&](float x,float z,bool reversed=false,bool dusk=false) {
@@ -1474,7 +1724,9 @@ void Port::posts() {
     };
     add(133,169.6f); add(112.65f,169.6f);
     for(float x:{-76,-64,-46,-35,-18,-5,14,26,41,52,72,83,95,106,121,134})
-        add(x,149.60f,g.chance(.5f));
+        // In the eastern pair the outer tail runs to the east of its
+        // post, away from both the walker and the working end of the net.
+        add(x,149.60f,g.chance(.5f)&&x!=83);
     for(float x:{45,50,59,67}) add(x,rail(x)-4.105f,x>58,true);
 }
 
@@ -1539,6 +1791,37 @@ Mesh stave(Rng& g,float h) {
     }
     return m;
 }
+
+// The larger shade bays hold exports a step back from the lights.
+// Leave the central road, the cross passage at the gate and the
+// strips at the prow and stern clear for carriers.
+struct TradingBay { float x,z,w,d,h; Tint cloth; bool stacked; };
+constexpr TradingBay marketBays[]={
+    {-87.4f,137.32f,6.52f,3.21f,3.82f,0xe8cfaf,true},
+    {-78,136.73f,5.83f,3.91f,3.08f,0xa66545,false},
+    {-68,144.52f,5.96f,2.98f,3.07f,0xdac6a2,true},
+    {-56,144.11f,7.27f,3.11f,3.74f,0xc99963,true},
+    {-54,137.41f,5.04f,2.94f,3.14f,0xe8d7bc,false},
+    {-48,136.61f,5.02f,2.58f,2.88f,0x88989b,false},
+    {-42,143.91f,5.56f,2.79f,3.37f,0xf3ddae,true},
+    {-26,144.16f,6.28f,3.28f,3.92f,0xe9ba81,true},
+    {-20,136.76f,5.13f,3.76f,2.83f,0xb38566,false},
+    {-.42f,144.15f,6.34f,3.25f,3.48f,0xe5bd87,true},
+    {6,137.22f,6.87f,3.27f,3.84f,0xd1ac74,true},
+    {12,144.12f,5.21f,2.81f,2.94f,0x88989b,false},
+    {25,136.72f,6.41f,3.75f,3.37f,0xb98b65,true},
+    {31.74f,144.23f,6.55f,2.92f,3.71f,0xf6d797,true},
+    {38.29f,144.22f,4.64f,2.96f,2.79f,0xb07650,false},
+    {44,137.76f,4.62f,2.91f,2.94f,0xe3cfb7,false},
+    {56.96f,144.23f,6.22f,3.01f,3.61f,0xf2d992,true},
+    {63,136.6f,5.33f,3.17f,3.04f,0x879698,false},
+    {69,136.87f,5.13f,2.83f,2.61f,0xc7a779,false},
+    {78,137.55f,5.81f,2.93f,3.17f,0xe0c99b,true},
+    {92.73f,144.72f,4.92f,2.61f,2.82f,0x985542,false},
+    {110,136.87f,5.13f,2.81f,2.93f,0xe1ceaa,false},
+    {116,137.33f,5.21f,2.89f,2.97f,0xb68751,false},
+    {131,144.41f,6.42f,3.29f,3.38f,0xe2c69c,true}
+};
 
 void Port::awnings() {
     Rng g(seed+60);
@@ -1715,13 +1998,7 @@ void Port::awnings() {
     place(116.35f,164.27f,5.28f,1.61f,2.58f,0xe8d7b8);
     place(129.26f,164.28f,4.67f,2.71f,2.49f,0xf6edd8);
     place(136.45f,164.24f,4.78f,2.91f,2.63f,0xe9dccb);
-    int k=0;
-    for(float x:{-78,-68,-54,-48,-26,-20,6,12,30,44,63,69,78,92,110,116,131}) {
-        Tint color=k%5==1?0x985542:k%3==0?0xb68751:k%4==2?0x88989b:0xe1ceaa;
-        float z=(k%3==1)?144.8f:g.range(136.5f,137.6f);
-        place(x,z,g.range(4.43f,5.12f),g.range(2.56f,3.25f),g.range(2.41f,2.86f),color);
-        k++;
-    }
+    for(auto site:marketBays) place(site.x,site.z,site.w,site.d,site.h,site.cloth);
 }
 
 // Follow opposite diagonals across one shared lifted surface. At each
@@ -1980,6 +2257,131 @@ Mesh wrapping() {
     return m;
 }
 
+// Each load has its own packing pressure. A diagonal tuck runs into
+// the triangular end flaps. Mark the two binding tracks on the shaped
+// cloth, then walk the same sections again to lay the cords over it.
+Mesh woolPack(int lot) {
+    Rng g(seed+124+lot);
+    Mesh m;
+    float pressure[]={.26f,.97f,.73f,.02f,.53f};
+    float tight=pressure[lot],power=3.45f+4.3f*tight;
+    float phase=g.range(-PI,PI);
+    float cords[]={g.range(-.64f,-.39f),g.range(.38f,.61f),g.range(-.22f,.18f)};
+    float weave[]={g.range(-.04f,.04f),g.range(-.057f,.057f),g.range(-.08f,.08f)};
+    V3 size{.272f+g.range(-.018f,.01f),.201f-.066f*tight,.201f-.019f*tight};
+    auto bell=[](float x){return expf(-x*x);};
+    auto norm=[&](V3 p){
+        return powf(powf(fabsf(p.x),power)+powf(fabsf(p.y),power)+powf(fabsf(p.z),power),1/power);
+    };
+    auto cord=[&](int k,float y){return cords[k]+weave[k]*y;};
+    auto surface=[&](V3 a){
+        V3 p=a/norm(a); float u=p.x,v=p.y,w=p.z;
+        float bite=bell(12*(u-cord(0,v)))+bell(10*(u-cord(1,v)))+bell(9*(w-cord(2,v)));
+        float crush=(.010f+.004f*tight)*bite;
+        float seam=.069f+.51f*fabsf(w)+.08f*sinf(w*4+phase);
+        float tuck=bell((1-fabsf(u))*4.71f);
+        float loose=.0039f*sinf(7*u-5*v+2*w+phase)+.0052f*cosf(6*v+5*w-2*u+phase);
+        float wr=.0032f*sinf(16*u+12*v+phase)+.0021f*sinf(21*w+7*u-7*v-phase);
+        float crease=tuck*(.0091f*cosf(18*w+5*v+phase)-.023f*bell(10*(fabsf(v)-seam)));
+        float wrinkle=(loose+wr+crease)*(1-.67f*saturate(bite))*(1.23f-tight*.47f);
+        V3 q=p*(size+V3(wrinkle-crush));
+        q.x+=.010f*v*cosf(phase);
+        q.y=std::max(-.0005f,q.y+size.y-.015f);
+        return q;
+    };
+    constexpr int N=36;
+    for(int k=0;k<3;k++) for(float sign:{-1.f,1.f}) {
+        auto at=[&](float u,float v) {
+            V3 a{}; a[k]=sign; a[(k+1)%3]=u; a[(k+2)%3]=v*sign;
+            return surface(a);
+        };
+        V3 pt[N+1][N+1],nr[N+1][N+1];
+        for(int j=0;j<=N;j++) for(int i=0;i<=N;i++) {
+            float u=2.f*i/N-1,v=2.f*j/N-1;
+            V3 a=at(u+.025f,v)-at(u-.025f,v),b=at(u,v+.025f)-at(u,v-.025f);
+            V3 n=normalize(cross(a,b));
+            pt[j][i]=at(u,v); nr[j][i]=n;
+            if(!j||!i) continue;
+            Tint col=fade(WHITE,1-.29f*bell(pt[j][i].y/.049f));
+            m.smooth(pt[j-1][i-1],pt[j-1][i],pt[j][i],nr[j-1][i-1],nr[j-1][i],n,FABRIC,col);
+            m.smooth(pt[j-1][i-1],pt[j][i],pt[j][i-1],nr[j-1][i-1],n,nr[j][i-1],FABRIC,col);
+        }
+    }
+    for(float sign:{-1.f,1.f}) for(float hand:{-1.f,1.f}) {
+        std::vector<V3> fold;
+        std::vector<Knot> seam;
+        for(int j=0;j<=26;j++) for(int i=0;i<=5;i++) {
+            float w=(j/13.f-1)*.871f*sign*hand,t=i*.20f;
+            float v=mix(.051f+.45f*fabsf(w)+.073f*sinf(w*5+phase),.92f,t);
+            V3 p=surface({sign,v*hand,w});
+            p.x+=sign*(.0052f-.0037f*t+.001f*sinf(12*w+phase));
+            fold.push_back(p);
+            if(!i) {
+                seam.push_back({p,.0029f});
+                if(j%2==1) {
+                    V3 a=surface({sign,(v-.073f)*hand,w-.015f});
+                    V3 b=surface({sign,(v+.071f)*hand,w+.026f});
+                    tube(m,{{a,.0011f},{p+X*(.0032f*sign),.00135f},
+                            {b+X*(sign*.004f),.00117f}},ROPE,5,0xc2996c);
+                }
+            }
+        }
+        sheet(m,6,27,fold,.0023f,FABRIC,0xe3d7c0);
+        tube(m,seam,FABRIC,6,0xab9074);
+    }
+    // Project exact polar sections onto the compressed cloth. The
+    // longitudinal cord rises over each hoop and doubles back at the knot.
+    int knotAt=lot&1;
+    V3 knot{};
+    for(int k=0;k<3;k++) {
+        std::vector<Knot> loop;
+        for(int i=0;i<192;i++) {
+            float a=i*TAU/192;
+            V3 p=k==2?V3{sinf(a),cosf(a),0}:V3{0,cosf(a),sinf(a)};
+            p=p/norm(p);
+            V3 q=p;
+            for(int r=0;r<3;r++) {
+                float c=cord(k,q.y);
+                q=p*powf(1-powf(fabsf(c),power),1/power);
+                q[k==2?2:0]=c;
+            }
+            auto grad=[&](float x){return copysignf(powf(fabsf(x),power-1),x);};
+            V3 n=normalize({grad(q.x)/size.x,grad(q.y)/size.y,grad(q.z)/size.z});
+            float lift=.0055f;
+            if(k==2) {
+                lift+=.0109f*(bell(7*(q.x-cord(0,q.y)))+bell(7*(q.x-cord(1,q.y))));
+                lift+=.0044f*bell((1-fabsf(q.x))*8);
+            }
+            V3 pos=surface(q)+n*lift;
+            pos.y=std::max(.0058f,pos.y);
+            loop.push_back({pos,.0059f});
+            if(k==2&&q.y>.77f&&fabsf(q.x-cord(knotAt,q.y))<.021f) knot=pos;
+        }
+        loop.push_back(loop.front());
+        tube(m,loop,ROPE,9,0x956e49);
+    }
+    if(knot.y==0) throw std::logic_error("harbour: missing tie");
+    std::vector<Knot> hitch;
+    for(int i=0;i<=84;i++) {
+        float t=i/84.f,a=t*TAU*2.48f;
+        hitch.push_back({knot+V3{.051f*(t-.5f),.0118f*cosf(a),.013f*sinf(a)},.0052f});
+    }
+    V3 from=hitch.back().p;
+    for(int i=1;i<=26;i++) {
+        float t=i/26.f;
+        V3 p=from+V3{.042f*t,.023f*sinf(PI*t),-.057f*t};
+        p.y=mix(p.y,surface({p.x/size.x,1,p.z/size.z}).y+.0049f,t*t);
+        hitch.push_back({p,.0053f});
+    }
+    tube(m,hitch,ROPE,8,0x967642);
+    V3 tail=hitch.back().p;
+    for(int j=0;j<7;j++) {
+        V3 a=tail+V3{g.range(.006f,.015f),g.range(-.005f,.004f),g.range(-.011f,0)};
+        tube(m,{{tail,.0018f},{a,.0007f}},ROPE,5,0xbd9771);
+    }
+    return m;
+}
+
 void Port::cargo() {
     Rng g(seed+80);
     auto jar=[&](V3 p,float yaw) {
@@ -2012,7 +2414,14 @@ void Port::cargo() {
                     crate,packing.next());
         }
     };
-    auto roll=[&](V3 p,float yaw) { goods.place(Item::Bale,translate(p)*rotY(yaw),bale,g.next()); };
+    MeshId loads[5];
+    int shipment=0;
+    for(int k=0;k<5;k++) loads[k]=s.addMesh(bale,woolPack(k));
+    auto roll=[&](V3 p,float yaw) {
+        int i=shipment++%5;
+        Tint lot[]={0xc9957c,0xcdb278,0xdfc498,0xc3b2a2,0xbf8b70};
+        put(loads[i],bale,translate(p)*rotY(yaw+((g.next()&1)?PI:0)),lot[i]);
+    };
     auto basketAt=[&](V3 p,float yaw) {
         goods.place(Item::Basket,translate(p)*rotY(yaw),basket,g.next());
     };
@@ -2058,22 +2467,110 @@ void Port::cargo() {
     box(at(117.19f,165.09f),-.26f,2);
     for(float x:{114.9f,115.58f,116.26f}) roll(at(x,165.59f),g.range(-.09f,.09f));
     for(float x:{117.77f,118.23f,118.70f}) jar(at(x,165.66f),g.range(0,TAU));
-    for(float x:{-78,-68,-54,-48,-26,-20,6,12,30,44,63,69,78,92,110,116,131}) {
-        bool front=x==-68||x==-26||x==12||x==63||x==92||x==131;
-        float z=front?145.45f:138.13f;
-        for(int j=0;j<3;j++) for(int i=0;i<2;i++)
-            jar(at(x-1.72f+j*.48f,z+.49f*i),g.range(0,TAU));
-        box(at(x+.071f,z),g.range(-.18f,.18f));
-        box(at(x+.96f,z),g.range(-.14f,.14f));
-        if(g.chance(.64f)) basketAt(at(x+.24f,z+.72f),g.range(-.7f,.7f));
-        if(g.chance(.75f)) roll(at(x+.97f,z+.69f),g.range(-.16f,.16f));
+    // Three shelves on a cross-braced timber frame leave the lower level
+    // free of splash. Dry wool above cases. Splayed stone feet, braces
+    // to the rear, headed pegs and low guard rails at both ends.
+    Mesh stand;
+    constexpr float shelf[]={.293f,1.067f,1.813f};
+    Rng joiner(seed+258);
+    for(int sign:{-1,1}) for(int side:{-1,1}) {
+        V3 p{1.046f*sign,0,.315f*side};
+        ashlar(stand,p+Y*.049f,{.182f,.098f,.189f},LIMESTONE,joiner.next(),.013f);
+        beam(stand,p+Y*.089f,p+Y*1.955f,.089f,.082f,DARK_WOOD,.006f);
     }
-    for(float x:{-61,-42,-28,-4,18,27,40,49,74,97,112,121,136}) {
-        float z=g.range(145.3f,146.89f);
+    for(float h:shelf) {
+        for(int side:{-1,1}) {
+            float x=1.047f*side;
+            beam(stand,{x,h-.156f,-.416f},{x,h-.156f,.416f},.082f,.088f,WOOD,.006f);
+            float z=.208f*side;
+            beam(stand,{-1.141f,h-.081f,z},{1.141f,h-.081f,z},.086f,.083f,WOOD,.007f);
+            beam(stand,{x,h+.088f,-.319f},{x,h+.088f,.319f},.049f,.046f,WOOD,.006f);
+            // A pair of driven oak keys stops the end tenons from
+            // withdrawing as dry stock shrinks on the rack.
+            for(int q:{-1,1}) {
+                V3 p{x*1.043f,h-.081f,.208f*q};
+                slab(stand,p+V3{-.009f,.072f,.016f},p+V3{.009f,.072f,.016f},
+                    p+V3{.009f,.072f,-.016f},p+V3{-.009f,.072f,-.016f},.143f,WOOD,.002f,0xc79563);
+            }
+            for(int q:{-1,1}) {
+                float z=.315f*q;
+                post(stand,{x-.067f,h-.156f,z},{x+.065f,h-.156f,z},.012f,.012f,DARK_WOOD,8,.001f);
+                post(stand,{x-.067f,h+.088f,z},{x+.065f,h+.088f,z},.008f,.009f,WOOD,8,.001f);
+                post(stand,{x*.93f,h-.179f,.208f*q},{x*.93f,h+.001f,.208f*q},
+                     .009f,.011f,DARK_WOOD,9,.002f);
+            }
+        }
+        for(int j=-2;j<=2;j++) beam(stand,{-.994f,h-.021f,.165f*j},{.994f,h-.021f,.165f*j},
+                    .159f,.042f,WOOD,.004f,fade(WHITE,joiner.range(.61f,.96f)));
+    }
+    for(int side:{-1,1}) {
+        float z=side<0?-.394f:-.471f;
+        beam(stand,{side*1.045f,.124f,z},{-side*1.045f,1.86f,z},.065f,.079f,DARK_WOOD,.006f,WHITE,Z);
+        for(int j:{0,1}) {
+            V3 p{side*(1-2*j)*1.031f,.145f+1.697f*j,-.26f};
+            if(side>0) block(stand,{p.x,p.y,-.391f},{.086f,.091f,.087f},WOOD,.004f);
+            post(stand,p,{p.x,p.y,z-.073f},.011f,.016f,WOOD,10,.003f);
+        }
+    }
+    post(stand,{0,.991f,-.336f},{0,.991f,-.531f},.012f,.017f,WOOD,10,.002f);
+    // A flax cord keeps loose wool from walking forward in a gust.
+    for(int q:{-1,1}) {
+        V3 p{1.046f*q,1.273f,.315f};
+        std::vector<Knot> turn;
+        for(int i=0;i<=72;i++) {
+            float a=i*TAU/24;
+            float c=cosf(a),s=sinf(a),r=.050f/powf(c*c*c*c+s*s*s*s,.25f);
+            turn.push_back({p+V3{r*s*q,.041f*i/72,r*c},.0072f});
+        }
+        tube(stand,turn,ROPE,8);
+        tube(stand,{{p+V3{0,.041f,.05f},.006f},{p+V3{.04f*q,.02f,.043f},.006f},
+                    {p+V3{.057f*q,-.04f,.057f},.006f},{p+V3{.057f*q,-.17f,.075f},.0045f}},
+                    ROPE,7,0xb18568);
+    }
+    rope(stand,{-1.046f,1.283f,.365f},{1.046f,1.283f,.365f},.0072f,.056f,ROPE,28,8);
+    MeshId support=s.addMesh(rack,std::move(stand));
+    int order=0;
+    for(auto site:marketBays) {
+        float x=site.x,z=site.z;
+        int idx=order++;
+        // A high row ends beside a lower one, leaving an open panel
+        // through which a carrier can approach the foot of the stand.
+        if(site.stacked) {
+            V3 p=at(x+.58f+.19f*cosf(2.6f*idx),z+.931f);
+            put(support,rack,translate(p),fade(WHITE,g.range(.71f,.98f)));
+            box(p+V3{-.475f,shelf[0],0},.04f,idx%3);
+            box(p+V3{.385f,shelf[0],0},-.042f,(idx+2)%4);
+            for(int j=-1;j<=1;j++) {
+                if(idx%4==0&&j==1) basketAt(p+V3{.617f,shelf[1],.046f},.12f);
+                else roll(p+V3{.653f*j,shelf[1],.112f},g.range(-.073f,.062f));
+            }
+            if(idx%3==0) {
+                for(int j=-1;j<=1;j++) roll(p+V3{.65f*j,shelf[2],-.02f},g.range(-.069f,.066f));
+            } else if(idx%3==1) {
+                basketAt(p+V3{-.523f,shelf[2],0},-.43f);
+                basketAt(p+V3{.158f,shelf[2],.017f},.212f);
+            } else {
+                box(p+V3{-.247f,shelf[2],.03f},-.053f,0);
+                roll(p+V3{.518f,shelf[2],.049f},-.107f);
+            }
+        } else {
+            box(at(x+.071f,z+.895f),g.range(-.18f,.18f));
+            box(at(x+.96f,z+.875f),g.range(-.14f,.14f));
+        }
+        int n=site.stacked?2:3;
+        for(int j=0;j<n;j++) for(int i=0;i<(idx%3==2?3:2);i++)
+            jar(at(x-(site.stacked?1.85f:1.76f)+j*.502f,z+.71f+.507f*i),g.range(0,TAU));
+        if(g.chance(.73f)) basketAt(at(x+.24f,z+1.917f),g.range(-.7f,.7f));
+        if(g.chance(.75f)) roll(at(x+.97f,z+1.911f),g.range(-.16f,.16f));
+        if(idx%3==0||site.stacked) box(at(x-.641f,z+2.044f),-.139f,idx%4);
+    }
+    for(float x:{-83.9f,-61.9f,-48.9f,-29.92f,-4.98f,18.41f,23.1f,43.85f,
+                 49.2f,74.f,97.f,112.f,121.f,136.f}) {
+        float z=g.range(145.3f,145.78f);
         int rows=1+g.index(3);
         for(int j=0;j<rows;j++) for(int i=0;i<3;i++)
             jar(at(x+.49f*i+.09f*j,z+.48f*j),g.range(0,TAU));
-        if(g.chance(.73f)) box(at(x+1.84f,z+.11f),g.range(-.25f,.17f));
+        if(x>10&&g.chance(.73f)) box(at(x+1.84f,z+.11f),g.range(-.25f,.17f));
     }
 }
 
@@ -2119,22 +2616,41 @@ void Port::inspection() {
     view("quay-detail",{2.84f,2.14f,152.59f},{1.33f,.91f,150.12f},39);
     view("quay-head",{.48f,2.76f,148.74f},{1.29f,1.53f,149.72f},40);
     view("quay-coping",{4.2f,2.47f,151.9f},{-.5f,1.213f,149.8f},32);
+    view("quay-edge",{-6.93f,2.96f,151.83f},{1.35f,1.20f,149.78f},19);
+    view("quay-lading",{-76.14f,6.25f,163},{-86.5f,2.41f,142.04f},29);
+    view("racks-face",{32.76f,2.91f,147.71f},{32.24f,2.55f,145.19f},51);
+    view("racks-oblique",{30.04f,3.64f,147.16f},{32.29f,2.47f,145.14f},45);
+    view("racks-join",{33.98f,2.89f,145.27f},{33.21f,2.45f,145.14f},42);
+    view("racks-detail",{32.97f,1.75f,144.01f},{33.35f,1.71f,144.86f},34);
+    view("racks-second",{-27.19f,3.3f,147.7f},{-25.43f,2.56f,145.12f},41);
+    view("racks-work",{-56.55f,3.37f,147.62f},{-55.41f,2.62f,145.04f},46);
+    view("awning-high",{31.16f,4.02f,155.18f},{33.38f,3.29f,145.53f},34);
+    view("awning-high-angle",{-.4f,7.21f,153.19f},{-3.57f,3.46f,144.91f},39);
+    w.view("harbour-evening",{22.51f,3.87f,164.5f},{32.56f,2.92f,146.11f},24,8);
+    w.view("harbour-evening-gate",{-8.13f,3.84f,163.69f},{-.21f,3.09f,146.04f},26,8);
+    w.view("harbour-evening-west",{-44.36f,4.48f,172.22f},{-66.34f,3.34f,145.54f},27,8);
+    w.view("harbour-evening-bank",{-5.52f,6.01f,182.34f},{-18.64f,3.45f,144.87f},19,8);
     view("steps-face",{-10,3.4f,162},{-10,.91f,152},26);
     view("steps-oblique",{66.2f,2.62f,154.74f},{62,.8f,151.74f},35);
     view("steps-join",{-12,4,148},{-10.19f,.74f,151.06f},42);
-    view("steps-detail",{-8.65f,.42f,154.82f},{-8.51f,.17f,152.78f},32);
+    view("steps-detail",{-10.95f,1.38f,153.41f},{-10.29f,.76f,151.81f},25);
+    view("steps-wear",{-10.63f,1.88f,152.32f},{-10.06f,1.07f,151.18f},29);
     view("moles-face",{2,119,357},{0,0,213},45);
     view("moles-oblique",{-161,15,255},{-69,0,258},23);
     view("moles-join",{127,12,217},{145,1,226},34);
-    view("moles-detail",{-29,5.47f,262},{-38,2.94f,267},34);
+    view("moles-detail",{-25.7f,6.61f,261.5f},{-38,3.48f,267},34);
     view("moles-stair",{-117.2f,4.8f,233.74f},{-123.21f,.97f,239.36f},34);
-    view("moles-arm",{-147,4.09f,269},{-116,1.31f,253},23);
-    view("armour-face",{-74,4,285},{-75,0,262},26);
-    view("armour-oblique",{77.7f,3.3f,248.84f},{52,0,253.07f},23);
-    view("armour-join",{-70,3.04f,269},{-66,1.11f,264.73f},31);
-    view("armour-detail",{56,2.88f,258.32f},{56,.67f,253.49f},29);
-    view("armour-foot",{54.4f,1.11f,257.5f},{55.7f,.19f,254.06f},35);
-    view("armour-packed",{-78.1f,1.66f,269.8f},{-76.41f,.66f,263.72f},35);
+    view("moles-arm",{-147,5.62f,273},{-116,1.88f,253},24);
+    view("moles-band",{-31.6f,4.17f,268.79f},{-37.42f,2.52f,263.66f},27);
+    view("moles-counter",{141.52f,6.28f,225.51f},{147.93f,4.38f,228.02f},38);
+    view("moles-entry",{-7,24,357},{-1,3.21f,250},34);
+    view("moles-exit",{1,19,187},{-4,2.9f,253},43);
+    view("armour-face",{-74,4.84f,285},{-75,1.38f,262},26);
+    view("armour-oblique",{77.7f,5.3f,254.84f},{52,1.35f,253.07f},23);
+    view("armour-join",{-70,5.34f,270},{-66,2.08f,264.73f},34);
+    view("armour-detail",{56,3.48f,260.32f},{56,1.20f,254.71f},33);
+    view("armour-foot",{54.4f,1.24f,260.46f},{55.7f,.47f,256.14f},35);
+    view("armour-packed",{-78.1f,2.31f,271.89f},{-76.41f,1.08f,265.72f},35);
     auto local=[&](std::string tag,V3 a,V3 b,float f) {
         view(tag,point(bank,a),point(bank,b),f);
     };
@@ -2152,6 +2668,8 @@ void Port::inspection() {
     local("slip-detail",{10.9f,1.45f,.76f},{9.38f,.07f,-.19f},35);
     local("slip-grease",{9.73f,.67f,-.24f},{9.24f,.12f,-.99f},31);
     local("slip-loaded",{8.21f,2.82f,8.6f},{3.1f,1.58f,-6.71f},35);
+    local("slip-angle",{42.5f,3.46f,36},{18.55f,2.03f,-3.2f},31);
+    local("slip-enter",{12,1.58f,5},{17.1f,1.75f,-8},33);
     local("slip-dry",{18.6f,2.15f,27},{18.6f,-.34f,4},31);
     local("slip-sleeper",{10,1.24f,12.49f},{9.26f,-.49f,8.52f},34);
     view("piles-dry",{114.7f,-1.48f,172.3f},{116,-.94f,169.3f},48);
@@ -2183,6 +2701,10 @@ void Port::inspection() {
     view("coil-join",{133.34f,2.48f,170.03f},{133.45f,1.63f,169.43f},30);
     view("coil-detail",{134.44f,1.96f,169.23f},{134.09f,1.55f,169.03f},31);
     view("coil-end",{134.812f,1.728f,169.62f},{134.437f,1.527f,169.321f},26);
+    view("coil-underside",{134.31f,1.559f,169.88f},{133.91f,1.56f,169.16f},23);
+    view("coil-lead",{133.643f,1.801f,169.25f},{133.21f,1.619f,169.525f},34);
+    view("coil-safe",{81.74f,3.31f,151.49f},{83.12f,1.62f,149.14f},43);
+    view("coil-work",{83.91f,3.67f,151.11f},{83.97f,1.51f,148.99f},38);
     view("awning-face",{116.28f,3.4f,172.77f},{116.33f,2.98f,165.16f},36);
     view("awning-oblique",{132.06f,5.66f,169.26f},{129.05f,3.36f,165.4f},41);
     view("awning-join",{128.54f,3.84f,168.32f},{126.97f,3.94f,166.98f},33);
@@ -2201,6 +2723,9 @@ void Port::inspection() {
     view("freight-oblique",{131.1f,2.66f,170.75f},{132.08f,1.84f,168.2f},32);
     view("freight-join",{133.07f,1.81f,168.85f},{132.48f,1.68f,168.4f},33);
     view("freight-detail",{133.32f,2.52f,168.62f},{132.5f,2.18f,168.42f},26);
+    view("freight-cut",{136.8064f,2.53157f,169.65f},{132.33f,1.91f,168.37f},16);
+    view("freight-sole",{133.69f,1.639f,168.78f},{132.45f,1.631f,168.35f},18);
+    view("freight-low",{132.96f,1.854f,169.235f},{132.27f,1.73f,168.44f},34);
     view("crates-face",{130.36f,3.57f,170.95f},{129.43f,1.67f,168.54f},36);
     view("crates-oblique",{127.67f,2.94f,169.8f},{129.52f,1.76f,168.26f},35);
     view("crates-join",{130.76f,1.783f,168.95f},{130.17f,1.657f,168.20f},34);
@@ -2213,7 +2738,9 @@ void Port::inspection() {
     view("bales-face",{131.14f,2.75f,167.3f},{131.06f,1.69f,165.12f},33);
     view("bales-oblique",{129.61f,2.4f,166.6f},{131.06f,1.72f,165.06f},31);
     view("bales-join",{131.85f,1.72f,166.3f},{131.37f,1.63f,165.36f},32);
-    view("bales-detail",{131.49f,2.03f,165.8f},{131.45f,1.75f,165.41f},37);
+    view("bales-detail",{131.49f,2.075f,165.77f},{131.42f,1.82f,165.34f},41);
+    view("bales-binding",{131.02f,2.093f,165.48f},{130.718f,1.77f,165.336f},28);
+    view("bales-exposed",{117.81f,2.13f,166.948f},{116.28f,1.735f,165.56f},24);
     view("baskets-face",{127.26f,2.63f,169.94f},{128.31f,1.67f,168.28f},27);
     view("baskets-oblique",{128.23f,2.2f,169.43f},{128.22f,1.65f,168.33f},33);
     view("baskets-join",{127.79f,1.62f,169.06f},{128.29f,1.55f,168.52f},28);
