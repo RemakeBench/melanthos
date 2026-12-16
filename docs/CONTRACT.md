@@ -225,3 +225,11 @@ In `docs/evidence/<name>.md`, record round, build selection, seed, time, shutter
 | One exact label per row | What bears a load or moves | Where pieces lock, bear or fasten | Exact names from camera TSV | Include crop coordinates if used | Shot and time |
 
 Check the sheets against both TSVs. The glob example sorts each row alphabetically by camera name. A tiny or hidden subject needs another view. The coordinator gives a fresh independent judge only the renders, references and rubric. Score each subject 0–5 for recognisability, construction and use. Clay limits the score, unseen assets fail, and the minimum sets the round score. Record every round and its worst three in `docs/LOG.md`. Builders revise and resubmit. At the stills gate all areas need at least 4 and the eight shots must match their references. Follow [PROMPT](PROMPT.md) and [CINEMATIC](CINEMATIC.md) for the eight 4K stills, status, original C++ score and scored preview animatic. Stop for operator approval before the full-resolution film.
+
+### Plants, line and animals on the potters’ stair
+
+Keep the olive rooted at (105.73,20.374,15.554) within its 4.27 × 4.09 m court. This `tree-court` may overhang to X = 102.7 above Y = 24.6, and to X = 103.3 below that height. Let the crown cross the upper left of shot 4 without obscuring the sail. Copings have 0.39 m available for planters. Keep bases within 0.34 m diameter.
+
+The two 111 × 103 mm posts at X = 99.902 and 104.098 carry the wash line at Y = 24.40, Z = 16.35. Tie round both. Concentrate the laundry at X = 102.4…103.84 and check both the still and the moving eye below it. The donkey stands at (101.55,19.36,24), yaw 0.08 radians on a level pad X = 100…104, Z = 22.1…26.1. Leave room on the east side for the handler. The other donkey is in the market, clear of the [exchange positions](evidence/market.md#people-and-passage).
+
+Houses supplies trained vines on timber shades in the small courtyards. Match their late summer fruit and leaves to the field vines. The fruit is deep purple-blue with variation by ripeness. Use yellow-green foliage in sun, shelter the crown under some folds, and leave narrow windows through the trellises.

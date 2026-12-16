@@ -100,3 +100,16 @@ This [eleven-module survey](../out/scratch/coord-homes-r1/labels.tsv) adds the f
 The next [clay](../out/scratch/coord-homes-r1/bay-clay.png) and [colour](../out/scratch/coord-homes-r1/bay-colour.png) trials move lower and closer to separate the temple from the ridge. The sail merges with the left mole in five views. In the [wider study](../out/scratch/coord-homes-r1/still-clay.png) in [colour](../out/scratch/coord-homes-r1/still-colour.png), use the **second panel from (12,46,466) towards (−42,−29,0) at 32.7° vertical**. It fits the merchant ship, a length of wake, both arms of the port, the theatre and the temple. Check the crest behind the roof where two shapes meet, the length of the shadow from the crag, and the open water in front of the sheds. Both surveys use 1440 × 810, five samples at −0.85 EV in clay, 16 in colour, three bounces.
 
 Try moving the morning sun farther south. The front of the crag, the portico on the stage and much of the potters' stair fall into purple shade. Check the colour of the paving, the lit flank of the temple, the backlit sail and the screen of merchants' awnings together. Preserve the shared daylight and intentional areas of shade. The [first test of the workshop](../out/scratch/potters-r1/testc.png) includes shot 4, frames 432 and 575. Maintain the line of sight through to the two sails as planting, laundry and animals go in.
+
+### Street connections
+
+The [twelve-module inspection](../out/scratch/coord-pass/labels.tsv) includes the potters’ strip, an early assembly of sixteen households. Read the [clay](../out/scratch/coord-pass/clay.png) and [colour](../out/scratch/coord-pass/colour.png) rows from left to right.
+
+| Row | Left | Centre | Right |
+| ---: | --- | --- | --- |
+| 1 | West gate looking east | East gate looking west | Harbour gate looking uphill |
+| 2 | Rise towards market | Threshold from market | Sacred way from the east exit of market |
+| 3 | Crossing towards the east | Crossing towards the west | North entrance to potters’ stair |
+| 4 | Potters’ stair from quay | East flank of ship sheds | West flank of ship sheds |
+
+The three portal openings lead onto unobstructed routes. Inspect the first risers on both landward routes for cart access, the sharp material boundary on the threshold, and the broad strips of bare slope either side of the ship sheds and below the potters’ street. Use these strips for paths, yard traffic, trees and dry scrub at the edges. Preserve clear passage for the ships and access to all ground-floor doors. These test views used 1152 × 648, three bounces, six samples at −0.6 EV in clay and 18 at default exposure in colour.
