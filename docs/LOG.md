@@ -1517,3 +1517,24 @@ Prioritise **stripe, madder and linen**. Take folds out from the fastenings. Lag
 | Match 1295 → 1296 | motion 10–12 | 4 | 4 | Golden arc, span and position correspond despite smaller opening in parapet. |
 
 Prioritise **hillside, orchestra and drain**. Carry the rear grade farther up the seating, broaden the ends and vary the exposed height of the walls as in 1. In 7 the wall hides the orchestra and stage. Reduce sharp stones and streaks through the middle of 5 and intensify wear at the turns. Recess the crossings and expose a lower discharge past the rubble. The performance and routes read from 5 and frames 720–1007. Other views support the material comparison. The samples leave continuous movement, concealed foundations and the discharge beyond the outlet uncertain.
+
+## 55 · Shade on the workshop stair
+
+**Minimum 3/5 in clay and final. Wind and shade both reach 4.** A fresh judge assessed the 24 [clay sheets](../out/scratch/vegetation-r3/clay/) before the 24 [colour sheets](../out/scratch/vegetation-r3/colour/), [skyline pairs](../out/scratch/vegetation-r3/compare.png), [step crop](../out/scratch/vegetation-r3/stair-comparison.png), both overviews and all eight originals. See [tree guide](evidence/vegetation.md#oil-fruit-and-shade--planting-inspection-3) and [labels](../out/scratch/vegetation-r3/labels.tsv), revision 5d1e1ac. Scope is the nine broadleaf groups, their beds and use. Conifers and low plants give shared material context. Read across rows. The six panels on each tree show site, second angle, roots, fork, fruit or seeds and cut.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| plane | plane 1–6 | 4 | 3 | Flared trunk and spreading arms with lobed shade leaves and hanging seed balls. Soft bark and sharp ground seam. |
+| fig | fig 1–6 | 4 | 4 | Crooked fruit tree in stone surround. Veins radiate across lobes above hanging figs. Flat leaves up close. |
+| court | court 1–6 | 4 | 4 | High fork clears walls above planting bed. Fruit and shade, one projecting cut. |
+| lane | lane 1–6, south 1–3 | 3 | 3 | Olives above paths. Small similar crowns on straight stems with little taper or branching below. |
+| potter | potter 1–6, wash 1–4, passage 2–4 | 4 | 4 | Olive rooted behind wall carries fruit and throws shade on stair. Chalky leaf backs. |
+| wild | wild 1–6 | 4 | 3 | Low divided scrub with strong blue-grey patches on wood. Folded leaves hide fruit joints. |
+| hillside | hillside 1–6 | 4 | 3 | Divided olive on grassy ledge. Streaks cross fork and star shape shows on cut. |
+| grove | grove 1–6 | 4 | 4 | Low pruned olives on worked terraces with accessible open crowns. Abrupt root edges. |
+| sacred | sacred 1–6 | 3 | 3 | Paving recess houses olive. Smooth finger-shaped roots, similar fork heights. |
+| houses.garden | bed 1–4, court 3, fig 3 | 4 | 4 | Herbs, stones and soil within chipped masonry. Some roots have rounded tips. |
+| Planting and contact | south 1–4, theatre 1–4, skyline 1–3, compare 1–6 | 4 | 3 | Courts, paths and beds legible. Sparse lower crowns from sea, undisturbed ground at some bases. |
+| Wind and shade | leaf, wind, shadow 1–6, stair crop | 4 | 4 | Twig tips move against roofs and shade moves across stone. Softer dapple than in 4. |
+
+Prioritise **lane, sacred and planting**. Vary taper, lean and the height and breadth of the forks. Leave clear headroom. Stagger and blend the sacred olive's collars and carry the ridges through the trunk. Increase the number of broad crowns among the lower houses, heave the soil and gather grit near roots. Compare 1, 3, 5, 6 and 8 for the mass of low trees, and 2, 4 and 7 for the relief of bark and silver leaf. The six timed samples span 0.24 to 3.69 seconds. They cannot establish smoothness between frames or every hidden connection.
