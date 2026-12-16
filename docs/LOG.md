@@ -1891,3 +1891,24 @@ Prioritise **repair and lime, gateway and bank, plot variety**. Form flakes and 
 | Water contact | spray R2 | 2 | 2 | Little visible response around feet at 136. |
 
 Prioritise **gull, donkey and goat**. Break up the wrist plates and lift spray and ripples from the web. Roll a shaped toe into release and show the load moving through the shoulders and pelvis. Preserve the throat during head lift and bend the shoot before the bite. The lane reads close to 4. The market animal is less distinct than in 3. Gear reads cleaner than 3, 4 and 6. No close reference for gulls or goats. Samples cannot prove continuous timing. The [numerical study](../out/scratch/animals-r2/full.txt) follows the intended bearing point rather than the full hoof. The handler remains planted while the animal takes one stride.
+
+## 71 · How the cloth hangs
+
+**Minimum 3/5 clay and final. Nine of the ten labels scored 4.** A new judge saw the 21 [neutral sheets](../out/scratch/cloth-r2/clay/) before [colour](../out/scratch/cloth-r2/colour/), then [backlit samples](../out/scratch/cloth-r2/wave.png), both overviews and the eight full references. See [motion and assembly](evidence/cloth.md#inspection-2--loaded-fittings-and-the-downhill-view) at 16d4542 and [inventory](../out/scratch/cloth-r2/labels.tsv). Prefix cloth. Read across each row.
+
+| Subject | Panels | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| staff | staff 1–6 | 4 | 4 | Rings project from wall plates. Collars, pin and lashing retain wooden rail. |
+| banner | banner 1–4, towers left | 4 | 4 | Tabs loop the rail and carry scalloped heading. Loose fringe lifts, very regular pleats. |
+| cord | line 1–4, seam 3–4, washer 2–5 | 4 | 4 | Plied line sags, passes through eyes and returns to binding, knot and tail. |
+| eyes | washer 3–5, eyes 3–6 | 4 | 4 | Pinned plates on timber. Both legs at far ring visible under binding. |
+| mantle | mantle 1–6, stair 3–5 | 4 | 4 | Broad wrap over line with corner ties, return layer and stitched patch. |
+| rag | rag 1–4 | 3 | 3 | Folded short cloth, straight bearing and regular scallops resemble smaller mantle. |
+| chiton | chiton 1–6, court | 4 | 4 | Tied shoulders, draped neck and side openings in distinct layers. Local dark facets. |
+| girdle | girdle 3–6, seam 1 | 4 | 4 | Doubled sash, wrapped fringe and twisted tails. |
+| posts | posts 1–4, street | 4 | 4 | Wraps between pegs on uprights by stair. Lower brace visible on one side. |
+| arm | arm 1–6, line 3–4 | 4 | 4 | Braced projections carry line. Blocking through wall, keeper behind eye and wedge. |
+| Wind and drape | folds, towers, court, wave, street | 3 | 3 | Fixed heads, free hems, changing profiles. Broad regular waves persist. |
+| Distribution | yards1–3, city 4, street | 4 | 4 | Changing lengths, groups and dyes in 39 courts. Leaves most of the lane open. |
+
+Prioritise **motion, rag and banner**. The tower hem falls toward the wall at 1.21 s, lifts at 1.83 s and settles. Court 7–8 show the hem returning with the shoulders seated. Add unequal inflation, delayed corners and smaller creases moving out from ties. Gather one corner of the rag and curl the mend. Vary banner tab tension, seam wear and fringe. Compare the softer, less patterned folds in 4 with street at zero, 504, 540 and 575, the edges of 3 and the compression at ties in 6 and 8. Hidden fixing depth, individual anchors and continuous self-contact remain uncertain.
