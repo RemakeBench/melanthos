@@ -11,7 +11,7 @@ Metres, right handed. X east, Y up, −Z north. Plan pairs below are (X,Z). Mean
 | Backcountry | Three overlapping ridges to the north, the nearest beyond Z = −650. Gaps reveal blue-grey broken peaks rising 600–950 m at 4–7 km. Olive and vine terraces step down the nearer shoulders into the town. |
 | Upper town | Wall runs from (−194,142) via (−211,−82), (−128,−157), (135,−163), (209,−95) to (190,142). Join the waterfront on the flanks, leaving the inner quay open. Two land gates, west on Z = 48 and east on Z = 48. The road to the farms winds west. |
 | Acropolis | One fortified crag. Summit enclosure X = 22…140, Z = −126…−48, court Y = 84. Broken flanks drop to the surrounding streets over a further 15–23 m of plan. One main Doric temple centred (73,−91), 50 m east–west by 22 m north–south, 6 × 13 columns, east entrance, apex Y ≈ 101. Low fired-clay roof, cream fluting, iron-red and deep blue upper detail. Two small shrines on the west and north margins. Bronze votives on bases and an altar in the east court. |
-| Sacred way | One columned gateway in the south curtain at (48,−48). A 10 m wide stair with landings runs south down to (48,26) at Y = 21. Retain both sides with masonry. Reserve X = 38…58 along its full run. A sloping path meets the northeast corner of the agora. |
+| Sacred way | One columned gateway in the south curtain at (48,−48). A straight monumental stair climbs from (48,26), Y = 21, to a roofed landing. Shorter switchbacks climb from there to the gate. Reserve X = 38…58 and Z = −48…26. The approach from the northeast of the agora enters the lower stair from the south. |
 | Theatre | One south-facing bowl, orchestra centre (−127,−45), packed earth at Y = 34. Outer radius 42 m, stone seating rising north to Y = 49. A low timber stage house on a stone footing closes the south side at Z ≈ −29. Keep X = −173…−81, Z = −91…−18 clear of houses. |
 | Agora | One level precinct X = −60…34, Z = 14…82, Y = 15. Two long single-storey stoas bound west and north. Council house in the southeast, fountain house in the southwest. Leave a passage on the north stoa's east end. Shade stalls along the edges and keep the dusty centre open. |
 | Living quarters | Several hundred varied one- and two-storey courtyard compounds on stepped lots about 12–18 m across. Plaster over mudbrick on stone, warm chalk to pale ochre, overlapping terracotta roofs. Run lanes along contours with stepped cross lanes. Reserve a 4 m clear residential stair at X = 102 from Z = 4 to 124. |
@@ -23,6 +23,20 @@ Ordinary ground along the inhabited slope interpolates the following levels. Sup
 | Z | −155 | −90 | −45 | 0 | 14 | 82 | 124 | 136 | 150 | 155 | 250 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Y | 56 | 45 | 34 | 24 | 20 | 15 | 4 | 1.5 | 1.5 | −3 | −8 |
+
+### Stair section
+
+From the east edge of the agora at (34,42) follow a level approach to (48,42). Keep X = 34…54, Z = 26…44 open for the connection. Turn north up two flights of 20 steps each, 150 mm rise and 300 mm going, with a 2 m rest between them. Meet the base of the main stair across a 2 m apron at (48,26), six metres above the square.
+
+The broad, pale lower stair in the landfall view runs straight north between X = 43 and 53. Four flights of 30 steps each have 175 mm risers and 285 mm goings. Three level rests of 1.6 m separate them. This covers 39 m in plan and climbs 21 m. Keep the cheek walls continuous. The small pediment visible from the water belongs to an open shade porch over the intermediate landing, Z = −13…−19, Y = 42. Leave the way through to the west clear.
+
+Six transverse flights climb in alternating directions, the first east from X = 41.5 to 54.5, the second west, and so on. Each occupies a 4 m strip immediately north of the preceding strip, starting at Z = −19 and ending at Z = −43. Each flight has 40 steps rising 175 mm over a 325 mm going. A level return links each pair of consecutive flights at their common end, occupying the outer 3.5 m of the reservation on that side. The first return is east at Y = 49, the next west at 56, the last east at 77. The last flight arrives on the west at Y = 84. Cross the upper apron, Z = −43…−48, to the gateway at X = 48. The ascent from the base totals 360 steps, 112.2 m of tread and 63 m of rise.
+
+Inside the stair reservation, cut the crag away under the flights. Keep terrain 0.5 m below the lower stair profile or lower. For transverse strip index i from 0 in the south to 5 in the north, keep the rock core no higher than Y = 41.5 + 7 × max(0, i − 1). This clears both ends of the return landings. Carry stone treads and landings on rubble fill faced with coursed masonry. Sink retaining walls into the core and return them into the adjacent slope. Protect drops with parapets. Meet the doorway and lower approach flush. Keep bare terrain beneath the apron paving.
+
+### Housing capacity
+
+The wall polygon encloses 117,029 m². Allow approximately 19,000 m² for the crag and flanks, 6,700 for the theatre, 6,400 for the agora, 1,700 for the sacred way, 3,100 for ship sheds and 12,000 for wall setbacks, waterfront fringe and main roads. Roughly 68,000 m² remain before local lanes and irregular edges. A typical 12 × 13 m plot on a 14.5 × 15.5 m pitch gives room for about 300 houses before edge losses. Aim for 250–290 occupied plots with larger compounds toward the outskirts. Cluster the smaller plots tightly on the lower slopes. Share party walls within blocks where appropriate.
 
 ## Tier 2 · Eight photographic targets
 
