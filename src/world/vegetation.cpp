@@ -2529,7 +2529,10 @@ struct Grove {
             view("detail",eyes[i],details[i],42);
             view("cut",cuts[i]+cutDirs[i]*.61f+V3{.13f,.13f,.21f},cuts[i],42);
             if(i==fountain||i==lane||i==precinct||i==courtOil) {
-                view("roots",p+V3{-1.46f,.94f,-.63f},p+Y*.185f,49);
+                // The inner wall of this court leaves less space to
+                // inspect the side of the bed away from the stairs.
+                if(i==courtOil) view("roots",p+V3{-.790886f,.680808f,.593524f},p+Y*.185f,53);
+                else view("roots",p+V3{-1.46f,.94f,-.63f},p+Y*.185f,49);
                 view("rind",cuts[i]+cutDirs[i]*.71f+V3{-.36f,.17f,-.19f},cuts[i],44);
             }
         }

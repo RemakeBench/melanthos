@@ -409,3 +409,89 @@ The additional `vegetation.wild` sheet **axil** shows `vegetation-wild-detail` w
 ## Reference comparison
 
 The [pairs](../../out/scratch/vegetation-r4/compare.png) place the originals at left with shot 3 above shot 7. [Mean luma](../../out/scratch/vegetation-r4/city.txt) is 119.59 against 119.44 for 3 and 112.82 against 112.00 for 7. The market is steeper than the original and the temple occupies less of the frame. The olive branch in 7 stays higher and the individual leaves read smaller against the bright water. The narrow lens in branch 4 and breeze includes extra ground to the right of 7, where the wood passes across part of the western island. Some grain remains in the shaded fork. Small lateral roots emerge among the rocks and disappear again. The support check cannot establish every concealed contact.
+
+# Oil, fruit and shade · planting inspection 5
+
+## Trees at the water gates
+
+The [planting](../../src/world/vegetation.cpp) keeps the [new residential beds](../../out/scratch/houses-r3/new-trees.txt) and every earlier planting centre. The 20 new trees are the same 16 tall olives, two column cypresses at 142 and 228, one spire at 186 and the fig at 163. Seven older beds on the lower slopes now carry spreading oil trees. The broad courtyard crowns alternate a shorter pollarded table with later, taller growth, with small branches trained below the upper head. The eight [trimmed sites](../../out/scratch/houses-r3/bed.txt) still take narrower trees. No additional planting space is taken from the gates, landings, roofs or paths.
+
+Street olives now grow from four different stocks. Each has its own lean, narrowing waist, fork height, lower lateral and apical shoots. The eastern uphill alley starts with two young trees between older specimens. At the summit a low crooked shoulder of the sacred olive feeds the wide west bough. Separate growths emerge from the returning leader over a height of almost two metres. One continuous surface follows the rootstock, ribs and major forks. The cut has a rolling and partly split lip. At the base of the older trees each clod rises over an individual root, with angular grit on its outside edge. The plane has a finer surface mesh, shallow patchy green and cream bark, thicker leaf bases and more edge samples on the lobes.
+
+Read the [clay sheets](../../out/scratch/vegetation-r5/clay) first and the [colour sheets](../../out/scratch/vegetation-r5/colour) second. Use the [inventory](../../out/scratch/vegetation-r5/labels.tsv) and [camera ledger](../../out/scratch/vegetation-r5/views.tsv). Each of the four principal sheets is named after its subject. The camera names are `vegetation-<subject>-<view>`. Positions 1–6 are face, oblique, join, fork, detail and cut, reading left to right then down. The detail shows the fruit or seed head on the sprig. Additional sheets have the same reading order except for city, a single column. Numbers on the right identify the nearest numbered contexts.
+
+| Label | Sheets and positions in both passes | Context |
+| --- | --- | --- |
+| `vegetation.plane` | plane 1–6, roots 1, shoulder 1–2, wind 7–8 | 3 |
+| `vegetation.sacred` | sacred 1–6, roots 2, shoulder 3–4, wind 5–6 | 2 |
+| `vegetation.lane` | lane 1–6, roots 3, steps 1–6, wind 3–4, shore 1–2 | 1, 7, 8 |
+| `vegetation.court` | court 1–6, roots 4, beds 1–4, shore 1–4, city 1–4 | 1, 5, 7, 8 |
+| `houses.garden`, gallery and planting contact | beds 1–4, court 3, roots 4 | 1, 8 |
+| `vegetation.potter`, drying line and shade control | wind 1–2 and 9–10, passage 3 | 4 |
+| `vegetation.spur`, theatre rim control | city 2, 4, passage 6 | 7, frame 1296 |
+
+| Sheet | Camera order, with prefix vegetation- except for numbers and houses- |
+| --- | --- |
+| roots | plane-roots, sacred-roots, lane-roots, court-roots |
+| shoulder | bifurcation, plane-rind, prunings, sacred-rind |
+| steps | cross, cross-low, gate, landing, flank, forks |
+| beds | lintel, houses-veranda-oblique, houses-shorebed-join, houses-shorebed-detail |
+| shore | foreshore, east, terraces, wing |
+| city | 1, 7, 8, f1296 |
+| passage | 2, 3, 4, 5, 6, f1314 |
+| wind | post, steps, then pairs at 0 and 1.67 s for lane-fork, olive-projection, plane-detail and step-shade |
+| fruit | plane-detail with a closer lens, lane-detail from inside the spray |
+
+## Contacts and controls
+
+The [growth survey](../../out/scratch/vegetation-r5/survey.txt) includes every moving shoot at its maximum displacement from rest. A bounding sphere encloses each group of up to 56 triangles in the compiled mesh. The builder discards a group from the fit calculation only if the outside of its swept bound cannot tighten any clearance. It checks all vertices in the remaining groups and repeats the sweep in the finished pose. The bound allows the largest principal scale of the trunk in any direction, including for a vertically stretched tree.
+
+* The [court check](../../out/scratch/vegetation-r5/vegetation_court.txt) covers all 62 tall courtyard olives. As in the housing survey, permanent features must clear the 0.51 m core and end below 3.50 m within 1.5 m and by 5.58 m within 2.5 m. The high foliage and tips reach 1.917–2.481 m from the bole. They stay within 1.483 m below 6.1 m above the bed. The lowest spray is at least 3.867 m above grade. The upper envelopes range from 9.544 m to 13.586 m above the beds. Lines and garments were sampled separately every 10 ms from 0 through 5.40 s, allowing for shutter motion, with at least 3.30 m plan clearance to the trunk.
+* The [lane check](../../out/scratch/vegetation-r5/vegetation_lanes.txt) covers all 22 trees, including the new upper rooms and the workshop roof edges. The lowest moving growth ranges from 4.091 m to 8.003 m. At (−4.47,9.06,104.83) the taller wing reaches 5.524 m above the soil. The first broad branch starts at 6.307 m and moving growth clears 5.974 m. At (118.50,4.82,120.82) the tiles rise to 6.187 m against 8.007 m for the wood and 8.003 m for the foliage.
+* On the workshop stair, the [conservative sweep](../../out/scratch/vegetation-r5/survey.txt) stays at least 0.587 m from the line. Permanent wood stays at least 0.5897 m away. The foliage also clears the hanging fabric box X 102.45–103.78, Y 22.39–24.15 and Z 16.02–16.62 by 0.2677 m or more. This last bound checks triangle boxes with wind allowance against the extent of the fabric, separate from the fixed line interval. The second wall line, beyond Z 25, lies well outside the crown ending at Z 19.743. In the [stair sample](../../out/scratch/vegetation-r5/vegetation_shade.txt) 26,193 transitions between workshop shadow and direct sun occurred over five intervals at 0.69 s spacing.
+* All 1,970 [trunk centres](../../out/scratch/vegetation-r5/vegetation_foot.txt) have support, maximum sampled gap 0.7 mm. The [theatre test](../../out/scratch/vegetation-r5/sight_check.txt) hit the revetment on all 9,747 rays, frames 1296 through 1314. All 21 initial and 3,024 timed [approach rays](../../out/scratch/vegetation-r5/acropolis_check.txt) are clear. No ray through either [island or glint window](../../out/scratch/vegetation-r5/vegetation_spur.txt) hit the spur olive at any of the seven times.
+
+## Reproduction
+
+The full assembly froze on dev on December 16 at 21:05 UTC, including the renewed houses and both drying lines. It predates the later changes to slope ground cover. Scene build time 110.564 s for 33,164 meshes, 61,750,010 unique triangles, 2,064,836 placements and 84 lamps. Planting seed `0x4f4c45415f4145`. The only subsequent vegetation source change sets the eye and angle for the reverse view of the court root. The frozen proof uses the override below.
+
+```sh
+ops/remote --noslot '
+set -e
+d=build/vegetation-r5
+o=out/scratch/vegetation-r5
+mkdir -p "$d" "$o"
+flock build/build.lock cmake --build build -j10
+cp build/render "$d/orbit"
+cp build/vegetation_{court,lanes,shade,spur,foot} build/acropolis_check build/sight_check "$d/"
+POLIS_BOTANY=1 "$d/orbit" --cache "$d/scene.bin" --inventory "$o/labels.tsv" \
+    --list-cameras "$o/views.tsv" 2>"$d/scene.log"
+grep -E "trees|Scene built|envelope|wash box|upper court|lane tree|tree |bole (court|sacred|plane|lane)" \
+    "$d/scene.log" >"$o/survey.txt"
+for p in vegetation_foot vegetation_court vegetation_lanes vegetation_spur sight_check vegetation_shade acropolis_check
+do
+    "$d/$p" "$d/scene.bin" >"$o/$p.txt"
+done'
+```
+
+Each pass used a regular GPU slot on dev with `build/vegetation-r5/orbit --load build/vegetation-r5/scene.bin --quality preview --seed 42 --bounces 3`, comma-separated camera names after `--shot`, and `--w`, `--spp`, `--exposure`, `--time` and `--out` for each batch. Clay first with `--clay`, then colour. Default denoising, shutter 1/60 s, time 0 unless specified. The two film lenses hold time at zero for the framing check. The separate sightline tests use the moving camera and timing. Assemble with `build/analyze sheet OUTPUT COLUMNS WIDTH INPUTS...` following the panel order above. No image processing beyond resizing and sheet assembly.
+
+| Cameras | Width × height | Clay samples, EV | Colour samples, EV |
+| --- | --- | --- | --- |
+| 1–8, f1296, f1314 | 1296 × 729 | 7, −0.69 | 12, 0 |
+| Four tree details, plane-cut and plane-rind, timed plane-detail | 884 × 497 | 10, +0.20 | 20, +1.18 |
+| Roots 1–3 and beds 3–4 | 884 × 497 | 10, +0.88 | 20, +1.55 |
+| Roots 4 with `--pos -121.18,17.60,60.56 --vfov 53` | 884 × 497 | 10, −0.36 | 20, +0.48 |
+| Fruit 1 with `--vfov 20` | 900 × 506 | 11, +0.45 | 24, +2.16 |
+| Fruit 2 with `--pos -81.85978,10.91535,134.44676 --vfov 42` | 884 × 497 | 10, −0.48 | 20, +0.24 |
+| All others | 884 × 497 | 7, −0.69 | 12, +0.067 |
+
+Panel widths in pixels are 438 for the four principal trees, 394 for roots, 396 for shoulder, 431 for steps and passage, 410 for beds, 459 for shore, 728 for city, 411 for wind and 498 for fruit. First five batch totals in the [clay](../../out/scratch/vegetation-r5/clay-times.txt) and [colour](../../out/scratch/vegetation-r5/colour-times.txt) logs include scene loading. Subsequent checks paired the shaded reverse views in higher exposure and inspected the closer lane fruit.
+
+## Plane bark and timing
+
+The [plane treatment](../../src/gpu/materials.cuh) selects a narrow green tint on bark. The [face count](../../out/scratch/vegetation-r5/vegetation_foot.txt) applies the same tint multiplication and material inheritance as the path tracer. Out of 3,981,318,187 instanced bark triangles it selects 1,101,613 in `vegetation.plane` and zero elsewhere. The [integrator resource report](../../out/scratch/vegetation-r5/registers.txt) from `cuobjdump --dump-resource-usage` shows 168 registers and a 1,248 byte stack before and after the change with `__launch_bounds__(128,3)`. On the RTX A4500 the [paired timing run](../../out/scratch/vegetation-r5/timing.txt) used the same final cache with the prior renderer, twice with the revised renderer and once more with the prior renderer. With `--w 992 --spp 10 --shot 1,vegetation-plane-join,vegetation-plane-fork,7,8` in colour the two five-view traces took 11.072 s in aggregate before and 11.084 s after. The difference of 0.11% is small relative to the single-view variation. Scene loading, denoising and PNG encoding are excluded from these two trace sums.
+
+## Visual comparison and limits
+
+Against the [earlier daylight view](../../out/scratch/assembly60/pair-1.png) and [late waterfront](../../out/scratch/assembly60/pair-8.png), the staggered heads are easiest to see above the two gate approaches, especially in steps 3–5. The first low crowns break up the roof line and cast separate patches of shade across the flags. The longer runs of similar roof pitches remain visible at sea and from the [higher shoulder](../../out/scratch/assembly60/pair-7.png). The taller olive by the eastern stair is still slender below its first fork. Some fine roots have abrupt facets on the shaded side of the shore bed. The larger plane seed head sits in partial shadow even with the tighter and brighter view on fruit. The olive appears behind an overlapping stem on that sheet. The wind samples demonstrate the direction and extent of change at two times. They cannot establish continuity through every frame. The support test checks each trunk centre, leaving some buried root and stone contacts hidden.
