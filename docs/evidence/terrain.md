@@ -79,3 +79,37 @@ Start with the fourteen sheets in [clay](../../out/scratch/terrain-r2/clay/), th
 The shared release build used `--only terrain`, geometry seed 0x48c2cb56 and the preview settings of round 1. Both passes used 1280 × 720, 8 samples per pixel, two indirect bounces, sampling seed 42, time 0 s and a centred 1/60 s shutter. Clay used −0.85 EV and colour 0 EV. The ordinary scene took 14.625 s to build and contains 7,598,775 unique triangles and 220,227 instances. The inspection caches on the development pod are `build/terrain-r2/final.bin` and `build/terrain-r2/dry.bin`. For the latter, `POLIS_DRY_BED=1` omits just the 12 triangles of the water volume. Compare the [section inventory](../../out/scratch/terrain-r2/dry.tsv) with the ordinary one.
 
 Use the surveyed centreline and [height query](../../src/terrain.hpp) under house pads, roadside objects and footings. The public sites and full stair cores are intentionally bare in these sheets. Check their edges again after placing the buildings and retaining walls, especially the cheek returns, the side of the ship cut and the turn from the agora into the sacred way.
+
+## Round 3 · bearings, shore erosion and the court
+
+Inspect the [clay set](../../out/scratch/terrain-r3/clay/) first and open the matching [colour set](../../out/scratch/terrain-r3/colour/) second. The [terrain inventory](../../out/scratch/terrain-r3/labels.tsv) retains all 23 labels in the first table of uses above. The fourteen earlier sheet names and panel order still apply. The [terrain cameras](../../out/scratch/terrain-r3/views.tsv) include sixteen further inspections. Apart from the five assemblies in the second table below, all sheets show terrain alone. No walls, paving, props or vegetation screen the receiving cuts.
+
+| Added inspections | Reading left to right |
+| --- | --- |
+| [key clay](../../out/scratch/terrain-r3/clay/key.png) · [colour](../../out/scratch/terrain-r3/colour/key.png) | `terrain-key-face`, `-oblique`, `-heel`, `-toe`. The first pair shows one joint of the dry wall. Follow the upper chip down to the wider packing stone and the bearing across the lower course. The stepped end reveals the short rubble return and the tails of the stones in the bank. The last panel looks across the fallen spalls. |
+| [shards clay](../../out/scratch/terrain-r3/clay/shards.png) · [colour](../../out/scratch/terrain-r3/colour/shards.png) | `terrain-shards-face`, `-oblique`, `-join`, `-detail`. Look across the wheel rut, then along the verge. The third view is the foot of the spur. The fourth is the shale at the edge of the olive terrace. |
+| [cuts clay](../../out/scratch/terrain-r3/clay/cuts.png) · [colour](../../out/scratch/terrain-r3/colour/cuts.png) | `terrain-cuts-face`, `-oblique`, `-join`, `-detail`. Stage apron, back corner of the market, ship cut and potters’ stair verge. |
+| [shelf clay](../../out/scratch/terrain-r3/clay/shelf.png) · [colour](../../out/scratch/terrain-r3/colour/shelf.png) | `terrain-shelf-face`, `-oblique`, `-join`, `-detail`. Low views of the cape, west and east islands and the slip entrance. Check the shallow recesses below the leading lips and the sand between the slips and the dredged basin. |
+| [bluff clay](../../out/scratch/terrain-r3/clay/bluff.png) · [colour](../../out/scratch/terrain-r3/colour/bluff.png) | `terrain-headlands-detail` at the full preview size. The right-hand rock turns from sun to shadow. |
+
+The five additional assemblies use `--only terrain,acropolis,temple,sculpture`. See the [combined inventory](../../out/scratch/terrain-r3/combined.tsv) and [combined cameras](../../out/scratch/terrain-r3/combined-views.tsv). The suffixes in each row expand the first camera’s name.
+
+| Assembled inspection | Cameras and joints |
+| --- | --- |
+| [court clay](../../out/scratch/terrain-r3/clay/court.png) · [colour](../../out/scratch/terrain-r3/colour/court.png) | `terrain-spur-face`, `-oblique`, `-join`, `-crown`. Compare the spur and extra sheets without structures. |
+| [circuit clay](../../out/scratch/terrain-r3/clay/circuit.png) · [colour](../../out/scratch/terrain-r3/colour/circuit.png) | `acropolis-circuit-face`, `-oblique`, `-join`, `-detail`. The sloping natural stone under the lowest course continues around the inset. |
+| [access clay](../../out/scratch/terrain-r3/clay/access.png) · [colour](../../out/scratch/terrain-r3/colour/access.png) | `acropolis-approach-face`, `acropolis-stair-oblique`, `acropolis-turns-face`, `acropolis-turns-oblique`. Paving at the approach, bedrock at the cheeks and the returning flights. |
+| [front clay](../../out/scratch/terrain-r3/clay/front.png) · [colour](../../out/scratch/terrain-r3/colour/front.png) | `acropolis-approach-join`, `acropolis-approach-detail`, `terrain-polis-rise`, `terrain-polis-lane`. Approach paving and the rising profiles in front of the crag. |
+| [combined clay](../../out/scratch/terrain-r3/clay/combined.png) · [colour](../../out/scratch/terrain-r3/colour/combined.png) | Shots 1, 3 and 5 above 6, 7 and 8. Compare [bare clay](../../out/scratch/terrain-r3/clay/context.png) and [bare colour](../../out/scratch/terrain-r3/colour/context.png). The other districts remain absent. |
+
+### Geometry and checks
+
+The wall builder cuts matching lower corners in adjacent blocks. Thinner wedges take an asymmetric seat. Deeper pockets accept two pieces with a common taper. At the stepped ends small pieces of rubble close the space between the soil and the facing. Loose spalls sink into the ground. Clusters of grit and clay follow the local triangle, with a second check on the slope at either end to sink or discard a cluster that crosses a drop.
+
+The three inland divides carry inclined beds. Their traces follow the intersection between a folded layer and the actual ground. At the shore the rock envelope carries an offset across a fault and a hollow around the exposed foot. The six adjoining surface patches share smoothed normals. A separate tapered profile makes the small plates of shale. The six ramps continue under the water with scour between the raised edges. The [section inventory](../../out/scratch/terrain-r3/dry.tsv) uses `POLIS_DRY_BED=1` for [dry clay](../../out/scratch/terrain-r3/clay/dry.png) and [dry colour](../../out/scratch/terrain-r3/colour/dry.png). The water is present from the same cameras in [ordinary clay](../../out/scratch/terrain-r3/clay/seabed.png) and [ordinary colour](../../out/scratch/terrain-r3/colour/seabed.png).
+
+The rising grade previously crossed the paving at the elbow of the sacred way. The build checks the turn at 0.25 m intervals against a bed at Y 14.88 m, alongside the earlier supports, slip slopes, berth, return stair and inset checks. The inset rock is trimmed against the sloping clearance plane using the height of each mesh. The terrain height query excludes placed stones.
+
+### Reproduction
+
+The release build on the development pod produced the terrain in 19.349 s with 8,801,727 unique triangles and 318,196 instances. The ordinary, dry and combined caches are `build/terrain-r3/final.bin`, `section.bin` and `combined.bin` respectively. Use `--quality preview --spp 12` for both passes, adding `--clay --exposure -0.66` for the first pass only. Each source camera is 1280 × 720 with two indirect bounces, sampling seed 42, time 0 s and a centred 1/60 s shutter. The terrain seed remains 0x48c2cb56. Assemble four panels at 560 pixels each with `build/analyze sheet`. Use three columns for `extra` at 600 pixels each and for the two numbered sheets at 560 pixels each.
