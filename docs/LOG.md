@@ -543,3 +543,22 @@ Prioritise **onion skins, loaves and olives**. Overlap curled papery layers grow
 | Plot variation | survey 1–5 | 3 | 3 | Varied widths, gables, galleries and courts. Repetitive rear ranges, stair positions and open ground. |
 
 Prioritise the **plaster repair, garden and drain**. Cut the fracture into the wall thickness and expose a feathered patch with a broken edge. Settle broken clods and dips against irregular, embedded border stones. Lower the drain invert, slope the channel to the street and seat the bars in rebates. Vary the intersections of roof planes, heights, stair locations, repairs and room partitions across adjoining households. Restore a lighter sun-baked tile palette.
+
+## 19 · Timber, clay and stone in use
+
+**Minimum 3/5. Standalone joinery 4/5.** A fresh judge saw all 19 [clay sheets](../out/scratch/surfaces-r2/clay/) before their [colour pairs](../out/scratch/surfaces-r2/colour/), 12 [details](../out/scratch/surfaces-r2/paired/), four [native comparisons](../out/scratch/surfaces-r2/native/) at 4K, two target sheets and all eight original references. All seven [fixture labels](../out/scratch/surfaces-r2/labels.tsv) appeared. The support is the stage. The [panel guide](evidence/surfaces.md) identifies the city labels used to assess the material response. Hidden joinery, motion clearances and the bench underside in shadow remain uncertain. Materials `b24bfce`. Read across then down.
+
+| Label or material | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| test.gable | kit1 C–D, 6 A–B | 4 | 4 | Projecting rafters carry lapped pans and covers. Relief disk closes the cap. |
+| test.open | kit2 A–C, 10 C, h-grip | 4 | 4 | Two leaves move above a worn sill. Riveted plate and keeper hold the ring. |
+| test.shutter | kit2 D, 4 C–D, zh-pivot, zi-shutter | 4 | 4 | Nailed battens stiffen thick boards. Pivot straps sit in the reveal. |
+| test.closed | kit3, 4 A–B | 4 | 4 | Upper pivot and shoe locate the doors. Pinned retainers carry a locking beam. |
+| test.post | kit5, 10 A–B, zk-bearing | 4 | 4 | Pegged knees under header, foot plate bears on two courses of stone. |
+| test.lean | kit6 C–D, 7, 10 D | 4 | 4 | Corbel supports the beam. Clay flashing laps the tile heads. |
+| test.bay | kit8–9, w-tenon | 4 | 4 | Clear bearings on struts and purlins. Wedged tenon, pegs and end grain visible. |
+| Timber | city1–6, houses-food-join, walls-hatch-join, ships-work-detail | 4 | 3 | Grain follows cuts. Benches and rowing seats look new. Paint chips lack surrounding wear. |
+| Fired clay | p-tiles, city1, 3 C, 4 C, rim, potters-board-face, harbour-freight-oblique | 4 | 4 | Rolled rims, thick handles, throwing lines and foot rings. Repeated white bloom on transport jars. |
+| Stone | kit5 C, 10 A/C, city2 A, 3 B, 4 B/D, num1 B/D, theatre-benches-rim | 4 | 3 | Worn thresholds and plinths. Broad mottling on clean-edged seat faces and quay stones. |
+
+Prioritise **seat wear, exposed stone edges and hull paint**. Break bench and rowing edges with short splits, rubbed patches and shallow chips under use. Cut pits and irregular losses into stone, especially seating crowns and the quay, and gather dirt in joints. Abrade rail edges, seams and fasteners and vary the wet boundary across the hull. Reinspect the shared materials alongside the revised geometry from houses, ships, theatre and harbour.
