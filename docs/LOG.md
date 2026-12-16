@@ -1454,3 +1454,42 @@ Prioritise **5, 1 and 7**. Tie seat ends more closely into the slope. Compare a 
 | Moving contacts | motion 1–6 | 3 | 3 | Laundry on cord, flames in fuel and trunk in soil. No timed sequence on sheet. |
 
 Prioritise **gateway, socle and plot variation**. Bed the ramp shoulders in rubble and carry scuffing and curbs into the grade. Vary stone depth, recess mortar and feather the patch across exposed lime. Vary setbacks and secondary ridge lengths and heights along the waterfront. Compare the canopy gaps in 1, 7 and 8. The stair comes closest to 4 but needs more irregular wear. Compare timber, wicker, glaze and stone with 2, 3, 5 and 6. The camera notes identify samples at 0 and 1.53 s. These leave the intervening motion, hidden drainage and some interior joins unresolved.
+
+## 53 · The market and the passing crowd
+
+**Minimum 3/5 in clay and final.** A new judge assessed all 11 [neutral sheets](../out/scratch/market-r2/clay/) before opening the 11 [colour sheets](../out/scratch/market-r2/colour/), [pair](../out/scratch/market-r2/comparison.png), both target overviews and eight originals. Read A–L across rows. See [sheet guide](evidence/market.md#round-2--trading-across-the-square), [inventory](../out/scratch/market-r2/labels.tsv) and [measurements](../out/scratch/market-r2/checks.txt) for 0109f5d. Scope is the 28 market labels, their contacts and two motion checks.
+
+| Label | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| poles | 1E–F, 2I–K | 3 | 3 | Stones at the feet of slender braced uprights. Anchorage unclear. |
+| lashing | 1I–K, 2C–D | 4 | 4 | Twisted turns bind crossings and gather cloth. Ends and knots visible. |
+| madder | 1E–J, 11A | 4 | 3 | Sloping red cover with binding and torn warp. Sharp transition into regular open mesh. |
+| curtain | 1I, 2A–D | 4 | 4 | Pleats hung by loops over rail and cinched to upright. |
+| trestles | 4A–D | 4 | 4 | Planks over braced, pegged, splayed legs with stretchers. Similar clean edges. |
+| figs | 3A–D | 4 | 4 | Handled basket of stemmed, ribbed fruit in different stages of ripeness. |
+| onions | 3G–H, 11B | 3 | 3 | Wicker with peeling bulbs. Thick pointed ends obscure shape in clay. |
+| linen | 3A–C, 4I–L, 11C | 3 | 3 | Striped runner and folded cloth on case. Weave clear, folds flat and separated. |
+| jugs | 3I–L, 11B | 4 | 4 | Pinched pouring lips and swept handles to shoulders above small feet. |
+| bowls | 3J–K, 7D | 4 | 4 | Open dishes with substantial lips resting on planks on short feet. |
+| hydria | 3A–B, 3L, 7K | 4 | 4 | Vertical and lateral grips visible around broad water pot. |
+| amphorae | 2E–F, 9A–D, 9I–J | 4 | 4 | Neck bindings secure lids of two-handled jars in wicker. |
+| jars | 3J, 9I–L, 11B | 4 | 3 | Fitted knob lids on storage vessels. Stepped black band repeats, little wear. |
+| sacks | 6H, 9E–F | 4 | 4 | Load settles into cloth below flared and tied necks. |
+| pomegranates | 3E–F, 7I | 4 | 4 | Round red fruit with prominent calyx in low basket. Skin hard to see. |
+| baskets | 3C, 7D, 7K–L | 4 | 4 | Dense interleaved floors, wrapped rims and loops. Heavy regular weave. |
+| crates | 4E–G, 4I–K | 4 | 4 | Rope grips through sides of pegged box on feet. |
+| stripe | 2E–H | 3 | 3 | Shade on a braced frame above ceramics. Straight separations and stiff flap. |
+| bales | 4E–H, 6H | 3 | 3 | Crossed ties over puffy, similar bundles with little compression. |
+| shades | 2I–L, 6L, 7A–G | 4 | 4 | Covers sag from corner ties over vendors. Similar fold patterns. |
+| balance | 5E–H, 6A–B | 4 | 4 | Two pans suspended at three points on pivoted beam compare goods against weight. |
+| weights | 5I–L | 3 | 3 | Graduated blocks at scale. Identical bright stamps and swollen edges. |
+| olives | 5H, 6A–D | 3 | 3 | Green and dark fruit on pan. Deep ribs suggest nuts or pods. |
+| bread | 5A–D, 7H | 4 | 4 | Scored long and round loaves with seeds, crumbs and baked bases. |
+| wheels | 8A–C, 11D | 4 | 4 | Spoked wheels between built-up hubs and banded rims. Chocks below. |
+| cart | 8A–D, 9A–B | 4 | 4 | Upright battens and pegged boards around load bed on running gear. Clean finish. |
+| shafts | 8E–L | 4 | 4 | Wrapped drawbars on forked stand, bracing, removable pins with rings. |
+| cargo | 9A–H | 4 | 4 | Lines over goods to pegs on sides. Some pass lightly over cloth. |
+| Madder motion | 10E–H | 3 | 3 | Rail most visible at 612, covered by 648. Frayed ends travel together. |
+| Stripe motion | 10I–L | 3 | 3 | Left flap down at 612, up at 648 and down at 719. Little deformation inside panel. |
+
+Prioritise **stripe, madder and linen**. Take folds out from the fastenings. Lag the movement in smaller curls at the hem and preserve the attachment. Vary the thickness and pitch of yarns, thin the panel gradually and cluster broken warp. Check rail clearance at 612. Turn the folds back, offset the stack and show bearing under ties and at the board edge. The stalls and goods are legible against 3 but less dense, with regular fabric, smoother wood and brighter ceramics. Compare 4 and 6 as well. Some vessel identities depend on several angles. Samples at 576, 612, 648 and 719 leave intervening contact and timing unverified.
