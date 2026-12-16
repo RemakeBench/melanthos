@@ -1700,3 +1700,33 @@ Prioritise **oar wash, drainage and galley bow**. Make the lip depend more visib
 | Extraction and return | lift, catch, film 324,342 | 4 | 4 | Blades lift. Hands extend and rise to catch. Timing uniform. |
 
 Prioritise **rowers, foot brace and keel bearing**. Compress cloth at waist, hip and thigh, soften the sharp lower edge. Reveal the rubbed shoulder and peg at the stop with the sole planted, from beside the foot. Light the end profile of the bearing and show how the liner sits on the way separately from the keys. The contact test found wood under tallow at 358 of 385 keel probes in way 0, 376 in way 2 and 367 in way 4. This measurement does not resolve the visual ambiguity. Wood and rope have fewer local variations than 6, drape less weight than 3–5. Neither operation of the port tiller nor continuity between poses is established.
+
+## 64 · The landing bays and the two arms
+
+**Minimum 3/5 in clay and final. The quay, storage and use as a port score 4/5.** A new judge rated all eighteen [clay sheets](../out/scratch/harbour-r3/clay/) before the [paired colours](../out/scratch/harbour-r3/colour/), both overview sheets and eight originals. See [panel key and inventory](evidence/harbour.md#round-3--from-the-mole-heads-to-the-back-of-the-quay) and [bounds](HANDOVER.md#the-inhabited-slips-and-safe-passage) for a78522d. Prefix harbour. Panels read across then down.
+
+| Subject | Sheet | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| quay | quay 2–6 | 4 | 4 | Heavy coping and staggered courses, drain and wet margins under regular paving. |
+| steps | steps 1–6 | 3 | 3 | Stepped flanks to lower landing. Rounded lips and smooth cheeks resemble cast blocks. |
+| moles | arms 1–6, entrance 1–3 | 3 | 3 | Paved arms flank channel. Marked heads and stepped parapets with projecting alternate corners and similar coping. |
+| armour | armour 1–6 | 3 | 3 | Rubble protects wall. Flat faces and sharp intersections. |
+| coil | coil 1–6 | 4 | 4 | Whipped slack in loops on flags. Regular twist. |
+| bollard | hawser 1–6 | 4 | 4 | Wedged post with crosspin carries turns. Crisp grain. |
+| bales | bales 1–6 | 4 | 4 | Compressed packs with stitches and bindings. Diagonal creases recur. |
+| racks | racks 1–6 | 4 | 4 | Braced frames with pegged rails, shelves and retaining lines. |
+| awning | shade 1–6, dusk | 4 | 4 | Lashings over braced posts on stone. Tied shades cover loads. |
+| Awning wind | wind 1–8 | 4 | 4 | Hem rises and falls while lashings hold. Less travel in body at 0, .39, .78, 1.17 s. |
+| baskets | bearing 3, bales 1–2, racks 1–2 | 4 | 4 | Open weave with handles and reinforced lips on slabs or shelves. |
+| crates | bearing 3,6, racks 1–3 | 4 | 4 | Framed boards on runners, rope grips and visible fastening. |
+| freight | jars 1–4, bearing 4 | 4 | 4 | Twin grips and stoppers, broad foot rings on braided supports at 431. Similar shapes and scuffs. |
+| Ship contact | bearing 1, context 2, track 2–3 | 3 | 3 | Tied plank bears on shore. Far fitting hidden. |
+| Mooring contact | clear 1,2,4, hawser 3,5,6 | 4 | 4 | Line from boat to post. Tail clear of traffic. |
+| Net contact | bearing 5, clear 1–2 | 4 | 4 | Weighted edge on paving around mesh. |
+| Feet contact | bearing 2, clear 1,3 | 4 | 4 | Planted soles and raised heels, line clear. |
+| Landing contact | steps 1–3,6, bearing 1 | 4 | 4 | Platforms meet water. Runners on paving. |
+| Rack contact | racks 3–6 | 4 | 4 | Feet on pads, braces against posts, deck on rails. |
+| Inner slip contact | work 1–4 | 3 | 3 | Ways drop into water on pegged sleepers. Keel bearing and shores in shadow. |
+| Harbour in use | context, track, dusk | 4 | 4 | Arrival, transfer, shelter and evening work, sparser than originals 1,6,7,8. |
+
+Prioritise **armour, moles and steps**. Break shore planes with damage and smaller stones. Tighten corner interlock and vary cap lengths and recessed joints. Concentrate wear along the walking line, especially at projecting lips and cheek corners. Review the vessel end of the plank with the next merchant fittings and the loaded ways alongside 63. Track shows frames 215, 216, 287, 1296, 1764 and 300. Continuous motion, submerged bases and concealed bearings remain unproven.
