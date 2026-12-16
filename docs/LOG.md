@@ -562,3 +562,24 @@ Prioritise the **plaster repair, garden and drain**. Cut the fracture into the w
 | Stone | kit5 C, 10 A/C, city2 A, 3 B, 4 B/D, num1 B/D, theatre-benches-rim | 4 | 3 | Worn thresholds and plinths. Broad mottling on clean-edged seat faces and quay stones. |
 
 Prioritise **seat wear, exposed stone edges and hull paint**. Break bench and rowing edges with short splits, rubbed patches and shallow chips under use. Cut pits and irregular losses into stone, especially seating crowns and the quay, and gather dirt in joints. Abrade rail edges, seams and fasteners and vary the wet boundary across the hull. Reinspect the shared materials alongside the revised geometry from houses, ships, theatre and harbour.
+
+## 20 · Groves and tree structure
+
+**Minimum 3/5. Wind 4/5.** A fresh judge identified trees in all 21 [clay sheets](../out/scratch/vegetation-r1/clay/) before the matching [colour sheets](../out/scratch/vegetation-r1/colour/), both reference overviews, eight full-size targets and [inventory](../out/scratch/vegetation-r1/labels.tsv). All ten labels appeared. Prefix `vegetation.`, geometry `ad87797`, [camera map](evidence/vegetation.md). Panels read across then down. Fine leaf thickness, covered joints, interiors of repeated crowns and smooth movement between samples remain unverified.
+
+| Label | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| sacred | sacred 1–4, summit 2–4, cuts1 3 | 3 | 3 | Court olive grows in paved bed. Parallel upright stems, blunt roots and faceted cut. Fruit lost in the temple view. |
+| spire | spire 1–4, cuts1 6 | 3 | 3 | Thin cypress with cones over square bed. Dark transition to first branches and thin crown. |
+| grove | grove 1–4, country 1–2, cuts1 1 | 4 | 4 | Low forks and attached fruit in working rows, dappled shade. Repeated proportions and blunt root. |
+| column | column 1–4, cuts2 1 | 3 | 3 | Broad cypress with cones on separate shoots above the terraces. Abrupt bends in roots over exposed air. |
+| pine | pine 1–4, cuts2 2 | 3 | 3 | Umbrella crown on straight fanning leaders. Legible cone. Roots like pegs and needles like ribbons. |
+| wild | wild 1–4, cuts1 2 | 3 | 3 | Asymmetric fruit-bearing canopy on a slope. Stacked sections in trunk and angular scars. |
+| plane | plane 1–4, near 3, cuts2 4 | 3 | 3 | Market shade, hanging seed heads and lobed leaves. Straight seam at crown. |
+| fig | fig 1–4, cuts2 3 | 3 | 3 | Ring bed and stalked fruit in courtyard. Sparse and angular leaves on bare shaft. |
+| potter | potter 1–4, bough 3, stair 1–2 | 3 | 3 | Olive grows upright beside the steps. Short reach over lane compared with 4. |
+| hillside | hillside 1–4, bough 1–2, coast 3 | 3 | 3 | Wide overhanging bough on rocky bank. Squared root, striped smooth limb, few fruit visible. |
+| Planting | coast, country, near, stair, town, water | 4 | 3 | Open routes and clear orchard rows. Dark narrow spires outweigh rounded silver crowns. |
+| Wind | wind rows 1–4 | 4 | 4 | Twig tips and fruit travel together. Stems steady below. Clearest in row 4. |
+
+Prioritise the **column roots, plane fork and hillside bough**. Blend the root flare into the soil down the slope. Replace the cut top with staggered forks on swollen collars. Twist ridges round the tapering sunset branch, add fruit and light undersides. Revisit canopy coverage from the square, lane, theatre and both sides of the bay.
