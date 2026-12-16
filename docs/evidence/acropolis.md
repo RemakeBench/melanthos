@@ -123,3 +123,80 @@ Use `--quality preview --bounces 3 --w 1088` and leave denoising enabled. Set wi
 The [paired views](../../out/scratch/acropolis-r2/reference.png) put reference 1, 2, 3 and 8 on the left in that order, with the selected assembly on the right. Reproduce with `build/analyze sheet`, two columns of 720 pixels. Each right-hand source took 4.525, 4.293, 3.477 and 3.292 seconds respectively including PNG output under shared load.
 
 The reverse slopes are distinct against the rock in 2A–B, 10A and 17D. In the market view the stair still takes up much more of the hillside and masks more of the temple than in the reference. This follows the 42 m rise of the switchbacks over 24 m northwards. In 9B and 11A–C the olive takes up more of the left foreground than in reference 2. The study in 15D clears the rear corner and gives a longer view of the paving. It also reveals the return of the low parapet on the left. The paved forecourt has fewer dense weed patches than in the reference, particularly around the people and plinths. The lit coals are still angular at the closest inspection distance in 14H.
+
+# The sacred way and court · Round 3
+
+[Full inventory](../../out/scratch/acropolis-r3/labels.tsv) · [Acropolis inventory](../../out/scratch/acropolis-r3/isolated.tsv) · [Cameras](../../out/scratch/acropolis-r3/views.tsv) · [Clay](../../out/scratch/acropolis-r3/clay/) · [Colour](../../out/scratch/acropolis-r3/colour/)
+
+## Construction
+
+The L-shaped elbow at the square retains its 15 m walking height. Short steps in the plinth under each approach cheek enter a packed bank. It follows the terrain and bursts through the surface in pockets of broken limestone, fines and scrub. Gravel gathers against the walls and along the outer joint of the paving. The first flight still rises 3 m in twenty steps.
+
+At the upper turns, a low dressed curb follows the inner edge of the stair in pairs of steps. The newly exposed beds stand back at the feet, projecting further out where there is headroom. A second set of fractures dips across the first. Rooted branches follow them out into the light. On the outer returns the beds continue into the irregular flanks of the spur. The slope and plan of the six reversing flights and the finished surfaces of all seven landings are unchanged.
+
+A splayed southeast corner under the highest east landing replaces the old square pier. Deep headers span back past the notch and successive corbels project back out to carry the full 3.5 m landing at Y = 77 m. The parapet, lintelled drain and projecting lip remain at the survey positions. Compare the view from the market eye on the right of [Round 2 sheet 17](../../out/scratch/acropolis-r2/colour/17.png) with `rock` B here.
+
+Fire has spalled the low rim of the altar, old soot washes down the stone and the projecting plinth is chipped. Split wood lies across the back and on either side of a central hollow. The hearth stays at (110,85.18,−79) and the centre of the undisturbed ash is at Y = 85.19 m. The effects module still places individual coals against the rippled ash bed. Its flames and plume are present on `altar` and absent on `fuel`.
+
+## Panel key
+
+Read each PNG left to right and then down, with the same name under both pass directories. All camera names except the numbered views take the prefix `acropolis-`. The first four cameras on `approach`, `turns` and `altar` take the corresponding stem followed by `-face`, `-oblique`, `-join` and `-detail`, in order. Prefix each inventory label below with `acropolis.`.
+
+| Sheet | Panels | Labels and contacts | Cameras in order |
+| --- | --- | --- | --- |
+| approach | A–D | approach, cheeks and paving | approach group |
+| approach | E–H | approach against square and bank, stair and approach handoff | street, toe, foot, stair-face |
+| turns | A–D | turns, tread ends and landing | turns group |
+| turns | E–H | turns, shoulders and return bearings | gutters-oblique, splay, seats, crevice |
+| rock | A–D | turns, curtain, rock, coping and splayed corner | oblique, market, beds, cut |
+| rock | E–H | porch, stair, turns, drain, gateway | porch-face, gutters-join, film-1008, film-1038 |
+| altar | A–D | altar against court and fire | altar group |
+| altar | E–H | altar, ash and coals under flame | rim, fuel, flame, centre |
+| fuel | A–H | altar and court without effects | same as altar |
+| crossing | A–F, three columns | turns, last parapet, gateway and leaves | film-1063 through film-1068 |
+| views | A–D, two columns | whole city, stair and spur in 1, 3 and 8, altar in 2 | 1, 2, 3, 8 |
+| window | A–B, two columns | turns, curtain, upper columns and wild olive | market, adjusted target and lens, frames 0 and 704 |
+
+Only `approach`, `turns` and `altar` change geometry. The Round 2 label table supplies the dedicated inspections for `stair`, `porch`, `court`, `curtain`, `gateway`, `leaves`, `west`, `north`, `tripod` and `krater`.
+
+## Reproduction
+
+The dev RTX A4500 ran the build with `ops/remote` and `flock build/build.lock cmake --build build -j10`. A copy of the executable at `build/acropolis-r3/render` froze the assembly. The geometry in this round is from `149aabf`. The original cache used the camera set before the new theatre and hillside studies. Views 1, 2, 3, 8 and the passage to the gate retain their registrations.
+
+For the fuel sheet, build with `--only acropolis`. The module generated 781 meshes, 1,347,098 unique triangles and 59,803 placements, or 53,024,758 triangles after instancing. Save `--inventory out/scratch/acropolis-r3/isolated.tsv`. The quarry begins at seed `0x504f525441`. The apron, cut corner and new rocky beds have independent streams. Rebuild without `--only` for the other seven sheets. Use `--cache build/acropolis-r3/scene.bin --inventory out/scratch/acropolis-r3/labels.tsv --list-cameras out/scratch/acropolis-r3/views.tsv`. The full scene contains 31,040 meshes, 51,435,371 unique triangles, 1,964,941 placements, 310 people and 84 lamps. The 13 acropolis inventory rows agree across both builds.
+
+Use `--load build/acropolis-r3/scene.bin --quality preview --bounces 3` with denoising, seed 42, time 0 s and centred 1/60 s shutter. Render all the camera names in a size group as a comma-delimited list. For the first pass use `--clay --spp 8 --exposure -0.75`. In colour use 0 EV and 15 samples, except 17 on `window`. Sheet order is identical in both passes.
+
+| Sheets | Source pixels | Panel width with `build/analyze sheet` | Columns | Time |
+| --- | --- | --- | --- | --- |
+| approach, turns, rock, altar | 1088 × 612 | 544 | 4 | 0 s, including rock G and H which use the registered moving lenses |
+| fuel | 1088 × 612 | 612 | 4 | 0 s |
+| views | 1472 × 828 | 832 | 2 | 0 s |
+| crossing | 928 × 522 | 640 | 3 | Each shutter centre at frame / 30 s |
+| window | 1216 × 684 | 856 | 2 | 0 s, 23.4666667 s |
+
+For `window` use `--shot acropolis-market --target 85,92.5,-80 --vfov 5.9`. The eye remains at (−10,16.65,81.5). For `rock` B keep the regular 14° study and target (85,90,−80). The numbered market view is `views` C. The crossing and window panels are individual stills.
+
+## Contacts and open sightline issue
+
+**Footing.** In [approach B, C, F and G](../../out/scratch/acropolis-r3/colour/approach.png) the old scooped hollow is now occupied by the projecting steps of the plinth, broken stone and bank. [Turns C and G–H](../../out/scratch/acropolis-r3/colour/turns.png) show the dressed end at the paved return and the curb against the native rock. In [rock C and F](../../out/scratch/acropolis-r3/colour/rock.png) the sloping coping and open channel sit above the facing. At the very closest angles the rubble is still angular, and the switchbacks form a stronger architectural stripe on the cliff than in reference 3.
+
+**Grade and headroom.** The [site survey](../../out/scratch/acropolis-r3/survey.txt) used the terrain, houses, potters and acropolis modules and the [terrain test](../../tests/terrain.cpp), following [terrain Round 4](terrain.md). It found zero grade flags across the 431 sacred way points, zero overlaps with the stair and zero market ray hits in that build. The [access check](../../out/scratch/acropolis-r3/access.txt) also casts five rays down from 2.21 m above the middle of each of the 240 reversing treads, at centre and offsets ±0.355 and ±0.710 m. The filter accepts only acropolis geometry. Five rays initially met the backing slope 117.5 mm below the tread through open joints. The added bed of compacted chips closes these joints. All 1,200 samples now finish within 14 mm of nominal. The test samples the walking lane, leaving hand contact with guards and the extreme edges to visual inspection.
+
+**Moving eye.** The [track report](../../out/scratch/acropolis-r3/track.txt) uses `Probe` and `Report` from [the director test](../../tests/director.cpp) on full scene geometry for the four relevant stills and every shutter centre 1008–1151. It reserves lens radius and relative travel over half the 1/60 s shutter. The closest surface is `acropolis.turns` at frame 1084 with 1.1891 m clear. Each frame 1063–1068 clears at least the 2.5 m search radius. In [the six frames](../../out/scratch/acropolis-r3/colour/crossing.png) the parapet falls away steadily as the light paving appears between the open doors. To repeat the clearance calculation run `build/director_check build/acropolis-r3/scene.bin` from the same build as its cache. The per-frame rows use a fresh `Report` for each of those six frames. After the freeze, two unrelated still registrations changed. A later all-stills registration check stopped at view 5, so the recorded subset uses the stored poses for stills 1, 2, 3 and 8 and verifies the six stored gate poses against `sampleFilm`.
+
+**Fire.** Compare the two views of the split ends at D and H on [fuel](../../out/scratch/acropolis-r3/colour/fuel.png) and [altar](../../out/scratch/acropolis-r3/colour/altar.png). The flame roots and red coals are visible between the pieces. The smoke rises clear of the rim at the scale of view 2. The ash chips and coals show individual facets in the extreme close-ups.
+
+**Market.** In [the narrow study](../../out/scratch/acropolis-r3/colour/window.png), four front capitals show beyond the returning masonry. The higher rays to Y = 91.5…95 m clear the complete city. A wild olive just below the inset still breaks the lower part of the window. The tree in [rock D](../../out/scratch/acropolis-r3/colour/rock.png) has a trunk at (62.6177,69.5155,−42.6618), placement 1489177 in this assembly. Its upper foliage crosses the low ray in [the full view](../../out/scratch/acropolis-r3/colour/views.png) C.
+
+Use the [standalone C++ check](../../tests/acropolis.cpp) via `ops/remote` on a freshly built city with the vegetation included. The following commands run inside the project on the dev pod.
+
+```sh
+d=build/acropolis-r3
+flock build/build.lock c++ -std=c++20 -O2 -Wall -Wextra -Isrc tests/acropolis.cpp build/libscene.a -o "$d/check"
+"$d/check" "$d/scene.bin" >out/scratch/acropolis-r3/access.txt
+```
+
+The eye is fixed at view 3 for a still and then for the 144 frame centres from 576 to 719. Each row records 21 rays to (85,Y,−80) with Y increasing by 0.25 m from 90 to 95. An X records a hit before the endpoint after excluding the temple itself. A separate pass tests the acropolis alone under any nearer foliage. The coordinates on each frame row give the closest hit across that row. The rows at the end give the nearest hit per height across the 144 moving samples.
+
+The check returns **1** on this frozen build. The ray to Y = 90 m met foliage at time zero and on 77 of the 144 moving samples, with the nearest hit at frame 582 at (62.98738,73.00394,−42.57854). At least one of the lower six rays crosses foliage on every sampled frame. All 464 first hits were `vegetation.wild`. The acropolis registered zero hits across 3,024 moving samples. Repeat the check after adjusting the planting. A subsequent change to the tree should be evaluated against the same register of targets and the same moving cloth.
