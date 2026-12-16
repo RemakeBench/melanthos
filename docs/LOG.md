@@ -85,3 +85,33 @@ Rebuild **pomegranates, figs and onions** with individual skins, stem shapes and
 | test.bay | 8A–D, 9A–D | 4 | 4 | Repeated tied frames leave the span open. Pegged uprights and stepped seats carry the purlins. |
 
 The weakest three were the **post, open doorway and lean-to**. Rebuild the feet with planar bearing and local edge losses. Cut visible housings for the brace shoulders. Reduce the repeating scallops on the sill and vary apron lips and bedding at the wall.
+
+## 04 · Shore, prepared sites and countryside
+
+**Minimum 2/5.** A fresh judge identified the ground from all 14 [clay sheets](../out/scratch/terrain-r2/clay/) before opening the [14 colour sheets](../out/review/terrain-r2/colour/). The judge checked five [water studies](../out/scratch/sea-r1/), both target overviews, the eight full references and the [23 labels](../out/scratch/terrain-r2/labels.tsv). The geometry was `faa88d6`, water `2eaa8a0`. The bare excavation beds were judged as foundations. Other modules were absent. The [terrain index](evidence/terrain.md) gives the camera order. Colour was refreshed at 12 samples per pixel, except the dry section at eight. All names below share the prefix `terrain.`.
+
+| Label | Panel | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| ridges | ridges 1–2 | 4 | 4 | Rounded saddles divide several receding ranges. |
+| ridges.beds | ridges 3–4 | 3 | 3 | Pale rock bands break into similar disconnected clusters. |
+| hills | hills 1–3 | 4 | 3 | Gullies shape the crest. Green and ochre patches lose detail nearby. |
+| hills.lenses | hills 2–3 | 3 | 3 | Rock exposures form conspicuously regular groups. |
+| hills.shale | hills 4 | 3 | 3 | Thin flakes project above the ground with sharp polygonal edges. |
+| polis | polis 1–4, extra 1–2 | 3 | 3 | Level beds receive the court, slips, seats and streets. Smooth margins, bands in the soil and abrupt intersections remain. |
+| spur | spur 1–3, extra 3 | 3 | 3 | The stepped bed and summit sit on rock. Exposed transitions appear ruled. |
+| spur.beds | spur 1, 3–4 | 4 | 3 | Vertical joints separate large ledges. Triangular faces and mottling show at close range. |
+| spur.talus | spur 1–2, 4 | 3 | 3 | Foot rubble needs a better transition to small debris. |
+| headlands | headlands 1–3 | 4 | 3 | Articulated coves, uniformly soft ground between rocks. |
+| headlands.beds | headlands 3–4, sea 4, time-contact left | 3 | 3 | Ledges at splash level have sharp edges and broad flat faces. |
+| west-island, east-island | west, east 1–3 | 4 | 4 | Distinct profiles with sheltered shallows. |
+| west-island.beds, east-island.beds | west, east 3–4 | 3 | 3 | Exposed boulders meet soil abruptly with similar planes. |
+| seabed | dry, seabed 1–4 | 4 | 3 | Sloping bed with ripple relief. Close green markings look printed. |
+| seabed.rubble | dry 3–4 | 3 | 3 | Dark stones are embedded but form unlikely lines in open sand. |
+| sea | sea 1–4, native 1 and 6–8, time-contact | 4 | 3 | Good horizon, ripples and moving refraction. Straight colour break at the slip, streaks in shallow water, little variation at ledges. |
+| terraces.wall | terraces 2–4 | 4 | 3 | Courses step back to retain soil. Deep holes between angular stones. |
+| terraces.pinning | terraces 4 | 2 | 2 | Thin shims at right of centre. Large gaps lack visible packing or bearing. |
+| terraces.coping | terraces 2–3 | 4 | 4 | Thick capstones overhang the face and follow its bend. |
+| terraces.talus | terraces 3–4 | 3 | 3 | Piles end abruptly against smooth fill. |
+| road.gravel | road 2–4 | 3 | 3 | Ruts and cut banks are convincing. Chips appear to float on smooth tracks. |
+
+Prioritise **terrace pinning, headland beds and city foundation edges**. Fit individually shaped wedges and expose a joint, packing and backing in an oblique view. Rebuild the wet lips, weather the fractures and vary bedding on the coast. Break the submerged transition beyond the slips and work erosion and aggregate into exposed cut edges without disturbing the receiving grades. Show how the walls and platforms meet these cuts as their owners complete them. The grade of the water needs reassessment under the revised sky.
