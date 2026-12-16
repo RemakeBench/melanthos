@@ -155,7 +155,7 @@ void inspect(World& w) {
             if(std::abs(ground(x,z)-83.88f)>.002f) ++plateau;
 
     int stone=0,plots=0,routes=0,fixtures=0,stair=0,terrain=0,masonry=0;
-    int intrusions=0,berth=0,proud=0,pine=0,road=0,market=0;
+    int intrusions=0,berth=0,proud=0,pine=0,road=0,market=0,olives=0;
     float highest=0;
     const V3 eye{-10,16.65f,81.5f},target{85,90,-80};
     for(uint32_t id=0;id<s.placementCount();id++) {
@@ -173,6 +173,8 @@ void inspect(World& w) {
         if(!land || length2(inv.p)==0) continue;
         auto box=transform(s.blas[instance.root],frame);
         if(box.overlap({{-238.1f,59.8f,-98.6f},{-237,65,-97.5f}})) ++pine;
+        if(box.overlap({{62.01f,69.51f,-43.27f},{63.22f,72,-42.06f}}) ||
+           box.overlap({{-240.21f,100.34f,-154.21f},{-239.79f,104,-153.79f}})) ++olives;
         if(box.overlap({{-939,-2,-81},{-193,138,117}}) && label!="terrain.road.gravel") {
             for(float x=box.lo.x;x<=box.hi.x+.125f;x+=.125f) {
                 float centre=farmRoadZ(x);
@@ -229,17 +231,99 @@ void inspect(World& w) {
     float passage=-1e6f;
     for(float z=1376;z<=1460;z+=4) for(float x=-2016;x<=-404;x+=4)
         passage=std::max(passage,ground(x,z));
-    float root=ground(-237.55f,-98.05f),lookout=ground(-236,-104);
+    float root=ground(-237.55f,-98.05f),lookout=ground(-235.77f,-160.19f);
     std::printf("Pine seat %.4f m, %d stone bounds across trunk, shot 7 eye height above grade %.4f m\n",
-                root,pine,69-lookout);
+                root,pine,105.6f-lookout);
+    float west=ground(-240,-154),east=ground(62.6177f,-42.6618f);
+    std::printf("Olive seats west %.4f m and east %.4f m, %d stone bounds at trunks\n",west,east,olives);
     std::printf("%d rock or wall bounds in the 3.2 m farm road\n",road);
     std::printf("%d stone bounds intrude onto the market pad\n",market);
     std::printf("West passage least sampled depth %.4f m, 4 m grid across X -2016..-404, Z 1376..1460\n",
                 -passage);
     faults=plots+routes+fixtures+plateau+grades+stair+intrusions+berth+proud+terrain+masonry+
-           pine+road+market+(passage>-3)+(lookout>=69);
+           pine+road+market+(passage>-3)+(lookout>=105.6f)+olives+
+           (fabsf(west-100.28f)>.035f)+(fabsf(east-69.5155f)>.035f);
 }
 const WorldModule verify{"test",72,inspect};
+
+// The four outcrop groups use closed stones set about their local
+// origin. Sample the interior against the actual earth. For stacks
+// trace a line through both centres and require a shared interior
+// interval. An unresolved stone is a candidate for further inspection.
+int beds(const char* cache) {
+    Scene s=Scene::load(cache);
+    auto subject=[](std::string_view tag) {
+        return tag=="terrain.spur.beds" || tag=="terrain.headlands.beds" ||
+               tag=="terrain.west-island.beds" || tag=="terrain.east-island.beds";
+    };
+    std::vector<int> state(s.instances.size(),-1);
+    auto inside=[&](auto& inst,V3 p) {
+        V3 q=point(inst.inv,p);
+        const auto& node=s.blas[inst.root];
+        if(maxcomp(maxv(node.lo-q,q-node.hi))>0) return false;
+        return !crosses(s,inst.root,{},q);
+    };
+    int thin=0,total=0,buried=0;
+    for(auto& inst:s.instances) {
+        if(!subject(s.label(inst.id))) continue;
+        ++total;
+        auto pose=inverse(inst.inv);
+        float a=length(pose.x),b=length(pose.y),c=length(pose.z);
+        if(std::min({a,b,c})<.102f*std::max({a,b,c}) && ++thin<=10)
+            std::printf("Narrow %s (%g,%g,%g) radii %g %g %g\n",std::string(s.label(inst.id)).c_str(),
+                pose.p.x,pose.p.y,pose.p.z,a,b,c);
+        state[inst.id]=0;
+        auto anchored=[&](V3 p) {
+            V3 q=point(pose,p);
+            if(q.y>ground(q.x,q.z)) return false;
+            if(length2(p)>0 && crosses(s,inst.root,{},p)) return false;
+            ++buried;
+            state[inst.id]=1;
+            return true;
+        };
+        if(anchored({}) || anchored({0,-.62f,0})) continue;
+        for(float y:{-.43f,-.81f,.21f}) for(float x:{-.61f,0.f,.61f})
+            for(float z:{-.61f,0.f,.61f}) {
+                if(state[inst.id]) break;
+                if(anchored({x,y,z})) break;
+            }
+    }
+    for(int pass=0;pass<5;pass++) {
+        int found=0;
+        for(auto& inst:s.instances) if(!state[inst.id]) {
+            auto pose=inverse(inst.inv);
+            auto box=transform(s.blas[inst.root],pose);
+            auto linked=[&](auto& self,uint32_t i)->bool {
+                const Node& node=s.tlas[i];
+                if(!box.overlap({node.lo,node.hi})) return false;
+                if(!node.count) return self(self,node.first)||self(self,node.first+1);
+                for(uint32_t k=node.first;k<node.first+node.count;k++) {
+                    const auto& other=s.instances[k];
+                    if(state[other.id]!=1) continue;
+                    auto root=inverse(other.inv);
+                    if(!box.overlap(transform(s.blas[other.root],root))) continue;
+                    for(int j=0;j<=16;j++) {
+                        V3 p=mix(pose.p,root.p,float(j)/16);
+                        if(inside(inst,p)&&inside(other,p)) return true;
+                    }
+                }
+                return false;
+            };
+            if(linked(linked,0)) {++found;state[inst.id]=1;}
+        }
+        if(!found) break;
+    }
+    int unresolved=0;
+    for(auto& inst:s.instances) if(!state[inst.id]) {
+        auto pose=inverse(inst.inv);
+        if(unresolved++<26) std::printf("Check %s (%g,%g,%g) radii %g %g %g\n",
+            std::string(s.label(inst.id)).c_str(),pose.p.x,pose.p.y,pose.p.z,
+            length(pose.x),length(pose.y),length(pose.z));
+    }
+    std::printf("%d placements, %d direct, %d by neighbour, %d unresolved, %d short/long axes under .102\n",
+                total,buried,total-buried-unresolved,unresolved,thin);
+    return !total||unresolved||thin;
+}
 
 // Inspect new work from above the rootstock in the complete assembly.
 // A tree planted into the edge of a rock can pass a check for a hanging
@@ -281,10 +365,10 @@ int views(const char* cache) {
     Scene s=Scene::load(cache);
     constexpr int width=224,height=126;
     int lost=0;
-    for(std::string_view name:{"3","4","7","terrain-film-1296"}) {
+    for(std::string_view name:{"1","3","4","5","6","7","8","terrain-film-1296","terrain-film-1583"}) {
         auto c=s.findCamera(name);
         if(!c) return 2;
-        s.update(name=="terrain-film-1296"?43.2f:0.f,0);
+        s.update(name=="terrain-film-1296"?43.2f:(name=="terrain-film-1583"?1583.f/30:0.f),0);
         V3 forward=normalize(c->target-c->eye);
         V3 side=normalize(cross(forward,c->up)),up=cross(side,forward);
         float scale=tanf(radians(c->vfov)*.5f)/height;
@@ -296,7 +380,9 @@ int views(const char* cache) {
             if(ray.id==NONE) continue;
             auto label=s.label(ray.id);
             for(auto group:{"temple.","acropolis.","potters.stair","ships.","ships.canvas",
-                            "terrain.east-island","vegetation.pine","theatre.benches","theatre.orchestra"})
+                            "terrain.east-island","terrain.west-island","terrain.spur","terrain.headlands",
+                            "vegetation.pine","vegetation.spur","vegetation.wild","vegetation.hillside",
+                            "theatre.benches","theatre.orchestra"})
                 if(label.starts_with(group)) ++hits[group];
         }
         std::printf("%.*s at %d by %d\n",int(name.size()),name.data(),width,height);
@@ -310,6 +396,7 @@ int views(const char* cache) {
 }
 }
 int main(int argc,char** argv) {
+    if(argc==3 && std::string_view(argv[1])=="--beds") return beds(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--roots") return roots(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--views") return views(argv[2]);
     Scene s;
