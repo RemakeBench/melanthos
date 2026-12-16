@@ -128,3 +128,113 @@ The three rows use `--shot cloth-yard26` with the overrides below, 848 × 477 so
 | 1 | 66.16, 27.34, −5.70 | 63.85, 26.66, −5.70 | 59° |
 | 2 | 67.26, 33.94, −3.31 | 63.85, 25.25, −5.70 | 55° |
 | 3 | 64.45, 27.34, −7.20 | 63.85, 26.55, −5.50 | 64° |
+
+## Inspection 2 · loaded fittings and the downhill view
+
+This section supersedes the first inspection for the current [cloth builder](../../src/world/cloth.cpp). Use the 21 matching sheets under [clay](../../out/scratch/cloth-r2/clay/) followed by [colour](../../out/scratch/cloth-r2/colour/). Start with **washer 3–5** for the far tie on the [house line](houses.md), **staff 5–6** for the bearing and lock on the [wall supports](walls.md), **folds** for movement and **street** for the downhill composition.
+
+### Changes at the supports
+
+* On the stair the two turns stay level between the pins. The steeper angle of the loaded part starts clear of the timber. The centre of each post and the existing rack remain in place. The line now falls 641 mm at 73.9% of the span. The short cloth, long chiton and patched mantle follow that slant, with separate lengths on the two sides of the cord. The lowest edge reaches 22.40 m in the city coordinate system, about 720 mm lower than in the first inspection.
+* Farther down, two braced arms project from the house between a doorway and shutter. A narrowed end runs through an inside plate and a wooden wedge draws it tight. A second through stud takes the foot of the brace. At each outer end a pinned bronze shank forks into the eye. The line runs at X 104.440, Y 21.810 from Z 25.482 to 26.870. The rust girdle twists beside the blue border of a repaired wrap. The placement, details of these fittings and use of this house are interpretations.
+* House and arm fastenings wind through the 49 mm opening. The rope turns on an 11.6 mm radius around the 13 mm bronze section. Eight close turns of finer cord bind the two legs where they come together, with two more turns passing between them. Beyond that binding the returning end winds twice round the loaded part, crosses over and hangs free with its own whipping. In **eyes 5–6** the two contacts can be seen from opposite sides. In **washer 4** trace the doubled line from inside the far eye to the short binding before the knot.
+* Both ends of each 90 mm staff rest in the 98 mm eyes with the axis 4 mm low. The inside lip of each collar starts 16 mm out from the centre of its eye, leaving 3 mm of play. A transverse pin backs the outer lip. A small wooden cotter crosses the pin underneath. The linen keeper winds round the neck of the staff and passes under both arms of the cotter. **Staff 5** looks down onto the stop and **staff 6** looks up between the cap and stop. Six tapes with rows of stitches carry the cloth over the staff.
+
+### Cut, wear and wind
+
+The 41 lines carry **104 articles**. The 39 courtyards vary from one to five pieces apiece. Compare the three twisted girdles in court 20 with the five different lengths in court 16 and a single short chiton in court 27. Width, return length, side drift, fold spacing, gathering, neckline and position along the line vary within a cut. Two separate shoulders and the two corners of a hanging mantle compress under three turns of thread at each tie. Folds fan out below them. Light washing is 1.35 mm thick, wraps 2.25 mm and banners 3.4 mm. The open neck and arm edges lead down to stitched sides on the 26 chitons. Hems have a thickened turn, a roll and two or three times as many divisions across the edge as the field. The 29 girdles narrow at a waist crease, twist back below the short end and gather under a binding above eight braided ends. Nine of 25 mantles and eight of 24 small cloths have mends. There is also a mend on the west hanging.
+
+The gust travels down cuts across the grain. It reaches the two edges at different times. A second, shorter wave runs through the belly of the light washing. The short end of a wrap and its longer return share the motion at a given depth. The loose tips go farther than the folds at the top. The fixed bias and the 64 phases of the cycle are applied to the whole sewn article, including seams, fringe and repair stitches. Nominal motion band spacing is 33 mm on the lines and 51 mm at the towers.
+
+An early shutter test showed rows of white pinholes across the backlit cloth. The renderer translates each moving section during the exposure using velocity at its local origin. Each origin now follows the middle of the cut, rounded in 4.9 mm steps to keep the weave aligned. The two skins run 0.67 mm beyond each join on either side. The [repeat test](../../out/scratch/cloth-r2/wave.png) shows no line of light opening across the fabric in the sampled poses. The four columns are two successive pairs of `cloth-stair-face` and `cloth-stair-wind`. The pairs follow frames 504, 515, 527, 539, 551, 563, 575 and 592 at frame number divided by 30 seconds to six decimals. This separate colour check used 992 × 558, 10 spp, 0 EV and 432 px panels before the last change to the lower brackets.
+
+### Sheet index
+
+Use the same panel order for both passes, reading across and then down. Append `.png` to a sheet name. For every camera except numbered views prepend `cloth-` to the entries below. See the [camera list](../../out/scratch/cloth-r2/views.tsv) for position, aim, vertical angle, light, focus and aperture. Sheets have two columns except the three-column yard surveys.
+
+| Sheet | Camera names in order |
+| --- | --- |
+| arm | arm-face, arm-oblique, arm-join, arm-detail, arm-wedge, arm-stud |
+| line | arm-door, arm-wind, arm-front, arm-far |
+| eyes | eyes-face, eyes-oblique, eyes-join, eyes-detail, eyes-profile, eyes-turn |
+| washer | yard19, washer-near, washer-far, washer-cross, washer-lock, washer-wind |
+| posts | posts-face, posts-oblique, posts-join, posts-detail |
+| stair | stair-face, stair-oblique, stair-join, stair-detail, stair-reverse, stair-hem |
+| staff | staff-face, staff-oblique, staff-join, staff-detail, staff-stop, staff-lock |
+| banner | banner-face, banner-oblique, banner-join, banner-detail |
+| chiton | chiton-face, chiton-oblique, chiton-join, chiton-detail, chiton-tie, chiton-reverse |
+| mantle | mantle-face, mantle-oblique, mantle-join, mantle-detail, mantle-tie, mantle-reverse |
+| girdle | girdle-face, girdle-oblique, girdle-join, girdle-detail, girdle-fold, girdle-whole |
+| rag | rag-face, rag-oblique, rag-join, rag-detail |
+| seam | girdle-tassel, stair-swell, cord-join, cord-detail |
+| yards1, yards2, yards3 | yard1 through yard15, yard16 through yard30, yard31 through yard39 respectively |
+| folds | stair-wind, stair-swell in each row |
+| towers | banner-wind, arm-wind in each row |
+| court | yard-swell in all eight panels |
+| city | 1, 7, stair-bough, arm-door |
+| street | 4, film-504, film-540, film-575 |
+
+**Folds** and **towers** use six rows at 0, 0.54, 1.21, 1.83, 2.52 and 3.20 seconds. **Court** uses these six successive panels followed by 3.74 and 4.5423 seconds. In folds compare the waist of the chiton in the right column of rows 1 and 3. In court compare the shadow travelling across the body in panels 2 and 4, then the free hem and tassels in 4 and 6. Folds and court finish at a repeat of the first sample. The second tower repeats in 2.69 s and the lower arm load in 3.6003 s. In towers compare the tower hem in rows 2 and 4 and the shorter return of the mantle on the right in rows 1 and 5.
+
+**Street** uses 0, 16.800000, 18.000000 and 19.166667 seconds. The three film cameras are individual `sampleFilm` poses with object motion and a fixed camera during the shutter. Everything else is at time zero.
+
+| Placement label | Principal panels in both passes | Numbered context |
+| --- | --- | --- |
+| `cloth.arm` | arm 1–6, line 1 and 3–4, city 4 | 4 |
+| `cloth.eyes` | eyes 1–6, washer 2–5, line 3–4, seam 3 | 1, 4, 7 |
+| `cloth.posts` | posts 1–4, stair 1–2 | 4 |
+| `cloth.cord` | posts 1–3, eyes 1–3, washer 1–2, stair 3, seam 3–4 | 1, 4, 7 |
+| `cloth.chiton` | chiton 1–6, court 1–8, stair 1–3 and 5, washer 1 and 6, folds both columns, street 1–4 | 1, 4, 7 |
+| `cloth.mantle` | mantle 1–6, stair 1–5, folds left, washer 1 and 6, line 1–2, towers right, street 1–4 | 1, 4, 7 |
+| `cloth.girdle` | girdle 1–6, seam 1, court 1–8, line 1–2, towers right, city 4 | 1, 4, 7 |
+| `cloth.rag` | rag 1–4, stair 1–2 and 5–6, folds left, street 1–4 | 1, 4, 7 |
+| `cloth.staff` | staff 1–6 on tower 3, banner 1–3 on tower 10, towers left | 7 |
+| `cloth.banner` | banner 1–4, staff 1–2, towers left | 7 |
+
+The [inventory](../../out/scratch/cloth-r2/labels.tsv) counts placed triangles. The [clearance record](../../out/scratch/cloth-r2/clearance.txt) gives line origin, length, transverse reach, reserve above the floor, gap, cycle and article labels in order from the first attachment. An asterisk marks a repair. Use the number on a wash row as the courtyard camera number, dropping the leading zero. Row 00 is the stair and 40 is the added lower line. The summary counts the 39 house paths separately from the lower arm line. Tower rows 0, 1 and 2 correspond to wall towers 3, 10 and 14.
+
+### Clearance and review
+
+The bounds include the transformed strip boxes at all 64 keys and their linear interpolation at exposure centres. Piece-to-piece tests take the union of all phases for each article. The gap includes a 185 mm reserve at each end. The tests do not include sub-frame shutter motion or continuous self-contact within each fold.
+
+| Group | Measured envelope |
+| --- | --- |
+| Houses 01–39 | Smallest gap 71.3 mm at 21. Lowest clearance over a floor 1.0624 m at 13. Transverse range −203.6 to +251.2 mm across all courts. |
+| Stair 00 | X 102.4578–103.7764, Y 22.4035–24.1405, Z 16.0281–16.5930. Clearance 2.4115 m above tread, 53.1 mm gap. |
+| Arms 40 | Swing −144.0 to +178.9 mm about the line. At least 416 mm from the nominal wall plane and 1.1064 m above the floor level. Smallest gap 29.8 mm. |
+| Towers | Up to 103 mm back toward the masonry from the 512 mm stand-off, giving 409 mm clearance. Maximum outward reach 834 mm. Drop including fringe up to 2.137 m. |
+
+The [moving tree survey](../../out/scratch/vegetation-r5/survey.txt) found 267.7 mm to a larger box round the washing, X 102.45–103.78, Y 22.39–24.15, Z 16.02–16.62, and 587 mm to the line and posts. The second load starts past Z 25 while the workshop olive reaches Z 19.743. In **city 3** the branch hides part of the line from above. In **city 4** the passerby is out in the lane beyond the new arms. The house detail views isolate the architecture and laundry, so areas beyond the house walls on the survey sheets can show open sky or water beneath other buildings.
+
+Compared with the [earlier assembly](../../out/scratch/assembly60/pair-4.png), the three linen silhouettes in **street** hang lower with a steeper diagonal. The shoulders are still higher in the frame than in the [reference](../../refs/ref4.png). The pale cloth catches the sky but is shaded against the lit plaster. Both sails and the handler remain clear in the sampled descent. The second line is nearly end on in camera 4 and reads best against its wall in **city 4**. Mean display luma from the [full-frame measurements](../../out/scratch/cloth-r2/stats.txt) is 119.07 for reference 4, 114.73 for camera 4 and 119.80 for frame 540. The other two numbered views provide scale only. Individual fittings cannot be read at those distances.
+
+The wind model keeps a fixed loaded cord, with the transverse cuts flexing together across their widths. Raking light can still show slight steps in the shading and facets at tight shoulder folds. In the most oblique shots the doubled girdle can read edge on. The bindings intentionally enter the cord and the assembled through studs pass into the masonry. The tests above cover the stated envelopes. Other scene contacts are visual checks at the sampled views and times.
+
+### Reproduction and timings
+
+The changed files are `src/world/cloth.cpp` and `docs/evidence/cloth.md`. Cloth module 102 at blob `5923b2e`, seed `0x484953544f53`, adds 3,213,116 unique triangles, 2,471 meshes and 5,249 placements across ten labels. The denser moving cuts, fastenings and hems add 2,142,419 unique triangles over the first inspection.
+
+On dev use the shared build lock for `flock build/build.lock cmake --build build -j10` and copy the renderer to `build/cloth-r2/detail`. Prepare the following cache in a CPU-only session with the output directories present.
+
+```sh
+POLIS_CLOTH=1 build/cloth-r2/detail --only walls,houses,potters,cloth \
+  --cache build/cloth-r2/detail.bin \
+  --list-cameras out/scratch/cloth-r2/views.tsv \
+  --inventory out/scratch/cloth-r2/labels.tsv >build/cloth-r2/report
+grep -E "^(tower |wash |stair cloth|cloth )" build/cloth-r2/report >out/scratch/cloth-r2/clearance.txt
+```
+
+This selection took 11.741 s, with 10,159 meshes, 10,671,896 unique triangles and 595,300 placements. **City** and **street** use the full 19-module assembly from `build/vegetation-r5/orbit` and `build/vegetation-r5/scene.bin`, built in 110.564 s with 33,164 meshes, 61,750,010 unique triangles, 2,064,836 placements and 84 lamps. The cloth rows match the full [inventory](../../out/scratch/vegetation-r5/labels.tsv) and [camera list](../../out/scratch/vegetation-r5/views.tsv).
+
+Render on the dev RTX A4500 with `--load`, comma-separated `--shot` names, `--quality preview --bounces 2`, 16∶9, seed 42, default denoising and a centred 1/60 s shutter. Use `--clay` for the first pass in light 1. Colour follows the registered camera light. Assemble with `build/analyze sheet` at the listed panel width. The blade of the wedge and rear stud inside the dark room use a separate exposure in both passes.
+
+| Views | Source width | Clay spp, EV | Colour spp, EV | Panel width |
+| --- | ---: | ---: | ---: | ---: |
+| First thirteen sheets in index except below | 880 | 8, −0.48 | 14, +0.02 | 404 |
+| washer 2–6, arm 1–3 and 6, line 1–4 | 880 | 10, +0.91 | 16, +1.01 | 404 |
+| arm 4–5 | 880 | 14, +3.10 | 22, +4.47 | 404 |
+| yards1–3 | 464 | 5, −0.46 | 9, +0.09 | 277 |
+| folds, towers, court | 736 | 7, +0.21 | 12, +0.47 | 327 |
+| city, street | 1120 | 7, −0.49 | 12, 0 | 467, 606 |
+
+Total seconds per batch including loading and device setup, clay then colour, were 7.956 and 15.802 for the main details, 3.356 and 5.198 for shaded details, 1.518 and 1.776 inside the house and 2.360 and 3.628 for the yard survey. The time samples took 1.204–1.598 s clay and 1.625–2.686 s colour per batch. The full city batch at time zero, including an extra view at yard19, took 9.977 and 12.735 s. The three film poses took 5.973, 5.616 and 6.167 s clay, then 8.300, 7.722 and 7.942 s colour.
