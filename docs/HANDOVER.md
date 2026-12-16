@@ -332,3 +332,25 @@ The linked comparisons below put an original target at left and the occupied cit
 | [8](../out/scratch/director-r2/registered-8.png) | The new eye gains open water. See the [mooring study](#the-east-mole-at-blue-hour) before changing the two boats. Restore the left mast and keep the furled yard on the skyline. Add gear where it is used and show the worn bearing surfaces of the coils. Distinguish fire reflections from broken light on wet timber. At blue hour let the low lamps pick out the pavement and the open windows without washing out the sills. |
 
 Use the [review log](LOG.md) to choose detailed inspection panels. Show every changed subject and its joins. Retain passing evidence for unaffected subjects. Inspect real changes to the whole assembly again against the eight original photographs before releasing the stills.
+
+## First complete scored rehearsal
+
+The [first cut](../out/scratch/rough/review.mp4) is a working copy of the edit in `2198d38`, with four younger trees in `d569ce0`, lighting in `0635dfb`, moving water in `75cdea8` and the [stereo score](../audio/score.wav). The [clock](COMPOSITION.md#score-and-edit) puts the strongest musical attack on the change from bronze to sunlit theatre. The camera rises to disclose the port. These pictures precede the newer cargo fittings, planting, occupants and coast. Replace the [approval copy](../out/final/melanthos_animatic.mp4) with a new run of the finished assembly for the gate. Keep the original rehearsal available for comparison.
+
+A separate GeForce RTX 4090 ran the [release build and tests](../out/scratch/rough/build.log), [frozen binary](../out/scratch/rough/freeze.log) and [19-module scene](../out/scratch/rough/labels.tsv). On this host the city built in 60.43 seconds. Cameras, placements and lights use a common shutter centre. The [continuous run](../out/scratch/rough/render.log) took 738.782 seconds in the picture loop, 742.988 seconds including setup, without sharing the GPU. At $0.89/h this is about $0.18 of rendering. The pod also did the build, tests, encoding and transfer, then was terminated. Use 960 × 540, seed 42, three indirect bounces, 20 samples per pixel and denoising. Keep the separate clay inspection at nine samples and −0.70 EV. The [45 clay samples](../out/scratch/rough/clay.log) took 16.893 seconds.
+
+| Five moves per sheet | Clay | Rehearsal | Frames by row |
+| --- | --- | --- | --- |
+| 1–5 | [A](../out/scratch/rough/clay-1.png) | [A](../out/scratch/rough/animatic-1.png) | 0,108,215 · 216,252,287 · 288,324,359 · 360,396,431 · 432,468,503 |
+| 6–10 | [B](../out/scratch/rough/clay-2.png) | [B](../out/scratch/rough/animatic-2.png) | 504,540,575 · 576,648,719 · 720,792,863 · 864,936,1007 · 1008,1080,1151 |
+| 11–15 | [C](../out/scratch/rough/clay-3.png) | [C](../out/scratch/rough/animatic-3.png) | 1152,1206,1259 · 1260,1278,1295 · 1296,1440,1583 · 1584,1620,1655 · 1656,1728,1799 |
+
+The [second run](../out/scratch/rough/resume.log) verified all 1,800 checksums and skipped all frames. The independent [image check](../out/scratch/rough/checks.log) registered the 14 planned cuts and found no blanks, damaged frames or duplicates. The [per-frame measurements](../out/scratch/rough/metrics.tsv) flag a reversal of the brightness slope near frame 1066. Across [1063–1068](../out/scratch/rough/crossing.png) the dark step edge drops away as the camera clears a sunlit landing and sees through the gateway. Mean luma rises 123, 125, 130, 133 then falls to 131 and 128. The [longer approach](../out/scratch/rough/gate.png) shows the eye passing the tread, then entering shade. It is a gradual change in visible stone area. Keep the cut continuous. Check the same passage after rebuilding the landings.
+
+To reproduce from a complete cache on a clean pod, invoke the [driver](evidence/film.md) inside a GPU slot. Repeat this command with the same cache and binary to verify or resume.
+
+```sh
+./build/film --load build/city.bin --w 960 --spp 20 --bounces 3 --start 0 --end 1800 --out build/animatic
+```
+
+The [sequence tool](evidence/sequence.md#scored-animatic) supplies the check and encoder commands. Use the [master](../audio/score_map.md) from its first sample. The [first encode](../out/scratch/rough/encode.log) combines H.264 at 30 fps and AAC-LC stereo at 48 kHz. Its first metadata check flagged a difference of exactly the encoder's priming interval. The [corrected reader](../src/sequence_mp4.cpp) verifies [every time slot](../out/scratch/rough/checked.txt) and the programmed trim independently. The original [file](../out/scratch/rough/signature.txt) spans exactly 60 seconds, 1,800 distinct picture times and 2,880,000 stereo periods. This validates the sources and the mux tables. A listener still needs to assess musical balance at the gate.
