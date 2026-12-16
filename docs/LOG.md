@@ -653,3 +653,30 @@ Prioritise **wing joints, continuity of the lead and the donkey’s hooves and b
 | Wind | wind rows 1–4 | 3 | 3 | Oat heads bend, flowers shift. Little travel in vine and caper. Stake fixed. |
 
 Prioritise **soil, shoots and everlasting**. Bank the leeks along connected ridges and carry clods past the irrigation lips. Curve each leaf between the veins, vary lobes and teeth and grow tendrils out of nodes. Layer the bracts at different stages of flowering on tapered branches. Leave broken ground exposed at 7. Check more wind phases. These two samples leave timing uncertain and distant views cannot establish the connection of every root.
+
+## 24 · Work, procession and rehearsal
+
+**Minimum 3/5, including contacts and sampled motion at 3/5 each.** A fresh judge assessed all 40 [clay sheets](../out/scratch/life-r1/clay/) before all 40 [colour pairs](../out/scratch/life-r1/colour/), then compared both reference sheets and the eight original images. All 18 [labels](../out/scratch/life-r1/labels.tsv) appeared. Prefix `life.`, geometry `cb9f0b2`, [map of poses and times](evidence/life.md). The gallery of the galley is assessed in round 11.
+
+| Label | Sheets | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| deckhand | deckhand, roll, harbour | 4 | 4 | Planted sandals, one hand in laid coil, other holds tail. Wrist seams. |
+| helm | helm, steering | 3 | 3 | Fingers around lashed tiller. Straight arm and stance change little. |
+| lookout | lookout, harbourcut | 4 | 4 | Hand over eyes, braced at bow in pinned tunic. |
+| porter | porter, loads, harbour | 4 | 4 | Carries sack through turn with gathered neck held above shoulder. Flat sack end. |
+| amphora | amphora, balance | 4 | 4 | Bound plug and pointed toe, hands around loops. Limited strain. |
+| basket | basket, balance | 4 | 4 | Woven base, ribs, binding. Knees straighten in the lift. |
+| neighbours | neighbours, shade, house, square | 3 | 3 | Folded and belted wraps, speaking gestures. Stiff figure in court. |
+| walkers | walkers, motion, squarecut | 4 | 4 | Alternating step and arm swing in layered dress. Blue shows through yellow bodice. |
+| handler | handler, lead, near | 3 | 3 | Fist grips slack lead. Sudden kink and change of surface at the hand. |
+| spectator | spectator, theatre | 3 | 3 | Feet below stone seat. Rectangular lap with flat fingers hovering over knees. |
+| leader | leader, call, theatrecut | 4 | 4 | Arms rise from red wrap to cue players then return. |
+| chorus | chorus, response, call, theatrecut | 3 | 3 | Hands meet and separate on cue. Five identical angles, positions and rhythms. |
+| water | water, shade, square | 3 | 3 | Side handles support a hydria. Segmented fingers, flared elbows, little response to weight. |
+| seller | seller, exchange | 4 | 3 | Extends and withdraws an open palm. Checker pattern on crowned fruit. |
+| buyer | buyer, exchange | 4 | 3 | Tests fruit with fingertips. Same pattern and hard wrist seams. No transfer shown. |
+| worshippers | worshippers, gateway, near | 4 | 4 | Pinned pale garments and gesturing pair. Small triangle on chest. |
+| offering | offering, square, hillcut | 4 | 4 | Hands support the ring foot of a painted bowl with rolled lip near altar. |
+| ascent | ascent, treads | 4 | 4 | Sandal seats on each tread, back foot clears riser. |
+
+Prioritise **spectators, water carriers and chorus**. Drape each thigh onto the seat, rest palms on knees and vary lean. Curl the fingers beneath the lifting loop, bring the jar in, offset the shoulders. Keep the shared beat and vary arms, gaze, weight and footwork. Check the lead with the animal builder and replace the checkered fruit. Look for more people at the market perimeter and along the quay, including dusk. Segmented wrists, even skin and repeated poses are visible up close. These snapshots leave intermediate contacts and distant individuals uncertain.
