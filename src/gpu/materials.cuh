@@ -1362,6 +1362,21 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
             float split=smoothStep(.17f,.053f,streak.value);
             tone*=1-.41f*split*fine;
             g=modelGradient(inst,streak.grad*(fine*.111f));
+            // Pale broken plates of plane, fig and oil-tree bark.
+            // The shallow cracks follow the larger flutes in the wood.
+            // A second, short grain picks out the curled flakes.
+            float bark=smoothStep(.50f,.771f,h.tint.z)*smoothStep(.45f,.718f,h.tint.y);
+            if(bark>0) {
+                Noise flake=field(h.local*V3(1,.347f,.961f)+V3(figure*.018f),37.f,footprint);
+                Noise pore=field(h.local*V3(1,.638f,1.22f),174.f,footprint);
+                float crust=smoothStep(.423f,.618f,flake.value-.11f*(streak.value-.5f));
+                float cleft=smoothStep(.395f,.22f,flake.value+(.12f*pore.value-.06f));
+                float lichen=smoothStep(.59f,.793f,figure*.64f+.36f*flake.value);
+                m.color+=V3(.115f,.122f,.113f)*(bark*(.27f+.51f*crust+.84f*lichen));
+                tone*=1+bark*fine*(.49f*(pore.value-.5f)+.191f*crust-.393f*cleft);
+                g+=modelGradient(inst,(flake.grad*(.107f+.196f*cleft)*V3(1,.37f,1)+
+                                        pore.grad*.147f)*(bark*fine));
+            }
         }
     } else if(h.mat==BRONZE || h.mat==IRON || h.mat==GOLD) {
         g=metalwork(m,h,footprint,detail,inst,bounds);
@@ -1373,11 +1388,15 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
         g=produce(m,h,footprint,detail,inst);
     } else if(h.mat==LEAF || h.mat==GRASS) {
         float growth=noise(h.local*V3(4.3f,.78f,4.8f));
-        // Silvery felt on the underside of a turned olive blade. Reserve
-        // the high-blue tint range, keeping neutral and green leaves intact.
+        // Silvery felt on the underside of a turned olive blade. Spread
+        // incident light through the wax on green and grey olive leaves.
         if(h.mat==LEAF && h.tint.z>.8f) {
             float felt=smoothStep(.8f,.975f,h.tint.z)*smoothStep(.003f,.091f,h.tint.z-h.tint.y);
             m.color+=V3(.118f,.103f,.159f)*felt;
+            float wax=smoothStep(.665f,.83f,h.tint.x)*smoothStep(.8f,.925f,h.tint.z);
+            m.color+=mix(V3(.093f,.129f,.022f),V3(.122f,.158f,.085f),felt)*wax;
+            m.rough+=wax*(felt*.149f-.072f);
+            m.transmit+=wax*.058f;
         }
         m.color*=mix(V3(.61f,.741f,.539f),V3(1.28f,1.13f,1.51f),growth);
     }

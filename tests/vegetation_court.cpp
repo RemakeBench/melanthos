@@ -85,7 +85,7 @@ int main(int argc,char** argv) {
     }
     size_t ok=0;
     for(auto& q:plots) {
-        bool good=q.above<6.1f&&q.near<3.5f&&q.core<.11f&&q.line>3.3f&&
+        bool good=q.above<5.581f&&q.near<3.5f&&q.core<.11f&&q.line>3.3f&&
                   q.lower<.51f&&q.middle<1.5f&&q.upper<2.5f;
         ok+=good;
         std::printf("%s %7.2f %7.2f %7.2f core %.3f %s middle %.3f %s outer %.3f %s "
