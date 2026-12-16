@@ -237,7 +237,7 @@ Check the sheets against both TSVs. The glob example sorts each row alphabetical
 
 Keep the olive rooted at (105.73,20.374,15.554) within its 4.27 × 4.09 m court. The high sprays of this `tree-court` may reach X = 100.8 above Y = 25.05 if they stay at least 0.50 m from the drying line throughout the wind cycle. Between Y = 24.6 and 25.05 the overhang may reach X = 102.7, below that height X = 103.3. Let the crown cross the upper left of shot 4 without obscuring the sail. Copings have 0.39 m available for planters. Keep bases within 0.34 m diameter.
 
-In selected residential courts an olive can spread out above the roofs. Beyond 8.5 m above the root bed allow up to 2.5 m in radius. Check the high limbs and leaves against both this house and its neighbours, including the moving laundry. Keep the lower branches inside the usual 1.5 m radius.
+In selected residential courts an olive can spread out above the roofs. Where all adjacent roofs, lines and other fixtures within a 2.5 m radius end by 5.58 m above the root bed, allow limbs and leaves above 6.1 m to reach that radius. Check this house and its neighbours, including the moving laundry. Keep the lower branches inside the usual 1.5 m radius.
 
 The two 111 × 103 mm posts at X = 99.902 and 104.098 carry the wash line at Y = 24.40, Z = 16.35. Tie round both. Concentrate the laundry at X = 102.4…103.84 and check both the still and the moving eye below it. The donkey stands at (101.55,19.36,24), yaw 0.08 radians on a level pad X = 100…104, Z = 22.1…26.1. Leave room on the east side for the handler. The other donkey is in the market, clear of the [exchange positions](evidence/market.md#people-and-passage).
 
