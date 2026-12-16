@@ -66,7 +66,7 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
             float fresnel;
             if(hit.t>2000 && h.mat==SEA) {
                 float horizon=smoothStep(2000,3960,hit.t);
-                result.direct=mix(result.direct,skyColor(sky,ray.d),horizon);
+                result.direct=mix(result.direct,skyColor(sky,ray.d,ray.o.y),horizon);
                 throughput*=1-horizon;
             }
             result.direct+=throughput*ocean(world,sky,h,-ray.d,rng,dt,footprint,direction,fresnel);

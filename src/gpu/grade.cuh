@@ -4,18 +4,29 @@
 
 namespace polis::gpu {
 
-// Smooth toe and shoulder in linear scene space. Mix the highlights back
-// towards a neutral response to retain luminance without neon clipping.
+// Film response in linear space. Hold a long shoulder above sunlit stone.
+// Bias colour separation towards low-chroma surfaces, with an explicit
+// gamut limit along the neutral axis so strong paints keep their hue.
 DEV V3 tonemap(V3 color,int preset,float ev,float x,float y,bool clay) {
-    float vignette=sq(x*x+y*y)*.053f;
-    float meters=preset==8?2.38f:(preset==7?1.31f:(preset==9?1.63f:.99f));
+    float vignette=sq(x*x+y*y)*.041f;
+    float meters=preset==8?3.33f:(preset==7?1.78f:(preset==9?2.08f:(preset==10?.86f:.93f)));
     color*=meters*exp2f(ev)*(1-vignette);
-    if(clay) color=V3(luma(color));
-    V3 white=color*(color*1.79f+V3(.258f))/(color*(color*1.63f+V3(.90f))+V3(.20f));
-    float lum=luma(white);
-    V3 mapped=mix(V3(lum),white,1.045f-.11f*smoothStep(.66f,1,lum));
-    V3 toe=V3(.003f,.0045f,.007f)*(1-smoothStep(.02f,.29f,lum));
-    return clamp(mapped+toe,0,1);
+    if(clay) {
+        float c=luma(color);
+        return V3(saturate(c*(c*1.79f+.258f)/(c*(c*1.63f+.90f)+.20f)+.003f));
+    }
+    V3 response=color*(color*7.8f+V3(.41f))/(color*(color*7.8f+V3(2.05f))+V3(1));
+    // Keep shaded neutrals and the long paths through marine air from
+    // picking up a magenta cast as they approach the toe.
+    response.y+=.174f*fmaxf(0,response.z-response.y)*(1-smoothStep(.075f,.30f,luma(response)));
+    float lum=luma(response);
+    float high=maxcomp(response),low=mincomp(response);
+    float chroma=(high-low)/fmaxf(.05f,high);
+    float extra=.066f+.44f*smoothStep(.82f,.16f,chroma);
+    float room=fminf((1-high)/fmaxf(.001f,high-lum),low/fmaxf(.001f,lum-low));
+    float vivid=1+fminf(extra,.84f*room)*(1-smoothStep(.73f,.98f,lum));
+    V3 toe=V3(.0026f,.0032f,.0049f)*(1-smoothStep(.008f,.19f,lum));
+    return clamp(mix(V3(lum),response,vivid)+toe,0,1);
 }
 
 DEV uint8_t encode(float x,float dither) {
