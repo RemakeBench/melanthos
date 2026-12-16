@@ -130,6 +130,22 @@ Keep house projections at least 6.25 m inside the land wall centre lines, measur
 
 At X = −10, Z = 136 reserve X = −16…−4 and Z = 133.7…140.3 for the harbour gate. The open leaves turn south onto the level quay. Keep the passage clear of furniture. The wall builder supplies the gate and flanking supports. Houses carries the walking surface up the 9 m market approach from the edge of the quay to the south lip of the square, joining the two without another surface on top. Stop side copings outside the gate box. Check the rise through the gate against the sectors swept by the doors.
 
+### The theatre, market and adjacent streets
+
+Leave the approaches to the stage on both flanks open near X = −150 and −104, Z = −41…−37, Y = 34. The theatre supplies twelve `chorus` positions in two groups, five east and seven west. The western leader takes the raised-arm cue. Five `seat` positions face the stage, with two `person` sites on the stage at Y = 35. Check the chorus at the start of bar 11 in the [score map](../audio/score_map.md).
+
+The north colonnade extends to X = 20.8, its bottom step to Z = 28.45. The west steps end at X = −45.5. The council house occupies X = 10…32, Z = 57…79. The fountain house occupies X = −42…−28, Z = 70…81. The approach at X = −14.5…−5.5 meets the square at Z = 82, the sacred way at X = 34, Z = 40…44. Both arrive flush at Y = 15.
+
+Use the published `stall` anchors. All are at Y = 15, in the following order.
+
+| Station | X | Z | Facing | Clearance |
+| --- | --- | --- | --- | --- |
+| South pair | −12.75, −6.2 | 78.5 | +X, −X | Follow the [market camera study](COMPOSITION.md#houses-market-agora-and-life) for both inner edges. |
+| West | −41 | 36, 43, 51, 58 | +X | 5 m wide, 3.2 m deep with a metre of space each side along the facing axis. |
+| North | −34, −26, −14, −5, 5, 14 | 32 | +Z | Same dimensions as the west row. |
+
+Market owns the cart in X = −8.5…−3, Z = 70…76. The square supplies a donkey site near (−4,15,58), yaw 1.7. The animal builder publishes the lead and handler position for the people builder. Keep these clear of the central crossing and the diagonal passage to the stair.
+
 ### Waterfront handoffs
 
 All horizontal walking surfaces finish at Y = 1.50 m. A `bollard` point marks the **lead off the turns**, at Y = 1.91 m. The harbour includes the turns on a 155 mm radius post. The vessel builder starts each mooring line at that point.
