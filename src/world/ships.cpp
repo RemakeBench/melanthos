@@ -98,12 +98,92 @@ void hawser(Mesh& m,V3 a,V3 b,float r,float sag,Tint c) {
         return mix(a,b,t)-Y*(sag*4*t*(1-t))+(cosf(s)*f.x+sinf(s)*f.z)*(.483f*r);
     },int(turns*9)+2,r*.539f,ROPE,tone(c,1-.068f*i));
 }
-void seize(Mesh& m,V3 p,V3 axis,float R,float r,int turns,Tint c=hemp) {
+void seize(Mesh& m,V3 p,V3 axis,float R,float r,int turns,Tint c=hemp,int samples=13) {
     Affine f=along(p,axis);
     cord(m,[&](float t){
         float a=TAU*t*turns;
         return point(f,{R*cosf(a),2.01f*r*turns*(t-.5f),R*sinf(a)});
-    },turns*13,r,ROPE,c);
+    },turns*samples,r,ROPE,c,samples>16?10:6);
+}
+// Small stuff tightly follows a doubled line. The return is visible
+// through the end of the seizing, with no empty cylinder round it.
+void bindPair(Mesh& m,V3 a,V3 b,V3 axis,float R,float r,int n,Tint tint) {
+    V3 h=normalize(axis),transverse=normalize(cross(h,b-a)),v=cross(transverse,h);
+    cord(m,[&](float t){
+        float angle=t*n*TAU;
+        float k=cosf(angle);
+        V3 side=mix(a,b,saturate(.5f+4*k));
+        return side+(R+.69f*r)*(transverse*sinf(angle)+v*k)+h*(2.02f*r*n*(t-.5f));
+    },n*28,r,ROPE,tint,7);
+}
+// Lead a laid line around the actual bearing surface. Transport a
+// section along its centre without spinning it when the curve flattens.
+// Lay and strand colour continue around the turn and all the way out
+// to the whipped end. Shorten the radii slightly at tight reversals.
+struct Line {
+    std::vector<V3> path;
+    void to(V3 p) {
+        if(path.empty()||length2(p-path.back())>1e-10f) path.push_back(p);
+    }
+    template<class F>
+    void bend(F f,int n) {for(int i=0;i<=n;++i) to(f(i/float(n)));}
+    void bow(V3 a,V3 b,V3 p,int n=9) {
+        V3 q=path.back();
+        bend([&](float t){
+            V3 r=mix(a,b,t);
+            return mix(mix(mix(q,a,t),r,t),mix(r,mix(b,p,t),t),t);
+        },n);
+    }
+    void fair(float radius) {
+        std::vector<V3> p;
+        p.swap(path);
+        to(p.front());
+        for(int i=1;i+1<int(p.size());i++) {
+            V3 a=p[i-1]-p[i],b=p[i+1]-p[i];
+            V3 start=p[i]+normalize(a)*fminf(radius,.418f*length(a));
+            V3 end=p[i]+normalize(b)*fminf(radius,.418f*length(b));
+            bend([&](float t){return mix(mix(start,p[i],t),mix(p[i],end,t),t);},4);
+        }
+        to(p.back());
+    }
+    void lay(Mesh& m,float radius,Tint c,int sides=6) const {
+        std::vector<Knot> yarn[3];
+        V3 t=normalize(path[1]-path[0]);
+        V3 x=along({},t).x;
+        float arc=0;
+        for(unsigned i=1;i<path.size();i++) {
+            V3 d=path[i]-path[i-1],v=normalize(d);
+            V3 a=i>1?normalize(v+normalize(path[i-1]-path[i-2])):v;
+            V3 b=i+1<path.size()?normalize(v+normalize(path[i+1]-path[i])):v;
+            float l=length(d);
+            int n=std::max(1,int(ceilf(l/(1.23f*radius))));
+            float force=clamp(1.45f*(1-dot(a,b))*radius/l,0.f,.13f);
+            for(int j=i==1?0:1;j<=n;j++) {
+                float u=j/float(n);
+                V3 e=normalize(mix(a,b,u)),k=cross(t,e);
+                x=normalize(x+cross(k,x)+cross(k,cross(k,x))/(1+dot(t,e)));
+                t=e;
+                V3 y=cross(t,x);
+                for(int f=0;f<3;f++) {
+                    float angle=TAU*((arc+u*l)/(11.4f*radius)+f/3.f);
+                    V3 offset=(x*cosf(angle)+y*sinf(angle))*(radius*(.453f-force));
+                    yarn[f].push_back({path[i-1]+d*u+offset,radius*(.569f-.17f*force)});
+                }
+            }
+            arc+=l;
+        }
+        for(int f=0;f<3;f++)
+            tube(m,yarn[f],ROPE,sides,tone(c,1.01f-.092f*f));
+    }
+};
+void whip(Mesh& m,V3 tip,V3 inward,float r) {
+    V3 d=normalize(inward);
+    seize(m,tip+d*(r*1.42f),d,r*.99f,r*.182f,5,0x725238);
+    for(int j:{-1,0,1}) {
+        V3 t=(along(tip,d).x*float(j)+along(tip,d).z*(j?-.42f:.54f))*r;
+        post(m,tip+t*.42f+d*r*.22f,tip+t*.77f-d*r*(.95f+.38f*j),
+             .394f*r,.114f*r,ROPE,6,0,0xc7aa7d);
+    }
 }
 void pin(Mesh& m,V3 p,V3 dir,float r,Tint c=0x504840,Mat mat=WOOD) {
     post(m,p-normalize(dir)*r*1.4f,p+normalize(dir)*r*.42f,r*1.08f,r,mat,7,.0027f,c);
@@ -229,7 +309,7 @@ struct Lines {
             return cut(at(t,0)*V3{0,1,1}-Y*(.023f*H()),X*(.134f*H()),Y*(.14f*H()),.026f*H());
         },84,DARK_WOOD,0x3e4f5a);
     }
-    void returns(Mesh& stem) const {
+    void returns(Mesh& stem,int style) const {
         for(int s:{-1,1}) {
             float h=H();
             V3 foot=at(s,0)*V3{0,1,1},head=at(s,15)*V3{0,1,1};
@@ -242,26 +322,52 @@ struct Lines {
             }
             // The high afterpost and a lower eye-bearing bow each turn
             // back on themselves. Tangent and taper vary round the scroll.
-            float rise=s<0?1.23f:1.f;
+            float rise=s<0?1.23f:1.f,turn=1.956f,reach=.508f;
+            if(style==2||style==8) {
+                turn=s<0?1.246f:1.74f;
+                rise*=s<0?.865f:1.12f;
+                reach=.672f;
+            }
+            if(style==3||style==7) {
+                turn=s<0?2.12f:1.02f;
+                rise*=s<0?1.134f:.85f;
+                reach=.408f;
+            }
+            if(style==6||style==10) {
+                turn=s<0?1.068f:1.51f;
+                reach=.388f;
+                rise*=.82f;
+            }
             auto hook=[&](float a){
-                return head+V3{0,rise*sinf(a),s*(.037f-.508f*(1-cosf(a)))}*h;
+                return head+V3{0,rise*sinf(a),s*(.037f-reach*(1-cosf(a)))}*h;
             };
             for(int i=1;i<=21;i++) {
-                float f=i/21.f,a=f*1.956f;
+                float f=i/21.f,a=f*turn;
                 V3 d=normalize(hook(a+.001f)-hook(a-.001f));
                 r.push_back(cut(hook(a),X*((.154f-.055f*f)*h),
                               cross(X,d)*((.19f-.092f*f)*h),.022f*h));
             }
             loft(stem,r,DARK_WOOD,0x897270);
-            V3 cap=hook(1.956f);
-            ellipsoid(stem,cap,{.106f*h,.112f*h,.114f*h},DARK_WOOD,13,7,0x78584f);
+            V3 cap=hook(turn);
+            ellipsoid(stem,cap,{.106f*h,.112f*h,.114f*h},style==6?BRONZE:DARK_WOOD,14,9,0x876b55);
+            if(turn!=1.956f) {
+                int n=style==2||style==7?3:1;
+                for(int j=0;j<n;++j) {
+                    float a=turn*(.914f-.069f*j);
+                    V3 e=normalize(hook(a+.001f)-hook(a-.001f));
+                    sweep(stem,[&](float u){
+                        return cut(hook(a)+e*(h*.029f*(2*u-1)),X*((.117f+.005f*j)*h),
+                            cross(X,e)*((.119f+.006f*j)*h),.023f*h);
+                    },2,BRONZE,0xbeac89);
+                }
+            }
             for(int side:{-1,1}) {
                 sweep(stem,[&](float u){
-                    float a=.07f+u*1.8f,f=a/1.956f;
+                    float a=.07f+u*(turn-.149f),f=a/turn;
                     V3 d=normalize(hook(a+.001f)-hook(a-.001f));
                     return cut(hook(a)+X*(side*(.154f-.055f*f)*h),X*(.007f*h),
                                cross(X,d)*((.138f-.07f*f)*h),.002f*h);
-                },21,RED_PAINT,0xbccdff);
+                },21,(style==2||style==8)?BLUE_PAINT:RED_PAINT,0xbccdff);
                 for(int i=0;i<6;i++) {
                     float f=.095f+i*.16f;
                     pin(stem,mix(foot,head,f)+X*(side*(.18f-.026f*f)*h),X*side,.027f*h);
@@ -390,17 +496,30 @@ struct Lines {
                     tube(m,{{p+X*(.1f*s),.0011f},{p,.003f},{p+d*.73f,.0018f},{p+d,.0002f}},
                          DARK_WOOD,5,0x4c493f);
                 }
+                for(int k=0;k<16;k++) {
+                    V3 p{x-s*rng.range(.03f,.208f),.4052f,z+rng.range(-.188f,.212f)};
+                    V3 d=X*(-s*rng.range(.064f,.34f))+Z*rng.range(-.036f,.021f);
+                    tube(m,{{p,.001f},{p+d*.34f,rng.range(.003f,.007f)},
+                         {p+d*.62f,.0028f},{p+d,.0008f}},WOOD,6,k%3?0xd2c7b1:0x745643);
+                }
                 // Retain both oars on two seats below the grips.
                 if(abs(i)!=5) continue;
-                V3 p={s*.687f,.45f,z};
-                cord(m,[&](float u){
-                    float k=TAU*2*u;
-                    return p+V3{.079f*cosf(k),.068f*sinf(k),.024f*(u-.5f)};
-                },45,.009f,ROPE,0xcda26f,7);
-                for(int sign:{-1,1}) {
-                    V3 pegAt=p+V3{sign*.078f,-.044f,0};
-                    pin(m,pegAt,Y,.013f);
+                V3 p={s*.687f,.462f,z};
+                Line band;
+                for(int j:{-1,1}) {
+                    V3 pegAt=p+V3{j*.068f,-.056f,0};
+                    post(m,pegAt-Y*.035f,pegAt+Y*.039f,.014f,.018f,DARK_WOOD,12,.003f);
                 }
+                for(int k:{-1,1}) {
+                    band.bend([&](float t){
+                        float a=PI*t;
+                        return p+V3{k*(.068f-.02f*sinf(a))*(-cosf(a)),.052f*sinf(a)-.032f*sq(cosf(a)),k*.021f};
+                    },18);
+                    band.bend([&](float t){
+                        return p+V3{k*(.068f+.021f*sinf(PI*t)),-.032f,k*.021f*cosf(PI*t)};
+                    },12);
+                }
+                band.lay(m,.0086f,0xcda26f);
             }
         }
     }
@@ -416,34 +535,36 @@ struct Lines {
             for(int b=0;b<3;++b) {
                 const float limits[]={-.901f,-.483f,.475f,.854f};
                 float low=centre+width*limits[b],high=centre+width*limits[b+1];
-                for(int k=0;k<13;k++) {
-                    float start=-.994f+1.988f*k/13;
-                    std::vector<V3> grid;
-                    for(int j=0;j<3;j++) for(int i=0;i<=10;i++) {
-                        float t=start+(side==1?10-i:i)*(1.988f/130);
-                        float q=mix(low,high,j*.5f)+rng.range(-.019f,.019f)+.043f*sinf(t*42+style);
-                        if(j!=1&&rng.chance(.25f)) q+=rng.unit()*(1-j)*(b==1?.19f:.136f)*age;
-                        grid.push_back(surface(t,q,.0084f));
-                    }
-                    geo::sheet(m,11,3,grid,.006f*h,b==1?(indigo?BLUE_PAINT:RED_PAINT):PIGMENT,
-                               tone(b==1?(indigo?0xb0ae91:0xa09877):0xbeae87,rng.range(.48f,.77f)));
+                // Draw the wash as a single run. Use the same edges for
+                // every pair of colours and never restart on a butt joint.
+                std::vector<V3> grid;
+                for(int j=0;j<=4;j++) for(int i=0;i<=206;i++) {
+                    float t=side*(.994f-1.988f*i/206),k=b+j*.25f;
+                    float q=mix(low,high,j*.25f)+.043f*sinf(t*42+style)
+                        +.035f*sinf(115*t+k)+.019f*sinf(276*t+style+2*k)
+                        +age*.031f*sinf(341*t+9*k)*sinf(217*t+k);
+                    grid.push_back(surface(t,q,.0084f));
                 }
+                geo::sheet(m,207,5,grid,.0047f*h,b==1?(indigo?BLUE_PAINT:RED_PAINT):PIGMENT,
+                           tone(b==1?(indigo?0xb0ae91:0xa09877):0xbeae87,rng.range(.56f,.72f)));
             }
             // Water stain, exposed wood and old lime. Loss follows the
             // direction of the board, often opening out from a fastening.
             auto scour=[&](float t,float q,float a,float b,float depth,Mat mat,Tint c){
                 float incline=rng.range(-.53f,.53f);
-                int steps=a<.005f?3:6;
+                float phase=rng.range(0,TAU);
+                int steps=a<.005f?6:a<.017f?9:16;
+                c=tone(c,rng.range(.82f,1.03f));
                 V3 lo,hi;
                 for(int j=0;j<=steps;j++) {
-                    float u=2.f*j/steps-1;
+                    float u=-cosf(PI*j/steps);
                     float z=t+a*u;
-                    float w=b*(.06f+sqrtf(fmaxf(0,1-u*u)));
+                    float w=b*(.028f+sqrtf(fmaxf(0,1-u*u)))*(.652f+.212f*sinf(9*u+phase));
                     float y=q+u*incline*b+.024f*sinf(67*z+style);
-                    V3 p=surface(z,y-w*rng.range(.25f,1),depth);
-                    V3 r=surface(z,y+w*rng.range(.3f,1),depth);
+                    V3 p=surface(z,y-w*(.84f+.29f*sinf(6*u+phase)),depth);
+                    V3 r=surface(z,y+w*(.83f+.32f*sinf(17*u+phase)),depth);
                     if(side<0) std::swap(p,r);
-                    if(j>0) m.quad(lo,hi,r,p,mat,tone(c,rng.range(.81f,1.05f)));
+                    if(j>0) m.quad(lo,hi,r,p,mat,c);
                     lo=p;hi=r;
                 }
             };
@@ -498,17 +619,25 @@ struct Lines {
                 scour(t,q,rng.range(.007f,.031f),.053f,.0094f,WOOD,k%2?0xd6dbd6:0x858373);
                 scour(t+.002f,q-.144f,.0029f,.243f,.009f,DARK_WOOD,0x8f807b);
             }
+            for(float t:{-.812f,-.47f,-.353f,.42f}) {
+                if(t<-.3f&&t>-.5f&&(side>0||style!=4)) continue;
+                for(int k=0;k<46;k++) {
+                    float q=rng.range(8.8f,11.68f);
+                    scour(t+rng.range(-.024f,.025f),q,rng.range(.0013f,.019f),
+                        rng.range(.029f,.112f),.0145f+k*.00005f,k%3?WOOD:DARK_WOOD,0xb6a583);
+                }
+            }
             // Tektaş Burnu inspired stone eye in a bedding of pitch.
             float location=.778f+.035f*sinf(style*2.36f);
             V3 o=surface(location,11.82f,.008f),n=outside(location,11.82f,side);
             Mesh eye;
             float eyeW=style%3==0?.281f:(style%3==1?.237f:.328f);
             float eyeH=style%4==1?.209f:.157f;
-            ellipsoid(eye,{},V3(eyeW+.047f,eyeH+.029f,.055f)*h,DARK_WOOD,28,11,tar);
-            ellipsoid(eye,Z*(.025f*h),V3(eyeW,eyeH,.052f)*h,MARBLE,32,10,style%3?0xbcbda4:0xd6cab9);
-            post(eye,Z*(.069f*h),Z*(.082f*h),.118f*h,.11f*h,indigo?BLUE_PAINT:RED_PAINT,28,.003f*h);
+            ellipsoid(eye,{},V3(eyeW+.047f,eyeH+.029f,.055f)*h,DARK_WOOD,44,14,tar);
+            ellipsoid(eye,Z*(.025f*h),V3(eyeW,eyeH,.052f)*h,MARBLE,56,18,style%3?0xbcbda4:0xd6cab9);
+            post(eye,Z*(.069f*h),Z*(.082f*h),.118f*h,.11f*h,indigo?BLUE_PAINT:RED_PAINT,52,.003f*h);
             float iris=style%2?.068f:.094f;
-            post(eye,Z*(.08f*h),Z*(.087f*h),iris*h,(iris-.005f)*h,DARK_WOOD,24,.003f*h,tar);
+            post(eye,Z*(.08f*h),Z*(.087f*h),iris*h,(iris-.005f)*h,DARK_WOOD,52,.003f*h,tar);
             if(style%3==1) {
                 for(int k:{-1,1}) {
                     cord(eye,[&](float u) {
@@ -516,7 +645,19 @@ struct Lines {
                     },18,.021f*h,WOOD,0x846345,8);
                 }
             }
-            pin(eye,Z*(.086f*h),Z,.026f*h,0xdaddcf,BRONZE);
+            pin(eye,Z*(.086f*h),Z,.026f*h,0xafa482,BRONZE);
+            for(int i=0;i<11;i++) {
+                float a=rng.range(.17f,TAU);
+                float b=rng.range(.013f,.11f);
+                cord(eye,[&](float t) {
+                    return h*V3{.107f*sinf(a+t*b),.107f*cosf(a+t*b),.0815f};
+                },7,.0039f*h,DARK_WOOD,i%3?0x938377:0xc0b7a5,6);
+            }
+            for(int j=0;j<22;j++) {
+                float a=rng.range(.002f,TAU),k=rng.range(.72f,.985f);
+                V3 c=V3{eyeW*k*cosf(a),eyeH*k*sinf(a),.025f+.052f*sqrtf(1-k*k)};
+                pin(eye,c*h,Z,.009f*h,0x887b61,MARBLE);
+            }
             V3 x=normalize(cross(Y,n));
             geo::append(m,eye,{x,cross(n,x),n,o});
         }
@@ -602,10 +743,15 @@ struct Lines {
             }
         }
         for(float z:{-2.04f,-1.56f}) {
-            tube(m,{{{.81f,deck+.155f,z},.014f},{{.887f,deck+.331f,z},.014f},
-                    {{1.19f,deck+.609f,z},.014f},{{1.271f,deck+.656f,z},.014f},
-                    {{1.68f,deck+.656f,z},.014f},{{1.75f,deck+.616f,z},.014f},
-                    {{2.09f,deck+.321f,z},.014f},{{2.162f,deck+.155f,z},.014f}},ROPE,8,0xc5986a);
+            Line bridle;
+            float skew=z<-2?.032f:-.019f;
+            bridle.to({.81f,deck+.155f,z});
+            bridle.bow({.84f,deck+.231f,z},{.824f,deck+.308f,z},{.968f,deck+.433f,z+skew});
+            bridle.bow({1.149f,deck+.59f,z+skew},{1.166f,deck+.65f,z+skew},{1.299f,deck+.661f,z+skew});
+            bridle.bow({1.36f,deck+.666f,z},{1.649f,deck+.661f,z},{1.702f,deck+.644f,z});
+            bridle.bow({1.778f,deck+.624f,z},{2.054f,deck+.374f,z},{2.094f,deck+.306f,z});
+            bridle.to({2.162f,deck+.155f,z});
+            bridle.lay(m,.0145f,0xbba891);
         }
     }
     V3 bitt(float t,int s) const {
@@ -631,30 +777,81 @@ struct Lines {
         for(int s:{-1,1}) {
             V3 p={s*(w+.32f*h),top,z-.19f*h};
             for(int k:{-1,1}) {
-                V3 stop=p+V3{k*.151f,0,.097f}*h;
-                block(m,stop,V3{.097f,.294f,.26f}*h,DARK_WOOD,.016f*h);
-                for(float f:{-.075f,.075f}) pin(m,stop+V3{k*.044f,f,0}*h,X*k,.018f*h,0xa49374,BRONZE);
+                sweep(m,[&](float u){
+                    float z=.282f-.342f*u;
+                    float gap=.129f+.031f*sq(u);
+                    float y=.091f+.042f*sinf(PI*u)-.056f*sq(u);
+                    return cut(p+V3{k*(gap+.035f),.039f-.082f*u,z}*h,
+                        X*(.038f*h),Y*(y*h),.014f*h);
+                },16,DARK_WOOD,0xd1af93);
+                for(float f:{-.019f,.118f,.238f}) {
+                    V3 head=p+h*V3{k*(f>0?.206f:.218f),.237f*f-.035f,f};
+                    pin(m,head,X*k,.022f*h,0xa49374,BRONZE);
+                }
+                V3 stop=p+h*V3{k*.168f,.082f,.206f};
+                post(m,stop-Y*(.11f*h),stop+Y*(.111f*h),.023f*h,.022f*h,WOOD,16,.004f*h,0xbfa986);
+                post(m,stop+Y*(.085f*h),stop+Y*(.122f*h),.032f*h,.033f*h,BRONZE,14,.005f*h);
             }
             // Ship just the quay-side steering oar while unloading.
             if(alongside && s==1) continue;
             V3 v=normalize(V3{-s*.153f,1,.74f}),u=normalize(cross(v,Z));
             V3 a=p+v*(.97f*h),b=p-v*((top+.934f*h)/v.y);
-            V3 g=normalize(cross(X,v));
+            V3 g=normalize(cross(u,v));
             post(m,b,a,.062f*h,.088f*h,WOOD,16,.012f*h,0xc0b1a5);
             sweep(m,[&](float t){
-                float width=(.134f+.214f*powf(sinf(t*2.41f+.12f),.72f))*(1-.435f*t);
-                return cut(mix(b-v*(.17f*h),b+v*(1.88f*h),t),g*(width*h),u*((.036f+.017f*t)*h),.016f*h);
-            },17,WOOD,0xa3a6aa);
+                float k=saturate((t-.53f)*2.127f);
+                float ease=k*k*(3-2*k);
+                float width=.179f+.121f*sinf(t*PI)-.157f*ease;
+                float thickness=.029f+.027f*ease+.015f*t;
+                return cut(mix(b-v*(.17f*h),b+v*(1.93f*h),t),g*(width*h),u*(thickness*h),.016f*h);
+            },32,WOOD,0xa3a6aa);
+            for(float distance:{1.691f,1.721f,1.751f}) {
+                float t=(distance+.17f)/2.1f;
+                float k=saturate((t-.53f)*2.127f),ease=k*k*(3-2*k);
+                float width=.179f+.121f*sinf(t*PI)-.157f*ease;
+                cord(m,[&](float f) {
+                    float a=TAU*f;
+                    auto round=[](float x){return signNZ(x)*powf(fabsf(x),.5f);};
+                    return b+h*(v*distance+u*(.079f*round(cosf(a)))+
+                        g*((fmaxf(.071f,width)+.0095f)*round(sinf(a))));
+                },64,.0137f*h,ROPE,0x806043,10);
+            }
             for(float f:{.056f,.21f,.6f,1.122f}) {
                 pin(m,b+v*(f*h)+u*(s*.059f*h),u*s,.022f*h,0x958678,BRONZE);
             }
-            seize(m,p,v,.097f*h,.023f*h,6);
+            seize(m,p,v,.099f*h,.019f*h,8,0x8f6840,31);
+            // A reeving at each side of the bearing. The upper part of
+            // the stock is held by two complete turns taken over the
+            // wear pad, led through the cheeks and belayed on the pins.
             for(int k:{-1,1}) {
-                V3 bight=p+X*(k*.144f*h);
-                cord(m,[&](float t){return bight+h*V3{0,.189f*sinf(TAU*t),.127f+.256f*cosf(TAU*t)};},27,.021f*h);
-                cord(m,[&](float t){
-                    return p+h*V3{k*.149f*cosf(TAU*t),k*.046f,.037f+.162f*sinf(TAU*t)};
-                },24,.024f*h);
+                Line stay;
+                V3 start=p+h*V3{k*.168f,.135f,.206f};
+                V3 finish=p+h*V3{-k*.168f,.17f,.206f};
+                auto jaw=[&](float t){
+                    float a=.619f+t*(PI-1.238f);
+                    return p+h*(v*(k*.034f)+u*(k*.138f*cosf(a))-g*(.137f*sinf(a)));
+                };
+                stay.to(start+X*(k*.168f*h)+Z*(.044f*h));
+                stay.to(start+Z*(.044f*h));
+                stay.bend([&](float t){
+                    return start+h*(Z*(.044f*cosf(PI*t))+X*(k*.044f*sinf(PI*t)));
+                },16);
+                stay.bow(p+h*V3{k*.152f,.149f,.082f},
+                         jaw(0)+h*(u*(.027f*k)+g*.038f),jaw(0),15);
+                stay.bend(jaw,32);
+                stay.bow(jaw(1)+h*(g*.038f-u*(.027f*k)),
+                         p+h*V3{-k*.151f,.168f,.084f},finish-Z*(.044f*h),15);
+                stay.bend([&](float t){
+                    return finish-h*(Z*(.044f*cosf(PI*t))+X*(k*.044f*sinf(PI*t)));
+                },16);
+                stay.to(finish+h*V3{-.14f*k,0,.044f});
+                V3 end=finish+h*V3{-.242f*k,-.057f,.072f};
+                stay.bow(finish+h*V3{-.169f*k,.004f,.044f},end+Y*(.044f*h),end);
+                stay.lay(m,.019f*h,0xcea678);
+                whip(m,end,stay.path[stay.path.size()-2]-end,.019f*h);
+                whip(m,stay.path.front(),stay.path[1]-stay.path.front(),.019f*h);
+                V3 centre=start+V3{k*.078f,0,.044f}*h;
+                bindPair(m,centre,centre+Y*(.035f*h),X,.019f*h,.0078f*h,6,0x885d37);
             }
             V3 grip=a-v*(.211f*h);
             if(activeScale>0) {
@@ -688,11 +885,13 @@ struct Lines {
 
 // Lift and shroud tackle. The sheave is captive between the cheeks. A
 // continuous grommet passes over the crown and back round the lower hook.
-void tackle(Mesh& m,V3 a,V3 b,float h,float radius) {
-    V3 y=normalize(a-b);
-    V3 z=normalize(cross(y,X));
-    if(length2(z)<.91f) z=normalize(cross(y,Z));
-    V3 x=cross(y,z);
+struct Purchase {
+    Affine mount;
+    float span,radius;
+};
+void tackle(Mesh& m,float span,float radius) {
+    V3 x=X,y=Y,z=Z,b={},a=Y*span;
+    float h=1;
     for(int s:{-1,1}) {
         V3 p=s==1?a:b;
         for(int j:{-1,1}) {
@@ -708,11 +907,19 @@ void tackle(Mesh& m,V3 a,V3 b,float h,float radius) {
             V3 q=p+y*(j*.098f*h);
             block(m,q,V3{.045f,.041f,.042f}*h,WOOD,.008f,0xb5bbbf);
         }
-        cord(m,[&](float u) {
-            float f=u*TAU;
-            return p+(x*(.082f*sinf(f))+y*(s*(.072f+.157f*cosf(f))))*h;
-        },21,radius*.8f);
-        seize(m,p+y*(s*.169f*h),y,.043f*h,.011f*h,3);
+        // Grommet rounds the block outside the cheeks. The middle
+        // channel remains free for the two running parts.
+        for(int j:{-1,1}) {
+            post(m,p+z*(j*.077f*h),p+z*(j*.086f*h),.028f*h,.025f*h,BRONZE,14,.003f*h,0x9c8465);
+        }
+        Line grommet;
+        grommet.bend([&](float t) {
+            float f=t*TAU;
+            return p+h*(x*((.086f+.022f*sq(sinf(f)))*sinf(f))
+                +y*(s*(.032f+.195f*cosf(f)))+z*(.056f*sinf(f)));
+        },42);
+        grommet.lay(m,radius*.8f,0xc7a27a,5);
+        seize(m,p+y*(s*.196f*h),y,.065f*h,.011f*h,3);
     }
     for(int j:{-1,1}) rope(m,a+x*(j*.069f*h),b+x*(j*.069f*h),radius*.68f,.004f*h,ROPE,4,7,hemp);
     for(int j:{-1,1}) {
@@ -725,9 +932,18 @@ struct Rig {
     Lines hull;
     bool set;
     float half,top,yardH,swing;
+    std::vector<Purchase>* fittings=nullptr;
+    void purchase(V3 a,V3 b,float gauge,float radius) const {
+        V3 y=normalize(a-b);
+        V3 z=normalize(cross(y,X));
+        if(length2(z)<.91f) z=normalize(cross(y,Z));
+        V3 x=cross(y,z);
+        fittings->push_back({{x*gauge,y*gauge,z*gauge,b},length(a-b)/gauge,radius});
+    }
     float h() const {return hull.H();}
     V3 spar(float u) const {
-        float lift=hull.small&&yardH>6?.433f:.084f*h();
+        float lift=hull.small&&yardH>6?.433f:set&&half<9.f?-.31f:
+                   set&&half<9.2f?.417f:.084f*h();
         return V3{0,yardH,.385f*h()}+vector(rotY(swing),{u*half,lift*u,0});
     }
     V3 axis() const { return normalize(spar(1)-spar(-1)); }
@@ -773,7 +989,7 @@ struct Rig {
             V3 a=p+d*((v+1.01f)*g),b=p+d*(v*g);
             rope(m,q,a+d*(.21f*g),.027f*g,.066f*g,ROPE,15,8,0x51443a);
             rope(m,b-d*(.212f*g),p,.029f*g,.022f*g,ROPE,8,7,0x635247);
-            tackle(m,a,b,g,.023f*g);
+            purchase(a,b,g,.023f);
             V3 tail=p+d*(v*.83f*g)+Z*(.086f*g);
             rope(m,a-X*(.049f*g),tail,.012f*g,.024f*g,ROPE,8,5,hemp);
             rope(m,tail,p+Z*(.076f*g),.012f*g,.03f*g);
@@ -801,7 +1017,7 @@ struct Rig {
             float slack=.144f*g;
             V3 a=p-.41f*g*v,d=a-.564f*g*v;
             rope(m,p,a+.214f*g*v,.019f*g,.017f*g);
-            tackle(m,a,d,g,.021f*g);
+            purchase(a,d,g,.021f);
             rope(m,d-v*.21f*g,b,.017f*g,slack,ROPE,19,7,0x866950);
             rope(m,spar(s*.148f),q-Y*.346f*g,.034f*g,.038f*g,ROPE,12,8,0x6a5143);
             rope(m,q-Y*.346f*g,hull.bitt(.157f,s),.019f*g,.061f*g,ROPE,16,7,0x926341);
@@ -821,41 +1037,81 @@ struct Rig {
         // with smaller bias creases growing from the two lower cringles.
         float f=1-u*u,w=sinf(PI*v),k=sinf(PI*(u+1)*9);
         float draught=1.38f*w*(1-.65f*u*u)+v*(.94f*f-.138f*u);
-        float valley=.033f*k*k*(.44f+w);
+        float valley=.059f*k*k*(.43f+w);
         float pull=.075f*sinf(46*u-14*v+3*w)*sq(v)*(.23f+u*u);
         float ripple=.049f*sinf(41*v-6*u)*powf(fabsf(u),5.f)*w;
-        return spar(.927f*u*(1-.182f*v)) - Y*(.113f+v*(10.3f-.88f*f+.17f*u)+.035f*k*k*v)
-            +normal()*(draught+valley+pull+ripple+.047f*sin(17*u+2*v)*w)
-            +axis()*(.32f*w*(1-.67f*u*u));
+        float warp=.026f*w*sinf(34*v+13*u-4*k)+.049f*w*sinf(15*v+6*u*u);
+        float crease=.064f*sinf(26*u-4*w-7*v+half)*sq(k)
+                    +.046f*sinf(33*v+11*u+2*k)*(.71f+.29f*sinf(12*u+4*v));
+        float bias=.051f*sq(v)*sinf(73*u+16*v+3*w)*(.43f+.57f*u*u);
+        return spar(.927f*u*(1-.182f*v)) - Y*(.113f+v*(10.3f-.88f*f+.17f*u)+.064f*k*k*v
+                    +.03f*sinf(21*u+v*5)*w)
+            +normal()*(draught+valley+pull+ripple+.047f*sinf(17*u+2*v)*w+w*crease+bias)
+            +axis()*(.32f*w*(1-.67f*u*u)+warp);
     }
     void linen(Mesh& cloth) const {
-        Rng rng(seed+821);
+        Rng rng(seed+uint32_t(half*641));
         auto piece=[&](float u0,float u1,float v0,float v1,int cols,int rows,Tint c,float offset) {
             std::vector<V3> grid;
             for(int j=0;j<=rows;j++) for(int i=0;i<=cols;i++) {
                 float u=mix(u0,u1,float(i)/cols),v=mix(v0,v1,float(j)/rows);
                 grid.push_back(canvas(u,v)+normal()*offset);
             }
+            auto first=cloth.tris.size();
             geo::sheet(cloth,cols+1,rows+1,grid,.0042f,SAIL,c);
+            V3 e=axis(),head=spar(0);
+            // Warm ochre on the old bolt ropes. Broad damp patches
+            // survive at a distance where individual yarns disappear.
+            for(auto i=first;i<cloth.tris.size();++i) {
+                auto& tri=cloth.tris[i];
+                V3 q=tri.a+(tri.e1+tri.e2)/3.f-head;
+                float x=dot(q,e),y=-q.y;
+                float mottled=.036f*sinf(2*y+.61f*x)*sinf(5*x+2*y+half);
+                float foot=saturate((y+.242f*sinf(2.4f*x)-8.4f-.014f*x*x)*.95f);
+                float oil=0;
+                for(int k=0;k<12;++k) {
+                    float a=half*6.87f+k*13.13f;
+                    float dx=(x-7.22f*cosf(a)+mottled*1.84f)/(.237f+.64f*sq(cosf(a*6)));
+                    float dy=(y-5.01f-4.52f*sinf(a*2.51f)-.39f*sinf(.67f*x+1.42f*y))/
+                             (.29f+.72f*sq(sinf(a*3)));
+                    oil+=expf(-sq(dx)-sq(dy));
+                }
+                float age=.047f+.176f*foot+.293f*oil+.024f*sinf(x+.41f*y)+mottled;
+                tri.tint=tint(untint(c)*(V3(1)-V3(.71f,.911f,1.268f)*age));
+            }
         };
         for(int i=0;i<18;i++) {
             float u=i/9.f-1,b=(i+1)/9.f-1;
-            piece(u,b,0,1,8,40,tone(flax,rng.range(.815f,1.f)),0);
-            cord(cloth,[&](float t){return canvas(u,t);},40,.018f,SAIL,0x9e856c);
-            if(i%2==0) piece(u,u+.0048f,0,1,1,40,0xb69670,-.007f);
+            piece(u,b,0,1,10,48,tone(i%4?flax:0xf2e7d9,rng.range(.761f,1.029f)),0);
+            cord(cloth,[&](float t){return canvas(u,t);},48,.019f,SAIL,0x9e856c);
+            if(i%2==0) piece(u,u+.0051f,0,1,1,48,0xb69670,-.007f);
+            // Short reefing tails on doubled fabric near the central seam.
+            if(i>0&&i%2==1) {
+                piece(u-.009f,u+.009f,.487f,.516f,2,3,0xddc299,-.008f);
+                V3 p=canvas(u,.501f)-normal()*.031f;
+                cord(cloth,[&](float f){return p+.043f*(axis()*cosf(TAU*f)+Y*sinf(TAU*f));},
+                     17,.013f,ROPE,0x8e6e4c);
+                for(int s:{-1,1}) {
+                    float len=rng.range(.182f,.49f);
+                    cord(cloth,[&](float t){
+                        return canvas(u,.501f+t*len*.1f)-normal()*(.034f+.04f*sinf(t*PI))
+                          +axis()*(s*(.019f+.061f*t)+.048f*sinf(t*5)*t);
+                    },13,.013f,ROPE,0xb0865e);
+                }
+            }
         }
         for(int j=0;j<5;j++) {
             float v=j/4.f;
-            cord(cloth,[&](float u){return canvas(2*u-1,v);},144,j==4?.028f:.018f,SAIL,0x9c7c54);
+            cord(cloth,[&](float u){return canvas(2*u-1,v);},180,j==4?.031f:.022f,SAIL,0x9c7c54);
         }
         for(int s:{-1,1}) {
-            piece(s*.980f,s*.996f,0,1,2,40,0xb1642f,.007f*s);
-            cord(cloth,[&](float t){return canvas(s,t);},40,.032f,ROPE,0xb49261,8);
+            piece(s*.980f,s*.996f,0,1,2,48,0xb1642f,.007f*s);
+            cord(cloth,[&](float t){return canvas(s,t);},48,.032f,ROPE,0xb49261,8);
             V3 clew=canvas(s,1);
             seize(cloth,clew+Y*.081f,Y,.073f,.018f,5);
             ellipsoid(cloth,clew,{.102f,.122f,.098f},ROPE,11,6,0xa58870);
         }
-        piece(-1,1,.979f,.992f,144,1,0xda955a,-.007f);
+        piece(-1,1,.979f,.992f,180,1,0xda955a,-.007f);
         for(int i=0;i<=18;i++) {
             float u=i/9.f-1;
             V3 p=spar(u*.927f);
@@ -871,7 +1127,7 @@ struct Rig {
             V3 p=canvas(s,1),b=hull.bitt(-.582f,s),d=normalize(b-p);
             V3 a=p+d*.362f,t=p+d*1.314f;
             rope(clews,p,a-d*.19f,.027f,.021f);
-            tackle(clews,t,a,1,.025f);
+            purchase(t,a,1,.025f);
             rope(clews,t+d*.212f,b,.022f,.118f,ROPE,19,7,0x876c53);
         }
     }
@@ -881,7 +1137,8 @@ struct Rig {
             // hold them to the changing camber of the sail.
             for(int i:{2,5,8}) {
                 float u=s*i/9.f;
-                cord(m,[&](float v){return canvas(u,v)-normal()*.034f;},40,.016f,ROPE,0x8f775d);
+                cord(m,[&](float v){return canvas(u,v)-normal()*(.038f+.038f*sq(sinf(PI*4*v)));},
+                     48,.021f,ROPE,0x785436);
                 for(float v:{.25f,.5f,.75f,1.f}) {
                     V3 c=canvas(u,v)-normal()*.02f;
                     cord(m,[&](float t){
@@ -899,43 +1156,66 @@ struct Rig {
         float g=h();
         int n=hull.small?6+style%2:8+style%3;
         Rng rng(seed+523+style*833);
-        int rows=style==1?82:48;
+        int rows=style==1?88:46;
         std::vector<float> stations;
         for(int i=0;i<=n;i++)
             stations.push_back(mix(-.909f,.909f,float(i)/n)+(i&&i<n?rng.range(-.051f,.051f):0));
         auto drop=[](float x){return fabsf(x)<.118f?.25f:.216f-signNZ(x)*.057f*(1-fabsf(x));};
         for(int i=1;i<=n;i++) {
             float a=stations[i-1],b=stations[i];
-            float sag=rng.range(.65f,1.27f)*sqrtf((b-a)*n*.55f);
+            float sag=rng.range(.573f,1.31f)*sqrtf((b-a)*n*.55f);
             float phase=rng.range(-PI,PI);
-            float pull=rng.range(-.37f,.34f);
+            float pull=rng.range(-.52f,.443f);
+            float spread=rng.range(.384f,.868f);
+            float twist=rng.range(-.719f,.79f);
             auto at=[&](float u,float v) {
                 // Crush the flake into a narrow throat under the lashing.
                 // The cloth expands beyond the outside yarn, then pulls
                 // diagonally towards one of the two binding points.
                 float x=mix(a,b,u),c=.087f*g/((b-a)*half);
                 float s=saturate((u-c)/(1-2*c));
-                float p=powf(fmaxf(0,sinf(PI*s)),.424f)*(1+pull*(s-.5f));
-                float k=TAU*v+(.35f*sinf(5*u+phase)+.56f*(s-.5f))*p;
+                float p=powf(fmaxf(0,sinf(PI*s)),spread)*(1+pull*(s-.5f));
+                float k=TAU*v+(.216f*sinf(5*u+phase)+twist*(s-.5f))*p;
                 float r=.72f+.28f*(1-x*x);
-                float crease=p*(.062f*sinf(5*k+phase-5*u)+.036f*sinf(9*k+7*u)+.013f*sinf(14*k-8*u+phase));
-                float t=r*p*sag;
+                float crease=p*(.041f*sinf(4*k+phase-3*u)+.026f*sinf(6*k+6*u)
+                                 +.018f*sinf(8*k-5*u+phase)*sq(sinf(PI*s)));
+                float t=r*p*sag*(1+.069f*sinf(9*u+phase));
                 float y=-(mix(drop(a),drop(b),s)+.321f*t)+(.117f+.265f*t+crease)*cosf(k);
                 float d=(.115f+.151f*t+crease)*sinf(k)+.084f*p*sinf(u*TAU+phase);
                 return spar(x)+(Y*y+normal()*d)*g;
             };
             // Two faces meet round the foot. No cut edges along the bottom.
             std::vector<V3> grid;
-            int folds=style==1?45:25;
+            int folds=style==1?57:25;
             for(int j=0;j<=rows;j++) for(int k=0;k<=folds;k++)
                 grid.push_back(at(.5f-.5f*cosf(k*PI/folds),j/float(rows)));
             geo::sheet(m,folds+1,rows+1,grid,.005f*g,SAIL,tone(flax,rng.range(.805f,1)));
-            for(float v:{.333f,.675f}) {
-                cord(m,[&](float u){
-                    float z=.5f-.5f*cosf(u*PI);
-                    return at(z,v+.065f*sinf(z*PI));
-                },folds,.012f*g,SAIL,0xceac86);
+            // Roll an overlapping flap over the face under tension. The
+            // upper and side edges return into the cloth at the binding.
+            for(int side:{-1,1}) {
+                if(side==1&&style!=1) continue;
+                float hem=rng.range(.638f,.717f);
+                auto flap=[&](float u,float f) {
+                    float ease=sinf(PI*u),v=mix(.832f,hem,f)+.042f*ease*cosf(4*u+phase);
+                    float curl=.003f+ease*(.028f*f+.015f*sinf(f*PI));
+                    if(side>0) v=1-v;
+                    float delta=.0008f;
+                    V3 tangent=at(u,v+delta)-at(u,v-delta);
+                    V3 outside=normalize(cross(tangent,axis()));
+                    return at(u,v)+g*outside*curl;
+                };
+                grid.clear();
+                for(int j=0;j<=7;j++) for(int k=0;k<=folds;k++)
+                    grid.push_back(flap(.5f-.5f*cosf(k*PI/folds),j/7.f));
+                geo::sheet(m,folds+1,8,grid,.006f*g,SAIL,tone(0xead3ad,rng.range(.876f,1.083f)));
+                cord(m,[&](float u){return flap(.5f-.5f*cosf(u*PI),1);},folds,.014f*g,SAIL,0xc6a683);
             }
+            // The hidden edge runs inside the fold. Keep the stitching
+            // on the exposed upper lip, on the same stations as its face.
+            cord(m,[&](float u){
+                float z=.5f-.5f*cosf(u*PI);
+                return at(z,.889f+.024f*sinf(z*PI));
+            },folds,.012f*g,SAIL,0xceac86);
         }
         for(float x:stations) {
             V3 p=spar(x);
@@ -946,19 +1226,43 @@ struct Rig {
             float bias=rng.range(-.015f,.015f);
             float high=fabsf(x)<.118f?.072f:signNZ(x)*.064f*(1-fabsf(x));
             float rad=fabsf(x)<.118f?.132f:.126f-.059f*fabsf(x);
-            cord(m,[&](float f){
-                float a=f*TAU*wraps,z=cosf(a);
-                float q=z>0?.129f:rad;
-                return p+g*(Y*((z>0?low:high)-q*z)+normal()*(q*sinf(a))
-                          +axis()*(.045f*wraps*(f-.5f)+bias*z));
-            },30*wraps,.021f*g,ROPE,rng.chance(.3f)?0x927350:0xcaa880,10);
-            V3 knot=p+g*(Y*(low-.139f)+axis()*bias);
-            seize(m,knot,axis(),.035f*g,.014f*g,5);
+            Line binding;
+            auto point=[&](float lap,float y,float d){
+                return p+g*(Y*y+normal()*d+axis()*(.046f*(lap-wraps*.5f)-bias*y));
+            };
+            for(int i=0;i<wraps;i++) {
+                for(int s:{-1,1}) {
+                    float level=s<0?low:high;
+                    float r=s<0?.134f:rad+.013f;
+                    binding.bend([&](float u) {
+                        return point(i+(s<0?.38f*u:.5f+.38f*u),
+                            level+s*r*sinf(PI*u),s*r*cosf(PI*u));
+                    },19);
+                }
+            }
+            auto end=point(wraps,low,-.134f);
+            binding.to(end);
+            if(style==1) binding.lay(m,g*.0198f,0xcaa880,5);
+            else {
+                std::vector<Knot> turns;
+                for(auto q:binding.path) turns.push_back({q,.021f*g});
+                tube(m,turns,ROPE,9,rng.chance(.3f)?0x927350:0xcaa880);
+            }
+            V3 knot=point(.5f*wraps,low,-.151f);
+            seize(m,knot,axis(),.038f*g,.013f*g,wraps+2,0x9f7149);
+            float bend=rng.range(-.108f,.085f);
             for(int s:{-1,1}) {
-                float l=rng.range(.078f,.298f);
-                cord(m,[&](float u){
-                    return knot+g*(Y*(-u*l)+axis()*(s*(.027f+.032f*u))+normal()*(.032f*sinf(5*u)));
-                },11,.014f*g,ROPE,0x8f704d);
+                float len=rng.range(.108f,.319f);
+                Line tail;
+                tail.to(s<0?binding.path.front():end);
+                V3 over=knot+axis()*(s*.031f*g)-normal()*(.04f*g);
+                tail.bow(tail.path.front()-Y*(.063f*g),over+axis()*(s*.04f*g),over);
+                V3 below=over-g*(normal()*.043f+Y*len-axis()*(bend+.04f*s));
+                tail.bow(over-Y*(.062f*g),below+Y*(.086f*g)-axis()*(.048f*g*s),below);
+                std::vector<Knot> strand;
+                for(auto q:tail.path) strand.push_back({q,.016f*g});
+                tube(m,strand,ROPE,7,0xb78a55);
+                whip(m,below,tail.path[tail.path.size()-2]-below,.016f*g);
             }
         }
     }
@@ -984,15 +1288,39 @@ Mesh gangway() {
         float w=rng.range(.563f,.596f);
         beam(m,q-Z*w,q+Z*w,.202f,.071f,WOOD,.008f,tone(0xf6ede2,rng.range(.62f,.91f)));
         for(int j:{-1,1}) pin(m,q+Z*(j*.47f)+Y*.036f,Y,.015f);
-        if(i%4==2) block(m,q+Y*.049f,{.058f,.032f,1.117f},DARK_WOOD,.008f,0xccbd98);
+        if(i%4==2) {
+            sweep(m,[&](float u){
+                float wear=.008f*sq(sinf(PI*u))+.004f*sq(sinf(17*u));
+                return cut(q+V3{0,.051f-wear*.5f,(u-.5f)*1.117f},
+                           X*(.032f-.5f*wear),Y*(.016f-.5f*wear),.007f);
+            },23,DARK_WOOD,0xcab69d);
+            for(float z:{-.41f,.41f}) pin(m,q+Z*z+Y*.066f,Y,.009f);
+        }
+        for(int j=0;j<17;j++) {
+            V3 a=q+Y*.035f+Z*rng.range(-.367f,.343f)+X*rng.range(-.075f,.078f);
+            V3 d=Z*rng.range(.088f,.199f)+X*.002f;
+            tube(m,{{a,.001f},{a+d*.23f,.0036f},{a+d*.55f,.0028f},{a+d,.0008f}},
+                WOOD,5,j%3?0xd1cbbc:0x6c4930);
+        }
     }
-    for(float t:{.078f,.91f}) {
+    for(float t:{.06f,.94f}) {
         for(int s:{-1,1}) {
-            V3 q=p(t)+Z*(s*.51f)+Y*.121f;
-            cord(m,[&](float v){
-                float a=v*TAU*3;
-                return q+V3{.072f*(v-.5f),.128f*cosf(a),.133f*sinf(a)};
-            },45,.014f);
+            V3 q=p(t);
+            Line strap;
+            for(int i:{-1,0,1}) {
+                auto at=[&](float y,float z) {return q+V3{i*.033f,y,s*z};};
+                strap.to(at(.176f,.378f));
+                strap.to(at(.222f,.378f));
+                strap.to(at(.222f,.602f));
+                strap.to(at(.13f,.602f));
+                strap.to(at(.118f,.546f));
+                strap.to(at(-.013f,.546f));
+                strap.to(at(-.013f,.39f));
+                post(m,at(.2f,.378f),at(.211f,.378f),.026f,.022f,BRONZE,10,.003f);
+            }
+            strap.to(q+V3{.035f,.166f,s*.378f});
+            strap.fair(.027f);
+            strap.lay(m,.014f,0xbda27c);
         }
     }
     return m;
@@ -1031,49 +1359,60 @@ Mesh net(const Lines& l,int handed) {
     return m;
 }
 
-Mesh coils(const Lines& l,int pattern) {
+// The pin projects past the rail. Each turn has its own seat on the
+// pin. Keep the aftermost leg long and fan out below the gathering turns.
+Mesh coils(const Lines& l,int pattern,int s) {
     Mesh m;
     float h=l.H();
-    for(int s:{-1,1}) {
-        float t=s<0?.42f:-.277f;
-        V3 q=l.bitt(t,s);
-        // One long fall, hung on the after horn, with a smaller turn
-        // gathering the two descending legs. Let the bights fan out.
-        int turns=5+(pattern+(s<0))%2;
-        float drop=.86f+.113f*(pattern%3);
-        float spread=.042f*turns;
-        auto loop=[&](float u){
-            float a=TAU*turns*u,k=.5f-.5f*cosf(a),p=u-.5f;
-            float flare=(1-expf(-6.2f*k))*.983f;
-            return q+h*V3{s*(.025f+(.262f+spread*p)*flare+.041f*sinf(5*u)*k),
-                    .157f-(drop+.065f*sinf(9*u)+.054f*p)*k,
-                    .156f+.211f*p+.041f*k+(.068f+.083f*k)*sinf(a)};
-        };
-        cord(m,loop,turns*56,.020f*h,ROPE,0xceb28d,10);
-        // Worn cheeks below the turns and a pin at the free end.
-        post(m,q+Y*(.096f*h)+Z*(.084f*h),q+Y*(.096f*h)+Z*(.254f*h),
-             .048f*h,.051f*h,WOOD,16,.008f*h,0xc6b693);
-        pin(m,q+Y*(.098f*h)+Z*(.253f*h),Z,.022f*h);
-        auto belt=[&](float u){
-            float a=(.25f+u*3.5f)*TAU;
-            return q+h*V3{s*(.258f+.145f*cosf(a)),-.157f-.145f*u+.016f*cosf(a),.18f+.226f*sinf(a)};
-        };
-        cord(m,belt,155,.019f*h,ROPE,0xb98d6d,12);
-        auto fall=[&](V3 from,V3 to,int sign){
-            V3 a=from+Z*(sign*.154f*h)+Y*(.027f*h);
-            V3 b=to+X*(sign*s*.205f*h)+Y*(.015f*h);
-            cord(m,[&](float u){
-                return mix(mix(mix(from,a,u),mix(a,b,u),u),mix(mix(a,b,u),mix(b,to,u),u),u);
-            },28,.020f*h,ROPE,0xccae89,12);
-        };
-        fall(loop(1),belt(0),1);
-        fall(loop(0),belt(1),-1);
-        seize(m,belt(1),Y,.037f*h,.014f*h,3,0xa87d52);
-        cord(m,[&](float u){
-            return belt(1)+h*V3{s*.066f*sinf(u*3),-.37f*u,.018f*sinf(7*u)};
-        },12,.017f*h);
-        seize(m,belt(1)+h*V3{s*.018f,-.341f,.011f},Y,.018f*h,.004f*h,5,0xa88c66);
+    int n=pattern==2?4:pattern==1?6:5;
+    auto at=[&](float x,float y,float z) {return V3{s*x,y,z}*h;};
+    float span=.047f*(n-1),mid=.081f+span*.5f;
+    beam(m,at(0,.105f,0),at(.233f,.105f,0),.104f*h,.109f*h,WOOD,.018f*h,0xc0a077);
+    post(m,at(.218f,.096f,-.081f),at(.218f,.096f,.158f+span),.051f*h,.046f*h,
+         DARK_WOOD,16,.008f*h,0xb4a289);
+    post(m,at(.218f,.096f,.112f+span),at(.218f,.096f,.144f+span),.057f*h,.061f*h,
+         WOOD,17,.006f*h,0xb6bdaf);
+    pin(m,at(.218f,.096f,.155f+span),Z,.017f*h);
+    pin(m,at(.226f,.16f,0),Y,.015f*h);
+    Line line;
+    line.to(at(.249f,-.423f,mid));
+    line.bow(at(.225f,-.363f,mid),at(.242f,-.195f,.08f),at(.199f,-.117f,.08f));
+    for(int i=0;i<n;i++) {
+        float z=.081f+i*.047f;
+        float end=pattern==2?.511f+i*.031f:.64f+.163f*pattern+.091f*cosf(4*i+1)+.031f*i;
+        float shift=.112f*sinf(4*i/float(n)-2)+.064f;
+        V3 neck=at(.152f,.096f,z);
+        line.bow(line.path.back()+Y*(.116f*h),neck-Y*(.061f*h),neck);
+        line.bend([&](float u){
+            return at(.218f-.066f*cosf(PI*u),.096f+.067f*sinf(PI*u),z);
+        },17);
+        line.bow(at(.288f,.028f,z),at(.349f,-.092f,z),at(.349f,-.216f,z));
+        line.bow(at(.349f,-.381f,z),at(.372f,-end+.131f,z+shift),at(.382f,-end,z+shift));
+        line.bend([&](float u){
+            return at(.312f+.070f*cosf(PI*u),-end-.098f*sinf(PI*u),z+shift+.021f*u);
+        },18);
+        line.bow(at(.242f,-end+.172f,z+shift+.021f),at(.2f,-.341f,z+.046f),at(.2f,-.201f,z+.046f));
     }
+    float r=span*.5f+.035f;
+    V3 first=at(.275f,-.35f,mid+r);
+    line.bow(at(.2f,-.158f,mid+r+.065f),at(.173f,-.361f,mid+r),first);
+    line.bend([&](float t){
+        // Flattened sides bear against both legs of the bundle.
+        float a=t*2.25f*TAU;
+        auto square=[](float u) {return signNZ(u)*powf(fabsf(u),.49f);};
+        return at(.275f+.116f*square(sinf(a)),-.35f+.111f*t,mid+r*square(cosf(a)));
+    },141);
+    V3 fall=at(.404f,-.401f,mid-.06f);
+    line.bow(at(.391f,-.238f,mid-.109f),at(.405f,-.334f,mid-.077f),fall);
+    line.bow(at(.401f,-.465f,mid-.041f),at(.375f,-.446f,mid),at(.378f,-.482f,mid+.081f));
+    line.lay(m,h*.0208f,0xcfb38e,6);
+    for(int end:{-1,1}) {
+        auto& p=line.path;
+        if(end<0) std::reverse(p.begin(),p.end());
+        whip(m,p.front(),p[3]-p.front(),h*.0208f);
+        if(end<0) std::reverse(p.begin(),p.end());
+    }
+    seize(m,at(.389f,-.293f,mid-.074f),Y,.033f*h,.009f*h,5,0x8d6e4c);
     return m;
 }
 
@@ -1129,9 +1468,12 @@ void hitch(Mesh& m,V3 eye,int s,V3 approach) {
 void packedCase(Mesh& m,V3 p,bool closed,int variant) {
     Rng fabric(seed+variant+228);
     for(int s:{-1,1}) {
-        V3 rail=p+Z*(s*.278f)+Y*.037f;
-        block(m,rail,{.743f,.075f,.058f},DARK_WOOD,.007f,0xd2af9b);
-        for(float x:{-.285f,.285f}) peg(m,rail+X*x+Y*.037f,Y,.014f,0x736b54);
+        V3 rail=p+Z*(s*.308f)+Y*.037f;
+        block(m,rail,{.743f,.075f,.103f},DARK_WOOD,.008f,0xd2af9b);
+        for(float x:{-.285f,.285f}) {
+            peg(m,rail+X*x+Y*.037f,Y,.014f,0x736b54);
+            block(m,rail+X*x-Z*(s*.053f),{.064f,.093f,.027f},WOOD,.008f);
+        }
     }
     // Folded ends of rolled wool around slim wooden cores, packed
     // below the cover in the second case.
@@ -1155,16 +1497,45 @@ void packedCase(Mesh& m,V3 p,bool closed,int variant) {
     }
     for(int s:{-1,1}) {
         float x=s*.153f,h=closed?.484f:.459f;
-        block(m,p+V3{x,h+.016f,0},{.051f,.033f,.465f},WOOD,.005f,0xc2ac8c);
+        // Saddle the cover and roll ends with a crowned batten. Relieve
+        // its top where the wet line has compressed the fibres.
+        sweep(m,[&](float u) {
+            float v=2*u-1,k=powf(fabsf(v),16.f);
+            return cut(p+V3{x,h+.016f-.008f*k,.258f*v},X*.036f,Y*(.016f-.005f*k),.007f);
+        },24,WOOD,0xc1a782);
+        Line lash;
         for(int e:{-1,1}) {
-            V3 eye=p+V3{x,.074f,e*.278f};
+            V3 eye=p+V3{x,.074f,e*.308f};
             lashEye(m,eye,X);
-            seize(m,eye+Y*.028f,X,.017f,.007f,3,0xb7865b);
-            tube(m,{{eye+Y*.024f,.01f},{eye+Y*.083f,.01f},
-                    {p+V3{x,h+.015f,e*.253f},.01f},{p+V3{x,h+.042f,e*.223f},.01f},
-                    {p+V3{x,h+.042f,0},.01f}},ROPE,8,0xcda071);
-            pin(m,p+V3{x+.016f,h+.031f,e*.211f},Y,.006f,0x7e6d51);
+            V3 z=Z*e,top=eye+.031f*Y;
+            Line arm;
+            arm.to(p+V3{x-.003f*s,h+.043f,0});
+            arm.to(p+V3{x,h+.043f,e*.215f});
+            V3 rim=p+V3{x,h+.001f,e*.268f};
+            arm.bow(arm.path.back()+z*.033f,rim+.036f*Y,rim,14);
+            V3 base=top-z*.020f;
+            V3 d=normalize(rim-base);
+            arm.to(base);
+            arm.bend([&](float t){
+                return top-(z*cosf(t*PI)+Y*sinf(t*PI))*.020f;
+            },15);
+            V3 normal=normalize(cross(X,d))*e;
+            V3 first=base+d*.071f+normal*.021f;
+            arm.bow(arm.path.back()+Y*.036f,first-X*(s*.028f)-Y*.011f,first);
+            float rise=closed?.052f:.060f;
+            arm.bend([&](float t) {
+                float a=TAU*2*t;
+                return base+d*(.071f+rise*t)+.021f*(normal*cosf(a)+X*(s*sinf(a)));
+            },44);
+            V3 last=arm.path.back();
+            float reach=.09f+.02f*e*s;
+            arm.bow(last+X*(s*.031f),last+X*(s*reach)+normal*.029f,last+X*(s*reach)+normal*.035f-Y*.042f);
+            whip(m,arm.path.back(),arm.path[arm.path.size()-3]-arm.path.back(),.0106f);
+            if(e<0) std::reverse(arm.path.begin(),arm.path.end());
+            for(V3 q:arm.path) lash.to(q);
+            pin(m,p+V3{x+.022f*s,h+.031f,e*.205f},Y,.006f,0x7e6d51);
         }
+        lash.lay(m,.0106f,closed?0xa69884:0xd1bd93,8);
     }
 }
 
@@ -1195,6 +1566,59 @@ void sideRack(Mesh& m) {
     }
 }
 
+// Pegged compartments on the hatch, fitted to columns of one to four
+// transport jars. The cross battens clear the widest part of the cane.
+// A hemp line through both ears of every jar holds each run down.
+struct Bay {
+    float x,first;
+    int count;
+    float end() const { return first+(count-1)*.492f; }
+    Mesh cradle() const {
+        Mesh m;
+        float y=deck+.226f,last=end(),span=last-first+.493f;
+        for(int s:{-1,1}) {
+            float xx=x+s*.203f;
+            for(float z:{first-.238f,last+.238f}) {
+                V3 foot{xx,y,z};
+                block(m,foot+Y*.266f,{.040f,.532f,.048f},DARK_WOOD,.007f,0xb2a387);
+                pin(m,foot+X*(s*.021f)+Y*.336f,X*s,.010f);
+                pin(m,foot+X*(s*.021f)+Y*.061f,X*s,.0125f);
+                seize(m,foot+Y*.482f,Y,.033f,.008f,3,0xaf9164);
+            }
+            V3 mid{xx,y+.329f,(first+last)*.5f};
+            block(m,mid,{.035f,.065f,span},WOOD,.006f,0xc7b89b);
+            block(m,mid-Y*.267f,{.037f,.091f,span},DARK_WOOD,.007f,0xb2a085);
+            // Stand diagonals on the corners beneath the upper rail.
+            if(count>1) for(int j:{-1,1}) {
+                V3 bottom{xx,y+.094f,mid.z+j*(span*.5f-.054f)};
+                beam(m,bottom,bottom+V3{0,.213f,-j*.345f},.021f,.035f,WOOD,.005f,0xc69773);
+            }
+            Line line;
+            for(int j=0;j<count;j++) {
+                float z=first+j*.492f;
+                auto arm=[&](float u){
+                    return V3{x+s*(.105f+.01f*u),y+.581f-.016f*u,z};
+                };
+                if(j==0) {
+                    line.to({xx,y+.487f,z-.238f});
+                    line.bow({x+s*.148f,y+.56f,z-.175f},arm(0)-Z*.092f,arm(0));
+                }
+                if(j+1<count)
+                    line.bow(arm(.3f)+Z*.14f,arm(.55f)+Z*.351f,arm(0)+Z*.492f);
+                else
+                    line.bow(arm(.1f)+Z*.102f,{x+s*.15f,y+.561f,z+.184f},{xx,y+.485f,z+.238f});
+            }
+            line.lay(m,.0106f,s<0?0xc4b07f:0xbf986b);
+        }
+        for(int j=0;j<=count;j++) {
+            float z=first-.246f+j*.492f;
+            for(float h:{.073f,.338f}) block(m,{x,y+h,z},{.427f,.048f,.037f},WOOD,.006f,0xcab59d);
+            for(int s:{-1,1}) peg(m,{x+s*.195f,y+.363f,z},Y,.008f,0x8f633d);
+        }
+        return m;
+    }
+};
+
 struct Launch {
     std::string name;
     int type; // setting sail, landing, moored, fishing, low yard, unrigged
@@ -1210,6 +1634,7 @@ struct Launch {
     Rig sailplan() const {
         if(name=="left") return {{true},false,3.72f,7.73f,6.40f,-.16f};
         if(name=="right") return {{true},false,3.93f,6.84f,3.87f,.978f};
+        if(name=="east") return {{false},false,7.33f,13.28f,6.59f,-.55f};
         if(name=="roads") return {{false},true,9.13f,16.14f,14.39f,.59f};
         if(name=="offing") return {{false},true,8.92f,16.11f,14.22f,.384f};
         if(type==0) return {{false},true,9.53f,16.63f,14.78f,.747f};
@@ -1253,13 +1678,13 @@ struct Extent {
 struct Survey {
     Extent full,low;
     float mole=1e5f;
-    void record(const std::vector<V3>& samples,Affine pose,Motion m) {
+    void record(const std::vector<V3>& samples,Affine pose,Motion m,float extra=0) {
         for(float k:{-1.f,1.f}) {
             Affine transform=translate(m.amplitude*k)*pose*translate(m.pivot)
                              *rotate(m.axis,m.angle*k)*translate(-m.pivot);
             for(auto p:samples) {
                 V3 q=point(transform,p);
-                constexpr float pad=.008f; // R < 20 m, angle < .025
+                float pad=.008f+extra; // R < 20 m, angle < .025
                 full.add(q-V3(pad)); full.add(q+V3(pad));
                 if(q.y<5.23f) {
                     low.add(q-V3(pad)); low.add(q+V3(pad));
@@ -1275,6 +1700,7 @@ struct Fleet {
     World& w;
     props::Kit kit;
     std::map<std::string,Part> stocks;
+    std::map<std::string,std::vector<Purchase>> purchases;
     std::vector<Launch> list;
     bool audit=std::getenv("POLIS_SHIPS_AUDIT")!=nullptr;
     std::vector<Survey> survey;
@@ -1303,7 +1729,8 @@ struct Fleet {
         list.push_back({"fishing",3,{127.92f,0,155.81f},W-.082f,1.15f,{},quay(121),quay(134)});
     }
     template<class F>
-    void make(const Launch& b,std::string key,std::string label,V3 grain,F create,Tint c=WHITE,bool loose=false,V3 offset={}) {
+    void make(const Launch& b,std::string key,std::string label,V3 grain,F create,Tint c=WHITE,bool loose=false,
+              V3 offset={},Affine mount={}) {
         auto found=stocks.find(key);
         if(found==stocks.end()) {
             Affine basis=along({},grain);
@@ -1318,6 +1745,7 @@ struct Fleet {
             }
         }
         auto& part=found->second;
+        mount=translate(offset)*mount;
         Motion m=b.roll();
         if(loose) {
             // Add pitch around the actual yard to the same wave phase.
@@ -1332,16 +1760,31 @@ struct Fleet {
             m.axis=normalize(total);
         }
         if(audit) {
-            Motion local=toChild(m,translate(offset));
-            survey.back().record(part.vertices,b.parent()*translate(offset),local);
+            Motion local=toChild(m,mount);
+            survey.back().record(part.vertices,b.parent()*mount,local,loose?.024f:0.f);
             if(label=="net") {
                 Survey gear;
                 gear.record(part.vertices,b.parent(),m);
                 std::cerr<<"Net "<<b.harbour.x<<" lowest "<<gear.full.lo.y<<" m\n";
             }
         }
-        Affine place=translate(offset)*part.basis;
-        w.s.place(part.id,b.parent()*place,INHERIT,c,toChild(m,place),"ships."+label);
+        Affine place=mount*part.basis;
+        auto index=w.s.place(part.id,b.parent()*place,INHERIT,c,toChild(m,place),"ships."+label);
+        if(loose) {
+            // A lighter, quicker pulse at the foot. The sail and every
+            // attached seam pivot on the yard and remain inside the
+            // working reach of the clew cringles under the slower pitch.
+            auto rig=b.sailplan();
+            V3 pivot=point(inverse(place),rig.spar(0));
+            V3 axis=normalize(vector(inverse(place),rig.axis()));
+            std::array<Affine,18> keys;
+            for(unsigned k=0;k<keys.size();++k) {
+                float a=k*TAU/keys.size();
+                float wave=.00127f*sinf(a)+.00046f*sinf(2*a+1.202f);
+                keys[k]=translate(pivot)*rotate(axis,wave)*translate(-pivot);
+            }
+            w.s.animate(index,keys,.391f,b.harbour.x*.681f);
+        }
     }
     void launch(const Launch& b) {
         if(audit) survey.emplace_back();
@@ -1349,14 +1792,19 @@ struct Fleet {
         Rig rig=b.sailplan();
         bool small=l.small,port=b.type==1;
         std::string size=small?"boat":"ship",shell=port?"landing":size,id=std::to_string(b.type);
-        if(b.name=="roads"||b.name=="offing"||b.name=="left"||b.name=="right") id=b.name;
+        if(b.name=="roads"||b.name=="offing"||b.name=="left"||b.name=="right"||b.name=="east") id=b.name;
         Rng rng(seed+102*b.type);
         make(b,shell+"shell",b.name,Z,[&](Mesh& m){l.sides(m,port,rng);},b.tint);
-        make(b,shell+"frames",b.name,Y,[&](Mesh& m){l.frames(m,port);l.returns(m);l.fittings(m);},b.tint);
+        make(b,shell+"frames",b.name,Y,[&](Mesh& m){l.frames(m,port);l.fittings(m);},b.tint);
         bool indigo=b.type==4||b.name=="west"||b.name=="roads";
         int style=int(&b-list.data());
+        int carved=style==2||style==3||style==6||style==7||style==8||style==10?style:0;
+        make(b,size+"stem"+std::to_string(carved),b.name,Y,[&](Mesh& m){l.returns(m,carved);},b.tint);
         Rng wear(seed+style*139+83);
-        make(b,"paint"+std::to_string(style),b.name,Z,[&](Mesh& m){l.livery(m,wear,indigo,style);},b.tint);
+        // Share a painted run on the outlying tenders with the same hull
+        // and pigment. The return, seats, deck load and tint vary by boat.
+        int wash=style==11?8:style==12?7:style==13?10:style==14?9:style;
+        make(b,"paint"+std::to_string(wash),b.name,Z,[&](Mesh& m){l.livery(m,wear,indigo,wash);},b.tint);
         if(small) {
             make(b,"seats"+std::to_string(style%3),b.name,X,[&](Mesh& m){l.thwarts(m,wear);},b.tint);
             make(b,"sweeps",b.name,Z,[&](Mesh& m){m=sweeps();});
@@ -1370,16 +1818,29 @@ struct Fleet {
                 l.rudders(m,port,b.underWay()?b.scale:0);
             },b.tint);
         }
-        int wind=b.type%3;
-        make(b,size+"coils"+std::to_string(wind),"coils",Y,[&](Mesh& m){m=coils(l,wind);},b.tint);
+        auto coil=[&](int s,float t,int wind) {
+            make(b,size+"coils"+std::to_string(s)+"-"+std::to_string(wind),"coils",Y,
+                [&](Mesh& m){m=coils(l,wind,s);},b.tint,false,l.bitt(t,s));
+        };
+        coil(-1,.42f,small?2:style%2);
+        coil(1,-.277f,small?2:(style+1)%2);
+        if(b.name=="left") coil(-1,.74f,0);
+        if(b.name=="right") coil(1,.74f,0);
         if(b.type!=5) {
+            rig.fittings=&purchases[id];
             make(b,"mast"+id,b.name,Y,[&](Mesh& m){rig.mast(m);},b.tint);
             make(b,"spar"+id,b.name,rig.axis(),[&](Mesh& m){rig.yard(m);},b.tint);
             if(rig.set) {
                 make(b,"cloth"+id,"canvas",Y,[&](Mesh& m){rig.linen(m);rig.brails(m);},b.tint,true);
                 make(b,"clews"+id,"canvas",Y,[&](Mesh& m){rig.sheets(m);},b.tint);
             } else {
-                make(b,"brails"+id,"furl",rig.axis(),[&](Mesh& m){rig.furl(m,b.type);},b.tint);
+                make(b,"brails"+id,"furl",rig.axis(),[&](Mesh& m){rig.furl(m,style==6?6:b.type);},b.tint);
+            }
+            for(auto& pair:purchases[id]) {
+                bool clew=pair.radius==.025f;
+                std::string key=clew?"clew-pair":pair.radius==.023f?"shroud-pair":"yard-pair";
+                make(b,key,clew?"canvas":b.name,Y,[&](Mesh& m){tackle(m,pair.span,pair.radius);},
+                     b.tint,false,{},pair.mount);
             }
         }
         if(port) {
@@ -1459,14 +1920,33 @@ struct Fleet {
             float t=k?.74f:-.582f;
             if(b.name=="left") t=k?.886f:-.277f;
             V3 bitt=b.form().bitt(t,side);
-            V3 fair=bitt+X*(side*.111f*b.form().H());
+            float h=b.form().H(),r=.025f/b.scale;
+            V3 lead=normalize(V3{p.x-bitt.x,0,p.z-bitt.z});
+            V3 radius=normalize(cross(Y,lead));
+            float ropeR=.127f*h+r;
+            V3 fair=bitt+radius*ropeR+Y*(r*.97f);
             float sag=b.type==1?(k?.46f:.158f):(.15f+.052f*k);
-            hawser(m,p,fair,.025f/b.scale,sag/b.scale,0xe7d3c1);
+            hawser(m,p,fair,r,sag/b.scale,0xe7d3c1);
             // Centre the turns on the loaded line, tangent to its sag.
             float u=.208f/(b.scale*length(p-fair)),drop=4*sag/b.scale;
             V3 stop=mix(fair,p,u)-Y*(drop*u*(1-u));
             V3 tangent=p-fair-Y*(drop*(1-2*u));
-            seize(m,stop,tangent,.027f/b.scale,.0065f/b.scale,6,0x9f805f);
+            // The turns bear directly on the serving at the foot of
+            // the pin. Return the tail under the standing part.
+            Line eye;
+            eye.bend([&](float v) {
+                float a=TAU*1.5f*v;
+                return bitt+Y*(r*(.97f-3.16f*v))+(radius*cosf(a)-lead*sinf(a))*ropeR;
+            },71);
+            auto e=normalize(tangent);
+            V3 down=normalize(e*e.y-Y);
+            V3 capture=stop+down*(r*1.86f);
+            eye.bow(eye.path.back()+e*.117f,capture-radius*.109f-e*.129f,capture-e*.071f,18);
+            eye.to(capture+e*.089f);
+            eye.bow(capture+e*.125f,stop+e*.144f+down*(2*r),stop+e*.207f+down*(3*r));
+            eye.lay(m,r,0xdeccb4);
+            whip(m,eye.path.back(),eye.path[eye.path.size()-2]-eye.path.back(),r);
+            bindPair(m,stop,capture,e,r,.0075f/b.scale,7,0x9f805f);
             if(audit) {
                 Motion m=b.roll();
                 float travel=0;
@@ -1573,31 +2053,42 @@ struct Fleet {
         }
         // Transport jars stand on their reed collars below the retaining
         // battens. The hand-off lane (-4) and foredeck remain clear.
-        for(int j=0;j<4;j++) for(int i=0;i<4;i++) {
-            if(!b.underWay()&&i==0&&j<3) continue;
-            if((style==1||style==5)&&j<2) continue;
-            if((style==2||style==6)&&i==3) continue;
-            if(style==3&&i>1&&j<3) continue;
-            load(Item::Freight,{(i-1.5f)*.451f,deck+.226f,2.75f+(j-1.5f)*.492f},
-                 rng.range(-PI,PI),"freight");
+        constexpr int manifest[][4]={{4,4,4,4},{2,3,2,0},{0,2,3,0},{3,3,2,4},
+                                     {1,3,4,4},{0,2,2,3},{0,0,3,1}};
+        for(int i=0;i<4;i++) {
+            int count=manifest[style][i];
+            if(!count) continue;
+            float x=(i-1.5f)*.451f;
+            float z=2.75f+(((style+i)%2||style==4?4-count:0)-1.5f)*.492f;
+            make(b,"cell"+std::to_string(count),"freight",Z,[&](Mesh& m){
+                m=Bay{0,0,count}.cradle();
+            },b.tint,false,{x,0,z});
+            for(int j=0;j<count;j++)
+                load(Item::Freight,{x,deck+.226f,z+j*.492f},rng.range(-.032f,.032f),"freight");
         }
         for(int i=0;i<3;i++) for(int j=0;j<2;j++)
             load(Item::Bale,{1.18f+.639f*j,deck,-2.285f+i*.47f},rng.range(-.048f,.048f),"bales");
         for(int j=0;j<2;j++) load(Item::Bale,{1.47f,deck+.325f,-2.02f+j*.48f},.032f,"bales");
         for(int j=0;j<3;j++) load(Item::Freight,{-1.379f,deck,-2.23f+j*.48f},0,"freight");
         make(b,"side-rack","freight",Z,[&](Mesh& m){sideRack(m);});
+        if(style==0||style==3||style==6) {
+            V3 shift{style==3?0.f:2.758f,0,style==3?-2.748f:-3.838f};
+            for(int j=0;j<3;j++)
+                load(Item::Freight,shift+V3{-1.379f,deck,-2.23f+j*.48f},0,"freight");
+            make(b,"side-rack","freight",Z,[&](Mesh& m){sideRack(m);},b.tint,false,shift);
+        }
         if(style!=1&&style!=5) load(Item::Basket,{1.59f,deck,-4.506f},.44f,"baskets");
         load(Item::Basket,{-1.26f,deck,-.42f},-.325f,"baskets");
         int group=style==4?0:style==0?1:style==3?2:style%2?3:4;
         auto cases=[&](auto pack){
             pack(V3{1.28f,deck,-3.11f},group==2||group==3);
-            if(group!=3) pack(V3{1.28f,deck,-5.51f},group!=2);
-            if(group==1||group==2) pack(V3{-1.20f,deck,-3.42f},group==1);
+            if(group!=3&&style!=0&&style!=6) pack(V3{1.28f,deck,-5.51f},group!=2);
+            if(group==1||group==2||style==6) pack(V3{-1.20f,deck,-3.19f},group==1);
             if(group==1||group==4) pack(V3{-1.20f,deck,-4.23f},false);
             if(group==1) pack(V3{-1.20f,deck,-5.04f},true);
         };
         cases([&](V3 p,bool covered){
-            load(Item::Crate,p,0,"crates");
+            load(style%3==2||p.x<0?Item::SlungCrate:Item::Crate,p,0,"crates");
             make(b,covered?"lid":"rolls","crates",X,[&](Mesh& m){
                 packedCase(m,{},covered,1);
             },b.tint,false,p);
@@ -1659,8 +2150,8 @@ struct Fleet {
             {132.12f,2.4f,169.37f},{133,1.92f,169.77f},{126.16f,2.55f,172.75f},{125.59f,2.22f,173.68f},{47,46,32},34);
         set("rudders",4,{-6,2.43f,-8.5f},{-2.08f,1.64f,-8.1f},{-5.12f,4.73f,-10.59f},{-2,1.45f,-8.2f},
             {-3.16f,3.41f,-8.84f},{-1.67f,2.52f,-7.9f},{-2.38f,3.64f,-7.89f},{-1.51f,3.13f,-7.38f},{53,47,26},28);
-        set("coils",4,{-5,.921f,4},{-2.51f,1.77f,4},{-4.13f,2.53f,2},{-2.56f,1.77f,4},
-            {-2.62f,2.97f,4.81f},{-2.51f,2.115f,4},{-3.37f,2.29f,4},{-2.677f,2.05f,4},{32,33,30},28);
+        set("coils",4,{-5.03f,1.211f,3.33f},{-2.71f,1.856f,4.174f},{-4.13f,2.53f,2},{-2.56f,1.77f,4},
+            {-2.62f,2.97f,4.81f},{-2.51f,2.115f,4},{-3.53f,1.96f,4.478f},{-2.757f,1.824f,4.191f},{32,33,30},38);
         set("furl",4,{0,8.4f,-19},{0,7.66f,0},{-10,8.99f,-8.09f},{-2,7.71f,0},
             {.11f,8.512f,-2.1f},{0,7.93f,0},{-2.65f,7.42f,-1.684f},{-2.41f,7.63f,.841f},{29,34,41},34);
         set("canvas",0,{-13,9,-15},{0,9,0},{14,10,-17},{0,9.2f,0},
@@ -1693,6 +2184,31 @@ struct Fleet {
             {.752f,.74f,1.82f},{.343f,.458f,1.456f},{.306f,1.202f,1.918f},{0,1.012f,1.48f},{44,53,31},42);
         set("hitch",7,{.617f,.601f,1.725f},{.377f,.45f,1.461f},{-.482f,.692f,1.251f},{-.374f,.455f,1.459f},
             {.68f,.998f,1.453f},{.158f,.93f,1.462f},{-.605f,.962f,1.715f},{-.169f,.932f,1.462f},{24,28,33},30);
+        set("binding",4,{1.26f,1.953f,-4.136f},{1.121f,1.697f,-3.357f},
+            {1.482f,1.724f,-2.343f},{1.453f,1.624f,-2.844f},
+            {.855f,1.574f,-3.612f},{1.125f,1.52f,-3.409f},
+            {.913f,2.082f,-3.552f},{1.127f,1.861f,-3.357f},{39,46,34},31);
+        set("stays",0,{-2.829f,2.73f,-8.43f},{-1.66f,2.438f,-7.956f},
+            {2.28f,3.331f,-8.49f},{1.69f,2.443f,-7.917f},
+            {-1.536f,2.812f,-8.727f},{-1.663f,2.426f,-7.924f},
+            {-2.27f,2.901f,-7.49f},{-1.699f,2.552f,-7.812f},{34,42,32},29);
+        set("blades",4,{-3.7f,.32f,-8.412f},{-1.795f,.327f,-9.42f},
+            {-.21f,.671f,-10.82f},{-1.88f,.654f,-9.37f},
+            {-2.618f,.698f,-9.894f},{-1.984f,.393f,-9.451f},
+            {-2.276f,1.032f,-10.48f},{-1.984f,.416f,-9.435f},{58,51,39},32);
+        set("leads",4,{-3.378f,2.741f,7.853f},{-1.84f,2.42f,7.011f},
+            {-1.559f,3.744f,6.146f},{-1.84f,2.42f,7.011f},
+            {-3.008f,2.838f,-6.106f},{-2.163f,2.264f,-5.576f},
+            {-2.371f,2.766f,7.297f},{-1.84f,2.42f,7.011f},{42,36,32},32);
+        set("cells",4,{.848f,2.761f,1.051f},{.536f,1.941f,2.483f},
+            {1.406f,2.03f,3.996f},{.598f,1.968f,3.372f},
+            {.823f,1.826f,1.094f},{.67f,1.675f,1.788f},
+            {1.181f,2.311f,2.007f},{.752f,2.171f,2.011f},{37,34,29},26);
+        set("reef",0,{-19,10,-18},{0,9,0},{-11,6,-19},{0,10,0},
+            {-3.847f,10.68f,-1.344f},{-.898f,10.002f,3.006f},
+            {-.472f,9.88f,2.055f},{.278f,9.873f,2.968f},{29,31,32},42);
+        set("voyage",-1,{-58,11,343},{-30,7,344},{-14,4,373},{-31,6,345},
+            {-46,3,347},{-30,2.5f,346},{-30,3.3f,363},{-30,2,356},{41,32,36},43);
         for(int i=0;i<7;i++) {
             auto& b=list[i];
             auto f=b.parent();
