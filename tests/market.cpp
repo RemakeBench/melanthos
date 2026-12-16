@@ -45,6 +45,50 @@ bool ray(V3 origin,V3 v,V3 a,V3 b,V3 c,float& dist) {
     return true;
 }
 
+// In placement order the red web precedes its independently keyed
+// tows. The striped widths are pairs of upper and lower turns joined
+// along an axis in local cloth coordinates. Measure relative root
+// drift as well as the change of angle, since counting moving instances
+// would also pass a set of panels rotating together.
+bool attachment(Scene& scene,const std::set<uint32_t>& red,const std::set<uint32_t>& blue){
+    if(red.size()!=85||blue.size()!=16)return false;
+    std::vector<uint32_t> r(red.begin(),red.end()),b(blue.begin(),blue.end());
+    std::vector<V3> anchors,axis;
+    std::array<float,92> swing{};
+    float drift=0,gap=0;
+    auto pose=[&](uint32_t id){return inverse(scene.placementInstance(id).inv);};
+    for(int k=576;k<=719;k++)for(int step=-1;step<=1;step++){
+        scene.time=k/float(FILM_FPS)+step*FILM_SHUTTER*.5f;
+        auto web=scene.placementInstance(r.front()).inv;
+        std::vector<V3> direction;
+        for(size_t i=1;i<r.size();i++){
+            auto local=web*pose(r[i]);
+            if(anchors.size()<i)anchors.push_back(local.p);
+            drift=std::max(drift,length(local.p-anchors[i-1]));
+            direction.push_back(normalize(local.y));
+        }
+        for(size_t i=0;i<b.size();i+=2){
+            auto a=pose(b[i]),c=pose(b[i+1]);
+            for(float x:{-1.84f,1.84f}){
+                V3 met{x,-.161f,.026f};
+                gap=std::max(gap,length(point(a,met)-point(c,met)));
+            }
+            direction.push_back(normalize((inverse(a)*c).y));
+        }
+        if(axis.empty())axis=direction;
+        for(size_t i=0;i<direction.size();i++){
+            float angle=acosf(clamp(dot(direction[i],axis[i]),-1.f,1.f));
+            swing[i]=std::max(swing[i],angle);
+        }
+    }
+    float redTurn=*std::min_element(swing.begin(),swing.begin()+84);
+    float blueTurn=*std::min_element(swing.begin()+84,swing.end());
+    std::printf("432 time samples. Red attachment drift %.7f m, stripe hinge gap %.7f m\n",drift,gap);
+    std::printf("Smallest relative angular excursion from first sample red %.6f stripe %.6f radians\n",
+                redTurn,blueTurn);
+    return drift<.002f&&gap<.002f&&redTurn>.13f&&blueTurn>.13f;
+}
+
 struct Measurement {
     float outerLeft=-1.e6f,outerRight=1.e6f,hand=1.e6f;
     Bounds cart,red,blue;
@@ -212,7 +256,7 @@ int main(int argc,char** argv){
     std::printf("Minimum clearance to exchange %.6f m excluding counter 0.240 m below\n",r.hand);
     std::printf("Closest vertex to diagonal %.6f m, to group reserve %.6f m\n",
                 sqrtf(r.diagonal),sqrtf(r.crossing));
-    bool ok=moved["market.madder"].size()==1&&moved["market.stripe"].size()==8&&
+    bool ok=attachment(scene,moved["market.madder"],moved["market.stripe"])&&
             moved["market.shades"].size()==80&&r.outerLeft<=-11.5f&&r.outerRight>=-8.5f&&
             r.hits==0&&r.lowerHits==0&&r.hand>.12f&&r.hand<1e6f&&r.diagonal>=2.25f&&r.crossing>.16f&&
             r.red.low.x>=-14&&r.red.high.x<=-11.5f&&r.blue.low.x>=-7.4f&&r.blue.high.x<=-5&&

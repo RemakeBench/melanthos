@@ -249,3 +249,94 @@ The [measurements](../../out/scratch/market-r2/stats.txt) compare the 1672 × 94
 The first assembled inspection showed an exposed pole through the cloth, ropes entering the jar shoulders and repeated round loaves. In the final clay pass 2L has the rail end tucked under the bound edge and 9D shows two separate lines climbing to the neck lashing between the grips. In 5B the elongated loaf lies in front of the three shorter loaves. In 10D the madder mantle clears both displays. The cart wheel and the corner of the fruit table stay in frame at the cut. Sheet 10 samples movement at four instants only. The lower fringe flexes in sections and some of its strands still travel together. The close-up vine band in 11B has visible stepped edges.
 
 Geometry and probe revision `0109f5d`. All 28 market labels in the inventory appear in the guide above. For sheets 1–9 the 108 inspections took 42.524 s in clay and 80.044 s in colour on the shared device. The complete evidence directory occupies 31 MiB.
+
+## Round 3 · Wind, work surfaces and loads
+
+This pass addresses the nine construction notes and two movement notes in [review 53](../LOG.md#53--the-market-and-the-passing-crowd). All twelve stall anchors, ten exchanges and the cart frame use the previous positions. `market.jars` now includes the two household profiles with fitted lids. The packed long-distance vessels in wicker remain `market.amphorae`. See the [previous panel guide](#round-2--trading-across-the-square) for the unchanged work.
+
+### Paired inspections
+
+Read across, then down. In sheets 1–4 each row gives four cameras in the order `-face`, `-oblique`, `-join`, `-detail`. Add those endings to the stems in the table. The two-module build leaves a visible edge on the paving in distant backgrounds. Use sheets 5–6 for the assembled city.
+
+| Paired panels | A–D | E–H | I–L |
+| --- | --- | --- | --- |
+| [Clay 1](../../out/scratch/market-r3/clay/1.png) · [Colour 1](../../out/scratch/market-r3/colour/1.png) | `market-madder` | `market-stripes` | `market-socket` |
+| [Clay 2](../../out/scratch/market-r3/clay/2.png) · [Colour 2](../../out/scratch/market-r3/colour/2.png) | `market-onion` | `market-linen` | `market-jars` |
+| [Clay 3](../../out/scratch/market-r3/clay/3.png) · [Colour 3](../../out/scratch/market-r3/colour/3.png) | `market-packet` | `market-folds` | `market-restraint` |
+| [Clay 4](../../out/scratch/market-r3/clay/4.png) · [Colour 4](../../out/scratch/market-r3/colour/4.png) | `market-pits` | `market-weights` | `market-freight` |
+
+[Clay 5](../../out/scratch/market-r3/clay/5.png) and [colour 5](../../out/scratch/market-r3/colour/5.png) use two columns. A–D are `3`, `market-shade-face`, `market-balance-face` and `market-pottery-oblique`. The [shot 3 comparison](../../out/scratch/market-r3/comparison.png) puts the reference on the left.
+
+[Clay 6](../../out/scratch/market-r3/clay/6.png) and [colour 6](../../out/scratch/market-r3/colour/6.png) use four columns at frames 576, 612, 648 and 719. A–D are `market-film-576`, `market-film-612`, `market-film-648` and `market-film-719`. E–H hold `market-madder-join` fixed, I–L hold `market-stripes-detail` fixed. The scene clock in each column is 19.2, 20.4, 21.6 and 23.96666667 seconds respectively.
+
+| Inventory label | Object and contact | Camera stems after `market-` | Clay and colour | Numbered context |
+| --- | --- | --- | --- | --- |
+| `market.poles` | Staked uprights, buried 322 mm, with three wooden cheeks, five turns of rope, packing wedges and stones | socket, shade | 1I–L, 5B | 3 |
+| `market.madder` | Fixed overlapping laps over the high rail, variable warp and weft spacing with secondary yarns thinning over the sun screen, broken ends below | madder | 1A–D, 6A–C, 6E–H | 3 |
+| `market.stripe` | Eight hemmed widths gathered over a brace, each with a separately bending lower fold | stripes | 1E–H, 6A–C, 6I–L | 3 |
+| `market.onions` | Five profiles of red and gold onions with fine dry roots, peeling shoulders and a hollow cut end inside a basket | onion, linen | 2A–F | 3 |
+| `market.linen` | Runner bears under wicker and falls over the board. A continuous length turns back seven times to form eight layers. The highest cloth indents under two restraints. | linen, folds, restraint | 2E–H, 3E–F, 3H–K | 3 |
+| `market.jars` | Fitted lids, handled necks and a foot ring. The trailed vine and leaves follow the thrown shoulder. Chips remove clay at lip and base. | jars, freight, pottery | 2I–L, 4I–L, 5D | 3 |
+| `market.bales` | Three bindings sit in compressed channels around two variants of folded goods with a stitched end seam | packet, folds, restraint | 3A–F, 3I–J | 3 |
+| `market.cargo` | Cart restraint follows the top of the folded cloth and returns to the rail pegs | restraint | 3I–L | 3 |
+| `market.olives` | Dimpled and partly stemmed fruit with hairline scars in a suspended bronze pan | pits, balance | 4A–E, 5C | 3 |
+| `market.weights` | Turtle punch in pan, smaller leaf and fraction marks on four differently worn castings beside the scale | weights, balance | 4E–H, 5C | 3 |
+
+### Build and exposure
+
+The dev build froze `build/market-r3/orbit` for both caches. The [market inventory](../../out/scratch/market-r3/stalls-labels.tsv) and [market cameras](../../out/scratch/market-r3/stalls.tsv) describe sheets 1–4. The [city inventory](../../out/scratch/market-r3/labels.tsv) and [city cameras](../../out/scratch/market-r3/views.tsv) describe sheets 5–6. The complete assembly has 63,168,743 unique triangles and 2,106,038 instances. It built in 114.020 s. To repeat the build and measurements on dev, run the following in a CPU-only `ops/remote --noslot` call.
+
+```sh
+B=build/market-r3
+O=out/scratch/market-r3
+mkdir -p "$B"/{clay,colour} "$O"/{clay,colour}
+flock build/build.lock cmake --build build -j10
+cp build/render "$B/orbit"
+cp build/market_check "$B/probe2"
+"$B/orbit" --only agora,market --cache "$B/test.bin" \
+    --inventory "$O/stalls-labels.tsv" --list-cameras "$O/stalls.tsv"
+"$B/orbit" --cache "$B/scene.bin" --inventory "$O/labels.tsv" --list-cameras "$O/views.tsv"
+"$B/probe2" "$B/test.bin" >"$O/contacts.txt"
+"$B/probe2" "$B/scene.bin" >"$O/checks.txt"
+```
+
+The market construction seed is `0x9a601d0`. The renderer uses seed 42, two indirect bounces, denoising and a 1/60 s shutter. Clay uses 10 samples and −0.64 EV throughout. Colour uses 17 samples on 1–4, 15 on 5–6 and 0 EV throughout. At time zero the detail sources are 896 × 504 and context sources 1216 × 684. All timed sources are 960 × 540. Cameras use their registered lighting. The first four sheets took 12.875 s in clay and 22.808 s in colour for 48 shots per pass.
+
+Use slotted `ops/remote` calls with the same B and O directories. The example below gives the first row, the context and the second column of the timed sheet. For the complete batch, concatenate all 48 inspection names in row order into the first comma list. Repeat the last render at the other three times with the corresponding film name and frame directory. Substitute `colour` for `clay` in both directory names, omit `--clay --exposure -0.64` and use the sample counts above for the matched pass.
+
+```sh
+T=$B/clay
+E=$O/clay
+"$B/orbit" --load "$B/test.bin" --w 896 --spp 10 --clay --exposure -0.64 \
+    --shot market-madder-face,market-madder-oblique,market-madder-join,market-madder-detail --out "$T"
+"$B/orbit" --load "$B/scene.bin" --w 1216 --spp 10 --clay --exposure -0.64 \
+    --shot 3,market-shade-face,market-balance-face,market-pottery-oblique --out "$T"
+"$B/orbit" --load "$B/scene.bin" --w 960 --spp 10 --clay --exposure -0.64 --time 20.4 \
+    --shot market-film-612,market-madder-join,market-stripes-detail --out "$T/f612"
+./build/analyze sheet "$E/1.png" 4 396 \
+    "$T"/shotmarket-{madder,stripes,socket}-{face,oblique,join,detail}.png
+./build/analyze sheet "$E/5.png" 2 585 \
+    "$T"/shot{3,market-shade-face,market-balance-face,market-pottery-oblique}.png
+./build/analyze sheet "$E/6.png" 4 432 \
+    "$T"/f{576,612,648,719}/shotmarket-film-*.png \
+    "$T"/f{576,612,648,719}/shotmarket-madder-join.png \
+    "$T"/f{576,612,648,719}/shotmarket-stripes-detail.png
+./build/analyze sheet "$O/comparison.png" 2 688 refs/ref3.png "$B/colour/shot3.png"
+./build/analyze stats refs/ref3.png "$B/colour/shot3.png" >"$O/stats.txt"
+```
+
+### Passage, movement and seating
+
+Both the [market check](../../out/scratch/market-r3/contacts.txt) and [city check](../../out/scratch/market-r3/checks.txt) exited successfully. The full probe took 38.921 s. It inspects every market triangle at time zero and retests every changed placement at each frame centre from 576 through 719. At all centres the two rays from the shot 3 eye to (85, 95, −80) and (85, 90, −80) avoid the market. The entrance is clear from X −11.508302 to −8.367126. The nearest vertices remain 2.008 m from the diagonal and 4.826 m from the crowd reserve. Static hand targets retain 246.536 mm clearance above the tables, excluding the table itself.
+
+The extra contact test evaluates frame centres and both shutter limits for 432 samples. In local coordinates of the moving red web the largest displacement of the 84 independently keyed thread roots from their first sample is 0.078 mm. For the eight pairs of striped folds the two ends of the common hinge axis diverge by at most 0.571 mm. The smallest measured angular excursion relative to the carrying cloth is 0.438 radians on the red and 0.421 on the stripes. The probe rejects a gap over 2 mm or an excursion below 0.13 radians. This measures the sampled transforms. It does not measure collisions between adjacent pieces of cloth, visibility through the weave or the position of individual fibres during the renderer's shutter interpolation.
+
+The eight loaded baskets now hold 616 onions. The smallest margin to the outer weave below 230 mm is 35.425 mm. The lowest onion vertex is 3.680 mm above the basket origin. The five fig loads and ten pomegranate loads retain their previous margins, as do the ground contacts at the two tyres and two stand feet. The basket envelope cannot establish contact with individual reeds or exclude small overlaps among fruit.
+
+### Comparison and limits
+
+The trial at 612 showed regular ridges across the ends of the parcels, a line riding high over the folded goods, flat facets around the onion shoulders and long pale marks running down the jar handles. The revised packet gathers into shorter folds close to the ties in 3B–D. The cart lines in 3K now follow the convex envelope of the compressed stack more closely. A taut cord still spans small hollows. The shoulders in 2D now curve into the dry crowns and the patches of bare clay are shorter in 2L. From the counter in 5D the shoulder band reads as individual leaves on a winding stem.
+
+In 6F the fixed doubled cloth still covers the upper rail over the thinned area. The diagonal brace can be seen through the open yarns beneath it. The torn ends on the right shift against the hill from 6F to 6G. A group of threads still swings together at each individual attachment. The left corner of the stripe lifts in 6K and curls outward again in 6L. Its join near the blue band can look sharply creased. In 6D the nearest wheel and table edge remain visible on either side of the crossing.
+
+In the [direct comparison](../../out/scratch/market-r3/comparison.png) the right image leaves more sky around the upper-left canopy and less shaded ground below than ref3. The stoa sits lower and the temple is smaller. The market pottery is darker and more highly decorated than the plain stock in refs 4 and 6. [Source measurements](../../out/scratch/market-r3/stats.txt) give mean display luma 120.31 against 119.44 for ref3, saturation 40.88% against 43.84%, and R−B 24.38 against 34.52. No local exposure correction was used. For sheets 5–6 the five renderer runs per pass took 49.263 s in clay and 44.935 s in colour including image output and repeated scene loading on the shared device.
