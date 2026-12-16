@@ -813,6 +813,7 @@ struct Plot {
     float yaw,size,height;
     bool court;
     uint64_t seed;
+    float heightLimit=0;
 };
 struct Growth {
     const Sprig *bud;
@@ -906,7 +907,7 @@ struct Grove {
         return best;
     }
     void plant(int index) {
-        auto [f,p,yaw,size,h,court,key]=trees[index];
+        auto [f,p,yaw,size,h,court,key,heightLimit]=trees[index];
         Species species=forms[f].species;
         auto& cuttings=sprigs[species];
         Rng rng(key);
@@ -950,6 +951,14 @@ struct Grove {
         else if(f==precinct) xz=.974f;
         V3 dims{xz,h,xz};
         if(f==workshop) dims={.86f,.941f,.65f};
+        if(heightLimit>0) {
+            // Include every shoot's reach about its wind pivot. Scale the
+            // whole tree about the root without changing the planting gap.
+            float top=forms[f].height;
+            for(const auto& q:shoots)
+                top=std::max(top,q.pose.p.y+length(q.pose.x)*q.bud->reach);
+            dims=V3(std::min(h,heightLimit/top));
+        }
         Affine stem=translate(p)*heading*scale(dims);
         w.s.place(tree.id,stem,INHERIT,tint(V3(rng.range(.75f,1.03f))),{},label(f));
         V3 detail{};
@@ -1173,8 +1182,11 @@ struct Grove {
             float k=rng.range(.68f,1.06f);
             selfSown(rng,rng.chance(.32f)?spire:slope,x,z,k,k*rng.range(1,1.38f));
         }
-        for(float x:{-147.f,-151.f,-156.f,-128.f,-119.f,-88.f,-105.f,-111.f})
-            selfSown(rng,spire,x,-92.5f,1.02f,rng.range(.83f,1.21f));
+        // Younger cypresses below the sightline across the theatre rim.
+        for(float x:{-147.f,-151.f,-156.f,-128.f,-119.f,-88.f,-105.f,-111.f}) {
+            if(selfSown(rng,spire,x,-92.5f,1.02f,rng.range(.83f,1.21f)))
+                trees.back().heightLimit=x==-128?7.f:x==-119?7.5f:x==-111?8.6f:x==-147?9.f:0;
+        }
         for(int i=0;i<88;i++) {
             float x=rng.range(-157,-118),z=rng.range(-135,-107);
             selfSown(rng,rng.chance(.24f)?spire:slope,x,z,.86f,rng.range(.92f,1.08f));
