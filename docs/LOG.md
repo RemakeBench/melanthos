@@ -583,3 +583,32 @@ Prioritise **seat wear, exposed stone edges and hull paint**. Break bench and ro
 | Wind | wind rows 1–4 | 4 | 4 | Twig tips and fruit travel together. Stems steady below. Clearest in row 4. |
 
 Prioritise the **column roots, plane fork and hillside bough**. Blend the root flare into the soil down the slope. Replace the cut top with staggered forks on swollen collars. Twist ridges round the tapering sunset branch, add fruit and light undersides. Revisit canopy coverage from the square, lane, theatre and both sides of the bay.
+
+## 21 · Hull, wake, blade and fountain
+
+**Minimum 3/5.** A fresh independent judge assessed all 23 [clay sheets](../out/scratch/sea-r2/clay/) before their 23 [colour pairs](../out/scratch/sea-r2/colour/), both reference sheets and all eight original photographs. All four merchant wakes and the galley wake were visible. Clay limits optical scores through the underlying surface. The frames show individual phases and contacts. Long-term continuity remains open. The images of rowing and freshwater lack direct photographic counterparts in the targets. Water `df28a49`, [panel and time map](evidence/sea.md). Rows from the top.
+
+| Effect | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| Open sea | bay top, native1 middle, native2 top, crops top | 4 | 4 | Fine crossed chop catches light. Distant water smoother than 1, 4 and 5. |
+| Shallows and refraction | bed top, shore middle left, native1 bottom | 4 | 4 | Submerged ramps and steering blade clearly seen through shifting blue green. |
+| Bed lighting | bed bottom, crops middle | 4 | 3 | Unbroken bright network over a plain bed. |
+| Rock contact | shore middle right and bottom, time column 3 | 3 | 3 | Wet band and some foam. Little advance or retreat. |
+| Quay contact | bed bottom left, bay middle left | 4 | 4 | Masonry meets the sea in a dark band, reflection and immersion clear. |
+| Sky, hull and quay reflections | bay bottom left, native2 bottom, crops bottom | 4 | 3 | Broad dusk reflection lacks vertical variation. |
+| Sun and lamp paths | sun lower right, lamp-probe | 4 | 4 | Broken warm highlights in the light direction. Isolated lamp probe only. |
+| ships.inbound bow and stern | ships 1, native1 top | 4 | 4 | Bow crest wraps around hull. Diverging trails meet steering blades. |
+| ships.stair bow and stern | ships 2, stair | 3 | 3 | Compact wake touches both blades but bow foam and pressure ridges repeat around hull. |
+| ships.roads bow and stern | ships 3 | 4 | 4 | Multiple ridges and strong whitewater. Similar foam to inbound. |
+| ships.offing stern | ships 4 left | 4 | 4 | Broad broken centre trail. |
+| ships.offing bow | ships 4 right | 3 | 3 | Continuous bright line lacks a matching crest. |
+| Galley stern | gal top right and middle left, shore top right | 3 | 3 | Wake fans out, weak near stern and steering blades. |
+| Oar wash | gal, native3 top, cycle, film, oar-stop | 3 | 3 | Grooves at drive and clear blade entry. Repeated spots with little spray in recovery. |
+| Pool | basin 1–2, lining top left | 4 | 4 | Submerged support and centred ripples establish depth. |
+| Spouts | basin 3–4, flow top | 4 | 4 | Tapering arcs enter pool and jar. Fill in jar unseen. |
+| Drops | flow 2, pulses centre, native3 bottom, stop | 3 | 3 | Upright, regular oval shapes over angular impact crater with little crown. |
+| Overflow | flow 3–4, pulses right | 3 | 3 | Continuous sheet to channel, smooth sides and little downstream turbulence. |
+| Well and spouted cistern | wells, well-close 1–2 | 4 | 3 | Subtle changes in inset surfaces. Dark disk, soft rings, little depth. Dry outlet. |
+| Time samples | time, cycle, film, stair, pulses, stop, oar-stop | 3 | 3 | Light bends differently. Wakes, drops, rings and blade positions change. |
+
+Prioritise **seabed light variation, turbulence under the galley and splash at the fountain**. Sharpen some folds of light and lose others over more visible substrate. Carry displacement off the steering blades and let individual eddies spread, slide aft and dissipate during recovery. Scatter finer droplets from an uneven impact crown. Revisit the twilight reflections with actual lights. Show the other side of both submerged wells as well.
