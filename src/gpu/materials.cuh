@@ -116,10 +116,84 @@ DEV V3 hillside(Material& m,const Surface& h,float pixel,bool detail) {
     return ledge.grad*.28f+patch.grad*.39f+bush.grad*(.48f+.37f*foliage)+grain.grad*.32f+fine;
 }
 
+// A cut follows the tree even when a mast rocks or a door turns.
+// Use the placement tint for variation across repeated timbers. Triangle
+// tints can change from face to face, even within a single drying check.
+DEV float stock(const Instance* inst) {
+    return inst?unit(hash32(inst->tint)):0;
+}
+DEV V3 modelGradient(const Instance* inst,V3 slope) {
+    return inst?normal(inst->inv,slope)*length(slope):slope;
+}
+
+DEV V3 timber(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
+    float seed=stock(inst);
+    V3 p=h.local;
+    // Decking, rafters and shutters can contain several boards in the
+    // same local frame. Limit the radius to that of a typical log. This
+    // keeps lateral cuts curved even far from the assembly's origin.
+    V3 center=p+V3(.036f*(seed-.5f),0,.038f*(seed+.37f));
+    center.x-=.263f*floorf(center.x/.263f+.5f);
+    center.z-=.263f*floorf(center.z/.263f+.5f);
+    V3 origin=V3(seed*1.8f,seed-.73f,seed*2.4f);
+    Noise curl=field(p*V3(1,.52f,1)+origin,9.7f,pixel);
+    float knot=smoothStep(.68f,.91f,curl.value);
+    float bend=.008f*(curl.value-.5f)+.012f*knot;
+    V3 warped=p+origin+V3(bend,0,-.82f*bend);
+    Noise cut=field(warped*V3(1,.097f,1),29.f,pixel);
+    float grain=cut.value-.5f;
+    float tone=.816f+.483f*grain-.203f*knot;
+    if(!detail) { m.color*=tone; return {}; }
+
+    V3 axis=modelGradient(inst,{0,1,0});
+    float end=smoothStep(.56f,.97f,fabsf(dot(axis,h.ng)));
+    float figure=grain*.0038f;
+    V3 q=warped+V3(figure,0,figure*.79f);
+    Noise fibre=field(q*V3(1,.038f,1),137.f,pixel);
+    Noise splinter=field(q*V3(1,.081f,1),354.f,pixel);
+    Noise gouge=field(warped*V3(1,.48f,1),57.f,pixel);
+    Noise pore=field(p+origin,292.f,pixel);
+    float wear=gouge.value-.5f, f=fibre.value-.5f, s=splinter.value-.5f;
+    float split=smoothStep(-.242f,-.369f,f+.23f*grain+.39f*s+.11f*wear);
+    float checks=smoothStep(-.19f,-.286f,s+.22f*f+.15f*wear);
+    float side=1-end;
+    float wash=smoothStep(.016f,.26f,.41f*wear+.4f*grain+.55f*f+.79f*s+.103f*h.ng.y);
+    m.color*=mix(V3(.93f,.93f,.94f),V3(1.055f,1.21f,1.48f),wash);
+    tone+=side*(.58f*f+.69f*s)+.194f*wear+.42f*(pore.value-.5f);
+    tone*=1-side*(.48f*split+.33f*checks);
+    V3 g=(cut.grad*.166f+fibre.grad*(.25f+.28f*split)+splinter.grad*.195f)
+          *V3(side,.068f*side,side)+gouge.grad*.071f+pore.grad*.12f;
+
+    // Irregular annual increments continue from the end into the side
+    // grain. Radial splits narrow toward the heart of the tree.
+    float pass=smoothStep(.0036f,.00054f,pixel);
+    if(pass>0) {
+        V3 r=V3(center.x+bend,0,center.z-.61f*bend)*V3(1,1,.925f);
+        float rad=length(r);
+        float angle=TAU*(rad*(181.f+44.f*rad)+grain*.76f+wear*.26f+.51f*knot);
+        float sap,delta;
+        __sincosf(angle,&delta,&sap);
+        float ring=sq(.5f+.5f*sap);
+        float weight=pass*(.31f+.69f*end);
+        tone*=1+(.071f-.303f*ring)*weight;
+        g+=normalize(r)*(.192f*weight*delta);
+        if(end>0) {
+            float a=r.x+.316f*r.z+wear*.003f;
+            float b=r.z-.773f*r.x+(f+wear)*.0022f;
+            float taper=smoothStep(.002f,.048f,rad);
+            float seam=smoothStep(.0019f,.00016f,fminf(fabsf(a),fabsf(b)));
+            tone*=1-end*pass*(.102f+.82f*seam*taper);
+        }
+    }
+    m.color*=fmaxf(tone,.065f);
+    m.rough=clamp(m.rough+.11f*wash+.08f*split-.11f*grain,.39f,.91f);
+    return modelGradient(inst,g);
+}
+
 // World projection for building materials, model projection for moving
 // objects. Roll off fine noise as one pixel approaches the feature size.
 __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail,bool clay,
-                                          const Affine* inv=nullptr) {
+                                          const Instance* inst=nullptr) {
     if(clay) return {V3(.48f),.84f};
     Material m=palette(h.mat);
     m.color*=h.tint;
@@ -168,10 +242,11 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
             }
             m.rough=clamp(m.rough+.107f*mat,.15f,1);
         }
-    } else if(h.mat==WOOD || h.mat==DARK_WOOD || h.mat==BARK || h.mat==ROPE) {
-        // Builders align the grain to local +Y for timber.
+    } else if(h.mat==WOOD || h.mat==DARK_WOOD) {
+        g=timber(m,h,footprint,detail,inst);
+    } else if(h.mat==BARK || h.mat==ROPE) {
         V3 q=h.local*V3(9.4f,1.23f,8.7f);
-        q.z+=unit(hash32(h.id))*17.f;
+        q.z+=stock(inst)*17.f;
         float figure=noise(q);
         tone=.71f+.54f*figure;
         if(detail) {
@@ -180,7 +255,7 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
             tone*=1+(streak.value-.5f)*fine*.82f;
             float split=smoothStep(.17f,.053f,streak.value);
             tone*=1-.41f*split*fine;
-            g=streak.grad*(fine*.111f);
+            g=modelGradient(inst,streak.grad*(fine*.111f));
         }
     } else if(h.mat==BRONZE) {
         float patina=smoothStep(.577f,.723f,fractal(h.local*8,3));
