@@ -1,0 +1,5 @@
+#!/bin/bash
+# rsync to/from the pod: pod/psync SRC DST   (prefix the pod side with ':' e.g. :/root/quay/build/x.png)
+D="$(cd "$(dirname "$0")" && pwd)"; read IP PORT < "$D/ssh_addr"
+a="$1"; b="$2"; [[ "$a" == :* ]] && a="root@$IP$a"; [[ "$b" == :* ]] && b="root@$IP$b"
+exec rsync -az --delete-after -e "ssh -i $HOME/.ssh/runpod_models_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -p $PORT" "$a" "$b"

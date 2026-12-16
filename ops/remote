@@ -1,0 +1,16 @@
+#!/bin/bash
+# Run a command on the GPU pod inside /root/polis, after syncing the project up; pull out/ back afterwards.
+#   ops/remote 'node tools/render.mjs --shot 1'        (takes one of 3 GPU slots on the pod; waits if all are busy)
+#   ops/remote --noslot 'ls out'                        (no GPU slot, e.g. quick shell)
+# Never deletes anything locally. Excludes node_modules/ (install on the pod with: ops/remote --noslot 'npm ci').
+D="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$D/.." && pwd)"; touch "$D/last_use"
+SLOT=1; [ "$1" = "--noslot" ] && { SLOT=0; shift; }
+[ -s "$D/ssh_addr" ] && "$D/pssh" true 2>/dev/null || { echo "remote: pod unreachable; run ops/pod_up first" >&2; exit 3; }
+rsync -az --exclude node_modules --exclude out --exclude .git --exclude ops -e "$("$D/sshcmd")" "$ROOT/" "$("$D/target"):/root/polis/" || exit 4
+if [ $SLOT = 1 ]; then
+  "$D/pssh" "cd /root/polis && for s in 1 2 3; do exec 9>/tmp/gpu\$s.lock; flock -n 9 && break; [ \$s = 3 ] && { exec 9>/tmp/gpu1.lock; flock 9; }; done; $*"; rc=$?
+else
+  "$D/pssh" "cd /root/polis && $*"; rc=$?
+fi
+mkdir -p "$ROOT/out"; rsync -az -e "$("$D/sshcmd")" "$("$D/target"):/root/polis/out/" "$ROOT/out/" 2>/dev/null
+touch "$D/last_use"; exit $rc

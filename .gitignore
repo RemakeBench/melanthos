@@ -1,0 +1,8 @@
+node_modules/
+out/
+ops/ssh_addr
+ops/pod_id
+ops/balance
+ops/last_use
+ops/guard.log
+ops/STOP
