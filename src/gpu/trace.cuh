@@ -139,6 +139,12 @@ DEV Surface surface(const World& world,Ray ray,Hit hit) {
     V3 p=ray.o+ray.d*hit.t;
     float eps=6.e-5f+5.e-7f*(maxcomp(absv(ray.o))+hit.t);
     if(hit.instance==world.seaInstance) {
+        // A separated drop carries its full octahedral normal instead
+        // of the two small wave slopes. Its u sign tracks entry/exit.
+        if(fabsf(hit.u)>=16.f) {
+            V3 n=unpackNormal(uint32_t(fabsf(hit.u)-16.f)|(uint32_t(hit.v)<<16));
+            return {p,p,n,n,V3(1),WATER,fminf(eps,.00012f),inst.id};
+        }
         V3 n=normalize({-hit.u,1,-hit.v});
         if(dot(n,ray.d)>0) n=-n;
         return {p,p,n,n,V3(1),SEA,eps,inst.id};

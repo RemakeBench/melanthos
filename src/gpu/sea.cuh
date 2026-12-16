@@ -27,7 +27,7 @@ __device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z
                                     V3 forward,V3 side,V3& slope,float& foam) {
     float d=signNZ(z);
     z=fabsf(z);
-    if(z<2.45f || z>6.57f || x<-17.6f || x>15.1f) return;
+    if(z<2.23f || z>7.14f || x<-18.6f || x>15.1f) return;
     side*=d;
     float rate=TAU/2.4f,angle=time*rate;
     Noise clump=field(p+V3(.06f,.43f,-.09f)*time,6.7f,pixel);
@@ -46,7 +46,7 @@ __device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z
             if(i < -row.limit || i>row.limit) continue;
             float a=row.angle(angle,i,k,d);
             float u=x-stagger-.858f*i;
-            float curl=__sinf(i*3.19f+k+d*1.84f);
+            float curl=row.curl(i,k,d);
             float s,c; __sincosf(a,&s,&c);
             float plunge=row.plunge(c);
             if(plunge+p.y>0) {
@@ -62,33 +62,34 @@ __device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z
                 float front=smoothStep(0,.069f,plunge+p.y)*smoothStep(.166f,.032f,q);
                 float push=.213f*cosf(33*q-2.64f)*front*smoothStep(.15f,.04f,pixel);
                 slope+=(forward*ax+side*az)*(push/r);
-                churn=fmaxf(churn,front*(.62f-.34f*ax/r)*(.71f+.29f*curl));
+                churn=fmaxf(churn,front*(.68f-.34f*ax/r)*row.load(curl,time,k));
             }
             // Shear each submerged path into several broken crescents.
             // Vorticity and bubbles diminish through the feather.
             #pragma unroll
             for(int j=-1;j<=1;++j) {
                 OarTrail trail(row,a,u,z,j,curl);
-                if(trail.life<=0 || fabsf(trail.x)>.91f || fabsf(trail.z)>1.14f) continue;
+                if(trail.life<=0 || fabsf(trail.x)>1.34f || fabsf(trail.z)>1.56f) continue;
                 float age=trail.age;
                 float ax=trail.x,az=trail.z;
-                float r=sqrtf(ax*ax+sq(.762f*az)+.0001f);
-                float edge=r-.067f-.236f*age+2.42f*breakup;
-                float fade=trail.life*(j==1?1.f:(j==0?.86f:.53f));
+                float scale=.84f+.115f*curl;
+                float r=sqrtf(ax*ax+sq(scale*az)+.0001f);
+                float edge=r-trail.rim(curl)+2.42f*breakup;
+                float fade=trail.life*(j==1?.81f:(j==0?.77f:.49f))*row.load(curl,time-age,k);
                 float ring=fade*__expf(-sq(edge/(.104f+.069f*age)));
-                slope+=(forward*ax+side*az*.58f)*(.226f*ring*sinf(edge*26.f)/r);
+                slope+=(forward*ax+side*az*sq(scale))*(.205f*ring*sinf(edge*26.f)/r);
                 float roll=__sinf(23*r-5.8f*age+curl);
                 float streak=smoothStep(.16f+.068f*age,.025f,fabsf(edge-.061f*roll));
                 float swirl=smoothStep(.18f+.27f*age,.01f,r+1.82f*breakup);
                 float lift=clamp(.54f+.34f*roll+.34f*curl-.21f*ax/r,.22f,1.16f);
-                churn=fmaxf(churn,lift*fade*(.71f*streak+.48f*swirl));
+                churn=fmaxf(churn,lift*fade*(.68f*streak+.39f*swirl));
             }
         }
     }
     slope+=(clump.grad*.18f+fizz.grad*.28f)*churn;
     float spray=field(p+V3(.082f,.62f,-.066f)*time,181.f,pixel).value;
     float aerated=smoothStep(.44f,.83f,fizz.value+.62f*(clump.value-.5f)+.57f*(spray-.5f));
-    foam=fmaxf(foam,saturate(churn*(.082f+.77f*aerated)*(.61f+.77f*clump.value)));
+    foam=fmaxf(foam,saturate(churn*(.036f+.81f*aerated)*(.61f+.77f*clump.value)));
 }
 
 // Stretch the edges of air pockets along the flow. Smaller bubbles
@@ -121,7 +122,7 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
         V3 d=p-w.stern-time*w.velocity;
         float t=-dot(d,forward),u=t/fmaxf(1,w.length);
         bool galley=rowing(w);
-        if(t<-(galley?35.f:3.62f*w.width) || u>1) continue;
+        if(t<-(galley?GALLEY_REACH:3.62f*w.width) || u>1) continue;
         V3 side(-forward.z,0,forward.x);
         float offset=dot(d,side);
         if(galley) oarWash(p,time,pixel,-t-16.446f,offset,forward,side,slope,foam);
@@ -144,6 +145,12 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
             float lip=__expf(-sq(q/(.146f+.217f*way)));
             float breaking=smoothStep(.49f,1.01f,wave.energy+.63f*eddy);
             float crest=(.041f+.95f*breaking)*lip*wave.energy*(.142f+.79f*way);
+            if(wave.following>0) {
+                float gap=wave.outer+.31f*eddy;
+                float line=__expf(-sq(gap/.204f))*wave.outerHeight;
+                crest+=wave.following*(lip*.147f*wave.energy+line*6.45f);
+                slope+=(grain.grad+wave.outerNormal*__sinf(gap*21))*line*(2.23f*resolved);
+            }
             foam=fmaxf(foam,saturate(crest*(.008f+1.52f*bubbles)));
             slope+=(grain.grad*.27f+wave.normal*(.147f*__sinf(q*28.f)))*lip*wave.energy*resolved;
             continue;
@@ -156,6 +163,10 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
             float shed=__expf(-sq(edge/width))*(.69f+.38f*steer.pulse*signNZ(q));
             float boil=__expf(-sq(q/.187f)-sq((steer.aft+.11f)/.57f));
             float wash=steer.fade*(boil+1.23f*shed)*(.31f+.84f*way);
+            if(steer.peel>0) {
+                float roll=q-.231f-.208f*steer.aft+.034f*steer.pulse;
+                wash+=steer.peel*__expf(-sq(roll/.228f))*(.51f+.58f*way);
+            }
             foam=fmaxf(foam,saturate(wash*(1.13f*bubbles+.014f)));
             slope+=(grain.grad*.22f+forward*(.26f*steer.pulse))*wash*resolved;
         }
@@ -168,6 +179,12 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
         float swirl=__sinf(wave.k*(t*.76f+eddy)+sq(z)*.57f);
         float narrow=__expf(-sq((offset+.92f*eddy)/(.157f+.033f*fmaxf(t,0))));
         float wash=arms*(packet+.099f)+centre*(.124f+.108f*swirl+.14f*eddy)*(1-u)+.41f*narrow;
+        if(wave.returning>0) {
+            float arc=__cosf((galley?5.91f:8.41f)*(wave.roll+.21f*eddy));
+            float rim=wave.returning*smoothStep(.21f,.998f,arc);
+            foam=fmaxf(foam,saturate(rim*bubbles*(galley?1.16f:.528f)));
+            slope+=(forward+side*wave.turn)*(.26f*rim*resolved*__sinf(18.74f*wave.roll));
+        }
         // Air entrainment falls off rapidly at the slower speeds. Waves
         // and agitated specular reflections persist beyond the white water.
         float aeration=galley?.46f:.147f+1.26f*sq(way);

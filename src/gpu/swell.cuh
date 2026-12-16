@@ -63,8 +63,8 @@ DEV bool insideGalley(const Wake& w,V3 p,float time) {
 // beam from Lines::at(), carry the wave beyond the shoulder tangentially
 // and round the two sides smoothly across the leading edge of the post.
 struct BowWave {
-    float q,energy,span;
-    V3 normal;
+    float q,energy,span,following,outer=0,outerHeight=0;
+    V3 normal,outerNormal;
     DEV BowWave(bool galley,V3 forward,V3 side,V3 p,float time,float scale,float speed,
                 float x,float z,float bank) {
         float u=(x/scale-9.34f)/9.5f;
@@ -101,6 +101,24 @@ struct BowWave {
         q=gap-.169f-.135f*way-release*(.086f+.086f*way)*roll;
         span=.277f+way*.302f+release*.077f;
         energy=smoothStep(-.35f,.57f,u)*(.74f+.26f*roll)*(galley?.61f:1);
+        // Crests running with the wind pile up on the shoulder. A narrow
+        // galley also has a steep cutwater. Separate the wave which leaves
+        // the planking from the lip which stays against it.
+        following=galley?1:smoothStep(.85f,.975f,dot(forward,V3(-.47f,0,-.88f)));
+        if(following>0) {
+            float back=fmaxf(-end,0),jet=smoothStep(0,3.57f,back);
+            float turn=.29f*__sinf(.84f*back+1.58f*time+1.38f*bank)+.19f*roll;
+            q-=following*(.08f*jet*(.38f+turn)-.057f*(1-jet));
+            span*=1+.47f*following;
+            float chamber=galley?1.11f:.91f;
+            energy=mix(energy,smoothStep(-.35f,.38f,u)*chamber*(1+.163f*roll),following);
+            float radius=.454f+.116f*way+jet*(.168f+.13f*way+turn*.27f);
+            float yaw=.258f+.064f*way+.074f*turn;
+            outer=gap-radius-yaw*back*(galley?.73f:.45f);
+            outerNormal=normal+forward*(yaw*(galley?.73f:.45f));
+            outerHeight=following*(.026f+.059f*way)*smoothStep(-.34f,.31f,u)*
+                        smoothStep(.006f,.96f,back)*(.87f+turn);
+        }
     }
 };
 
@@ -109,7 +127,7 @@ struct BowWave {
 // of separated shear layers at the blade and let alternating rolls grow
 // downstream. Their phase follows the passing water on that side.
 struct SteeringWash {
-    float aft,across,bend,fade,pulse;
+    float aft,across,bend,fade,pulse,peel;
     DEV SteeringWash(bool galley,float scale,float speed,float bank,float time,V3 p,
                      float x,float z,float level) {
         float heel=galley?0:__sinf(time*(TAU*.157f));
@@ -126,6 +144,10 @@ struct SteeringWash {
         across=z-centre-(.072f+.043f*way)*advance-.117f*drag*s;
         bend=.072f+.043f*way+.516f*drag*c;
         fade=smoothStep(-.52f,-.24f,aft)*smoothStep(2.01f+3.72f*way,.08f,advance);
+        // Quarter blade in the lee of the hull rolls water outwards.
+        // Carry the departing crest away from the narrower blade groove.
+        float lee=galley?(bank<0?1.f:0.f):smoothStep(.56f,.2f,speed);
+        peel=lee*smoothStep(-.18f,.33f,aft)*fade;
     }
 };
 
@@ -133,7 +155,7 @@ struct SteeringWash {
 // crests. Packet speed, angle and amplitude depend on the actual draft
 // family and speed. Encounter with the two cross seas staggers the arms.
 struct SternWave {
-    float edge,dr,width,energy,packet,centre,k;
+    float edge,dr,width,energy,packet,centre,k,roll,returning,turn;
     DEV SternWave(Wake w,bool galley,float speed,V3 p,float time,float x,float z,float bank) {
         float aft=fmaxf(-x,0),way=smoothStep(.16f,1.58f,speed);
         float d=aft/w.length;
@@ -155,6 +177,13 @@ struct SternWave {
         energy=smoothStep(1.65f,.28f,x)*smoothStep(1,.025f,d);
         centre=.137f*w.width+.101f*aft;
         k=9.81f/fmaxf(.93f,speed*speed);
+        float slow=smoothStep(.56f,.2f,speed);
+        float curl=.083f*__sinf(2.44f*bank*z+1.97f*time);
+        float radial=galley?.338f:.447f;
+        turn=2*radial*z;
+        roll=x+(galley?.859f:.518f)+radial*z*z+curl+.083f*__sinf(3.7f*time+1.34f*x);
+        float breadth=(galley?.81f:.585f)+.152f*aft;
+        returning=(galley?1:slow)*energy*__expf(-sq(z/breadth));
     }
 };
 
@@ -179,7 +208,132 @@ struct OarRow {
         return base+.0017f*i+.007f*d+.029f*__sinf(3.1f*i+5.2f*k+1.33f*d);
     }
     DEV float plunge(float c) const { return .5f*c*((depth+.228f)+(depth-.228f)*c); }
+    DEV float curl(int i,int k,float bank) const {
+        return 2*unit(hash32(uint32_t(i+31+68*k+(bank<0?257:0))))-1;
+    }
+    DEV float load(float curl,float time,int k) const {
+        // Different incidence in each tier, modulated by the sea passing
+        // the blade. No changes to the actual pin or stroke angle.
+        return (.73f+.145f*k)*(.91f+.332f*curl+.234f*__sinf(4.67f*curl-2.49f*time));
+    }
+
+    // Lowest edge of the 775 mm blade, including feather about the loom.
+    // In the frame of the thole, mirrored into each bank by the caller.
+    DEV V3 edge(float seconds,float inset) const {
+        float s,c; __sincosf(seconds*(TAU/2.4f),&s,&c);
+        float x=-.828f*s,y=-h-plunge(c);
+        V3 axis=V3(x,y,sqrtf(sq(L)-x*x-y*y))/L;
+        V3 face=normalize(cross(V3(0,1,0),axis));
+        float sw,cw;
+        __sincosf(.82f*smoothStep(0,1,(.05f-c)*1.34f),&sw,&cw);
+        float width=.094f*mix(.712f,.996f,smoothStep(0,.124f,inset));
+        return axis*(L-inset)+(face*sw+cross(face,axis)*cw)*width;
+    }
 };
+
+// Solve in a frame translated to the point of closest approach. Float
+// subtraction at the original camera range can lose an entire millimetre
+// drop. Transform the long axis into a sphere and keep both interfaces.
+DEV void fallingBead(V3 p,V3 d,V3 axis,float half,float radius,float bank,
+                     float& stop,float& dx,float& dz) {
+    float centre=dot(-p,d);
+    if(centre< -half || centre>stop+half) return;
+    p+=d*centre;
+    if(length2(p)>sq(half)) return;
+    float stretch=radius/half-1;
+    V3 q=p+axis*(stretch*dot(axis,p));
+    V3 v=d+axis*(stretch*dot(axis,d));
+    float a=length2(v),b=dot(q,v);
+    float det=b*b+a*(sq(radius)-length2(q));
+    if(det<=0) return;
+    float f=sqrtf(det);
+    float t=(-b-f)/a;
+    if(centre+t<.000024f) t=(-b+f)/a;
+    if(centre+t<.000024f || centre+t>=stop) return;
+    V3 n=q+v*t;
+    n=normalize(n+axis*(stretch*dot(axis,n)));
+    bool entering=dot(n,d)<0;
+    n.z*=bank;
+    uint32_t oct=packNormal(entering?n:-n);
+    // Reserve the small values of u for the two ordinary wave slopes.
+    dx=(entering?1.f:-1.f)*(16.f+float(oct&65535u));
+    dz=float(oct>>16);
+    stop=centre+t;
+}
+
+// Water on the cutting edge coalesces into small threads. Each thread
+// stretches as successive parcels fall away. After separation the launch
+// velocity includes the actual velocity of this point of the turning oar.
+// The uniform translation of the hull cancels in this moving frame.
+__device__ __noinline__ void drainBlade(const OarRow& row,V3 origin,V3 d,float bank,
+                                      int k,int i,float time,float& stop,float& dx,float& dz) {
+    float clock=time+row.angle(0,i,k,bank)*(2.4f/TAU);
+    uint32_t seed=hash32(uint32_t(i+16+37*k+(bank>0?113:0))+
+                         uint32_t(__float2int_rd(clock/2.4f))*23491u);
+    float cycle=2.4f*phase(clock/2.4f);
+    origin-=V3(row.stagger+.858f*i,row.h,row.reach);
+    #pragma unroll 1
+    for(int j=0;j<3;++j) {
+        uint32_t id=hash32(seed+773u*j);
+        float inset=.032f+.109f*j+.079f*unit(id);
+        float first=.598f+.212f*unit(hash32(id+53))-.043f*j;
+        float step=.026f+.021f*unit(hash32(id+47));
+        int count=4+int(hash32(id+17)%6);
+        float volume=(.0053f+.0053f*unit(hash32(id+16)))*(1-.176f*j);
+        if(cycle<first || cycle>first+step*count+.34f) continue;
+        #pragma unroll 1
+        for(int m=0;m<count;++m) {
+            float launch=first+step*m;
+            float age=cycle-launch;
+            if(age<0 || age>.34f) continue;
+            uint32_t part=hash32(id+121u*m);
+            float drain=.17f+.20f*unit(part);
+            V3 source=row.edge(launch,inset);
+            V3 speed=(row.edge(launch+.002f,inset)-source)*500.f;
+            speed+=V3(.105f*(unit(hash32(part+1))-.5f),-drain,.146f*(unit(hash32(part+5))-.5f));
+            V3 pos=source+speed*age-V3(0,4.905f*age*age,0);
+            if(pos.y+row.h<-.22f) continue;
+            float radius=volume*(.52f+.72f*unit(hash32(part+7)))*smoothStep(0,.009f,age);
+            if(radius<.00063f) continue;
+            // Elongate the newly released neck, then let it pinch off.
+            float tail=step*(drain+9.81f*age)*smoothStep(.19f,.046f,age);
+            float half=radius+.59f*tail;
+            V3 axis=normalize(V3(-.23f*speed.x,-1,-.12f*speed.z));
+            fallingBead(origin-pos,d,axis,half,radius,bank,stop,dx,dz);
+        }
+    }
+}
+
+// Reject banks, tiers and strokes before reconstructing a draining edge.
+// A long low ray can pass under many blades. Traverse all affected stations
+// inside the narrow wet corridor of each tier, closest hit wins.
+__device__ __noinline__ void releaseWater(const Wake& w,V3 o,V3 d,V3 inv,float time,
+                                         float& stop,float& dx,float& dz) {
+    V3 local=o-w.stern-w.velocity*time-V3(16.446f,0,0);
+    float shift=.828f*__sinf(time*(TAU/2.4f));
+    #pragma unroll 1
+    for(int bank=-1;bank<=1;bank+=2) {
+        V3 p(local.x,local.y,bank*local.z),dir(d.x,d.y,bank*d.z),r(inv.x,inv.y,bank*inv.z);
+        V3 a=(V3(-14.9f,-.26f,3.62f)-p)*r,b=(V3(14.9f,.49f,5.88f)-p)*r;
+        float near=fmaxf(0,maxcomp(minv(a,b))),far=fminf(stop,mincomp(maxv(a,b)));
+        if(near>far) continue;
+        #pragma unroll 1
+        for(int k=0;k<3;++k) {
+            OarRow row(k);
+            float span=row.reach+sqrtf(sq(row.L)-sq(row.h)-.34f);
+            float a0=(span-.63f-p.z)*r.z,b0=(span+.44f-p.z)*r.z;
+            float begin=fmaxf(near,fminf(a0,b0)),end=fminf(fminf(stop,far),fmaxf(a0,b0));
+            if(end<begin) continue;
+            float offset=p.x+shift-row.stagger;
+            float x0=offset+begin*dir.x,x1=offset+end*dir.x;
+            int first=max(-row.limit,__float2int_ru((fminf(x0,x1)-.55f)/.858f));
+            int last=min(row.limit,__float2int_rd((fmaxf(x0,x1)+.55f)/.858f));
+            #pragma unroll 1
+            for(int i=first;i<=last;++i)
+                drainBlade(row,p,dir,bank,k,i,time,stop,dx,dz);
+        }
+    }
+}
 
 // An impulse in the water stays behind as the pin moves away. The
 // drive and lift leave stronger rolls than the entry. The hull's speed
@@ -195,15 +349,16 @@ struct OarTrail {
         float t=1-(1-row.h/dy)*(j==0?.54f:.24f);
         x=u-dx*t+(1.33f+.078f*curl)*age;
         z=reach-row.reach-dz*t-age*(.094f+.124f*curl);
-        life=smoothStep(0,.134f,age)*smoothStep(j==1?2.05f:1.41f,.047f,age);
+        life=smoothStep(0,.107f,age)*smoothStep(j==1?2.28f:1.41f,j==1?.294f:.047f,age);
     }
+    DEV float rim(float curl) const { return .064f+(.363f+.052f*curl)*age; }
 };
 
 // Catch the wet blade along its sloping edge. The little hydraulic
 // jump lies just aft of the buried face. During recovery keep the last
 // release wave moving through the water under the feathered blades.
 DEV void bladePush(Swell& sea,V3 along,V3 side,float x,float z,float d,float time) {
-    if(x< -17.1f || x>14.48f || z<2.45f || z>6.45f) return;
+    if(x< -18.6f || x>14.48f || z<2.23f || z>7.14f) return;
     float base=time*(TAU/2.4f);
     float sa,ca; __sincosf(base,&sa,&ca);
     float surface=sea.height;
@@ -211,16 +366,21 @@ DEV void bladePush(Swell& sea,V3 along,V3 side,float x,float z,float d,float tim
     for(int k=0;k<3;++k) {
         OarRow row(k);
         float age=2.4f*phase((base-1.41f)/TAU);
-        int previous=__float2int_rn((x-row.stagger+.81f+1.33f*age)/.858f);
-        if(previous>=-row.limit && previous<=row.limit && age<1.89f) {
+        int mid=__float2int_rn((x-row.stagger+.81f+1.33f*age)/.858f);
+        #pragma unroll 1
+        for(int previous=mid-1;previous<=mid+1;++previous) {
+            if(previous< -row.limit || previous>row.limit || age>2.32f) continue;
             float a=row.angle(base,previous,k,d);
-            float curl=__sinf(previous*3.19f+k+d*1.84f);
+            float curl=row.curl(previous,k,d);
             OarTrail trail(row,a,x-row.stagger-.858f*previous,z,1,curl);
-            float q=sqrtf(sq(trail.x)+sq(trail.z*.762f)+.0001f);
-            float ax=trail.x,az=trail.z*sq(.762f);
-            float rim=.067f+.236f*trail.age;
-            float fade=smoothStep(.436f,.27f,fabsf(ax))*smoothStep(1.86f,.1f,age);
-            pressure(sea,q-rim,(along*ax+side*az)/q,17,.145f,.022f*fade*trail.life);
+            float scale=.84f+.115f*curl;
+            float q=sqrtf(sq(trail.x)+sq(trail.z*scale)+.0001f);
+            float ax=trail.x,az=trail.z*sq(scale);
+            float gap=q-trail.rim(curl);
+            if(fabsf(gap)>.57f) continue;
+            float roll=.93f+.235f*(curl*ax-.44f*az)/q;
+            float fade=row.load(curl,time-trail.age,k)*trail.life*roll;
+            pressure(sea,gap,(along*ax+side*az)/q,16-.85f*age,.204f+.03f*age,.043f*fade);
         }
         if(ca<-.55f) continue;
         float t0=saturate((row.h-surface)/(row.h+row.plunge(ca)));
@@ -235,15 +395,19 @@ DEV void bladePush(Swell& sea,V3 along,V3 side,float x,float z,float d,float tim
         float ax=x-row.stagger-.858f*i-dx*t;
         float az=z-row.reach-dz*t;
         float toe=clamp((ax*dx+az*dz)/(sq(dx)+sq(dz)),0,.72f*(1-t));
-        ax+=.079f-toe*dx; az-=toe*dz;
+        float curl=row.curl(i,k,d),force=row.load(curl,time,k);
+        ax+=.073f+.013f*curl-toe*dx; az-=toe*dz;
         float r=sqrtf(sq(ax)+sq(az)+.0001f);
-        pressure(sea,r,(along*ax+side*az)/r,14,.184f,.043f*wet);
+        pressure(sea,r,(along*ax+side*az)/r,14+curl,.178f+.051f*force,.063f*wet*force);
     }
 }
 
+// The rounded bow ripple ahead of the post needs four metres for the
+// pressure envelope to decay below the ray solver's height tolerance.
+constexpr float GALLEY_REACH=37.62f;
 __device__ __noinline__ void displaceWake(Swell& sea,Wake w,V3 p,float time) {
     V3 d=p-w.stern-time*w.velocity;
-    if(fmaxf(fabsf(d.x),fabsf(d.z))>fmaxf(35,1.24f*w.length)) return;
+    if(fmaxf(fabsf(d.x),fabsf(d.z))>fmaxf(GALLEY_REACH,1.24f*w.length)) return;
     float speed=length(w.velocity);
     if(speed<.032f || w.width<=0 || w.length<=0) return;
     V3 along=w.velocity/speed,side(-along.z,0,along.x);
@@ -258,7 +422,10 @@ __device__ __noinline__ void displaceWake(Swell& sea,Wake w,V3 p,float time) {
     float way=smoothStep(.16f,1.52f,speed);
     if(galley?x>26.59f:(x>5.97f*scale && x<21*scale)) {
         BowWave bow(galley,along,side,p,time,scale,speed,x,z,bank);
-        pressure(sea,bow.q,bow.normal,9.8f-5.2f*way,bow.span,(.053f+.107f*way)*bow.energy);
+        float lift=.053f+.107f*way+(.028f-.004f*way)*bow.following;
+        pressure(sea,bow.q,bow.normal,9.8f-5.2f*way,bow.span,lift*bow.energy);
+        if(bow.outerHeight>0)
+            pressure(sea,bow.outer,bow.outerNormal,9.9f-3.63f*way,.363f+.072f*way,bow.outerHeight);
     }
     if(x>1.65f) return;
     if(x> -6.34f) {
@@ -270,12 +437,22 @@ __device__ __noinline__ void displaceWake(Swell& sea,Wake w,V3 p,float time) {
         float lip=sqrtf(sq(steer.across)+.001f)-.122f-.073f*steer.aft;
         pressure(sea,lip,across*signNZ(steer.across)+along*.073f,14,.232f,
                  .043f*f*smoothStep(-.22f,.2f,steer.aft)*(.78f+.22f*steer.pulse));
+        if(steer.peel>0) {
+            float curl=steer.across-.231f-.208f*steer.aft+.034f*steer.pulse;
+            pressure(sea,curl,across+along*.208f,10,.348f,
+                     steer.peel*(.038f+.033f*way)*(.88f+.22f*steer.pulse));
+        }
     }
     SternWave stern(w,galley,speed,p,time,x,z,bank);
-    float thrust=stern.energy*(galley?.64f:.38f+.62f*way);
+    float thrust=stern.energy*(galley?.93f:.38f+.62f*way+.22f*smoothStep(.61f,.21f,speed));
     pressure(sea,stern.edge,side+along*stern.dr,stern.k,stern.width,.091f*stern.packet*thrust);
     float centre=__expf(-sq(z/stern.centre));
-    pressure(sea,x+.237f*sq(z),along+side*(.474f*z),stern.k,2.61f+way*3,.055f*thrust*centre);
+    if(stern.returning>0) {
+        pressure(sea,stern.roll,along+side*stern.turn,galley?5.91f:8.41f,
+                 galley?3.13f:1.41f,stern.returning*(galley?.093f:.067f));
+    } else {
+        pressure(sea,x+.237f*sq(z),along+side*(.474f*z),stern.k,2.61f+way*3,.055f*thrust*centre);
+    }
 }
 
 // Reject distant wake records once for the whole clipped segment. The
@@ -287,7 +464,7 @@ DEV uint32_t wakeCandidates(const World& world,V3 origin,V3 d,float length,float
         V3 offset=w.stern+time*w.velocity-origin;
         V3 closest=offset-d*clamp(dot(offset,d),0,length);
         float envelope=sq(w.length)+sq(.7f*w.width+.35f*w.length+3);
-        float reach=rowing(w)?35.f:3.68f*w.width;
+        float reach=rowing(w)?GALLEY_REACH:3.68f*w.width;
         if(length2(closest)<fmaxf(sq(reach),envelope)+1) mask|=1u<<i;
     }
     return mask;
@@ -352,7 +529,7 @@ __device__ __noinline__ bool seaCrossing(const World& world,Ray ray,V3 inv,float
     float lateral=sq(ray.d.x)+sq(ray.d.z);
     uint32_t mask=wakeCandidates(world,origin,ray.d,limit,time);
     float t=0,sign=0,previous=0,far=limit;
-    bool bracketed=false;
+    bool bracketed=false,found=false;
     #pragma unroll 1
     for(int i=0;i<84;++i) {
         V3 p=origin+ray.d*t;
@@ -364,9 +541,10 @@ __device__ __noinline__ bool seaCrossing(const World& world,Ray ray,V3 inv,float
         if(fabsf(f)<.000012f || (bracketed && far-previous<.00004f)) {
             if(p.y>=.026f) {
                 // Keep the nearest solid hit untouched inside a hull.
-                while(mask) {
-                    int j=__ffs(mask)-1;
-                    mask&=mask-1;
+                uint32_t hulls=mask;
+                while(hulls) {
+                    int j=__ffs(hulls)-1;
+                    hulls&=hulls-1;
                     if(insideGalley(world.wakes[j],p,time)) return false;
                 }
                 for(int j=32;j<world.wakeCount;++j)
@@ -374,12 +552,13 @@ __device__ __noinline__ bool seaCrossing(const World& world,Ray ray,V3 inv,float
             }
             stop=start+t;
             dx=sea.gradient.x; dz=sea.gradient.z;
-            return true;
+            found=true;
+            break;
         }
         if(f<0) {
             far=t; bracketed=true;
         } else {
-            if(t>=limit) return false;
+            if(t>=limit) break;
             previous=t;
         }
         if(bracketed) {
@@ -397,6 +576,23 @@ __device__ __noinline__ bool seaCrossing(const World& world,Ray ray,V3 inv,float
             t=fminf(limit,t+fmaxf(.00007f,step));
         }
     }
-    return false;
+    if(mask || world.wakeCount>32) {
+        float cycle=2.4f*phase(time/2.4f);
+        if(cycle>.442f && cycle<1.57f) {
+            float length=fminf(end,stop)-start,nearest=length;
+            while(mask) {
+                int i=__ffs(mask)-1;
+                mask&=mask-1;
+                Wake w=world.wakes[i];
+                if(rowing(w)) releaseWater(w,origin,ray.d,inv,time,nearest,dx,dz);
+            }
+            for(int j=32;j<world.wakeCount;++j) {
+                Wake w=world.wakes[j];
+                if(rowing(w)) releaseWater(w,origin,ray.d,inv,time,nearest,dx,dz);
+            }
+            if(nearest<length) { stop=start+nearest; return true; }
+        }
+    }
+    return found;
 }
 } // namespace polis::gpu

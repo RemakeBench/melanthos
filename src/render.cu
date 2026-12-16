@@ -80,10 +80,13 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
                     result.depth=1/fmaxf(.01f,hit.t);
                     result.normal=h.normal;
                     result.albedo=V3(.59f);
-                    reflected=true;
+                    // A small airborne drop transmits the primary ray
+                    // into the ocean, including the refracted seabed.
+                    reflected=hit.instance!=world.seaInstance;
                 }
                 const Tri& tri=world.tris[hit.tri];
-                bool entering=dot(normal(inv,cross(tri.e1,tri.e2)),ray.d)<0;
+                bool entering=hit.instance==world.seaInstance?hit.u>0:
+                              dot(normal(inv,cross(tri.e1,tri.e2)),ray.d)<0;
                 if(!submerged) boundary=hit.instance;
                 float choice=rng.pair(7+interfaces).x;
                 if(entering && !submerged) {
@@ -179,7 +182,10 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
     return result;
 }
 
-__global__ void integrate(World world,wood::Lookup grain,Sky sky,Camera camera,RenderOptions opt,
+// 16 by 8 pixels per block. Keep three blocks resident when a close
+// water or timber detail increases register pressure on the whole frame.
+__global__ void __launch_bounds__(128,3)
+integrate(World world,wood::Lookup grain,Sky sky,Camera camera,RenderOptions opt,
                           Pixel* film,float tanHalf,int sample) {
     int x=blockIdx.x*blockDim.x+threadIdx.x,y=blockIdx.y*blockDim.y+threadIdx.y;
     if(x>=opt.w || y>=opt.h) return;
