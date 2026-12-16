@@ -243,6 +243,8 @@ The two 111 × 103 mm posts at X = 99.902 and 104.098 carry the wash line at Y =
 
 In each pair publish the handler before the grip. At the hand allow a straight length of lead for the fingers to wrap around. Use the second anchor's yaw to give the tangent direction in plan. Keep this section horizontal and strain the rest of the rope towards the muzzle only when the animal turns away. Carry the slack below the hand. When checking the joint show the entire animal and handler together as well as the contact in isolation.
 
+In the handler frame, the palm centre is (−0.285,1.03,0.365). The people builder fits a leather stop at (−0.360,1.03,0.365), running along X for 14 mm on either side. Its 12 mm outer radius increases to 15 mm at the raised lip. The animal builder leads the cord of 8 mm radius tangentially into this sleeve along +X. Check both donkeys through the turn of the head.
+
 Houses supplies trained vines on timber shades in the small courtyards. Match their late summer fruit and leaves to the field vines. The fruit is deep purple-blue with variation by ripeness. Use yellow-green foliage in sun, shelter the crown under some folds, and leave narrow windows through the trellises.
 
 ### Interfaces checked in the assembled town
