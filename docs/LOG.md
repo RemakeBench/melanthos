@@ -1589,3 +1589,19 @@ The three concerns are **tower scale, extent of the left arc and overlap of two 
 | Leaf transmission | witness 3, stair, cards | 4 | 3 | Broken shadows. Near leaves chalky or dark without much internal variation. |
 
 Prioritise **leaf transmission, morning 4 and morning 6**. Retain green in backlit undersides and inspect against the sun. Reduce mauve fill, preserve bright breaks in the canopy and strengthen relief across the stair. Recover close shadows around cargo, feet, plank and vessel, with caustics outside the shaded part of the shallows. The neutral pass at dawn and dusk uses the morning sun for modelling. Repeat the untextured inspection with time-specific light as well. No reversals seen within a move. These samples cannot verify precise sun vectors across views, continuous motion or cloud travel.
+
+## 59 · The olive above the harbour mouth
+
+**Minimum 3/5 clay and final. Framing and market sightlines 4/5.** A new judge saw all nine [neutral sheets](../out/scratch/vegetation-r4/clay/) before nine [colour sheets](../out/scratch/vegetation-r4/colour/), [comparisons](../out/scratch/vegetation-r4/compare.png), both target sheets and all eight originals. See [panel map](evidence/vegetation.md#wind-on-the-western-spur--planting-inspection-4) and 2370af8.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| vegetation.spur | spur 1–6, branch 1,3–4 | 3 | 3 | Old olive with spreading roots. Heavy bent limb carries fruiting shoots. Parallel flutes and banded cut. |
+| vegetation.hillside | hillside 1–6 | 3 | 3 | Root flare carries upright limbs on grassy hillside. Blunt lateral roots, indistinct bark ridge and faceted pairs of fruit. |
+| vegetation.wild | wild 1–6, axil, branch 2 | 3 | 3 | Scrub below temple with fruit on short stalks. Pinch at low fork and plug-like cut. |
+| Ground contact | spur 3,6, hillside 3, wild 3 | 3 | 3 | Trunks enter ground but one short segment crosses rock. Blunt ends and bare soil. |
+| Island and glint | branch 3–4, seven, city 2 | 4 | 4 | Overhang frames water and preserves island. Less foliage and trunk in frame than in 7. |
+| Market sightline | market 1–2, city 1 | 4 | 4 | Leaves clear upper columns and frieze. Fewer patches of scrub than 3. |
+| Motion | breeze 1–6, city 3–4 | 3 | 3 | Hanging spray shifts and returns with heavy arm stable. Other trees hard to follow in moving view. |
+
+Prioritise **spur bark, hillside roots and wild junctions**. Branch and twist the fissures, blend the scar lip into bark and recess the cuts. Carry taper into crevices and gather litter against roots. Form an asymmetric collar at the low fork. The six wind samples span 0.24–3.69 seconds. Verify all three trees from fixed positions. The [test of 1,950 trunks](../out/scratch/vegetation-r4/foot.txt) establishes support at centres only. At the [market](../out/scratch/vegetation-r4/access.txt) all 3,024 rays now clear the olive. At the [hillside](../out/scratch/vegetation-r4/spur.txt) the branch misses the glint and island through all seven wind poses.
