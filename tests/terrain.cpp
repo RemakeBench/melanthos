@@ -325,6 +325,46 @@ int beds(const char* cache) {
     return !total||unresolved||thin;
 }
 
+// Trace vertically through the bearing of a coping slab. The
+// local bearing is the flat Y=0 polygon. Downward rays starting
+// above it measure the highest exposed part of the course below.
+// Ignore neighbouring coping, rubble and all uncut ground.
+int bearing(const char* cache) {
+    Scene s=Scene::load(cache);
+    int total=0,bedded=0,wide=0;
+    float air=-1e6f;
+    for(auto& i:s.instances) {
+        if(s.label(i.id)!="terrain.terraces.coping") continue;
+        auto pose=inverse(i.inv);
+        ++total;
+        int spans=0;
+        float gap=1e6f;
+        for(float u:{-.34f,-.18f,0.f,.18f,.34f}) {
+            bool contact=false;
+            for(float z:{-.29f,-.37f,-.47f,-.57f}) {
+                V3 p=point(pose,{u,0,z});
+                plant_test::Ray ray{p+V3{0,.173f,0},{.00001f,-1,.00001f}};
+                ray.cast(s,[](auto name){return name=="terrain.terraces.wall";});
+                if(ray.id==NONE) continue;
+                float d=ray.best-.173f;
+                gap=std::min(gap,d);
+                contact|=d<=0;
+            }
+            spans+=contact;
+        }
+        air=std::max(air,gap);
+        if(spans>0) ++bedded;
+        if(spans>2) ++wide;
+        if(spans==0 && total-bedded<=5)
+            std::printf("Check coping %.4f %.4f %.4f, gap %.5f m\n",
+                        pose.p.x,pose.p.y,pose.p.z,gap);
+    }
+    std::printf("%d slabs, %d seats on wall, %d across three or more of five stations. "
+                "Largest least gap %+.2f mm. Negative values mean embedment.\n",
+                total,bedded,wide,1000*air);
+    return !total || total!=bedded;
+}
+
 // Inspect new work from above the rootstock in the complete assembly.
 // A tree planted into the edge of a rock can pass a check for a hanging
 // root. Report stones which might instead cover part of its lower trunk.
@@ -343,6 +383,11 @@ int roots(const char* cache) {
             return name=="terrain.polis" || name=="terrain.road.gravel" ||
                    name=="terrain.hills.shale" || name.starts_with("terrain.terraces.");
         });
+        if(ray.id!=NONE && ((std::abs(p.x+64.41f)<.002f && std::abs(p.z-42.8f)<.002f) ||
+           (p.x>-174 && p.x<-81 && p.z<-63 && p.z>-94))) {
+            std::printf("Bank at %.4f %.4f %.4f, work minus root %+.2f mm\n",
+                        p.x,p.y,p.z,(3-ray.best)*1000);
+        }
         if(ray.id==NONE || ray.best>3) continue;
         float rise=3-ray.best;
         high=std::max(high,rise);
@@ -351,9 +396,9 @@ int roots(const char* cache) {
             std::printf("%.*s over root at %.4f %.4f %.4f, rise %.4f m\n",
                 int(name.size()),name.data(),p.x,p.y,p.z,rise);
         }
-        if(rise>.27f) ++buried;
+        if(rise>.025f) ++buried;
     }
-    std::printf("%d tree bases, highest new work above a root %.4f m, %d above 27 cm\n",
+    std::printf("%d tree bases, highest new work above a root %.4f m, %d above 25 mm\n",
                 trees,high,buried);
     return !trees || buried;
 }
@@ -365,10 +410,11 @@ int views(const char* cache) {
     Scene s=Scene::load(cache);
     constexpr int width=224,height=126;
     int lost=0;
-    for(std::string_view name:{"1","3","4","5","6","7","8","terrain-film-1296","terrain-film-1583"}) {
+    for(std::string_view name:{"1","3","4","5","6","7","8","terrain-film-1296","terrain-film-1512","terrain-film-1583"}) {
         auto c=s.findCamera(name);
         if(!c) return 2;
-        s.update(name=="terrain-film-1296"?43.2f:(name=="terrain-film-1583"?1583.f/30:0.f),0);
+        s.update(name=="terrain-film-1296"?43.2f:(name=="terrain-film-1512"?50.4f:
+                 (name=="terrain-film-1583"?1583.f/30:0.f)),0);
         V3 forward=normalize(c->target-c->eye);
         V3 side=normalize(cross(forward,c->up)),up=cross(side,forward);
         float scale=tanf(radians(c->vfov)*.5f)/height;
@@ -397,6 +443,7 @@ int views(const char* cache) {
 }
 int main(int argc,char** argv) {
     if(argc==3 && std::string_view(argv[1])=="--beds") return beds(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--bearing") return bearing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--roots") return roots(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--views") return views(argv[2]);
     Scene s;
