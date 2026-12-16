@@ -311,3 +311,22 @@ Rebuild **armour, net and bollard** first. Seat individual fractured rock over p
 | Wake relief | dawn R1–2, context R1C1, trade | 0 | 0 | Visible only in colour. Inbound V and stern foam with little bow or flank disturbance. Weak trail on stair vessel. |
 
 The judge's three priorities were **hull finish, working rig and repeated loading**. Recut the painted bands and chips around wet wear and fixings. Fit continuous bindings to compressed cloth and varied loops. Orient grain along seats and secure different loads on each ship. The neutral pass currently gives the sea a flat normal. Show the actual wave slopes, including wakes, on neutral material and repeat the wake review with the water owner. The stills establish contact at selected instants. Check cloth and wake continuity over consecutive frames of the animatic.
+
+## 11 · The oar banks and covered ways
+
+**Minimum 3/5.** New blind review of all 18 [clay](../out/scratch/galleys-r1/clay/) and 18 [colour](../out/scratch/galleys-r1/colour/) sheets, both target overviews and all eight originals. All eight [galley labels](../out/scratch/galleys-r1/dry.tsv) appeared. Geometry `e295d2a`, prefix `galleys.`. [Camera and timing key](evidence/galleys.md). Water, standing crew, other vessels and buildings are assessed separately.
+
+| Label | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| hull | hull 1–4, load 1 | 4 | 4 | Strakes, rubbing strips, bound end posts and applied eye. Very even seams. |
+| hauled | hauled, frame, lines 2–4, exposed 2 | 4 | 4 | Three bare hulls facing the water. Doubled lines lead from protruding timber heads to posts. |
+| banks | frame 2–4, banks 3–4, load 4 | 4 | 4 | Staggered padded benches, braced outriggers, foot stops and lower ports. |
+| rig | rig, native | 4 | 3 | Stayed mast, secured yard and purchases. Smooth scallops and repeating ties. |
+| steering | steering, wake 1 | 3 | 3 | Paired quarter paddles held on projecting brackets. Tiller joint looks like rods crossing between rings. |
+| rowers | rowers, freeze 3–4, load 4 | 3 | 3 | Seated with hands around looms and feet at stops. Faceted shoulders, tube fingers, similar heads. |
+| oars | oars, banks 4, load 2 | 4 | 4 | Tapered shafts, ribbed blades and sleeves bound at tholes. Even grain and edges. |
+| shores | shores, exposed 3–4 | 4 | 3 | Pinned struts between cheeks, pads against the hull, soles on ways. Block edges and streaks. |
+| Rowing motion | film, stroke 1–8 | 3 | 3 | Forward travel with blades dipping, sweeping, lifting and returning. Uniform arm and trunk movement. |
+| Contact | freeze, load 4, stroke 1–8, shores 2–4 | 4 | 4 | Grips, feet, seats, pivots, blades and pads bear correctly in sampled poses. |
+
+Rebuild the **rowers, tiller joint and bundled sail**. Vary reach, wrist rotation, hair and garment compression without losing synchrony. Show the fitted joint and wear on all bearing faces, including shores. Pinch and overlap sail folds, vary ties, carry grain along oars and polish grips. Check clearance and lower-bank contact through a full cycle.
