@@ -2141,3 +2141,17 @@ Prioritise **wave relief, stair seam and olive roots**. Show actual variation in
 | freight | C9–13 R3 Q3–5 | 4 | 3 | Jars in rope rings lashed to thwart. Uniform glossy orange bodies and clean rims. |
 
 Prioritise **workboat, furl and freight**. Shape the stop around the shaft and reveal the contact in W3–4 and B7, bury the ends in B8. Pinch short folds against each tie, overlap unequal drops and stain the hem. Vary firing, rub bands where ropes bear and chip and salt the rims. R1–5 at 0, 1.47 and 4.41 s show the fittings moving with the yard and bow and the bridge bearing at both ends. Q1–5 show 6, frame 1584, 8, frames 1656 and 1799. Q6 is the rope detail. These do not prove continuous movement, cloth response, steering travel or blade shape under water.
+
+## 83 · From the front row to the rear bank
+
+**Minimum 3/5 clay and final.** Independent inspection. Six [clay sheets](../out/scratch/theatre-r5/clay/) first, corresponding [colour](../out/scratch/theatre-r5/colour/), both targets and originals 1–8. Closest comparisons 5 and 7. [Guide](evidence/theatre.md#round-5--seat-wear-returns-and-outfalls) for `de2e353`. The first diagnostic eye above the bank had become buried in the new ground. The replacement 2D looks at the exposed root from above. Prefix `theatre.`.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| benches | seats 1A–D 2A–D | 4 | 4 | Joined stone rings with worn brows and recessed foot shelves fit the seated people well. Pale strips and gentle ripples in 2A–B. |
+| aisles | treads 1A–D | 3 | 3 | Paired risers for each course meet crossing flags. Several neighbouring noses droop in the same way and edges look soft. |
+| revetment | bank 1A–D 2A–D | 3 | 3 | Raked coping with wedge infill and projecting returns holds the tiers. Masonry 4/4. Bank and roots each 3/3 where the ridge rises abruptly under flared trunks. |
+| drain | drain 1A–D 2A–D | 4 | 4 | Scooped curved segments under foot slabs, worn stone mouth and trapped sediment make the route credible. |
+| orchestra at outlet | drain 1D 2A–D | 3 | 3 | Packed earth runs over masonry into muddy channel. Gravel in two clear rows, abrupt end to damp patch. |
+
+Prioritise **revetment, aisles and soil at the outlet**. Expose different bedding planes and shelves on the back above town. Bury the short root toes and carry finer branches around stones. Keep flat planes and sharper edges on the steps with shallow wear in the traffic line and less regular chips. Break the gravel into irregular fans with variable burial and moisture as in 3 and 5. Still 5 and 864 clearly show seating, access and orchestra, though the foreground has little fine pitting. Still 7 at zero and frames 1296, 1314 and 1512 show a clear bowl on a high bank above the roofs. The last bronze frame 1295 offers no theatre detail. Continuous travel, flow, hidden joints and gradient cannot be established from these panels. Separately, each open outlet passed 73 height probes in code.
