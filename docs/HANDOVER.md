@@ -113,3 +113,18 @@ The [twelve-module inspection](../out/scratch/coord-pass/labels.tsv) includes th
 | 4 | Potters’ stair from quay | East flank of ship sheds | West flank of ship sheds |
 
 The three portal openings lead onto unobstructed routes. Inspect the first risers on both landward routes for cart access, the sharp material boundary on the threshold, and the broad strips of bare slope either side of the ship sheds and below the potters’ street. Use these strips for paths, yard traffic, trees and dry scrub at the edges. Preserve clear passage for the ships and access to all ground-floor doors. These test views used 1152 × 648, three bounces, six samples at −0.6 EV in clay and 18 at default exposure in colour.
+
+### Sun angle and street shadow
+
+The same early twelve-module cache as the gate inspection gives six views, numbered in order, at [clay](../out/scratch/coord-pass/sun-clay.png), [dawn](../out/scratch/coord-pass/sun-dawn.png), [morning](../out/scratch/coord-pass/sun-early.png) and [noon](../out/scratch/coord-pass/sun-noon.png). Morning uses the wider landfall study and all preferred angles from the eleven-module sheet. The unmodified street view at 4 already includes the workshop, before laundry, planting or life. The earlier square is open. Each test is 1216 × 684, seed 42, three bounces at 20 samples in colour or six samples at −0.6 EV in clay.
+
+| Shot | [Target](ART_BIBLE.md) mean luma | [Dawn](../out/scratch/coord-pass/sun-dawn.txt) | [Morning](../out/scratch/coord-pass/sun-early.txt) | [Noon](../out/scratch/coord-pass/sun-noon.txt) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 100.28 | 101.24 | 93.73 | 100.98 |
+| 2 | 134.91 | 157.41 | 149.19 | 146.37 |
+| 3 | 119.44 | 130.88 | 130.08 | 143.13 |
+| 4 | 119.07 | 73.60 | 87.28 | 98.64 |
+| 5 | 134.93 | 119.02 | 132.42 | 145.71 |
+| 6 | 128.78 | 130.81 | 125.30 | 118.98 |
+
+In 4, median luma rises from 66 to 78 between morning and noon while the target is 117. The narrow workshop and entrance still need considerably more reflected light. The noon angle lights much of the stair but costs too much shadow detail on the ship in 6. Keep dawn for the opening of the film. For shared morning, try an intermediate southeast azimuth and elevation. Keep a distinct ground bounce in the street and preserve the direction of shadows through the change to noon.
