@@ -69,3 +69,19 @@ The weakest three are the **city apron, spur cuts and road shoulders**. Preserve
 | sack, bale | linen 1–4 | 4 | 3 | Tied neck, sewn ends and crossed binding show how the loads travel. Cloth and cord lack tension, dirt and fibre. |
 
 Rebuild **pomegranates, figs and onions** with individual skins, stem shapes and orientations. Put abrasion at ceramic contact points. Vary the surface of the dry ware and show the fibres and compressed cloth under the ties.
+
+## 03 · Joinery after fitting
+
+**Minimum 3/5.** A new judge reviewed all 36 [clay](../out/scratch/architecture-r2/clay/) and [colour](../out/scratch/architecture-r2/colour/) camera pairs at `f8c6bad` against the targets. All seven [kit labels](../out/scratch/architecture-r2/labels.tsv) are covered. The fixture itself is excluded.
+
+| Label | Panels | Clay | Final | What the judge could see |
+| --- | --- | ---: | ---: | --- |
+| test.gable | 1B–D, 6A–B | 4 | 4 | Covers bridge pan joints over rafters. Shells and a bossed disc close the ridge. |
+| test.open | 2A–C | 4 | 4 | Two pegged leaves with ring pulls open over a worn threshold. |
+| test.shutter | 2D, 4C–D | 4 | 4 | Battened boards swing out on straps with paired fasteners. |
+| test.closed | 3A–D, 4A–B | 4 | 4 | Pivots support the two leaves, an inside bar rests in keepers. |
+| test.post | 5A–D | 3 | 3 | Cap blocks and pegged knees brace the beam but the stone feet are faceted and the shoulders too smooth. |
+| test.lean | 6C–D, 7A–D | 4 | 4 | Stone seats carry the back plate. Overlapping raised edges shed water over the upper tiles. |
+| test.bay | 8A–D, 9A–D | 4 | 4 | Repeated tied frames leave the span open. Pegged uprights and stepped seats carry the purlins. |
+
+The weakest three were the **post, open doorway and lean-to**. Rebuild the feet with planar bearing and local edge losses. Cut visible housings for the brace shoulders. Reduce the repeating scallops on the sill and vary apron lips and bedding at the wall.
