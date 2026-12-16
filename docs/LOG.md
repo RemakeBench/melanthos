@@ -612,3 +612,22 @@ Prioritise the **column roots, plane fork and hillside bough**. Blend the root f
 | Time samples | time, cycle, film, stair, pulses, stop, oar-stop | 3 | 3 | Light bends differently. Wakes, drops, rings and blade positions change. |
 
 Prioritise **seabed light variation, turbulence under the galley and splash at the fountain**. Sharpen some folds of light and lose others over more visible substrate. Carry displacement off the steering blades and let individual eddies spread, slide aft and dissipate during recovery. Scatter finer droplets from an uneven impact crown. Revisit the twilight reflections with actual lights. Show the other side of both submerged wells as well.
+
+## 22 · Pack loads, grazing and flight
+
+**Minimum 3/5.** A fresh judge inspected all eleven [clay sheets](../out/scratch/animals-r1/clay/) before the eleven [colour sheets](../out/scratch/animals-r1/colour/), two reference overviews and eight full references. All ten [labels](../out/scratch/animals-r1/labels.tsv) appeared. Prefix `animals.`, geometry `570aff1`, [motion and panel map](evidence/animals.md). Panels read across, then down. Motion scores are included in the relevant labels. The first representative people were present. Their own construction is assessed separately.
+
+| Label | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| donkey | 1.1–6, 2.1–3, 6-1 | 3 | 3 | Long ears, mane, fetlocks, planted stance. Head, ears and tail move. Hooves resemble polished cones. |
+| pannier | 2.5–8, 9.3–6 | 4 | 4 | Bound woven rims, loops to pegs, straps around bases. Near symmetry. |
+| sacks | 2.5–6, 2.8, 9.6 | 4 | 4 | Several turns cinch gathered necks of bags packed in straw. Folds repeat. |
+| packsaddle | 2.4, 2.6–8, 9.3–6 | 4 | 4 | Pads under timber frame, girth and fore and aft straps secure load. Little visible compression. |
+| halter | 1.4, 1.8, 9.1 | 4 | 4 | Stitched cheek and nose bands meet at clean metal ring. |
+| lead | 1.6–8, 6-1 left, 9.1–2 | 3 | 3 | Slack loop and free hanging end across grasp. Sharp bend and discontinuity in lay. |
+| jars | 2.4, 9.3–4 | 4 | 4 | Painted rolled rims, handles, hollow mouths and straw packing. Bottom hidden. |
+| goat | 3, 4.5–8, 6-2 | 3 | 3 | Cloven feet bear weight, horns curve above staggered head lifts. Abrupt neck join, repeated blade shapes in coat and bead eyes. |
+| browse | 4.1–4, 3.8, 6-2 | 3 | 3 | Rooted clumps and lifted sprig. Angular leaves cross nostrils. Separation at bite unclear. |
+| gull | 5, 7, 8-2.5–7 | 3 | 3 | Hooked bill, webbed feet, glide and recovery. Broad straight shelf and open wrist seam beneath feathers. |
+
+Prioritise **wing joints, continuity of the lead and the donkey’s hooves and balance**. Blend wings to shoulder and wrist through the beat, vary and taper the shafts. Carry the lay through the grip and make the turn fast at the ring. Shape heels and walls of the hoof, scuff the horn and transfer weight against an asymmetric load. Show the flock beside the road in a wider view. The stills locate both donkeys but cannot verify continuous chewing, grip, a stride or flight timing.
