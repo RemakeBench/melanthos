@@ -496,3 +496,50 @@ Rebuild the **hearth, yard and walls**. Split the tops of individual stones irre
 | Striped hem motion | 10.5–8 | 3 | 3 | Lower edge moves slightly. Threads barely move independently. |
 
 Prioritise **onion skins, loaves and olives**. Overlap curled papery layers growing from a neck and root plate, flatten bread against the counter and split the crust around its cuts. Taper embedded seeds. Give olives asymmetry, wrinkles and stem pits. Fit parking legs and restraining lines to the loaded cart, make folds and hems respond locally to the breeze, and show aged wood and denser stock in use.
+
+## 18 · Residential quarters and approaches
+
+**Minimum 2/5. Plot variation 3/5.** A fresh reviewer saw all 43 [clay](../out/scratch/houses-r1/clay/) and 43 [colour sheets](../out/scratch/houses-r1/colour/) in that order, the [numbered](../out/scratch/houses-r1/reference.png) and [alternate](../out/scratch/houses-r1/alt.png) comparisons, both target sheets and eight original images. All 37 `houses.*` rows match across the [isolated](../out/scratch/houses-r1/isolated.tsv) and [combined](../out/scratch/houses-r1/labels.tsv) inventories. Coverage includes 148 construction views, 20 plot surveys and six numbered views. Where parts overlap the judge inferred which label was visible. Enclosed upper flooring needs a separate inspection. [Panel guide](evidence/houses.md), geometry `50ba2d8`. Read A–D from top left to bottom right.
+
+| Label | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| lane | lane A,C,D | 3 | 3 | Raised walk and drainage channel. Uninterrupted flat kerb. |
+| gravel | ramp D, steps D | 3 | 3 | Tight ribbons of grit and rosettes at edges, unusually clean traffic areas. |
+| street | steps, port, crossing B–D | 4 | 4 | Jointed flights link cross streets to port. |
+| drain | drain | 3 | 3 | Grating at channel through wall. Raised bottom holds water back. |
+| gateway | gate, ramp | 3 | 3 | Kerbed earth banks and flights. Abrupt end and unclear bedding. |
+| market | market, harbour B–D, bed B | 4 | 4 | Broad stair with staggered joints and capped cheeks. Side beds obscure. |
+| terrace | open B–C, shade A | 4 | 4 | Retained platform with stair opening. |
+| gallery | upper C, floor B–D | 4 | 4 | Braced posts on plinths carry girder, joists and rail. |
+| stair | loft, return C | 4 | 4 | Open treads on paired stringers reach upper rail. |
+| socle | wing A, crossing A, line B | 3 | 3 | Masonry keeps plaster above grade. Vertical fluting and deep joints. |
+| lime | wing A,C, door A | 3 | 3 | Wall finish above rubble interrupted by panel seams. |
+| inner | room A–B, window B | 3 | 3 | Workroom with exposed framing. Bare wall bases and slits of light. |
+| repair | repair, return D | 2 | 2 | Patch above opening looks like a raised polygon and zigzag. |
+| shutter | window, wing D | 4 | 4 | Battened boards, hinges and rings in deep reveals. |
+| bench | food A–C, room C | 4 | 3 | Pegged stretcher and apron support worktop. Crosswise grain on long rails. |
+| jars | seat A,D, room B,D | 4 | 4 | Footed hollow vessels with grips for storage and serving. |
+| meal | room A,C,D, food A–B | 4 | 4 | Jug, bowl and basket on worktable. |
+| couch | couch | 3 | 3 | Woven bed on braced legs. Smooth pillow without compression. |
+| water | water | 4 | 4 | Footed water carrier with side loops and pouring handle. |
+| loft | floor, loft C | 4 | 4 | Visible planks on cross joists. Closed room floor unseen. |
+| cross | cross | 4 | 4 | Gable above lower braced porch. |
+| return | return, annex B–D | 4 | 4 | Lower slope meets gabled building beside stair. |
+| wing | wing | 4 | 4 | Side room with court entry and street shutters. |
+| cap | coping | 4 | 4 | Projecting jointed slabs keep water off wall. |
+| entry | door, bolt | 4 | 4 | Sill, pegged jambs, ring pulls and bar secure entrance. |
+| cistern | cistern | 3 | 3 | Capped staggered curb with uniform joints and flat bright water. |
+| trellis | vine | 4 | 4 | Braced posts and lashed crossbars carry fruit. |
+| vine | vine B,D, bunch C | 3 | 3 | Stems tied to lattice. Angular branches and evenly spaced folded leaves. |
+| fruit | bunch | 3 | 3 | Grape clusters hang below. Conical bunches with ranks of berries. |
+| roof | open D, upper D, shade D | 4 | 4 | Lapped pans and curved covers above rafters. |
+| portico | porch, shade A–C | 4 | 4 | Tiled walkway borne on braced posts with stone feet. |
+| shade | shelter, shade C–D | 4 | 4 | Projecting timbers and knee braces under small roof. |
+| hook | line | 4 | 4 | Metal rings and pins on timber-backed plates for washing. |
+| figs | food B–D | 5 | 4 | Bound handles, interwoven basket and stemmed fruit. Skins lack detail. |
+| seat | seat | 4 | 4 | Thick slab on rough blocks serves as shelf and doorstep seat. |
+| garden | garden | 2 | 2 | Regular wedges around flat disc of soil. Unclear function in clay. |
+| hearth | hearth | 3 | 3 | Fuel inside stone ring. Identical dowels and cut stubs. |
+| Plot variation | survey 1–5 | 3 | 3 | Varied widths, gables, galleries and courts. Repetitive rear ranges, stair positions and open ground. |
+
+Prioritise the **plaster repair, garden and drain**. Cut the fracture into the wall thickness and expose a feathered patch with a broken edge. Settle broken clods and dips against irregular, embedded border stones. Lower the drain invert, slope the channel to the street and seat the bars in rebates. Vary the intersections of roof planes, heights, stair locations, repairs and room partitions across adjoining households. Restore a lighter sun-baked tile palette.
