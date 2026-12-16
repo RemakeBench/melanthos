@@ -46,3 +46,16 @@ The first city round is pending. No calibration scene receives an asset score. E
 With the court, temple, stair, both shrines and the sculptures in place, the [first angle trials](../out/scratch/coord-court-r1/court.png) reproduced the roof line but hid the doorway behind stone. The [second trials](../out/scratch/coord-court-r1/approach.png) retain the opening. The lower left trial also holds both standing figures, the altar and nearly the full court. Test it as a candidate for shot 2 from (123,88.1,−57) aimed at (96,90.4,−80) with 32.2° vertical field. Check the olive at (115,84.119,−57) against the west end of the colonnade both here and during the moving shot. The [gateway sequence](../out/scratch/acropolis-r1/secondC/10.png) shows the ascent and clearance at eight points from frames 1008 to 1151.
 
 In the [sea trials](../out/scratch/coord-court-r1/sea.png) the long lens crops too much of the flanks. The lower left trial uses the registered eye (0,36,507), aims slightly west to (−26,−2,0) and takes 23.15° vertically. Evaluate that angle after the sail, walls, moles and the seating of the theatre are visible. Check where the yard crosses the mole tips. The full physical harbour occupies more vertical space in this projection than in the target.
+
+### Six-module port study
+
+The [clay](../out/scratch/coord-tide-r1/clay.png) and [colour](../out/scratch/coord-tide-r1/colour.png) views show the port, vessels and temple together with the terrain, acropolis and sculpture. This interim scene for camera tests had 13,412,891 unique triangles and 421,185 instances. It took 25.819 s to assemble. The A4500 took 1.273, 0.600, 1.924 and 0.938 s respectively for the four 1664 × 936 panels at 18 samples and three indirect bounces with PNG. The panels precede the revised paving, billow and relocation of the stair sail.
+
+The [two preferred projections](../out/scratch/coord-tide-r1/guide.png) preserve the temple roof line and separate the yard from the stone tip. Use these settings for tests in the complete city. The berth test needs another look at the left steering oar and the silhouette of the stern against the other sail. Compare both wake arms and the top clearance of the mast in the dawn move, where the framing changes continuously.
+
+| Study | Eye | Aim | Vertical field |
+| --- | --- | --- | ---: |
+| 1 | (9,54,509) | (−19.5,−12,0) | 27.4° |
+| 6 | (137.7,3.17,168.8) | (113,1.84,174.32) | 39.9° |
+
+The stair sail starts farther south at Z 221.6 and advances about 19 m over the minute. Keep its upper edge visible through the street. See the [quay survey](evidence/harbour.md) for the other points of contact.
