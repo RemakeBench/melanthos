@@ -791,3 +791,40 @@ The weakest three are **turns, approach and altar**. Expose the seats under the 
 | Day and dusk | hours, flues | 4 | 4 | Wick and brazier light, with cool smoke as daylight fades. |
 
 The three priorities are **kiln fuel and heat, flame and ember edges, and smoke**. Set charred splits in deep ash with coals among them and illuminate the inner chamber. Grade luminous cracks, thin the flame edges, lower the altar fire and vary the wick. Check the plume at the second opening through its motion and diversify household smoke as in reference 7. The [support survey](evidence/effects.md) places the vent origins inside their openings. Recheck what the eye sees above the lip. Still pairs leave motion between phases, hidden joints and the contribution of individual oil lamps to the water unresolved.
+
+## 29 · The Last Crossing, first review of the edit
+
+**Minimum 3/5 in each of fixed views, moves and matches.** A new judge identified the subjects and camera movement in the seven clay sheets before opening the matching seven colour sheets, eight registered pairs, two overview sheets and eight original targets. See the [camera record](evidence/director.md) for settings and pointers to the [stills](../out/scratch/director-r2/registered-colour.png), sampled cuts, holds, gateway, [matched pairs](../out/scratch/director-r2/match-colour.png) and [details](../out/scratch/director-r2/native-colour.png). Camera revision `714a870`. Scores concern composition and visual continuity. Materials, sound and individual objects have separate checks. All eight locations appeared. The judge saw the start, middle and end of each move, which leaves speed and continuity between frames to verify.
+
+| Fixed view | Clay | Final | Visual reading |
+| --- | ---: | ---: | --- |
+| 1 | 4 | 4 | Sail leads through the harbour gap to slips and summit. The straight quay flattens the basin. Theatre and stalls are small. |
+| 2 | 5 | 4 | Three-quarter angle shows the column supports, frieze and pediment. The doorway and nearby dedication recede. |
+| 3 | 5 | 4 | Poles, produce and cart frame the stoa and route up. Extra sky and smaller sellers reduce the sense of trade. |
+| 4 | 5 | 5 | Ledge, socles, eaves and laundry lead past the laden donkey to the sail. Strong layers. |
+| 5 | 4 | 4 | Tiers around players beneath the braced stage. More water and less land. |
+| 6 | 5 | 5 | Planks, bollard, line, gangway, porters and packed pottery explain the landing along a diagonal. |
+| 7 | 4 | 3 | Canopy and sea take the right side, with the wall barely a strip below the theatre. Missing the prominent near tower and diagonal. |
+| 8 | 4 | 4 | The two bows frame a lit waterfront and the summit. Near symmetry and the cropped mast increase the sense of distance. |
+
+| Move and row | Clay | Final | Visual reading |
+| --- | ---: | ---: | --- |
+| 1 · A1 | 4 | 4 | Wake and opening point into town on approach. Little space above the crest at the end. |
+| 2 · A2 | 4 | 4 | Follow the pier towards the boarding point, losing the steering blade and basket bases. |
+| 3 · A3 | 4 | 4 | Tracking with the benches gives clear blades on water. Ends of the hull leave view. |
+| 4 · A4 | 4 | 4 | Advance to stopper, handles and wicker. A pole aligns with the middle neck. |
+| 5 · A5 | 4 | 4 | Travel along open vessels on the potter's board. The change in use reads quickly. |
+| 6 · B1 | 5 | 5 | Move downhill with the animal against the open end of the lane and tiny sails. |
+| 7 · B2 | 3 | 3 | Stalls and summit leave the frame. The crossing empties below the distant colonnade. |
+| 8 · B3 | 3 | 3 | High arc around two groups. Too little stage or seating to distinguish the orchestra from another square. |
+| 9 · B4 | 4 | 4 | A crane move over the rows opens the theatre to the port. |
+| 10 · B5 | 4 | 4 | Climb over the flights through the portal to the temple flank. Strong reveal. |
+| 11 · C1 | 4 | 4 | The gable rises out of frame early. Paving fills the approach to the statue. |
+| 12 · C2 | 4 | 4 | Bronze palm holding a fluted bowl moves closer in clear silhouette. |
+| 13 · C3 | 4 | 4 | The retreat takes in the bay, roofs, theatre and square. Strong return to the whole city. |
+| 14 · C4 | 4 | 4 | Stays lead up to tied canvas silhouetted against the evening sky. |
+| 15 · C5 | 4 | 4 | A gentle drift between the boats brings the waterfront lights back. |
+| 431 → 432 | 4 | 4 | Matching the stoppered vessel to an open one carries the centre neck, lip and handles across the cut. |
+| 1295 → 1296 | 3 | 3 | Left breakwater meets the rim height locally, but a continuous curved highlight gives way to short lines split by the harbour mouth. The glint draws the eye away. |
+
+Prioritise the **bowl to bay match, market to chorus transition and hillside still**. Try a connected edge in the harbour across the width of the rim. Hold a market margin into the last frames of 7 and distinguish the next location with a row of seating or the stage steps. Lower the hill camera and move towards a tower to pick up the line of the wall.
