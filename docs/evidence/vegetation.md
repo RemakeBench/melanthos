@@ -331,3 +331,81 @@ From the sea the groups at the slips and flanking the market stair break the eav
 In 4 the twig tips and shifting gaps in the shadow are easiest to follow in the [closer view of the steps](../../out/scratch/vegetation-r3/colour/wind.png). Movement in the [street view](../../out/scratch/vegetation-r3/colour/shadow.png) is subtle. The main limbs stay fixed. The six samples show changes in position, with no test of intermediate smoothness.
 
 In close views light comes through the lobes of the fig and catches the pale undersides of the workshop olive. The outer edges of some leaves, wound rims and roots still show facets, especially on the plane and the hillside olive. The wild fruit close-up shows grain on the leaves. The shared materials leave the potted herbs, vines and mastic green. The cone behind the cypress foliage is difficult to see in deep shade.
+
+# Wind on the western spur · planting inspection 4
+
+This round covers the new low ledge olive in 7, the older uphill olive, and the low scrub including the growth across the market's sightline. Use the [clay](../../out/scratch/vegetation-r4/clay/) sheets first and the matching [colour](../../out/scratch/vegetation-r4/colour/) sheets second. The [labels](../../out/scratch/vegetation-r4/labels.tsv) and [views](../../out/scratch/vegetation-r4/views.tsv) include the entire city. The map in inspection 3 still applies to the ten unchanged labels. There are no separate effects under these trees.
+
+## Structure and panels
+
+The old stock at (−240,100.28,−154) puts most of its weight on the uphill side. Its buttresses follow the slope down to the lateral roots. The exposed arm forms a continuous surface around the forked pith, sampled more finely at the narrow junctions bearing the outermost twigs. Look along the top edge for the shoots and below for gaps between the sprays. The lower pine is still on the slope at (−237.55,60.39,−98.05).
+
+The three forms share a separate set of olive sprays. The weathered blades curve across the vein. They have turned margins, a paler back and a drooping tip. The fruit hangs on a bent pedicel, with four calyx lobes around the attachment. The older bark has warmer tints and changes in relief along the pith. A broken rim curls over short splits entering the wood from one side. The shared material code is unchanged.
+
+On each six-panel tree sheet, append `-face`, `-oblique`, `-join`, `-fork`, `-detail` and `-cut` to the listed camera prefix. Read in pairs from left to right, then down. The first two panels show the habit and site, the middle two show the roots and fork, and the last two show hanging olives and storm damage.
+
+| Label | Camera prefix | Matched sheets and panels | Contact or use | Numbered view |
+| --- | --- | --- | --- | --- |
+| `vegetation.spur` | vegetation-spur | spur 1–6, branch 1 and 3–4, breeze 1–6, seven | Leaves frame the sunset above the water without crossing the island. Check the downhill foot and the light between the smaller branches. | 7 |
+| `vegetation.hillside` | vegetation-hillside | hillside 1–6 | Exposed olive on the older, higher terrace above the new eye. | Above 7, outside the frame |
+| `vegetation.wild` | vegetation-wild | wild 1–6, branch 2, market 1–2, city 1 and 3–4 | Scrub at the west gate and on the ledge below the temple. Keep the pediment and theatre edge clear. | 3 and reverse |
+
+| Sheet | Camera order |
+| --- | --- |
+| branch | vegetation-spur-root, vegetation-scree, vegetation-elbow, vegetation-rim |
+| market | 3 above vegetation-market |
+| city | 3, 7, vegetation-f1296, vegetation-f1314 |
+| seven | 7 |
+| breeze | vegetation-rim at 0.24, 0.93, 1.62, 2.31, 3.00 and 3.69 seconds |
+
+## Sightlines and support
+
+The [market probe](../../out/scratch/vegetation-r4/access.txt) holds the eye at (−10,16.65,81.5) and aims at X = 85, Z = −80 and Y = 90…95 every 0.25 m. The tree at (62.6177,69.5155,−42.6618) was the source of the [464 blocked samples](../../out/scratch/acropolis-r3/access.txt). Its height limit is now 2.23 m including the reach of every shoot from its pivot. This preserves its foothold and the spacing of its neighbours. The 21 rays at time zero are clear. All 3,024 rays at frames 576 through 719 are clear. All 1,200 checks on the transverse steps fall within 14 mm of the treads.
+
+In the [theatre test](../../out/scratch/vegetation-r4/sight.txt) the first hit is the revetment on all 513 rays at each shutter centre from 1296 through 1314. The largest deviation on 21 registered points is 0.173 px at 4K. The [root check](../../out/scratch/vegetation-r4/foot.txt) finds support under all 1,950 trunk centres, with a maximum gap of 0.7 mm. The three roots over patches named `terrain.seabed` are at least 1.538 m above the water.
+
+The new olive carries 134 moving sprays. The [growth survey](../../out/scratch/vegetation-r4/survey.txt) bounds the outer vertices of those sprays by their maximum angular displacement from rest. The resulting range is X −242.719…−236.025, Y 102.035…106.305 and Z −156.311…−151.689 m. The inventory uses looser transformed boxes around each mesh. The [spur test](../../out/scratch/vegetation-r4/spur.txt) includes the fixed wood and roots in an expanded box from (−243,97,−156.70) to (−236,106.32,−151.30). The lens in 7 has 3.497 m to that box and the moving eye stays at least 41.238 m away at all 288 shutter centres from 1296 to 1583. This check applies to the new olive only. The neighbouring cypress remains closer to the lens.
+
+The same test casts rays through a grid covering x .75–1, y 0–.42 in shot 7, at time zero and the six times on the breeze sheet. Of 33,969 rays per time, none touch the olive within the glint window x .88–1 and y .20–.42 or the island window x .895–1 and y .10–.1975. At time zero, first hits from the eye confirm both islands, the two moles, stage roof, orchestra, leader, chorus, gallery and deck. The branch appears along the ray to (−237.25,105.70,−154). The leftmost tip reaches x .819–.823 and the lowest tip y .145–.148. A grid of sample rays can miss thin edges and movement between the samples.
+
+## Reproduction
+
+The frozen city includes all 19 modules, the revised terrain and sky and the new western eye. The build on dev took 131.629 s for 31,125 meshes, 53,579,560 unique triangles, 2,029,596 placements and 84 lamps. Planting seed `0x4f4c45415f4145`, path tracing seed 42. The same geometry, default denoising and 1/60 s shutter apply throughout. All views use time zero except the breeze series, including the camera positions from the film.
+
+```sh
+ops/remote --noslot '
+set -e
+d=build/vegetation-r4
+o=out/scratch/vegetation-r4
+mkdir -p "$d" "$o"
+flock build/build.lock cmake --build build -j10
+cp build/render "$d/orbit"
+POLIS_BOTANY=1 "$d/orbit" --cache "$d/scene.bin" --inventory "$o/labels.tsv" \
+    --list-cameras "$o/views.tsv" 2>"$d/scene.log"
+grep -E "trees|Scene built|acropolis scrub|envelope|tree (wild|hillside|spur)|bole (wild|hillside|spur)|annual growth" \
+    "$d/scene.log" >"$o/survey.txt"
+build/acropolis_check "$d/scene.bin" >"$o/access.txt"
+build/sight_check "$d/scene.bin" >"$o/sight.txt"
+for p in spur foot
+do
+    g++ -std=c++20 -O3 -Isrc tests/vegetation_$p.cpp build/libpipeline.a build/libscene.a -o "$d/$p"
+    "$d/$p" "$d/scene.bin" >"$o/$p.txt"
+done'
+```
+
+In a regular GPU slot run `build/vegetation-r4/orbit --load build/vegetation-r4/scene.bin --quality preview --seed 42 --bounces 3` with `--shot` and the comma-separated camera names. Set `--w`, `--spp`, `--exposure`, `--time` and `--out` for each batch. Use `--clay` in the first pass. Assemble panels with `build/analyze sheet FILE COLUMNS WIDTH INPUTS...`. No image crops or colour edits.
+
+| Views | Resolution | Clay samples, EV | Colour samples, EV | Panel width |
+| --- | --- | --- | --- | --- |
+| spur, hillside, wild | 1016 × 572 | 8, −0.68 | 14, +0.05 | 572 |
+| wild 3–6, hillside 4 | 1016 × 572 | 10, +0.22 | 18, +1.34 | 572 |
+| branch, market 2 | 1016 × 572 | 8, −0.68 | 14, +0.05 | 596, 850 |
+| city, market 1, seven | 1520 × 855 | 8, −0.68 | 16, 0 | 768, 850, 1520 |
+| breeze | 832 × 468 | 8, −0.68 | 16, 0 | 532 |
+| axil 1, 2 | 800 × 450 | 10, +0.30 and +2.72 | 18, +0.30 and +2.72 | 662 |
+
+The additional `vegetation.wild` sheet **axil** shows `vegetation-wild-detail` with `--pos -238.527,27.937,37.480 --vfov 37` above `vegetation-wild-cut`. The turned lens shows the pedicel on the far side of the leaf that crosses this olive in wild 5. The raised exposure reveals the inner grain in deep shadow and washes out the clay around the wound. See wild 6 for the same cut at the lower exposure.
+
+## Reference comparison
+
+The [pairs](../../out/scratch/vegetation-r4/compare.png) place the originals at left with shot 3 above shot 7. [Mean luma](../../out/scratch/vegetation-r4/city.txt) is 119.59 against 119.44 for 3 and 112.82 against 112.00 for 7. The market is steeper than the original and the temple occupies less of the frame. The olive branch in 7 stays higher and the individual leaves read smaller against the bright water. The narrow lens in branch 4 and breeze includes extra ground to the right of 7, where the wood passes across part of the western island. Some grain remains in the shaded fork. Small lateral roots emerge among the rocks and disappear again. The support check cannot establish every concealed contact.
