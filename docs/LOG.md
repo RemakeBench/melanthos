@@ -1912,3 +1912,16 @@ Prioritise **gull, donkey and goat**. Break up the wrist plates and lift spray a
 | Distribution | yards1–3, city 4, street | 4 | 4 | Changing lengths, groups and dyes in 39 courts. Leaves most of the lane open. |
 
 Prioritise **motion, rag and banner**. The tower hem falls toward the wall at 1.21 s, lifts at 1.83 s and settles. Court 7–8 show the hem returning with the shoulders seated. Add unequal inflation, delayed corners and smaller creases moving out from ties. Gather one corner of the rag and curl the mend. Vary banner tab tension, seam wear and fringe. Compare the softer, less patterned folds in 4 with street at zero, 504, 540 and 575, the edges of 3 and the compression at ties in 6 and 8. Hidden fixing depth, individual anchors and continuous self-contact remain uncertain.
+
+## 72 · Plane and olive
+
+**Minimum 3/5 clay and final.** A fresh judge saw all 13 [clay sheets](../out/scratch/vegetation-r5/clay/) before all 13 [colour counterparts](../out/scratch/vegetation-r5/colour/), both target boards and originals 1–8. See [planting map](evidence/vegetation.md#trees-at-the-water-gates) for a7877da and e0b4ef4, [labels](../out/scratch/vegetation-r5/labels.tsv) and [clearance with washing](../out/scratch/vegetation-r5/vegetation_court.txt). Prefix vegetation.
+
+| Subject | Panels | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| plane | plane 1–6, roots 1, shoulder 1–2, fruit 1, wind 7–8 | 3 | 3 | Shade over market, root flare and mottled bark, lobed leaves, hanging seed balls. Limbs form angular loops from similar heights. |
+| sacred | sacred 1–6, roots 2, shoulder 3–4, wind 5–6, passage 2 | 4 | 4 | Uneven fork rises from twisted base in stone opening beside temple. Fruit and dappled shade. Longitudinal grain on cut end and heavy collar. |
+| lane | lane 1–6, roots 3, steps, shore 1–2, wind 3–4 | 3 | 3 | Trees in gravel beside stairs and galleries leave street clear. Repeated high crowns on slender straight trunks. |
+| court | court 1–6, roots 4, beds, shore 1–3 | 4 | 3 | Fruit tree in soil behind separate stones. Door, gallery and steps usable. Angular soil ledge, bright pink fruit and flat lime leaves. |
+
+Prioritise **lane, plane and court**. Change lean, taper, fork and spread among lane trees. Stagger and taper primary limbs into the plane. Join the soil across exposed roots, curve silver-backed leaves and vary ripeness. Wind pairs at zero and 1.67 s show a clear shift in plane leaves and seed head, small movement on the sacred olive and little visible travel on the lane or stair. The step shade belongs to the workshop tree. Washing is clear in wind 1–2 and passage 4 but exact ties and swept clearance are not measurable visually. City and passage preserve the theatre and shore sightlines. Crowns among roofs are sparser and rounder than in 1, 4, 5, 7 and 8. Less olive detail at 2. Market and quay remain clear as in 3 and 6.
