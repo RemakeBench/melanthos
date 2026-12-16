@@ -1121,3 +1121,30 @@ Prioritise **ship lashings, dockside cases and onion necks**. Show laid rope bea
 | Skin and grips | deckhand 4, buyer 3–4, spectator 3–4, chorus 4 | 3 | 3 | Matte skin, cylindrical fingers and wrist seams. |
 
 Prioritise **chorus, walkers and buyer**. Blend palm into knuckles, shape fingertips and vary transfer of weight under the shared beat. Inspect the patch of skin at the hem in feet 2. Stagger the walking paths and let companions turn while keeping the greeting visible. Relax the buyer’s hand on release. Cloth and loads compare well against 4 and 6. Targets 3 and 5 show less even spacing. Distant street activity at dusk, hidden joints, foot slip and continuity between these samples remain uncertain.
+
+## 42 · Water around the travelling fleet
+
+**Minimum 2/5 in clay and final at the galley bow. Footboards now score 4/5.** An independent judge saw the fourteen [clay sheets](../out/scratch/sea-r4/clay/) before all [colour pairs](../out/scratch/sea-r4/colour/), [approach pair](../out/scratch/sea-r4/ref.png), the two overview sheets and all eight originals. See [timings and directions](evidence/sea.md#round-4--water-against-moving-hulls) for the moving surfaces in `06272f0`. The judge could see the waterline in galley 2 but could not place the end of the vessel with certainty, scoring it 2 if this was the bow and 0 if unseen. I checked the registered study. Cameras gb and gbo aim at X −69.5 and −69.42 respectively, at the forward end of the eastbound hull. The stern is near −102 m.
+
+| Contact | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| Inbound bow | ships and details 1R, native | 4 | 4 | Shoulder on curved planking with foam fading at distance. |
+| Inbound stern | ships and details 1L, wide 1, native | 4 | 4 | Two ridges from rudders with a wake behind hull. Straight trails seen from 1. |
+| Stair bow | ships and details 2R, stems 1 | 3 | 3 | Low rise changes from 0 to 1.8 s, close in size to other ripples. |
+| Stair stern | ships and details 2L, wide 2 | 3 | 3 | Steering blades and grooves. Little disturbance at hull. |
+| Roads bow | ships and details 3R | 4 | 4 | Broken crest turns at shoulder. |
+| Roads stern | ships and details 3L, wide 3 | 4 | 4 | Strong displacement at stern and blades. |
+| Offing bow | ships and details 4R, stems 2 | 3 | 3 | Low lift, breaks by 1.5 s and loses definition in shadow. |
+| Offing stern | ships and details 4L, wide 4 | 4 | 4 | Splayed trails and disturbed centre, foam like the other merchants. |
+| Galley bow | galley 2 | 2 | 2 | Water meets red timber with little spreading shoulder. |
+| Galley wake | galley 1, rudders 1, film 288 | 3 | 3 | Faint centre between blade tracks. |
+| Port steering blade | rudders 1,3 | 3 | 3 | Low ridge behind broad blade lost in shade. |
+| Starboard steering blade | rudders 1,2 | 4 | 4 | Thick blade cuts a crest which changes between samples. |
+| Oar wash | galley 3–4, blades, live | 3 | 3 | Similar crests at loaded blades. Foam lasts past the short relief. |
+| Motion | feet, backs, blades, live, film | 3 | 3 | Coordinated stroke and re-entry. Uniform recovery, dry blades on extraction. |
+| Water at footboards | sole lower, feet | 4 | 4 | Plank seams around sandal braces remain dry at all eight phases. |
+| Merchant decks | decks 1 | 4 | 4 | Four dry holds above the water at zero. |
+| Small craft | decks 2–3 | 4 | 4 | Benches, floor, mast steps and rope eyes dry at 1.8 s. |
+| Other visible hulls | wide 2, decks 3A, film | 3 | 3 | Edges meet water. Distant contacts need closer views. |
+
+Prioritise **galley bow, oar extraction and stern trough**. Widen out to identify the bow. Show spreading shoulders on both sides of the stem. Vary the displaced volume under the three banks. Carry ripples and draining water onto recovery. Separate the stern roll from the shaded blade trail by shape. Reference 1 shows wider, uneven breaks, 6 stronger wet reflections and refraction. These samples leave the hidden bilges, intermediate motion and contact at other times uncertain.
