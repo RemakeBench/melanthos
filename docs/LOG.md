@@ -1388,3 +1388,20 @@ Prioritise **water, aprons and feeds**. Vary the impact crown and rim spill, sof
 | 6 | 575 | 3 | 3 | Passage stays clear. Little evidence of foot roll or sway. |
 
 Prioritise **grit, socle and kiln**. Bury more tread edge and grade fragments into wheel and foot paths. Replace vertical ribs and fins with recessed packing and interlocking corners. Break the plaster against those stones. Show the kiln load opening, closure and bearing above the fire. Distinguish repair, smoke and heat damage. Reference 4 has stronger local use along the timber and paving. The other street and temple views show more differentiated wear and the panoramas a wider range of roofs. Test the jar bases from outside the cut and follow the moving load and hand at closer range. The six frames leave motion between samples and concealed joints uncertain.
+
+## 51 · Reading the city after the street work
+
+**Minimum 3/5 in clay and final.** A fresh judge scored both [neutral A](../out/scratch/assembly51/clay/plate-1.png) and [neutral B](../out/scratch/assembly51/clay/plate-5.png) before [colour A](../out/scratch/assembly51/colour/plate-1.png), [colour B](../out/scratch/assembly51/colour/plate-5.png), the eight larger pairs, both targets and each original. See the [assembly, camera and colour tests](HANDOVER.md#the-square-and-the-residential-blocks-together). This assembly precedes the last revision to the potters’ yard and the repair to the camber at two gates. The relationships between the summit, harbour, theatre and roofs hold particularly well across 1, 3, 7 and 8. Every image still shows signs of CG.
+
+| Pair | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| [1 Landfall](../out/scratch/assembly51/pair-1.png) | 3 | 3 | Rigged trader, moles, sheds and sanctuary. Sea glints convincing. Hard to see the crew. Similar gables, thin straight arms of harbour, flat stair landings. |
+| [2 Eaves](../out/scratch/assembly51/pair-2.png) | 4 | 3 | Fluting, capitals, painted frieze, pediment, smoke and attendants. Smooth paving, repeated figures and little shade on red wall give impression of miniature. |
+| [3 Market](../out/scratch/assembly51/pair-3.png) | 4 | 3 | Lashed shades, produce in baskets, cart and working stoa. Nearly vertical switchback wall dominates. Pots, cloth and figures smooth in sun. |
+| [4 Stair](../out/scratch/assembly51/pair-4.png) | 4 | 3 | Strongest sense of occupation. Tiled eaves and lintels on stone bases over shop and load. Paving bands, thick similar rims, smooth wood and dark shop. |
+| [5 Theatre](../out/scratch/assembly51/pair-5.png) | 3 | 3 | Rehearsal, radial stone seats, orchestra and braced stage. Exposed row ends, sharp edges and regular roof above dark stage. Small figures. |
+| [6 Unloading](../out/scratch/assembly51/pair-6.png) | 4 | 3 | Clear transfer path from planked hull via gangway beside tackle and cased pots. Regular sail scallops, clean ropes, similar jars and little wear at waterline. |
+| [7 Last sun](../out/scratch/assembly51/pair-7.png) | 3 | 3 | Fortified hillside overlooks theatre and fleet. Detached bowl, deeply shaded wall, repeated roofs and distant sails. |
+| [8 Mole](../out/scratch/assembly51/pair-8.png) | 3 | 3 | Strongest atmosphere. Blue hills, rigging and warm reflections. Similar façades, even fires and tiny dock workers. |
+
+Prioritise **5, 1 and 7**. Tie seat ends more closely into the slope. Compare a closer foreground and brighter light under the roof with the present rehearsal view. Separate roof clusters with planting and orientation changes. Increase variety in mole footings and show the slips in use. Break up the face of the ascent and show the depth of landings. Expose more of the theatre interior and tower face in 7. Reassess camera height and lighting together. The judge allowed for plan constraints. The stills do not establish exact dates, dimensions, concealed construction or navigability.
