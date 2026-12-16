@@ -14,6 +14,8 @@ add_library(images STATIC src/image.cpp)
 target_include_directories(images PUBLIC src)
 add_executable(analyze src/analysis.cpp)
 target_link_libraries(analyze PRIVATE images)
+add_executable(sequence src/sequence.cpp src/sequence_mp4.cpp)
+target_link_libraries(sequence PRIVATE images)
 add_executable(score src/score/main.cpp src/score/cut.cpp src/score/instruments.cpp
                      src/score/mix.cpp src/score/measure.cpp)
 
@@ -46,3 +48,6 @@ endforeach()
 # This standalone probe requires a matching agora,market cache.
 add_executable(market_check tests/market.cpp)
 target_link_libraries(market_check PRIVATE scene)
+# Checks the current camera registration and clearance against a full cache.
+add_executable(director_check tests/director.cpp)
+target_link_libraries(director_check PRIVATE pipeline)
