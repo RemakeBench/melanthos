@@ -2103,3 +2103,23 @@ The 12 triangles in the inventory bound the water volume. [Intersection and disp
 | Visibility | scope A–D, flanks I | 4 | 3 | Clear in close views. Narrow tower silhouette in square and harbour. Lower flight and pedestrians difficult to see. |
 
 Prioritise **bearing rock, approach bonding and inner coping**. Fracture across the seams with visible wedges in local voids. Carry longer blocks across adjacent stacks under the inclined course. Cut back the rock near the cap ends and shape each stone to fit it. References 1, 3 and 8 have stronger separation from the cliff. The others show more varied joints and local wear. The judge could not verify the fall, buried contacts or traversal. The [assembled check](../out/scratch/acropolis-r5/access.txt) found the intended section within 21 mm at all 1,715 samples from the five returns to the discharge lips.
+
+## 81 · Looking along rock and water
+
+**Minimum 2/5 clay and final on water, 3/5 on landforms and contacts.** Fresh independent judge. All eighteen [clay sheets](../out/scratch/terrain-r9/clay/) before [colour](../out/scratch/terrain-r9/colour/), then both target boards and all eight original references. See the [guide and successive builds](evidence/terrain.md#round-9--rock-joints-shore-and-stair) for `56fc873`. Toe A precedes the last local trim, B shows the resulting pair with other modules absent. Prefix `terrain.`.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| spur and stair contact | cleared, shoulder, wall, cheek, steps, toe B | 3 | 3 | Cut benches carry retaining courses and landings. Good scale and coping. Deep seam in shoulder D and cheek B, machined cuts. Toe appears seated. |
+| spur.beds | shoulder, steps C–D | 4 | 4 | Deep fractured masses interlock below sanctuary and stair. Repeated vertical grooves. |
+| headlands.beds | region A–B, shelf A/D, lip D | 3 | 3 | Outcrops shelter the inlet. Undercuts, submerged blocks and some isolated boulders on smooth soil. |
+| west-island.beds | region C, shelf B, lip C, lee A–C | 3 | 3 | Boulder apron below steep fractured wall, similar facets and serrated grooves. |
+| east-island.beds | region D, shelf C, lip A–B, lee D | 3 | 3 | Sloping foreshore with overlapping slabs, broad smooth ramps and clean ends. |
+| Land and water | lip, lee and dry sections | 3 | 3 | Rock continues below water to sand. Wet band and thin foam repeat. |
+| sea | same shore sections | 2 | 2 | Read as a flat shaded surface from these views. No discernible run-up. Judge noted the 12 triangles in the inventory. |
+| Roots and hills.lenses | unplanted, socket, plant | 3 | 3 | Shrubs in pockets, trunks on stony banks. Claw-like roots on the surface in socket D, tubular stems and flat leaf strips in plant B. |
+| ridges, ridges.beds | skyline A–C, plant D | 3 each | 3 each | Haze separates heights. Rock bands and breaks have little depth. Individual joints too small to read. |
+| City context | skyline A–D, window A–B | 4 | 3 | Coherent layout, steep isolated spur and merging islands, less cover than in 1, 6 and 8. |
+| Terrain in motion | 1008, 1038, 1296, 1512 | 3 | 3 | Shrubs and cliff on the approach then a tight pass. Bank and harbour revealed without gross disconnections. |
+
+Prioritise **wave relief, stair seam and olive roots**. Show actual variation in water profile with broken foam around submerged ledges. The 12 triangles describe a bounding volume. The moving relief seen at eye height in 79 is difficult to distinguish in these shoreline plates. Keep the lower reading for this view and revise the wave shapes here. Fit irregular packing under the returns and show the final toe obliquely. Sink tapered root ends into fissures with displaced soil. Distant bed joints, buried support and continuous motion are unverified. References 2, 4 and 5 provide context only.
