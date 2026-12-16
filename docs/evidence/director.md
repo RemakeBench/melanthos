@@ -1,5 +1,75 @@
 # Camera checks on the assembled city
 
+## Round 4 · Seeing the rehearsal from two distances
+
+Stills 5 and 7 in `9f99b2e` use the [theatre assembly](theatre.md#round-3--weight-on-the-hillside). All 19 modules share one cache, `build/theatre-r3/city.bin`, with 30,784 meshes, 51,005,757 triangles, 1,957,179 placements and 84 lamps. The [inventory](../../out/scratch/theatre-r3/labels.tsv) is unchanged. The [pose log](../../out/scratch/director-r4/native.txt) gives the two new eyes, targets and lenses. The [exact comparison](../../out/scratch/director-r4/identity.txt) against the previous registration found the other six stills and all 1,800 film cameras identical, including velocity, lighting and focus. The [score](../../audio/score_map.md) and rehearsal marks stay fixed.
+
+### Review order
+
+Open the [full views in clay](../../out/scratch/director-r4/paired-clay.png) and [native clay details](../../out/scratch/director-r4/details-clay.png) first. Follow with [full views in colour](../../out/scratch/director-r4/paired-colour.png) and [native colour details](../../out/scratch/director-r4/details-colour.png). Each row shows a single still, 5 above 7. Both sets of detail panels are unscaled 912 × 672 crops from 3840 × 2160 originals. Coordinates below start at the upper left.
+
+| View and comparison, reference left | Left detail | Right detail | Visible result and remaining differences |
+| --- | --- | --- | --- |
+| [5](../../out/scratch/director-r4/compare-5.png) | (126,1220) · spectators on the benches, radial steps and joints | (2070,779) · leader, answering group and timber stair | Both ends of the stage and three doors fit above the orchestra. The roof occupies more width than in the reference. The posts and joists are deep in shade. Two answering figures partly overlap. |
+| [7](../../out/scratch/director-r4/compare-7.png) | (682,776) · stage, floor and the market beyond the roof | (982,1488) · tower deck and gallery along the outer wall | The stage, both groups and the pale seats clear the parapet. The tower is smaller and darker than in the reference. The right island enters at the edge. The near field has trees and grass, with space for an upper branch. |
+
+The [measurements](../../out/scratch/director-r4/stats.txt) give mean / median luma 139.50 / 155 for 5 against 134.93 / 144 in the original. For 7 they give 105.49 / 83 against 112 / 104. The low sun lights the coping but leaves the outside face dark. Recheck that face and the shade under the stage after the light pass. These stills use the fixed renderer from before that pass.
+
+### Angle trials
+
+Read the following sheets in rows of three. The input files beside each sheet give the trial name, time in frames, preset, eye, aim, vertical field, focus and aperture radius. All trials use the same cached geometry at time zero on the dev RTX A4500. Seed 42, centred 1/60 s shutter, three indirect bounces and denoising. Clay uses six samples at −0.75 EV before the matching colour views at 0 EV. The [probe](../../out/scratch/director-r3/probe.cpp) reads the final cameras directly from the new source, overriding the earlier numbered views embedded in the cache. The [native log](../../out/scratch/director-r4/native.log) records the final 36-sample colour traces, 31.2 and 142.5 seconds each on the shared GPU.
+
+| Coverage | Clay | Colour | Source width and colour samples |
+| --- | --- | --- | --- |
+| Stage · lateral position, then height | [A](../../out/scratch/director-r4/stage-a-clay.png) · [B](../../out/scratch/director-r4/stage-b-clay.png) | [A](../../out/scratch/director-r4/stage-a-colour.png) · [B](../../out/scratch/director-r4/stage-b-colour.png) | 512 at 6 |
+| Stage · side entrances, then the final aisle | [C](../../out/scratch/director-r4/stage-c-clay.png) · [D](../../out/scratch/director-r4/stage-d-clay.png) | [C](../../out/scratch/director-r4/stage-c-colour.png) · [D](../../out/scratch/director-r4/stage-d-colour.png) | 560 at 7, 720 at 9 |
+| Hill · west and north slopes, then the two tower bearings | [A](../../out/scratch/director-r4/hill-a-clay.png) · [B](../../out/scratch/director-r4/hill-b-clay.png) · [C](../../out/scratch/director-r4/hill-c-clay.png) | [A](../../out/scratch/director-r4/hill-a-colour.png) · [B](../../out/scratch/director-r4/hill-b-colour.png) · [C](../../out/scratch/director-r4/hill-c-colour.png) | 512 at 6 |
+| Hill · two islands, then near branches | [D](../../out/scratch/director-r4/hill-d-clay.png) · [E](../../out/scratch/director-r4/hill-e-clay.png) | [D](../../out/scratch/director-r4/hill-d-colour.png) · [E](../../out/scratch/director-r4/hill-e-colour.png) | 592 at 8, 592 at 7 |
+
+**Stage D1.** The [previous view](../../out/scratch/assembly51/pair-5.png) looked down from higher up the slope. Moving down several rows brings the front steps and five seated spectators into the foreground. At the twelve rehearsal marks a projected 1.70 m staff averages 143 px high at UHD, up from 126 px. The nearest pair of centres is 41 px apart. These [projections](../../out/scratch/director-r4/marks.txt) measure the space available for poses. The first detail row shows how the actual silhouettes occupy it.
+
+**Hill E9.** The [previous view](../../out/scratch/assembly51/pair-7.png) was close enough to the wall that the rear of the theatre hid the stage. Raising the camera 36.6 m and moving 56.19 m north brings the stage roof to (.339,.488) and the players below it. [First hits](../../out/scratch/director-r4/ground.txt) confirm the leader and the outermost dancer in both views, and the gallery, bend tower and two mole ends in 7. Eye clearance including lens radius and shutter motion is 1.115 m to the bench in 5 and 0.813 m to the cypress in 7.
+
+**Proposed olive, pending a planting test.** The [terrain survey](../../out/scratch/director-r4/ground.txt) places the root at (−240,100.28,−154). Allow about 6 m to the crown, 3.9 m eastward and 2.7 m in either direction along Z. Keep tips south of Z −157, away from the cypress at (−237.546,99.447,−158.864). The [ray survey](../../out/scratch/director-r4/marks.txt) found the western island behind a trial point at (−237.25,105.35,−154). Raise the bough centre to Y 105.70 there. Aim the outer spray toward (−236.4,105.55,−154), x .866, y .068 in the frame. Keep X −237.65…−236.62 and Y 103.88…105.00 at Z −154 open to the glint. Check the wall, both islands, the floor and the reverse after planting. The proposed olive is absent from these plates.
+
+### Repeating the registration and visibility checks
+
+The permanent [sightline test](../../tests/sight.cpp) in `793ff8a` uses the [shared CPU ray](../../tests/vegetation_ray.hpp). It tests 513 points across the rear parapet at every shutter centre from 1296 through 1314 inclusive. Each ray must hit `theatre.revetment` first. At seven of the frames it also projects the left tip, nearest point and right tip against the previous survey. The maximum permitted error is half a pixel at 3840 × 2160. The [full result](../../out/scratch/director-r4/registered.txt) has 9,747 hits, zero misses and a maximum discrepancy of 0.173 px across 21 marks. A separate [synthetic screen](../../out/scratch/director-r4/negative.cpp) blocked every ray and the test [returned failure](../../out/scratch/director-r4/rejected.txt). This checks silhouette continuity at the sampled points. Colour, motion blur and reflections still need a visual check.
+
+The [build](../../out/scratch/director-r4/build.log) provides separate opt-in checks for the theatre and the acropolis. The latter covers the [market sightline](acropolis.md). The market olive still obstructed part of that line in this round. Repeat the two checks after planting. For the last command replace `build/current-city.bin` with the new city cache containing the revised numbered cameras.
+
+```sh
+POD=dev ops/remote --noslot 'flock build/build.lock cmake --build build -j10'
+POD=dev ops/remote --noslot './build/sight_check build/theatre-r3/city.bin'
+POD=dev ops/remote --noslot './build/acropolis_check build/theatre-r3/city.bin'
+POD=dev ops/remote --noslot './build/director_check build/current-city.bin'
+```
+
+The [pose list](../../out/scratch/director-r4/poses.in) selects 5 and 7. To repeat the native samples on the same dev cache, run the saved probe in a regular GPU slot.
+
+```sh
+POD=dev ops/remote 'build/director-r4/current build/theatre-r3/city.bin build/director-r4/native 3840 36 < out/scratch/director-r4/poses.in'
+```
+
+For a fresh build and matching geometry cache, the equivalent slotted calls below override both older eyes. The light comes from the renderer being tested.
+
+```sh
+POD=dev ops/remote 'set -e
+  b=build/director-r4
+  mkdir -p "$b"
+  cache=build/theatre-r3/city.bin
+  for pass in clay colour; do
+    options="--spp 36 --exposure 0"
+    if [ "$pass" = clay ]; then options="--clay --spp 6 --exposure -.75"; fi
+    ./build/render --load "$cache" --shot 5 --w 3840 --bounces 3 $options \
+      --pos -135.4,44.45,-72.25 --target -120.7,33.7,-38 --vfov 44 \
+      --focus 13 --aperture .001139102 --out "$b/review-$pass-5.png"
+    ./build/render --load "$cache" --shot 7 --w 3840 --bounces 3 $options \
+      --pos -235.77,105.6,-160.19 --target -124,-10,96 --vfov 50 \
+      --focus 80 --aperture .000986961 --out "$b/review-$pass-7.png"
+  done'
+```
+
 ## Round 3 · The wall, the chorus and the bowl
 
 The [edit](../COMPOSITION.md) in `2198d38` changes still 7 and moves 7, 8 and 13. All 15 time slots, the 100 BPM score and the remaining cameras hold. The [new assembly](../../out/scratch/director-r3/short.log) includes four shorter cypresses from `d569ce0`. See its [numbered cameras](../../out/scratch/director-r3/views.tsv), [inventory](../../out/scratch/director-r3/labels.tsv) and [projection checks](../../out/scratch/director-r3/projection.txt).
