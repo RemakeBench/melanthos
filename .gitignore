@@ -6,3 +6,4 @@ ops/balance
 ops/last_use
 ops/guard.log
 ops/STOP
+ops/astra_run*/

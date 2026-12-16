@@ -6,7 +6,7 @@ parallel work and for judging, but no other model or person writes code here.
 ## The goal
 
 A **photorealistic 4K cinematic clip** (3840×2160, 30 fps, ~40 s) of an ancient Greek city at its height,
-built entirely in code with three.js and rendered offline on a rented GPU.
+built entirely in **C++** and rendered offline on a rented NVIDIA GPU.
 
 The feeling to hit: the sun-drenched, lived-in classical Greece of the big open-world historical games —
 a whole city you could walk into, seen from the sea, the hills and the streets. But the city is
@@ -38,27 +38,34 @@ A harbour polis climbing from a bay to a rocky acropolis, mountains behind, isla
   no close-up faces), smoke from hearths and forges, birds, cloth awnings and banners moving in the
   wind, washing, animals (goats, donkeys).
 
-## Tech stack (same approach as the reference project below)
+## Tech stack — fully C++
 
-- three.js r186 as zero-build ES modules (import map in `index.html`); Node 22 tools;
-  `puppeteer-core` driving headless Chrome for rendering; `pngjs` if useful. No other runtime
-  dependencies.
-- **Zero external assets.** Every mesh, texture, shader and effect is generated in code. Canvas
-  textures drawn in code are fine. No downloaded models, textures, HDRIs or images in the scene.
-- An **offline renderer**: many jittered sub-frames accumulated per output frame (anti-aliasing,
-  soft shadows, motion blur, depth of field), linear HDR lighting, a physically based sky and sun,
-  aerial perspective, clouds, AgX or similar filmic tone mapping, bloom and a restrained grade.
-  Real-time speed does not matter; final quality does.
-- Persistent render session (build the world once, render many cameras/variants) so iteration is
-  fast. Deterministic time; seeded randomness.
+- **All project code is C++** (C++20, with **CUDA C++** for the GPU kernels), built with CMake + Ninja.
+  The only things you link against are the C++ standard library and the CUDA toolkit (runtime,
+  and cuRAND/Thrust/CUB if useful). No third-party libraries, no engines, no scripting languages in the
+  project (shell scripts for build/run glue are fine). ffmpeg is used only as an external encoder at
+  the very end. Write your own image I/O (PNG/EXR or PPM, then convert), maths, BVH, everything.
+- **Zero external assets.** Every mesh, texture, material, sky and effect is generated procedurally in
+  code. No downloaded models, textures, HDRIs, fonts or images in the scene.
+- **A GPU path tracer** written by you in CUDA C++: physically based materials (stone, marble, plaster,
+  terracotta, wood, bronze, cloth, foliage with translucency, water), a physically based sky and sun,
+  participating media / aerial perspective, clouds, depth of field and motion blur, a fast BVH over
+  instanced geometry (the city has millions of triangles and hundreds of thousands of instances: build
+  per-mesh BLAS + a TLAS over instances), progressive accumulation, your own denoiser if you need one,
+  and a filmic tone mapper (AgX or similar) with a restrained grade. Real-time speed does not matter;
+  final quality and a frame time that fits the budget do.
+- A persistent render server or scene cache (build/serialize the world once, render many cameras
+  quickly) so iteration is fast. Deterministic time; seeded randomness.
+- **Measure early** what a 4K frame costs at final quality, and design for it: the ~1,200-frame clip must
+  render within what is left of the $20 budget (plan for ≤ 25 GPU-hours on the 3090).
 
 ## Reference project — method only
 
 `/Users/harrymapodile/Library/Application Support/Claude/scratch-workspaces/8d3cd328-bb1f-42c6-a05f-561cdd36a846/c867d1b3-8e58-4dbd-b0a6-7a5404da58ae/scratch-2026-12-08-eeaccb/ref_athenaion_dl/athenaion`
-is a public MIT project that built a fantasy Greek world this way (read its `README.md` and `docs/`
+is a public MIT project that built a fantasy Greek world with this method (in three.js, a different stack) (read its `README.md` and `docs/`
 for the process: art bible, module contract, composition doc, parallel specialist agents,
 reference comparison and colour statistics, frame-by-frame video render). **Learn the method; do not
-copy its `src/` code.** Your world, engine and modules are your own. Read-only: never write there.
+copy or port its code.** Your world, engine and modules are your own. Read-only: never write there.
 
 ## Process
 
@@ -67,9 +74,9 @@ copy its `src/` code.** Your world, engine and modules are your own. Read-only: 
    hillside view over the roofs at golden hour, one night or dusk shot. First write one layout plan
    (where everything is) so the references agree with each other; regenerate any that contradict it.
    Save to `refs/`. These are your bar for composition, materials and colour.
-2. **Engine and harness first**: renderer, sky/atmosphere, shadows, accumulation, tone mapping,
+2. **Engine and harness first** (C++/CUDA): path tracer, BVH, sky/atmosphere, accumulation, tone mapping,
    render CLI (`--shot`, `--quality`, `--spp`, `--w/--h`, `--out`, side-by-side comparison against
-   the reference), crop and colour-statistics tools.
+   the reference), crop and colour-statistics tools — also in C++.
 3. **Write `docs/ART_BIBLE.md`, `docs/CONTRACT.md` (module API, file ownership) and
    `docs/COMPOSITION.md` (every shot and the clip's camera path).**
 4. **Build in parallel** with specialist subagents, each owning its own files (terrain & sea,
@@ -98,13 +105,12 @@ copy its `src/` code.** Your world, engine and modules are your own. Read-only: 
 
 ## Compute and budget — hard rules
 
-- **Never render on this Mac.** No local Chrome/WebGL renders, no heavy local builds. Edit code
-  locally; render only on the GPU pod via `ops/remote '<command>'` (see `ops/README.md`).
-- The pod has an RTX 3090 (or similar), Node 22, Chrome, ffmpeg. Chrome must be launched with
-  `executablePath: '/usr/bin/google-chrome'`, `headless: 'new'` and args
-  `['--no-sandbox', '--ignore-gpu-blocklist', '--use-angle=gl-egl']` — otherwise it silently falls
-  back to software rendering. Log `UNMASKED_RENDERER_WEBGL` at startup and refuse to render if it is
-  SwiftShader/llvmpipe.
+- **Never render on this Mac.** It has no NVIDIA GPU, and heavy local work freezes it. Edit code locally;
+  compile and render only on the GPU pod via `ops/remote '<command>'` (see `ops/README.md`). A quick local
+  syntax check of host-only C++ is fine; nothing else.
+- The pod has an RTX 3090 (sm_86, 24 GB; or similar), CUDA 12.4 (`nvcc` in `/usr/local/cuda/bin`), g++ 11,
+  CMake 3.22, Ninja, ffmpeg, 16 CPU cores. Compile with `-arch=sm_86` (or query the device). Build
+  directories live on the pod (`build/` is not synced back); print the device name at startup.
 - The **total GPU budget is $20** and it also has to pay for the final clip render. `cat ops/balance`
   shows the spend so far (updated every minute). `ops/guard.py` (already running, do not stop or edit it) terminates the
   pod at the budget cap or after 2 hours with no `ops/remote` call; `ops/pod_up` brings a fresh one

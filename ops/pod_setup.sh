@@ -1,7 +1,15 @@
 #!/bin/bash
-# Idempotent pod setup (run ON the pod): Node 22, Chrome, ffmpeg, GL loader libs. ~2 min on a fresh pod.
+# Idempotent pod setup (run ON the pod): C++/CUDA toolchain (nvcc 12.4, g++ 11, cmake, ninja), ffmpeg, rsync.
+# Ends with a CUDA self-test; exits 9 if CUDA does not work on this host (then the host is bad: terminate and re-rent).
 set -e; export DEBIAN_FRONTEND=noninteractive
-command -v node >/dev/null || { curl -fsSL https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-x64.tar.xz | tar -xJ -C /opt; ln -sf /opt/node-v22.12.0-linux-x64/bin/* /usr/local/bin/; }
-command -v google-chrome >/dev/null || { curl -fsSLo /root/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb; apt-get update -qq >/dev/null; apt-get install -y -qq /root/chrome.deb >/dev/null; }
-dpkg -s libegl1 ffmpeg rsync >/dev/null 2>&1 || { apt-get update -qq >/dev/null; apt-get install -y -qq libegl1 libgles2 libgl1 libglvnd0 ffmpeg rsync xz-utils >/dev/null; }
-mkdir -p /root/polis; echo "pod ready: $(node -v), $(google-chrome --version), $(nvidia-smi --query-gpu=name --format=csv,noheader)"
+dpkg -s cmake ninja-build ffmpeg rsync >/dev/null 2>&1 || { apt-get update -qq >/dev/null; apt-get install -y -qq cmake ninja-build g++ ffmpeg rsync xz-utils >/dev/null; }
+grep -q cuda/bin /root/.bashrc || echo 'export PATH=/usr/local/cuda/bin:$PATH' >> /root/.bashrc
+export PATH=/usr/local/cuda/bin:$PATH; mkdir -p /root/polis /root/cudatest; cd /root/cudatest
+cat > t.cu <<'CU'
+#include <cstdio>
+__global__ void k(int* o){ *o = 42; }
+int main(){ int* d; int h=0; if(cudaMalloc(&d,4)!=cudaSuccess){printf("CUDA FAIL\n");return 9;} k<<<1,1>>>(d); cudaMemcpy(&h,d,4,cudaMemcpyDeviceToHost);
+ cudaDeviceProp p; cudaGetDeviceProperties(&p,0); printf("CUDA ok: %s sm_%d%d %.0f GB\n",p.name,p.major,p.minor,p.totalGlobalMem/1e9); return h==42?0:9; }
+CU
+nvcc -O2 -o t t.cu && ./t || { echo "CUDA does not work on this host"; exit 9; }
+echo "pod ready: $(nvcc --version | tail -1), $(g++ --version | head -1), $(cmake --version | head -1)"

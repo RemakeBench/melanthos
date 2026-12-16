@@ -7,24 +7,31 @@ import sys, os, time; sys.path.insert(0,'.'); import rp
 me = rp.pods()
 if me['clientBalance'] < 10.6: sys.exit('pod_up: budget exhausted (balance %.2f); not creating a pod' % me['clientBalance'])
 mine = [p for p in me['pods'] if p['name'].startswith('polis-')]
-if mine: pid = mine[0]['id']
-else:
-    pub = open(os.path.expanduser('~/.ssh/runpod_models_ed25519.pub')).read().strip()
-    for g in ['NVIDIA GeForce RTX 3090', 'NVIDIA RTX A4500', 'NVIDIA RTX A4000', 'NVIDIA GeForce RTX 4090']:
-        try:
-            pid = rp.create('polis-dev', g, 'runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04', pub, cloud='COMMUNITY', disk=60)['id']; print('created', g, pid); break
-        except Exception as e: print(g, 'unavailable')
-    else: sys.exit('pod_up: no GPU available')
-open('pod_id', 'w').write(pid)
-for _ in range(60):
-    for p in rp.pods()['pods']:
-        if p['id'] == pid and p.get('runtime'):
-            for q in p['runtime']['ports'] or []:
-                if q['privatePort'] == 22 and q['isIpPublic']:
-                    open('ssh_addr', 'w').write(f"{q['ip']} {q['publicPort']}\n"); sys.exit(0)
-    time.sleep(10)
-sys.exit('pod_up: pod never exposed ssh')
+def wait_ssh(pid, secs):
+    for _ in range(secs // 10):
+        for p in rp.pods()['pods']:
+            if p['id'] == pid and p.get('runtime'):
+                for q in p['runtime']['ports'] or []:
+                    if q['privatePort'] == 22 and q['isIpPublic']:
+                        open('ssh_addr', 'w').write(f"{q['ip']} {q['publicPort']}\n"); return True
+        time.sleep(10)
+    return False
+if mine:
+    pid = mine[0]['id']; open('pod_id', 'w').write(pid)
+    if wait_ssh(pid, 120): sys.exit(0)
+    print('existing pod', pid, 'not reachable; terminating it'); rp.terminate(pid)
+pub = open(os.path.expanduser('~/.ssh/runpod_models_ed25519.pub')).read().strip()
+# community GPUs in price order; a host that has not exposed ssh within 6 min is dropped and the next one tried
+for g in ['NVIDIA GeForce RTX 3090', 'NVIDIA RTX A4500', 'NVIDIA GeForce RTX 4090', 'NVIDIA RTX A5000', 'NVIDIA GeForce RTX 3090', 'NVIDIA GeForce RTX 4090']:
+    try:
+        pid = rp.create('polis-dev', g, 'runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04', pub, cloud='COMMUNITY', disk=60)['id']
+    except Exception:
+        print(g, 'unavailable'); continue
+    open('pod_id', 'w').write(pid); print('created', g, pid, flush=True)
+    if wait_ssh(pid, 360): sys.exit(0)
+    print('  no ssh after 6 min; terminating', pid, flush=True); rp.terminate(pid)
+sys.exit('pod_up: no working GPU host found')
 PY
 [ $? = 0 ] || exit 1
 for i in 1 2 3 4 5 6; do ./pssh true 2>/dev/null && break; sleep 10; done
-./pssh 'bash -s' < pod_setup.sh
+./pssh "bash -s" < pod_setup.sh; rc=$?; [ $rc = 9 ] && { echo "pod_up: CUDA broken on this host; terminating it, run ops/pod_up again"; env -u PYTHONPATH python3 -I -c "import sys;sys.path.insert(0,\".\");import rp;rp.terminate(open(\"pod_id\").read().strip())"; rm -f ssh_addr; }; exit $rc
