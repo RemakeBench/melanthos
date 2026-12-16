@@ -74,6 +74,7 @@ DEV V3 sunSample(const Sky& sky,Sampler& rng) {
 __device__ __noinline__ float crossSheet(const World& world,const Surface& h,Ray& ray,
                                         float dt,float end) {
     float gauge=h.mat==SAIL?.011f:(h.mat==FABRIC?.016f:.003f);
+    if(h.mat==PEEL) gauge=.00058f;
     float maxPath=gauge/fmaxf(.085f,-dot(h.ng,ray.d));
     Hit hit=trace(world,ray,dt,fminf(end,maxPath));
     if(hit.instance==NONE) return 0;
@@ -89,12 +90,33 @@ __device__ __noinline__ float crossSheet(const World& world,const Surface& h,Ray
     return hit.t+dot(push,ray.d);
 }
 DEV bool throughSheet(const Surface& h,V3 l) {
-    return (h.mat==SAIL || h.mat==FABRIC || h.mat==LEAF || h.mat==GRASS) && dot(h.ng,l)<0;
+    return (h.mat==SAIL || h.mat==FABRIC || h.mat==LEAF || h.mat==GRASS ||
+            h.mat==PEEL) && dot(h.ng,l)<0;
 }
 DEV bool visible(const World& world,const Surface& h,V3 l,float dt,float end=INF,Query q=ANY_SOLID) {
     Ray ray{h.offset(l),l};
     if(q==ANY_SOLID && throughSheet(h,l)) end-=crossSheet(world,h,ray,dt,end);
     return trace(world,ray,dt,end,q).instance==NONE;
+}
+
+// A small forward lobe through dry onion skin preserves a soft amber
+// shadow on the bulb. Cross each membrane separately, stopping at the
+// first solid or a third fold. Never skip the rest of the bulb mesh.
+__device__ __noinline__ V3 peelLight(const World& world,const Surface& h,V3 l,float dt) {
+    Ray ray{h.offset(l),l};
+    if(throughSheet(h,l)) crossSheet(world,h,ray,dt,INF);
+    V3 light(1);
+    for(int i=0;i<2;i++) {
+        Hit hit=trace(world,ray,dt,.132f);
+        if(hit.instance==NONE) break;
+        Surface film=surface(world,ray,hit);
+        if(film.mat!=PEEL) return {};
+        float cosine=fmaxf(.08f,-dot(film.ng,l));
+        light*=V3(.328f,.198f,.076f)*film.tint*sqrtf(cosine);
+        ray.o=film.offset(l);
+        crossSheet(world,film,ray,dt,INF);
+    }
+    return trace(world,ray,dt,INF,ANY_SOLID).instance==NONE ? light:V3();
 }
 
 // Sample the same gusts on the emitter, its surroundings and its reflection.
@@ -183,6 +205,8 @@ DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Mater
     V3 l=sunSample(sky,rng);
     if(dot(h.ng,l)<=0 && m.transmit<=0) return fire;
     V3 f=directBsdf(m,h.normal,v,l);
+    if(world.lightMode && (h.mat==BULB || h.mat==PEEL))
+        return f*sky.direct*peelLight(world,h,l,dt)+fire;
     if(maxcomp(f)<1.e-6f || !visible(world,h,l,dt)) return fire;
     return f*sky.direct+fire;
 }

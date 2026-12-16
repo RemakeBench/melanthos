@@ -45,6 +45,9 @@ DEV Material palette(Mat m) {
         case SAIL:       return {{.834f,.71f,.514f},.91f,.0f,.26f};
         case LEAF:       return {{.165f,.208f,.074f},.63f,.0f,.27f};
         case GRASS:      return {{.341f,.293f,.099f},.76f,.0f,.3f};
+        case RIND:       return {{.53f,.264f,.128f},.54f};
+        case BULB:       return {{.63f,.32f,.16f},.41f};
+        case PEEL:       return {{.892f,.627f,.369f},.57f,.0f,.58f};
         case FLAT:       return {V3(1),.89f};
         default:         return {V3(.53f),.77f};
     }
@@ -927,6 +930,72 @@ DEV V3 marineWear(Material& m,const Surface& h,float pixel,bool detail,
     return modelGradient(inst,g*(hull*(1-.476f*film)));
 }
 
+// Keep mottling and pore relief attached to each fruit. The fruit's
+// local Y axis runs from the blossom scar to the neck. Broad fields
+// survive downsampling. Finer ones vanish below the pixel footprint.
+__device__ __noinline__ V3 produce(Material& m,const Surface& h,float pixel,
+                                   bool detail,const Instance* inst) {
+    float seed=stock(inst);
+    V3 p=h.local;
+    V3 at=p+V3(.672f,-.357f,.248f)*seed;
+    Noise patch=field(at,43.f,pixel);
+    float a=patch.value-.5f;
+    if(h.mat==RIND) {
+        // Uneven sun exposure reddens one cheek. Cool wax and dry
+        // russetting collect in the hollows of the leathery surface.
+        Noise blush=field(at+V3(.0074f*a),17.2f,pixel);
+        float b=blush.value-.5f;
+        float light=smoothStep(-.235f,.33f,b+.29f*a+.25f*(seed-.5f));
+        m.color*=mix(V3(.73f,.53f,.68f),V3(1.24f,1.46f,1.24f),light)*(1+.156f*a);
+        m.rough+=.085f*a-.095f*b;
+        if(!detail) return {};
+        Noise dapple=field(at+V3(.003f*a),171.f,pixel);
+        Noise fleck=field(at,468.f,pixel);
+        Noise pore=field(at,1360.f,pixel);
+        float d=dapple.value-.5f,f=fleck.value-.5f,t=pore.value-.5f;
+        float dry=smoothStep(.27f,.52f,.39f*d+.48f*a+.71f*f+.14f*b+.37f*t);
+        float scar=smoothStep(.295f,.43f,-.44f*d-.57f*f+.56f*t-.18f*a);
+        float pit=smoothStep(.217f,.344f,t+.31f*f+.21f*d);
+        float bloom=smoothStep(.079f,.43f,d+.25f*a-.43f*b+.31f*f);
+        m.color*=1+.148f*d+.203f*f+.23f*t;
+        m.color=mix(m.color,V3(.417f,.186f,.061f),dry*.49f);
+        m.color=mix(m.color,V3(.354f,.273f,.231f),bloom*.15f);
+        m.color=mix(m.color,V3(.069f,.020f,.005f),.75f*scar);
+        m.color*=1-pit*.42f;
+        m.rough=clamp(m.rough+.168f*dry+.142f*bloom+.096f*scar+.08f*f,.37f,.81f);
+        V3 relief=dapple.grad*.029f+fleck.grad*(.047f+.073f*dry)
+                  +pore.grad*(.076f-.18f*pit);
+        return modelGradient(inst,relief);
+    }
+
+    // Trace the fine veins up an onion, allowing them to come together
+    // near the tip. Project on the circular cross section, without a
+    // longitude seam. The lifted skins pass warm light between fibres.
+    bool peel=h.mat==PEEL;
+    float r=sqrtf(p.x*p.x+p.z*p.z+.000038f);
+    float rate=.032f/r;
+    V3 q=V3(p.x*rate,p.y*.236f,p.z*rate)+V3(.16f*seed,.37f*seed,.065f*seed);
+    q+=V3(p.y*.021f,.00092f*a,.00075f*a);
+    float footprint=pixel*fmaxf(.8f,rate);
+    Noise fibre=field(q,205.f,footprint);
+    float u=fibre.value-.5f;
+    float vein=smoothStep(.174f,.369f,u+.172f*a);
+    m.color*=1+.224f*a+.156f*u;
+    m.color=mix(m.color,peel?V3(.942f,.66f,.324f):V3(.711f,.462f,.25f),.10f*vein);
+    if(peel) m.transmit=clamp(.61f+.16f*a-.25f*vein,.33f,.72f);
+    if(!detail) return {};
+    Noise rib=field(q+V3(.0003f*u),574.f,footprint);
+    Noise cell=field(q*V3(1,.673f,1),1540.f,footprint);
+    float v=rib.value-.5f,w=cell.value-.5f;
+    float thread=smoothStep(.25f,.375f,v+.23f*w+.121f*u);
+    float dry=smoothStep(.17f,.41f,-u-.24f*a+.41f*v);
+    m.color*=1+.167f*v+.152f*w-.113f*dry+.17f*thread;
+    m.rough=clamp(m.rough+.107f*dry+.116f*a+.151f*v,.27f,.73f);
+    V3 relief=fibre.grad*.033f+rib.grad*(.052f+.093f*thread)+cell.grad*.047f;
+    relief.y*=.236f;
+    return modelGradient(inst,relief);
+}
+
 // World projection for building materials, model projection for moving
 // objects. Roll off fine noise as one pixel approaches the feature size.
 __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail,bool clay,
@@ -968,6 +1037,8 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
         g=textile(m,h,footprint,detail,inst);
     } else if(h.mat==SKIN || h.mat==FUR) {
         g=hide(m,h,footprint,detail,inst);
+    } else if(h.mat==RIND || h.mat==BULB || h.mat==PEEL) {
+        g=produce(m,h,footprint,detail,inst);
     } else if(h.mat==LEAF || h.mat==GRASS) {
         float growth=noise(h.local*V3(4.3f,.78f,4.8f));
         // Silvery felt on the underside of a turned olive blade. Reserve

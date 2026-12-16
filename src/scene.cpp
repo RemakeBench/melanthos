@@ -562,9 +562,11 @@ Scene Scene::load(const std::filesystem::path& file) {
     r.require(r.value<uint64_t>()==CACHE_MAGIC);
     uint32_t version=r.value<uint32_t>();
     Mat materials=r.value<Mat>();
-    // DRY_CLAY was appended after the earliest v2 caches were produced.
+    // New materials only append to the palette. Early v2 files stopped
+    // before DRY_CLAY. Later v2 and v3 files stopped before RIND.
     r.require((version==2 || version==CACHE_VERSION) &&
-              (materials==MAT_COUNT || (version==2 && materials==DRY_CLAY)));
+              (materials==MAT_COUNT || materials==RIND ||
+               (version==2 && materials==DRY_CLAY)));
     Scene s;
     s.time=r.value<float>();
     s.shutter=r.value<float>();
