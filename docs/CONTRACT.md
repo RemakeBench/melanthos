@@ -146,6 +146,12 @@ Use the published `stall` anchors. All are at Y = 15, in the following order.
 
 Market owns the cart in X = −8.5…−3, Z = 70…76. The square supplies a donkey site near (−4,15,58), yaw 1.7. The animal builder publishes the lead and handler position for the people builder. Keep these clear of the central crossing and the diagonal passage to the stair.
 
+### Potters’ district
+
+The residential stair runs down X = 100…104. Houses joins the northern edge at Z = 4, Y = 22.8571, rising to a turnaround at Y = 24.90. Its southern continuation drops from Z = 124, Y = 4.00 to the quay at Z = 136, Y = 1.50. Potters supplies the stair between these ends. Keep the central 4 m clear of posts and furniture except for the specified display at the edge.
+
+The two gates link through an east–west passage over the stair. Potters supplies the full width Z = 46.4…49.6 from X = 86 to 118. Both ends meet the housing lanes at Y = 17.84. Step down twice on each side to meet the full central landing at Y = 17.50. Respect the surveyed high side of the bare bed on the approach to each step. The landing and both directions of travel share a single surface.
+
 ### Waterfront handoffs
 
 All horizontal walking surfaces finish at Y = 1.50 m. A `bollard` point marks the **lead off the turns**, at Y = 1.91 m. The harbour includes the turns on a 155 mm radius post. The vessel builder starts each mooring line at that point.
