@@ -1076,3 +1076,20 @@ Prioritise **the leak, seated tunics and reach at the catch**. Exclude water ins
 | [8 Mole](../out/scratch/assembly37/pair-8.png) | 3 | 3 | Nets and rig frame quay and sanctuary. Pink and blue light reflected with fire. Similar bows, even lamp rhythm, few dock workers, plain façades. |
 
 Prioritise **5, 1 and 3**. Bring the performers closer. Fit uneven seat ends into the slope, expose the stage footing and carry paths across the dust. Vary roof ends, gaps and planted yards. Break and wet the rim of the moles. Cluster people and loads at the landings and in the middle distance of the market. Deepen shadows under different spans of awning. Show wheel and hoof wear across the square. The review raises a question about the date of developed stone seating. Check the [period brief](PERIOD.md) alongside the required stone rings. Photographs cannot verify exact dates, hidden connections, navigation or dimensions.
+
+## 40 · Carrying knots, onion skins and crowns
+
+**Minimum 3/5 in clay and final, with all three kit items at 4/5.** An independent judge inspected all thirteen [clay sheets](../out/scratch/props-r5/clay/) before all [colour sheets](../out/scratch/props-r5/colour/), then the two target sheets and all eight references. Revisions `cc365f4` and `ddda9ce`. See [fixture](../out/scratch/props-r5/labels.tsv), [city](../out/scratch/props-r5/city-labels.tsv) and [panel guide](evidence/props.md#trial-5--fruit-skins-and-carrying-hardware). Letters read across then down. The previous assessment of ship cases in 36 changes with this closer inspection of their restraints.
+
+| Label | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| props.onions | food A–C, harvest A–B, film A–B | 4 | 4 | Tapered bulbs piled into wicker. Roots, curled necks and raised peel. A few stiff edges. |
+| props.pomegranates | food A–B,D, harvest C–D, film C–D | 4 | 4 | Lobes, splits, spotted skin and stamens set inside crown. Some points repeat. |
+| props.crate | case, joints, detail | 4 | 4 | Planks and cleats on posts and skids. Pegs, round bores, served grips and internal stoppers each score 4/4. Visible room for hand and tails at knot. |
+| market.onions | market A,B,D, context A | 4 | 4 | Loaded basket rests on striped cloth and braced stall. Skins distinct in heap. |
+| market.pomegranates | market A,C | 4 | 4 | Smaller wicker basket near board joint, red crowns show above rim. |
+| market.crates | stores | 4 | 4 | Open carrier by bale with reachable handle, skids on earth. Little dust. |
+| harbour.crates | landing | 4 | 4 | Feet and handles show on quay. Grip curvature and clean surfaces recur. |
+| ships.crates | deck, cargo, loaded | 3 | 3 | Cloth rolls in one case with a covered one beside it. Stops, eyes and bars, angular lashings with unclear ends. |
+
+Prioritise **ship lashings, dockside cases and onion necks**. Show laid rope bearing on bars and passing through eyes, the last turn and the tail. Stagger and load the cases, vary the drop of the grip and wear at runners and corners. Refine the curled membrane at its bluntest tips. The panel scale cannot resolve internal peg depth, the full path of the knot or every placement. Reference 6 shows more distinct bleaching of individual boards. Reference 3 shows finer dry fibres at the neck.
