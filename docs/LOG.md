@@ -1981,3 +1981,40 @@ Prioritise **cliff contact, drainage and upper supports**. Cut ledge beds, reduc
 | Use in motion | motion 1A–4C | 3 | 3 | Leader gestures, performers answer and lift legs across seven samples 720–863. Two groups still distinct in 864 and 936. Stable position on 1296 and 1314. The bronze hand and bowl at 1295 give no shared detail for comparing poses. |
 
 Prioritise **revetment, benches and drain**. Tie the flank to the adjoining ground with soil and exposed rock, taper visible roots and seat the corner. Remove the patchwork while keeping real joints and local wear from traffic. Break the bright edges and recess the outlet into a graded swale. Motion samples cannot verify every foot contact, smoothness or flow. See also the [separate alignment test](HANDOVER.md#from-the-upper-bank-to-the-doorway) for the match in outline from 1295 to 1296.
+
+## 76 · Illumination at the threshold and on the quay
+
+**Minimum 3/5 clay and 3/5 final.** A fresh independent judge saw 18 [clay sheets](../out/scratch/effects-r2/clay/) before any [colour](../out/scratch/effects-r2/colour/). All 94 panels per pass, the two overviews, eight originals and [dusk B](../out/scratch/effects-r2/dusk.png) were included. Prefix `effects.`. Source `e912847`. See the [camera, time and support records](evidence/effects.md). Letters read across pairs, then down. Visible sources and receivers cap the lighting effects.
+
+| Label | Panels | Clay | Final | Identification and use |
+| --- | --- | ---: | ---: | --- |
+| tripod | quay A–D | 4 | 4 | Splayed collared legs on pads, lower hoop and basin support. |
+| brazier | quay C–F, evening B/D | 4 | 4 | Deep metal bowl, thick rim and ring handles on tabs carry fuel. |
+| gate-fire | evening A–D | 4 | 4 | Paired fires light both gateways and model the stone. |
+| saucer | lamps A–B, court D | 4 | 4 | Footed drip dish with a dark contact beneath the lamp. |
+| lamp | lamps A–D/F, house C–D | 4 | 4 | Open oil bowl with a formed channel and loop. Pristine decoration. |
+| wick | lamps C–D, flicker C–F | 4 | 4 | Twisted strand from oil over the burnt lip. Flame tilts from the same point. |
+| altar | altar A–D | 4 | 4 | Ridged split fuel around embers at the moulding, face blackened. |
+| altar-fire | altar C–D, flicker G–H | 4 | 3 | Low flame changes height at the coals. Dense white smoke overwhelms it beside reference 2. |
+| trestle | opening A–F | 4 | 4 | Braced narrow table for three lamps with collared posts, fastener, stretchers and flared feet. |
+| stand | lamps E–F | 4 | 4 | Splayed foot, tapering column and broad seat support an entrance light. |
+| quay-fire | quay E–F, flicker A–B | 4 | 3 | Curling tongues after dark. Glow hides fuel and overlaps the canopy in projection. |
+| forge | workshop A–F | 4 | 4 | Two pipes enter the staggered stone hearth with access for the poker. |
+| bellows | bellows A–D | 4 | 4 | Two stitched hide bags with handles, bindings and collars on raised bases. Glossy leather. |
+| bench | tools A–B | 3 | 3 | Rails with pegs and low stretcher carry the plank. Square stock and minimal wear. |
+| repairs | tools A/C–D | 3 | 3 | Mallet, domed stake and bailed pans with lugs. Simplified tool profiles, little repair damage. |
+| forge-fire | workshop D–F, attendant E–F | 4 | 3 | Flames rise at poker, angular edges and bright triangular gaps. |
+| coals | cooking A–D | 3 | 3 | Recessed heat below kindling. Large faceted chips and even rails. |
+| hearth-fire | cooking B–D | 3 | 3 | Yellow curls under cooking rests. Smoke masks the base. |
+| kiln | kilns B–E | 3 | 3 | Lined mouth and crosspiece over parallel logs with polygonal ends. |
+| kiln-fire | kilns B–E | 3 | 3 | Flat twisting tongues behind the log. Lining receives little heat. |
+| Lamp contacts | lamps B–D/F, opening E–F, court C–D, house C–D | 4 | 4 | Support reads from floor or sill to dish and spout. |
+| Smoke | billow A–H, vents A–D | 4 | 3 | Emerges through vents and changes over 1.27 s. Bright upright plumes repeat. |
+| Local light | evening A–F, house and court | 4 | 4 | Reaches shutters, columns, paving and goods. Dark saucer shadows. |
+| Reflections | water A–D, dusk B | 4 | 4 | Amber tracks under the sources break into changing ripples at 0.23 s. Smooth foreground beside 8. |
+| Flicker | flicker A–H | 4 | 4 | Tips change and bases hold after 0.23 s. Separate intensity variation harder to identify. |
+| Attendant | attendant A–F | 4 | 4 | Torso and poker shift over 2.4 s. Hand closes on the grip, tip reaches fuel. |
+| Day | city A–B, lamps C, quay E | 4 | 4 | Quay lights out, interior lights on. Shallows and wake less apparent than in 1. |
+| Dusk | city C–D, dusk B, lamps D, quay F | 4 | 4 | Cool harbour after golden light, gateways and distinct reflections. Fewer household lights than in 8. |
+
+Prioritise **kiln fire, cooking coals and bench**. Soften fire edges, break up the ribbons and add reflected heat beneath the logs and lintel. Recess embers into cracked char with fines. Shape tenons, bruise the working edge and scorch timber near the stake. References 3–6 suggest more hand wear. References 2, 7 and 8 suggest finer intermittent smoke. The [dusk test](../out/scratch/effects-r2/levels.txt) finds the brightest pixel on the land side in all six sampled regions and the brightest 3 × 3 patch there in five. At X = 163 this patch stays brighter in the reflection. Continuous motion, bellows operation and concealed joints were outside the visible evidence.
