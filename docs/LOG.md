@@ -196,3 +196,25 @@ See [contact sheet](../out/scratch/sky-r1/day.png) and [native crop settings](ev
 | Cloud structure | crest4, glow4, motion | — | 3 | Morning wisps smear horizontally. Dusk clouds lack internal relief. |
 
 Return the **upper stair, altar and atmosphere** for another pass. Step individual supports into rock, open working drains, fit charred split wood into clinker and ash, spread soot by runoff and show the rising smoke. Ease the gold horizon into brighter directional haze. Give the cloud banks more relief on the sunward side.
+
+## 07 · Ground bearings, field walls and shallows
+
+**Minimum 3/5.** The judge inspected all 24 [clay sheets](../out/scratch/terrain-r3/clay/) before their [colour counterparts](../out/scratch/terrain-r3/colour/) and all eight full-size targets. All 23 [labels](../out/scratch/terrain-r3/labels.tsv) were visible. Geometry `4b53e6e`, materials `76c3093`. The public beds are prepared foundations. The [terrain index](evidence/terrain.md) distinguishes bare and assembled views. Each name has prefix `terrain.`. Scores apply individually to all labels on a row.
+
+| Label | Panels | Clay | Final | Visual evidence |
+| --- | --- | ---: | ---: | --- |
+| ridges, ridges.beds | ridges 1–4 | 3 | 3 | Broken skyline and outcrop bands. Rounded slopes and stone ribbons lack branching erosion channels. |
+| hills, hills.lenses | hills 1–4 | 4 | 3 | Knolls and exposed shelves above the cuts. Green and brown blur on close ground. |
+| hills.shale | shards 4, hills 3–4 | 3 | 3 | Pale flakes lie flush with the slope. Hard to see thickness and downslope drifts. |
+| polis | polis, cuts, extra 1–2, front 1 | 3 | 3 | Theatre, port, square and street beds. Angular banks and exposed edge of the paved landing. |
+| spur | spur 1–3, court, combined 1–2, 6 | 3 | 3 | Stair and court fit. A rectangular mass and planar face show below the crown. |
+| spur.beds, spur.talus | spur 4, shards 3, access 2–4, circuit 1–3 | 4 | 4 | Deep fractured recesses and graded smaller stones support the cliff and stair. |
+| headlands | headlands 1–3, sea 2 | 4 | 4 | Low, articulated promontories drop into coves and shoals. |
+| headlands.beds, west-island.beds, east-island.beds | bluff, shelf 1–3, west and east 3–4 | 3 | 3 | Wet lips and layered shelves. Rounded slabs repeat with sparse straight cracks. |
+| west-island, east-island | west, east 1–3, combined 3 and 5 | 4 | 4 | Distinct broken shorelines with plausible distant scale. |
+| seabed, seabed.rubble | dry, seabed | 4 | 4 | Graded rubble at the foot of the wall, ripples and dispersed pebble groups through the water. |
+| sea | sea, shelf 4, combined 1 and 4–6 | 4 | 3 | Continuous contact. Offshore crosshatching and patches of cyan in the shallows. |
+| terraces.wall, terraces.pinning, terraces.coping, terraces.talus | terraces, key | 4 | 4 | Deep stones and joint packing under projecting caps retain contour beds above loose toe rubble. Some triangular packing repeats. |
+| road.gravel | road 1–4, shards 1–2 | 4 | 4 | Tracks follow grade. Grit gathers on shoulders and in the ditch. |
+
+Focus on the **spur, shore rock and sea**. Step the shoulders outside surveyed supports and continue the fractured rock beneath the walls. Split wet ledges with irregular bedding and apron fragments. Vary ripple size and direction with exposure, thin and connect the caustics. Further checks include branching ridge gullies, shale depths and bank transitions, especially where the square paving will meet the first landing.
