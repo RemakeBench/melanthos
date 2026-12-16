@@ -182,6 +182,36 @@ int gates(const char* cache) {
     return flagged;
 }
 
+// Test the actual support of each saucer in a lit opening by casting
+// under its axis and its foot. Only sill and opening geometry counts.
+int lamps(const char* cache) {
+    auto s=Scene::load(cache);
+    int lit=0,failed=0;
+    for(auto& i:s.instances) if(s.label(i.id)=="effects.saucer") {
+        Affine f=inverse(i.inv);
+        if(fabsf(length(f.y)-.94f)>.0001f) continue;
+        ++lit;
+        int hits=0;
+        float worst=0;
+        for(int j=0;j<=12;j++) {
+            float a=j*TAU/12,d=j?.049f:0;
+            V3 p=point(f,{d*cosf(a),0,d*sinf(a)});
+            plant_test::Ray r{p+V3{0,.012f,0},{.0001f,-1,.0001f}};
+            r.cast(s,[](auto name) {
+                return name=="houses.shutter"||name=="houses.wing"||name=="houses.inner"||
+                       name=="houses.lime"||name=="houses.return"||name.starts_with("potters.");
+            });
+            if(r.id==NONE) continue;
+            ++hits;
+            worst=std::max(worst,fabsf(r.best-.012f));
+        }
+        failed+=hits!=13||worst>.003f;
+        std::printf("Sill %.5f %.5f %.5f contacts %d of 13, max %.6f m\n",f.p.x,f.p.y,f.p.z,hits,worst);
+    }
+    std::printf("%d lit window saucers, %d flags.\n",lit,failed);
+    return !lit||failed>0;
+}
+
 // Count visible labels to distinguish header blocks from wall plaster,
 // or otherwise similar roofs. This pinhole trace is at mid-shutter.
 int panels(const char* cache) {
@@ -270,6 +300,7 @@ int recesses(const char* cache) {
 }
 }
 int main(int argc,char** argv) {
+    if(argc==3 && std::string_view(argv[1])=="--lamps") return lamps(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--clear") return clear(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--gates") return gates(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--stores") return recesses(argv[2]);
