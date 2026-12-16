@@ -1180,3 +1180,29 @@ Prioritise **galley bow, oar extraction and stern trough**. Widen out to identif
 | Stopper | grips 2,4 | 4 | 4 | Doubled turns wider than bore, visible free end. Core hidden. |
 
 Prioritise **quay, moles and coil**. Close the wedges of empty space and projecting slivers at the drain. Keep local wear near the loading area. Stagger courses, vary lengths and follow traffic and salt across the paving. Resolve the first bend and fibre crossings at the lead and support the upper turns on the lower ones. Context and track show approach, freight and lighting. The quay has fewer working groups and cleaner surfaces than 1, 6–8. These samples leave continuous motion, concealed joints, the underwater footing and safe loads uncertain.
+
+## 44 · The open end of the theatre
+
+**Minimum 3/5 in clay and final. All twelve built assemblies reach at least 4 in clay.** A new judge inspected all 16 [clay views and sheets](../out/scratch/theatre-r2/clay/) before the [colour pairs](../out/scratch/theatre-r2/colour/), both target overviews and all eight originals. See the [panel map](evidence/theatre.md#round-2--the-worn-floor-and-the-two-side-paths) and [inventory](../out/scratch/theatre-r2/labels.tsv). Prefix `theatre.`, revision `dc48811`. Read across then down. The judge evaluated the rehearsal and bowl match again with the changed theatre.
+
+| Subject | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| benches | seating 1–4, passage 7–8, routes 1–2 | 4 | 3 | Jointed stone seat rows with foot space and rounded edges. Repeated pointed chips and bright outlines. |
+| aisles | seating 5–8, water 2–3 | 4 | 4 | Short worn steps between tiers lead across drain. |
+| revetment | bank 2–5,7–8 | 4 | 4 | Staggered courses, returns and coping retain seats and upper path. |
+| orchestra | dust 1–8, 5 | 4 | 3 | Gravel at lip, scuff marks and impressions in packed earth. Broad mottling overwhelms traffic wear. |
+| drain | water 1–7 | 4 | 4 | Lined channel, crossing slabs, outlet and debris pocket. Further passage of water unseen. |
+| parodoi | passage 1–6, routes 4–5 | 4 | 4 | Paving and shallow treads at each side of the stage. Rear path narrows near the slope. |
+| platform | stage 1–4, fittings 5–6 | 4 | 4 | Deck with butted boards, joist ends and pegged infill above masonry. |
+| stair | stage 5–8 | 4 | 4 | Paired treads pegged to stringers from pads up to decking. |
+| skene | house 1–4, fittings 1–3 | 4 | 4 | Timber framing, exposed infill and ventilation strip. Similar plaster damage at foot. |
+| doors | house 5–8, interior 1–3, fittings 4 | 4 | 4 | One opening, paired leaves, sill, pivot, pulls and bar. |
+| porch | beam 1–4, passage 6 | 4 | 4 | Stepped bases carry posts with braced and pinned knees. |
+| roof | beam 5–8, fittings 7–8 | 4 | 4 | Ties, gable braces, rafters, lapped tiles and ridge. Regular rows. |
+| People contact | water 8, routes 2,6–8, dust 7–8 | 4 | 4 | Viewers rest feet on lower course. One foot planted through lifted step. |
+| Bank contact | bank 1–6,8, routes 3 | 4 | 4 | Roots and wall return into rocky earth. Conical slope in places. |
+| Performance | rehearsal 2–8, routes 6–8 | 3 | 3 | Leader cues two groups. Right pair bends and recovers with similar spacing and timing. |
+| Match at 1295 → 1296 | reverse 3–4 | 4 | 4 | Corresponding lower arcs, centres and span of bronze and sunlit rim. Bright sea competes. |
+| Fixed 5 | 5, city 2 | 4 | 4 | Fan, orchestra, building and water in one view. Less foreground masonry and hillside, tighter overlap of players. |
+
+Prioritise **performance, orchestra and benches**. Vary the right group’s step, turn and recovery. Separate the near players around the leader whilst preserving the greeting and the raised arms. Subdue the scattered dark patches and expose directional wear at entrances and across the rehearsal marks. Break the bright bead on the seat noses into broader dull patches and vary the depth of damage. Keep the fixed eye. [The lower studies](../out/scratch/theatre-r2/colour/angles.png) either crop the roof or place a sail against it and lose the nearest aisle. Intermediate steps, concealed supports, drainage beyond the outlet and the entire route from the lower city remain unverified here.
