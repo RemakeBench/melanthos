@@ -1605,3 +1605,24 @@ Prioritise **leaf transmission, morning 4 and morning 6**. Retain green in backl
 | Motion | breeze 1–6, city 3–4 | 3 | 3 | Hanging spray shifts and returns with heavy arm stable. Other trees hard to follow in moving view. |
 
 Prioritise **spur bark, hillside roots and wild junctions**. Branch and twist the fissures, blend the scar lip into bark and recess the cuts. Carry taper into crevices and gather litter against roots. Form an asymmetric collar at the low fork. The six wind samples span 0.24–3.69 seconds. Verify all three trees from fixed positions. The [test of 1,950 trunks](../out/scratch/vegetation-r4/foot.txt) establishes support at centres only. At the [market](../out/scratch/vegetation-r4/access.txt) all 3,024 rays now clear the olive. At the [hillside](../out/scratch/vegetation-r4/spur.txt) the branch misses the glint and island through all seven wind poses.
+
+## 60 · Stone on the cape and beneath the turns
+
+**Minimum 3/5 clay and final.** An independent judge examined all twenty [clay sheets](../out/scratch/terrain-r7/clay/) before the twenty [colour sheets](../out/scratch/terrain-r7/colour/), both overview targets and eight originals. Read A–D across rows. See [camera and label map](evidence/terrain.md#round-7--the-stair-and-the-seaward-faces), 9fc8681. Prefix terrain. Return isolates the stair. Cleared isolates the rock. Timing samples 1008, 1038, 1296 and 1583.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| spur | cleared C–D, rebate, ascent D | 3 | 3 | Level top and stepped cut support precinct and stair. Deep straight seam and uninterrupted rectangular faces. |
+| spur.beds | shoulder, cleared A–B, ascent A–C, rock | 3 | 3 | Fissures under the perimeter wall. Inflated streaked lobes between some deep clefts. |
+| spur.talus contact | ramp A–B, ascent A, join A–B | 4 | 4 | Fallen material collects under ledges without obstructing the ascent. |
+| headlands | cape, headlands A–B, combined C | 4 | 4 | Coastal ridges behind port descend to coves. Rolling inland profiles repeat. |
+| headlands.beds | cape C–D, headlands, shelf A, lip D | 3 | 3 | Rounded outcrops beside smooth slopes above inlet. Waterline facets. |
+| west-island | west, lee A–B, lookout C | 4 | 4 | Steep sheltered face and low tail at edge of frame. |
+| west-island.beds | west C–D, shelf B, lee A–C, lip C | 3 | 3 | Sloping apron and cliff of similar-sized blocks. |
+| east-island | east A–C, lookout A–C, timing D | 4 | 4 | Saddle joins two heights visible from stairs, theatre and high ground. Gullies repeat. |
+| east-island.beds | east B–D, shelf C, lee D, lip A–B | 3 | 3 | Ribs and evenly spaced undercut ledges above water. Little sense of continuous strata. |
+| Land and water | lip, lee, dry-lip, dry-lee | 3 | 3 | Broken foam and wet edges over abrupt end to submerged apron. |
+| Stair contact | ramp C–D, join B–D, return, rebate, timing A–B | 4 | 3 | Paved landings on retained ground. Isolated strips of masonry through rock at D. |
+| Root and lens contact | shoulder C–D, lookout C–D, timing C–D | 3 | 3 | Scrub on ledges leaves sightlines open. Trunks enter bare rock. |
+
+Prioritise **spur cuts, stair contact and headland beds**. Carry fractures into quarry risers, chip their edges and add local working marks. Finish exposed courses against a stepped rebate and trim the rock to meet them. The inside curb issue persists in return without terrain. Connect coastal outcrops along shared planes. Bed fragments in fallen stone and feather the submerged slope. The [outcrop check](../out/scratch/terrain-r7/beds.txt) finds support at sample points on all 172,784 beds. The judge cannot verify concealed depth, buried roots, wave movement or clearance between samples.
