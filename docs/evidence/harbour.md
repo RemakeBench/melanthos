@@ -211,3 +211,51 @@ $b/render2 --load $b/city2.bin --w 1056 --bounces 2 --spp 13 --time 14.36666667 
 ```
 
 The new crowns remain visible from the sea even in backlight. The openings between the lit bays show the road and lower doorways, though the distant silhouettes of the timber stands still merge with the people in places. The gangway end, runners, reed feet and shaded packs cast shadows on the flags. Jars 2–4 show the full near group and its bearings, keeping the crop of the actual cut in Jars 1. The repeated light scuffs and applied handle roots on the shared vessel remain visible at that distance. The slip interior remains dark from the water. Work 3 isolates the bearing in shade and the [galley inspection](galleys.md) covers the inside supports.
+
+## Round 4 · Landing, parapet and seaward toe
+
+The views below cover the three residual subjects in [64](../LOG.md#64--the-landing-bays-and-the-two-arms). Compare [the seaward profile](../../refs/ref1.png), the edge of the basin in [6](../../refs/ref6.png) and the landing below the gate in [8](../../refs/ref8.png). The first neutral inspection still showed bare backing below the seaward rubble and small angular stones perched on broad faces. I carried the submerged facing down to the bed, added separate supporting courses under the lower steps, and made the placement test for smaller stones more selective. I also recut the top edge of each riser. The first close view showed a smooth transition into the tread where the stone should have broken away.
+
+### Panel key
+
+Read across and then down. Use the prefix `harbour-` on the named views in the [camera list](../../out/scratch/harbour-r4/views.tsv). The standard first four panels in the first three rows use the suffixes face, oblique, join and detail in that order. Water is the only three-column sheet. Every panel shows its whole frame.
+
+| Label | Panel names and contacts | Evidence |
+| --- | --- | --- |
+| Steps · `harbour.steps` | steps 1–4, steps-wear, steps-nose. Quay landing in use, margins to the road, eroded lips and cheek returns | [Clay](../../out/scratch/harbour-r4/clay/steps.png) · [Colour](../../out/scratch/harbour-r4/colour/steps.png) |
+| Moles · `harbour.moles` | moles 1–4, moles-band, moles-counter. Entrance, walked route, elbow, marker, fitted ends and staggered inner corner | [Clay](../../out/scratch/harbour-r4/clay/moles.png) · [Colour](../../out/scratch/harbour-r4/colour/moles.png) |
+| Armour · `harbour.armour` | armour 1–4, armour-ledge, armour-shell. Rubble, pockets below the wall and calcareous growth on a face in the spray zone | [Clay](../../out/scratch/harbour-r4/clay/armour.png) · [Colour](../../out/scratch/harbour-r4/colour/armour.png) |
+| Passage · Occupied arms and the water | moles-cap, moles-turn, moles-traffic, moles-stair, still 1 and still 8 | [Clay](../../out/scratch/harbour-r4/clay/passage.png) · [Colour](../../out/scratch/harbour-r4/colour/passage.png) |
+| Dry · Stair and rock bearings | steps-seat, steps-shore, moles-stair, armour-seat, armour-wash, armour-foot. Terrain and harbour, exposed bed and no occupants | [Clay](../../out/scratch/harbour-r4/clay/dry.png) · [Colour](../../out/scratch/harbour-r4/colour/dry.png) |
+| Water · Wet and dry contacts | Each row repeats steps-shore, armour-wash, armour-foot with sea and occupants at 0 and 1.47 s. Compare Dry 2, 5 and 6. Passage 4 matches Dry 3 | [Clay](../../out/scratch/harbour-r4/clay/water.png) · [Colour](../../out/scratch/harbour-r4/colour/water.png) |
+
+### What bears on what
+
+* The cheek stones have dressed beds and pitched faces. Short replacement covers break the run where boats scrape the ends. Sixty sections across each tread trace two footpaths through the projecting lip. Broken edges and recesses where shell inclusions were lost continue down the riser. The quay and mole landings retain their nominal walking lines and heights.
+* The opposing quoins have a short tongue across the mitre at mid-width. The direction reverses on the next bed and the visible ends now meet close to flush. The wall has a recessed heart, irregular raised faces, pieces of split coping of different lengths, and repairs at the nose.
+* Weak beds in the armour stones cut beneath harder brows. I projected the surfaces of the placed boulders onto a local grid at 197 mm intervals. A flake sits in a low pocket only where the surrounding heights and slope allow it. Shell clusters take their orientation from the local supporting triangle close to the water. The submerged outer facing follows the bottom contour. The stone pile is fitted by overlap. The dry views expose the bearing surfaces without claiming a stability calculation for every loose rock.
+
+The first cuts for the shell recesses followed the quadrilateral edges too closely and looked square in clay. I kept each outside edge intact, moved the recess off centre and gave it a variable twelve-sided rim tapering to a separate floor. I reduced the number of recesses and staggered the shell bases. A second close inspection caught a missing triangle on each side of the new rim. The fan had reused the start vertex at the middle sector of each side. Connecting that sector to the far end restored 9,216 triangles across the flights. I checked the corrected lips in isolation before repeating the dry and occupied comparison.
+
+### Channel and bearings
+
+The [survey](../../out/scratch/harbour-r4/build.log) includes the submerged facing and stair bases. The western bound ends at X −30.4536 m with maximum Z 280.597 m. The eastern bound begins at X 35.360 m with maximum Z 263.423 m. The conservative width is 65.81 m. The platforms retain their 9 m width. Using the incoming ship's minimum X −40.7999 m and Z 340.628 m, projection on the same channel normal as in round 3 gives more than 8.1 m to the western bound for the transit. The eastern bound clears its maximum translated X by 31.33 m at 60 s. Reversing the same envelope on this course gives the same margins.
+
+The [ship survey](../../out/scratch/harbour-r4/build.log) also reports 2.1235 m to the reserved cargo shelf, 8.584 and 7.972 m between the two evening boats and the nominal east arm line, and 3.436 m from that line to the vessel near the east landing. The inside design line excludes projecting work. These tests cover the entrance and vessel envelopes. The next camera pass checks the lens throughout the film.
+
+### Repeat the comparison
+
+The [harbour inventory](../../out/scratch/harbour-r4/solo.tsv) and [isolated build](../../out/scratch/harbour-r4/solo.log) have 1,125 meshes, 2,190,318 unique triangles and 101,543 placements. The [dry build](../../out/scratch/harbour-r4/bed.log) took 43.852 s and used [terrain and harbour](../../out/scratch/harbour-r4/bed.tsv) with `POLIS_DRY_BED=1`. Ordinary panels use the [full city](../../out/scratch/harbour-r4/labels.tsv). The development RTX A4500 rendered 936 × 527 whole frames, two indirect bounces, denoising and a centred 1/60 s shutter. Geometry seed `0x57a7e005`, ray seed 42. Clay used six samples per pixel at −0.81 EV and colour ten at 0 EV. Times are zero except the second water row. The individual frames remain in `build/harbour-r4` on the development pod. The renderer and full cache are frozen there as `render` and `city.bin`.
+
+```sh
+ops/remote --noslot 'b=build/harbour-r4
+POLIS_DRY_BED=1 $b/render --only terrain,harbour --cache $b/section.bin --inventory $b/section.tsv'
+ops/remote 'b=build/harbour-r4
+$b/render --load $b/section.bin --w 936 --bounces 2 --clay --spp 6 --exposure -.81 --shot harbour-steps-shore,harbour-armour-wash,harbour-armour-foot --out $b/section'
+ops/remote 'b=build/harbour-r4
+$b/render --load $b/city.bin --w 936 --bounces 2 --spp 10 --time 1.47 --shot harbour-steps-shore,harbour-armour-wash,harbour-armour-foot --out $b/second'
+```
+
+The assembled build took 128.761 s. It contains 67,665,394 triangles across 33,700 meshes and 2,263,252 placements. [Clay timings](../../out/scratch/harbour-r4/clay.log) and [colour timings](../../out/scratch/harbour-r4/colour.log) separate scene loading, per-frame tracing, post-processing and total batch time. The sheets keep 396 px across each image and 448 px for Passage.
+
+In the final Steps 4–5 the intact stone around the small recesses meets the wear channels. At the bend, Passage 1 shows the varying thickness and chipped ends of the cap above Moles 6. The outside run remains fairly regular between those changes. The water reaches the darkened bottom steps in both samples. The two wave positions expose different parts of the rock skirt and only the dry section shows the bottom of the submerged facing. In Armour 6 the hollow shells remain recognisable as clusters of three. The distant views chiefly show the shoulder of rock and the broken crest. The two fixed water samples do not establish continuity between them.
