@@ -1,0 +1,212 @@
+// Run with no arguments as a host-side construction test, or supply a
+// .bin filename to generate the inspection cache. See docs/evidence/props.md.
+#include "props.hpp"
+#include "geom.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace polis;
+using props::Item;
+
+constexpr std::pair<Item,const char*> items[]={
+    {Item::Freight,"freight"},{Item::Amphora,"amphora"},{Item::OpenAmphora,"open"},
+    {Item::Hydria,"hydria"},{Item::Jug,"jug"},{Item::DryJug,"dryJug"},
+    {Item::Jar,"jar"},{Item::DryJar,"dryJar"},{Item::Bowl,"bowl"},
+    {Item::DryBowl,"dryBowl"},{Item::Basket,"basket"},{Item::Figs,"figs"},
+    {Item::Onions,"onions"},{Item::Pomegranates,"pomegranates"},
+    {Item::Crate,"crate"},{Item::Sack,"sack"},{Item::Bale,"bale"}
+};
+
+void require(bool ok,const char* message) {
+    if(!ok) throw std::runtime_error(message);
+}
+
+void check() {
+    Scene s;
+    props::Kit kit(s);
+    for(auto [item,name]:items) {
+        auto start=s.tris.size();
+        for(unsigned seed=0;seed<2;seed++) kit.place(item,{},name,seed);
+        std::cout<<name<<" additional unique triangles "<<s.tris.size()-start<<"\n";
+        int inverted=0;
+        for(size_t i=start;i<s.tris.size();i++) {
+            auto t=s.tris[i];
+            V3 g=normalize(cross(t.e1,t.e2));
+            require(length2(g)>.99f,"invalid triangle");
+            if(t.smooth==NONE) continue;
+            auto n=s.smooth.at(t.smooth);
+            if(dot(g,unpackNormal(n.a))<=0 || dot(g,unpackNormal(n.b))<=0 ||
+               dot(g,unpackNormal(n.c))<=0) {
+                if(inverted<4) std::cout<<"  inverted "<<int(t.mat)<<" at "
+                    <<t.a.x<<" "<<t.a.y<<" "<<t.a.z<<"\n";
+                inverted++;
+            }
+        }
+        require(!inverted,"inverted shading normal");
+    }
+    auto count=s.tris.size();
+    for(auto [item,name]:items) for(unsigned seed=2;seed<24;seed++)
+        kit.place(item,{},name,seed);
+    require(count==s.tris.size(),"kit failed to reuse meshes");
+    require(count<500000,"unexpected number of unique triangles");
+    s.build(0,1.f/60);
+    require(s.inventory().size()==std::size(items),"inventory label mismatch");
+    for(auto& row:s.inventory()) {
+        V3 v=row.hi-row.lo;
+        std::cout<<row.label<<" width "<<v.x<<" height "<<v.y<<" depth "<<v.z
+                 <<" minY "<<row.lo.y<<"\n";
+        require(row.lo.y>-.004f && row.lo.y<.004f,"missing floor contact");
+        require(row.hi.y<=.76f && v.x<=.76f && v.z<=.55f,"unexpected kit bounds");
+    }
+    std::cout<<s.meshCount()<<" meshes "<<count<<" unique triangles "
+             <<s.instances.size()<<" placements\n";
+    Scene moving;
+    props::Kit k(moving);
+    Motion motion;
+    motion.pivot={.1f,-.05f,.3f};
+    motion.axis={1,0,0};
+    motion.angle=.65f;
+    motion.velocity={.1f,0,.2f};
+    for(auto [item,name]:items) k.place(item,{},name,0,motion);
+    moving.build(0,1.f/60);
+    auto first=moving.instances;
+    moving.update(.25f,1.f/60);
+    Affine parent=translate(motion.velocity*.25f+motion.pivot)
+                 *rotate(motion.axis,motion.angle)*translate(-motion.pivot);
+    for(size_t i=0;i<first.size();i++) {
+        require(first[i].id==moving.instances[i].id,"TLAS refit changed placement order");
+        Affine expected=parent*inverse(first[i].inv);
+        Affine actual=inverse(moving.instances[i].inv);
+        require(length(actual.p-expected.p)<.00001f && length(actual.y-expected.y)<.00001f,
+                "child slipped away from the parent");
+    }
+}
+
+void checkLeaningJars(const Scene& s) {
+    // Rotated bounding boxes extend well below a narrow toe. Test
+    // the actual triangular surfaces against the floor and support.
+    for(auto label:{"props.amphora","props.open"}) {
+        V3 lo{1.f};
+        for(const auto& item:s.instances) if(s.label(item.id)==label) {
+            Affine transform=inverse(item.inv);
+            auto visit=[&](auto& self,uint32_t index)->void {
+                const auto& node=s.blas[index];
+                if(node.count) for(uint32_t i=0;i<node.count;i++) {
+                    auto t=s.tris[node.first+i];
+                    for(auto p:{t.a,t.a+t.e1,t.a+t.e2})
+                        lo=minv(lo,point(transform,p));
+                } else {
+                    self(self,node.first);
+                    self(self,node.first+1);
+                }
+            };
+            visit(visit,item.root);
+        }
+        std::cout<<label<<" floor offset "<<lo.y<<" wall offset "<<lo.z+.312f<<"\n";
+        require(fabsf(lo.y)<.001f && fabsf(lo.z+.312f)<.001f,
+                "tilted transport jar lost contact with support");
+    }
+}
+
+void fixture(const char* file) {
+    Scene s;
+    props::Kit kit(s);
+    Mesh stage;
+    geo::block(stage,{14,-.1f,0},{150,.20f,150},LIMESTONE,.004f,0xdcbf9c);
+    // Low workshop wall gives the unattached amphorae a bearing.
+    geo::block(stage,{.54f,.44f,-.447f},{1.09f,.88f,.27f},OCHRE,.006f);
+    s.place(s.addMesh("fixture.stage",std::move(stage)));
+    float x=0;
+    auto add=[&](Item item,float u,float z,float yaw,unsigned seed,float lean=0.f) {
+        std::string label;
+        for(auto [kind,name]:items) if(kind==item) label=std::string("props.")+name;
+        kit.place(item,translate({x+u,lean ? .0045f:0.f,z})*rotX(lean)*rotY(yaw),label,seed);
+    };
+    auto view=[&](const char* name,V3 eye,V3 aim,float vfov) {
+        s.addCamera(name,{eye+V3{x,0,0},aim+V3{x,0,0},{0,1,0},vfov});
+    };
+    add(Item::Freight,-.74f,-.045f,-.42f,2);
+    add(Item::Freight,-.27f,.015f,.25f,1);
+    add(Item::Amphora,.225f,0,-.14f,1,-.280f);
+    add(Item::OpenAmphora,.675f,0,.30f,2,-.285f);
+    view("cargo-a-face",{0,.71f,2.17f},{-.045f,.37f,0},30);
+    view("cargo-b-above",{.85f,1.52f,1.48f},{.10f,.50f,0},34);
+    view("cargo-c-binding",{-.01f,.41f,.76f},{-.265f,.288f,.015f},29);
+    view("cargo-d-lip",{-.02f,1.07f,.61f},{-.281f,.66f,.015f},24);
+    view("rims-a-face",{.445f,.43f,1.56f},{.45f,.354f,-.125f},30);
+    view("rims-b-above",{.67f,1.37f,.43f},{.435f,.46f,-.195f},38);
+    view("rims-c-bearing",{1.28f,.53f,-.071f},{.682f,.395f,-.184f},48);
+    view("rims-d-mouth",{.682f,1.05f,-.025f},{.675f,.639f,-.194f},33);
+
+    x=5;
+    add(Item::Hydria,-.32f,0,-.13f,1);
+    add(Item::Hydria,.32f,0,2.48f,0);
+    view("water-a-face",{0,.34f,1.60f},{0,.225f,0},25);
+    view("water-b-above",{.26f,1.18f,1.24f},{0,.21f,0},28);
+    view("water-c-handle",{.76f,.66f,.73f},{.26f,.385f,.045f},23);
+    view("water-d-grip",{-.245f,.57f,.432f},{-.107f,.267f,.035f},23);
+
+    x=10;
+    add(Item::Jar,-.57f,-.12f,-.18f,1);
+    add(Item::Jar,-.157f,-.130f,.33f,0);
+    add(Item::DryJar,.248f,-.130f,-.21f,0);
+    add(Item::DryJug,.59f,-.07f,-1.32f,1);
+    add(Item::Jug,-.61f,.26f,1.24f,0);
+    add(Item::Jug,-.343f,.26f,-1.23f,1);
+    add(Item::Bowl,-.028f,.277f,.77f,1);
+    add(Item::DryBowl,.32f,.266f,-.11f,0);
+    add(Item::DryJug,.612f,.26f,1.32f,2);
+    view("clay-a-face",{0,.79f,1.86f},{0,.215f,.05f},29);
+    view("clay-b-above",{.65f,1.28f,1.16f},{.04f,.195f,.06f},36);
+    view("clay-c-handle",{.85f,.53f,.815f},{.54f,.235f,.23f},25);
+    view("clay-d-foot",{-.14f,.227f,.97f},{.045f,.084f,.288f},24);
+    view("slip-a-face",{-.294f,.44f,1.34f},{-.286f,.232f,.02f},30);
+    view("slip-b-above",{-.436f,.95f,.63f},{-.238f,.302f,-.056f},38);
+    view("slip-c-grip",{-.63f,.42f,.79f},{-.483f,.214f,.267f},28);
+    view("slip-d-wave",{-.75f,.527f,.425f},{-.494f,.306f,-.063f},27);
+
+    x=15;
+    add(Item::Basket,-.31f,0,0,0);
+    add(Item::Figs,.33f,0,-.18f,2);
+    view("fruit-a-face",{0,.58f,1.36f},{0,.157f,0},30);
+    view("fruit-b-above",{.14f,1.16f,.55f},{0,.11f,0},38);
+    view("fruit-c-wrap",{-.088f,.38f,.52f},{-.104f,.215f,.043f},29);
+    view("fruit-d-stem",{.40f,.621f,.592f},{.36f,.236f,.019f},25);
+
+    x=20;
+    add(Item::Onions,-.31f,0,.11f,7);
+    add(Item::Pomegranates,.33f,0,-.20f,1);
+    view("food-a-face",{0,.58f,1.36f},{0,.157f,0},30);
+    view("food-b-above",{.14f,1.16f,.55f},{0,.11f,0},38);
+    view("food-c-bulb",{-.31f,.614f,.549f},{-.29f,.231f,.036f},26);
+    view("food-d-rind",{.31f,.614f,.549f},{.31f,.231f,.036f},26);
+
+    x=25;
+    add(Item::Crate,-.325f,0,-.23f,4);
+    add(Item::Crate,.46f,0,.33f,21);
+    view("case-a-face",{0,.76f,1.87f},{.072f,.22f,0},30);
+    view("case-b-above",{.51f,1.49f,1.14f},{0,.2f,0},35);
+    view("case-c-join",{.05f,.375f,.792f},{-.114f,.230f,.258f},29);
+    view("case-d-cord",{.11f,.512f,.443f},{.014f,.331f,.073f},27);
+
+    x=30;
+    add(Item::Sack,-.36f,0,-.27f,12);
+    add(Item::Bale,.254f,0,-.52f,2);
+    view("linen-a-face",{0,.51f,1.55f},{-.024f,.293f,0},29);
+    view("linen-b-above",{.55f,1.22f,1.13f},{0,.24f,0},35);
+    view("linen-c-knot",{-.06f,.78f,.49f},{-.315f,.495f,.036f},33);
+    view("linen-d-fold",{.86f,.61f,.729f},{.352f,.19f,.055f},28);
+    s.build(0,1.f/60);
+    checkLeaningJars(s);
+    std::cout<<s.meshCount()<<" meshes "<<s.tris.size()<<" unique triangles "
+             <<s.instances.size()<<" placements\n";
+    s.save(file);
+}
+} // namespace
+
+int main(int argc,char** argv) {
+    if(argc==1) check();
+    else fixture(argv[1]);
+}
