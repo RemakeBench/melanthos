@@ -39,11 +39,11 @@ def pods():
     return gql("{ myself { clientBalance currentSpendPerHr pods { id name desiredStatus costPerHr runtime { uptimeInSeconds ports { ip isIpPublic privatePort publicPort type } } } } }")["myself"]
 
 
-def create(name, gpu_id, image, pubkey, cloud="ALL", disk=40, ports="22/tcp", env=None):
+def create(name, gpu_id, image, pubkey, cloud="ALL", disk=40, ports="22/tcp", env=None, cuda=None, count=1):
     e = [{"key": "PUBLIC_KEY", "value": pubkey}, {"key": "SSH_PUBLIC_KEY", "value": pubkey}] + [{"key": k, "value": v} for k, v in (env or {}).items()]
     q = """mutation($i: PodFindAndDeployOnDemandInput!) { podFindAndDeployOnDemand(input: $i) { id name costPerHr machineId } }"""
-    return gql(q, {"i": {"name": name, "gpuTypeId": gpu_id, "gpuCount": 1, "cloudType": cloud, "imageName": image,
-                         "containerDiskInGb": disk, "volumeInGb": 0, "ports": ports, "env": e}})["podFindAndDeployOnDemand"]
+    return gql(q, {"i": {"name": name, "gpuTypeId": gpu_id, "gpuCount": count, "cloudType": cloud, "imageName": image,
+                         "containerDiskInGb": disk, "volumeInGb": 0, "ports": ports, "env": e, **({"allowedCudaVersions": cuda} if cuda else {})}})["podFindAndDeployOnDemand"]
 
 
 def terminate(pid):

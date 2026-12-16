@@ -1,0 +1,7 @@
+#!/bin/bash
+# List RunPod GPU types with on-demand $/hr (lowest), VRAM and stock: ops/gpus [min_vram_gb]
+D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"
+env -u PYTHONPATH python3 -I -c "
+import sys; sys.path.insert(0,'.'); import rp
+print('%-7s %-5s %-8s %-6s %-9s %s' % ('\$/hr','GB','stock','secure','community','gpu id (pass to --gpu)'))
+for p,i,m,s,sc,cc in rp.prices(${1:-16}): print('%-7.2f %-5s %-8s %-6s %-9s %s' % (p,m,s,sc,cc,i))"

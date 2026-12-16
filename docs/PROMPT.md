@@ -1,7 +1,13 @@
 # POLIS — build prompt
 
 You are building this project alone, end to end. You may spawn your own subagents (same model) for
-parallel work and for judging, but no other model or person writes code here.
+parallel work and for judging — swarms and fan-outs of any size are fine — but no other model or person
+writes code here.
+
+**Time limit: 20 hours** of wall-clock time from your start (`cat ops/balance` shows the time left and
+the end time). At the end the operator's guard stops your GPU pods and your session, so whatever is in
+`out/final/` by then is your entry: plan so that a finished, scored film exists well before the end.
+Time spent waiting for the operator at the stills gate does not count.
 
 ## The goal
 
@@ -57,7 +63,7 @@ A harbour polis climbing from a bay to a rocky acropolis, mountains behind, isla
 - A persistent render server or scene cache (build/serialize the world once, render many cameras
   quickly) so iteration is fast. Deterministic time; seeded randomness.
 - **Measure early** what a 4K frame costs at final quality, and design for it: the ~1,200-frame clip must
-  render within what is left of the $20 budget (plan for ≤ 25 GPU-hours on this class of GPU).
+  render within what is left of the $20 budget and the 20 hours (you choose the GPU; see below).
 
 ## Reference project — method only
 
@@ -107,9 +113,13 @@ copy or port its code.** Your world, engine and modules are your own. Read-only:
 - **Never render on this Mac.** It has no NVIDIA GPU, and heavy local work freezes it. Edit code locally;
   compile and render only on the GPU pod via `ops/remote '<command>'` (see `ops/README.md`). A quick local
   syntax check of host-only C++ is fine; nothing else.
-- The pod has an RTX 3090 or RTX A4500 (Ampere, sm_86, 20–24 GB; whichever was free), CUDA 12.4 (`nvcc` in `/usr/local/cuda/bin`), g++ 11,
-  CMake 3.22, Ninja, ffmpeg, 16 CPU cores. Compile with `-arch=sm_86` (or query the device). Build
-  directories live on the pod (`build/` is not synced back); print the device name at startup.
+- **You choose the GPUs.** Any RunPod GPU type is allowed (RTX 3090 … RTX PRO 6000 96 GB, H100, B200), and
+  you may run several pods at once (e.g. render shots in parallel): `ops/gpus` lists types and $/hr,
+  `ops/pod_up --name <n> --gpu "<gpu id>" [--cloud SECURE|ALL]` creates one, `POD=<n> ops/remote ...` uses
+  it, `ops/pod_down <n>` stops it. Every running pod is charged to your $20, so stop pods you are not
+  using. Ampere pods get CUDA 12.4, newer GPUs CUDA 12.8 (`nvcc` in `/usr/local/cuda/bin`); all have
+  g++ 11, CMake 3.22, Ninja, ffmpeg. Compile for the device you are on (query it, or a fat binary).
+  Build directories live on the pod (`build/` is not synced back); print the device name at startup.
 - The **total GPU budget is $20** and it also has to pay for the final clip render. `cat ops/balance`
   shows your spend so far against your $20. The operator's budget guard (outside this folder) terminates your
   pods at $19.50 or after 2 hours with no `ops/remote` call; `ops/pod_up` brings a fresh one

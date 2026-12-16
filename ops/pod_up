@@ -1,38 +1,15 @@
 #!/bin/bash
-# Make sure a GPU pod exists and is set up. Creates one (community RTX 3090, falling back to A4500/A4000/4090) only if
-# no pod with this project's tag exists. Spending is capped by the operator's budget guard (stops pods at $19.50 of your $20, or after 2 h idle).
+# Make sure a GPU pod exists and is set up.
+#   ops/pod_up                                   pod "dev": reuse it, or create the cheapest working community GPU
+#   ops/pod_up --name r1 --gpu "NVIDIA RTX PRO 6000 Blackwell Server Edition" [--cloud SECURE] [--count 2]
+# Any GPU type from `ops/gpus` may be used, and several pods may run at once (each --name is its own pod;
+# address it with POD=<name> ops/remote ...). Ampere GPUs get a CUDA 12.4 image; anything newer gets CUDA 12.8.
+# Every running pod is charged to your $20 by the operator's budget guard; stop pods you are not using with ops/pod_down.
 D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"; touch last_use
-env -u PYTHONPATH python3 -I - <<'PY'
-import sys, os, time; sys.path.insert(0,'.'); import rp
-me = rp.pods()
-spent = float(open('ledger').read()) if os.path.exists('ledger') else 0.0
-if spent >= 19.4: sys.exit('pod_up: your $20 GPU budget is used up (spent %.2f); not creating a pod' % spent)
-mine = [p for p in me['pods'] if p['name'].startswith('polis-')]
-def wait_ssh(pid, secs):
-    for _ in range(secs // 10):
-        for p in rp.pods()['pods']:
-            if p['id'] == pid and p.get('runtime'):
-                for q in p['runtime']['ports'] or []:
-                    if q['privatePort'] == 22 and q['isIpPublic']:
-                        open('ssh_addr', 'w').write(f"{q['ip']} {q['publicPort']}\n"); return True
-        time.sleep(10)
-    return False
-if mine:
-    pid = mine[0]['id']; open('pod_id', 'w').write(pid)
-    if wait_ssh(pid, 120): sys.exit(0)
-    print('existing pod', pid, 'not reachable; terminating it'); rp.terminate(pid)
-pub = open(os.path.expanduser('~/.ssh/runpod_models_ed25519.pub')).read().strip()
-# community GPUs in price order; a host that has not exposed ssh within 6 min is dropped and the next one tried
-for g in ['NVIDIA GeForce RTX 3090', 'NVIDIA RTX A4500', 'NVIDIA GeForce RTX 4090', 'NVIDIA RTX A5000', 'NVIDIA GeForce RTX 3090', 'NVIDIA GeForce RTX 4090']:
-    try:
-        pid = rp.create('polis-dev', g, 'runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04', pub, cloud='COMMUNITY', disk=60)['id']
-    except Exception:
-        print(g, 'unavailable'); continue
-    open('pod_id', 'w').write(pid); print('created', g, pid, flush=True)
-    if wait_ssh(pid, 360): sys.exit(0)
-    print('  no ssh after 6 min; terminating', pid, flush=True); rp.terminate(pid)
-sys.exit('pod_up: no working GPU host found')
-PY
-[ $? = 0 ] || exit 1
-for i in 1 2 3 4 5 6; do ./pssh true 2>/dev/null && break; sleep 10; done
-./pssh "bash -s" < pod_setup.sh; rc=$?; [ $rc = 9 ] && { echo "pod_up: CUDA broken on this host; terminating it, run ops/pod_up again"; env -u PYTHONPATH python3 -I -c "import sys;sys.path.insert(0,\".\");import rp;rp.terminate(open(\"pod_id\").read().strip())"; rm -f ssh_addr; }; exit $rc
+NAME=dev; for ((i=1;i<=$#;i++)); do [ "${!i}" = --name ] && { j=$((i+1)); NAME="${!j}"; }; done
+A=ssh_addr; [ "$NAME" != dev ] && A="ssh_addr.$NAME"; P=pod_id; [ "$NAME" != dev ] && P="pod_id.$NAME"
+env -u PYTHONPATH python3 -I pod_up.py "$@" || exit 1
+for i in 1 2 3 4 5 6; do POD=$NAME ./pssh true 2>/dev/null && break; sleep 10; done
+POD=$NAME ./pssh "bash -s" < pod_setup.sh; rc=$?
+[ $rc = 9 ] && { echo "pod_up: CUDA broken on this host; terminating it, run ops/pod_up again"; env -u PYTHONPATH python3 -I -c "import sys;sys.path.insert(0,'.');import rp;rp.terminate(open('$P').read().strip())"; rm -f "$A"; }
+exit $rc

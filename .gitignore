@@ -9,3 +9,7 @@ ops/STOP
 ops/astra_run*/
 audio/candidates/
 ops/ledger
+ops/ssh_addr.*
+ops/pod_id.*
+ops/TIME_UP
+ops/__pycache__/

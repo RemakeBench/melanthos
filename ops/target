@@ -1,2 +1,2 @@
 #!/bin/bash
-D="$(cd "$(dirname "$0")" && pwd)"; read IP PORT < "$D/ssh_addr"; echo "root@$IP"
+D="$(cd "$(dirname "$0")" && pwd)"; A="$D/ssh_addr"; [ -n "$POD" ] && [ "$POD" != dev ] && A="$D/ssh_addr.$POD"; read IP PORT < "$A"; echo "root@$IP"

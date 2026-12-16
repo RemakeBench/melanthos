@@ -1,0 +1,11 @@
+#!/bin/bash
+# Terminate one of your pods (stops its charges): ops/pod_down [name]   (default: dev). ops/pod_down --all stops every pod of yours.
+D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"
+env -u PYTHONPATH python3 -I - "${1:-dev}" <<'PY'
+import sys; sys.path.insert(0,'.'); import rp, os
+tag = open('tag').read().strip(); n = sys.argv[1]
+for p in rp.pods()['pods']:
+    if p['name'].startswith(tag) and (n == '--all' or p['name'] == tag + n):
+        rp.terminate(p['id']); print('terminated', p['name'], p['id'])
+        sfx = p['name'][len(tag):]; [os.remove(f) for f in (('ssh_addr', 'pod_id') if sfx == 'dev' else ('ssh_addr.' + sfx, 'pod_id.' + sfx)) if os.path.exists(f)]
+PY
