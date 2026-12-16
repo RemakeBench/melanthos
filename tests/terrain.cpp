@@ -3,9 +3,12 @@
 #include "world.hpp"
 #include "terrain.hpp"
 #include "houses.hpp"
+#include "vegetation_ray.hpp"
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdio>
+#include <map>
 #include <optional>
 
 using namespace polis;
@@ -79,6 +82,28 @@ int faults;
 void inspect(World& w) {
     const auto& s=w.s;
     auto& prior=*precinct;
+    // Record the survey independently of placements. Changes to retaining
+    // stones or cut edges must preserve the agricultural and urban beds.
+    uint64_t field=14695981039346656037ULL,rows=field;
+    auto digest=[](uint64_t& h,float f) {
+        h=(h^std::bit_cast<uint32_t>(f))*1099511628211ULL;
+    };
+    int sites=0,lines=0,samples=0;
+    for(float x=-940;x<=218;x+=.5f) for(float z=-258;z<=152;z+=.5f) {
+        digest(field,ground(x,z));
+        ++sites;
+    }
+    for(const auto& row:prior.paths) {
+        if(row.tag!="olive-row" && row.tag!="vine-row" && row.tag!="farm-road") continue;
+        digest(rows,row.width);
+        ++lines;
+        for(auto p:row.points) {
+            digest(rows,p.x);digest(rows,p.y);digest(rows,p.z);
+            ++samples;
+        }
+    }
+    std::printf("Survey %d heights %016llx, %d rows and road with %d points %016llx\n",
+                sites,(unsigned long long)field,lines,samples,(unsigned long long)rows);
     std::vector<Bounds> anchors,paths;
     std::vector<V3> climb;
     int laundry=0,grades=0,plateau=0,points=0;
@@ -130,7 +155,7 @@ void inspect(World& w) {
             if(std::abs(ground(x,z)-83.88f)>.002f) ++plateau;
 
     int stone=0,plots=0,routes=0,fixtures=0,stair=0,terrain=0,masonry=0;
-    int intrusions=0,berth=0,proud=0,pine=0,road=0;
+    int intrusions=0,berth=0,proud=0,pine=0,road=0,market=0;
     float highest=0;
     const V3 eye{-10,16.65f,81.5f},target{85,90,-80};
     for(uint32_t id=0;id<s.placementCount();id++) {
@@ -163,6 +188,7 @@ void inspect(World& w) {
             ++berth;
         if(!box.overlap({{-198,-5,-152},{198,110,138}})) continue;
         ++stone;
+        if(box.overlap({{-60,14.88f,14},{34,17.2f,82}})) ++market;
         V3 a=box.lo,b=box.hi;
         bool clash=w.occupied(a.x,a.z,b.x,b.z) && !prior.occupied(a.x,a.z,b.x,b.z);
         for(auto& row:housing::plan)
@@ -207,14 +233,85 @@ void inspect(World& w) {
     std::printf("Pine seat %.4f m, %d stone bounds across trunk, shot 7 eye height above grade %.4f m\n",
                 root,pine,69-lookout);
     std::printf("%d rock or wall bounds in the 3.2 m farm road\n",road);
+    std::printf("%d stone bounds intrude onto the market pad\n",market);
     std::printf("West passage least sampled depth %.4f m, 4 m grid across X -2016..-404, Z 1376..1460\n",
                 -passage);
     faults=plots+routes+fixtures+plateau+grades+stair+intrusions+berth+proud+terrain+masonry+
-           pine+road+(passage>-3)+(lookout>=69);
+           pine+road+market+(passage>-3)+(lookout>=69);
 }
 const WorldModule verify{"test",72,inspect};
+
+// Inspect new work from above the rootstock in the complete assembly.
+// A tree planted into the edge of a rock can pass a check for a hanging
+// root. Report stones which might instead cover part of its lower trunk.
+int roots(const char* cache) {
+    Scene s=Scene::load(cache);
+    int trees=0,buried=0;
+    float high=0;
+    for(const auto& i:s.instances) {
+        if(!s.label(i.id).starts_with("vegetation.")) continue;
+        const auto& bounds=s.blas[i.root];
+        if(bounds.lo.y>-.75f || bounds.hi.y<1.62f) continue;
+        ++trees;
+        V3 p=inverse(i.inv).p;
+        plant_test::Ray ray{p+V3{0,3,0},{.00001f,-1,.00001f}};
+        ray.cast(s,[](auto name){
+            return name=="terrain.polis" || name=="terrain.road.gravel" ||
+                   name=="terrain.hills.shale" || name.starts_with("terrain.terraces.");
+        });
+        if(ray.id==NONE || ray.best>3) continue;
+        float rise=3-ray.best;
+        high=std::max(high,rise);
+        if(rise>.019f) {
+            auto name=s.label(ray.id);
+            std::printf("%.*s over root at %.4f %.4f %.4f, rise %.4f m\n",
+                int(name.size()),name.data(),p.x,p.y,p.z,rise);
+        }
+        if(rise>.27f) ++buried;
+    }
+    std::printf("%d tree bases, highest new work above a root %.4f m, %d above 27 cm\n",
+                trees,high,buried);
+    return !trees || buried;
+}
+
+// Pinholes at the centre of the shutter. Count first-hit samples so
+// a future bank or root change can be checked against the visible
+// temple, street, theatre rim and the top of the island in the build.
+int views(const char* cache) {
+    Scene s=Scene::load(cache);
+    constexpr int width=224,height=126;
+    int lost=0;
+    for(std::string_view name:{"3","4","7","terrain-film-1296"}) {
+        auto c=s.findCamera(name);
+        if(!c) return 2;
+        s.update(name=="terrain-film-1296"?43.2f:0.f,0);
+        V3 forward=normalize(c->target-c->eye);
+        V3 side=normalize(cross(forward,c->up)),up=cross(side,forward);
+        float scale=tanf(radians(c->vfov)*.5f)/height;
+        std::map<std::string,int> hits;
+        for(int y=0;y<height;y++) for(int x=0;x<width;x++) {
+            V3 d=forward+(side*(2*x+1-width)+up*(height-1-2*y))*scale;
+            plant_test::Ray ray{c->eye,d};
+            ray.cast(s,[](auto){return true;});
+            if(ray.id==NONE) continue;
+            auto label=s.label(ray.id);
+            for(auto group:{"temple.","acropolis.","potters.stair","ships.","ships.canvas",
+                            "terrain.east-island","vegetation.pine","theatre.benches","theatre.orchestra"})
+                if(label.starts_with(group)) ++hits[group];
+        }
+        std::printf("%.*s at %d by %d\n",int(name.size()),name.data(),width,height);
+        for(auto& [label,count]:hits) std::printf("  %s %d\n",label.c_str(),count);
+        if(name=="3") lost+=hits["temple."]==0;
+        if(name=="4") lost+=hits["potters.stair"]==0;
+        if(name=="7") lost+=hits["terrain.east-island"]==0 || hits["vegetation.pine"]==0;
+        if(name=="terrain-film-1296") lost+=hits["theatre.benches"]==0;
+    }
+    return lost;
+}
 }
 int main(int argc,char** argv) {
+    if(argc==3 && std::string_view(argv[1])=="--roots") return roots(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--views") return views(argv[2]);
     Scene s;
     buildWorld(s,"terrain,acropolis,houses,potters,survey,test");
     if(argc==2) {

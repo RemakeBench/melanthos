@@ -225,3 +225,66 @@ The development pod built `--only terrain` with 10,294,093 unique triangles and 
 The full city at 14:46 UTC on 16 December built in 59.49 s with 37,702,038 unique triangles, 1,688,307 placements and 84 lamps. All 23 terrain inventory entries matched the bare build. The main assembled batch of 24 cameras took 42.94 s in clay and 42.04 s in colour on the development pod. The two timed camera checks used separate scene updates.
 
 In `combined` 6 the lower ochre shoulder and higher blue ridge lie behind the shrouds. In 7 the high part of the island stays open, while fine pine tips overlap the low right end. The temple columns remain visible above the wall in `checks` 1. Inspect the narrow level bed directly under the parapet in `bearing` 4 and the smoother rock behind the shell beds in `lip` 1–2. The light patterns in `shoal` change the apparent edges of the rubble. Use `dry-shoal` to see the actual extent of the chips.
+
+## Round 6 · Cut banks, fieldstone and wheel tracks
+
+Read the [clay sheets](../../out/scratch/terrain-r6/clay/) before opening the [colour sheets](../../out/scratch/terrain-r6/colour/). Each pair shows the same geometry, camera and time. See the [terrain inventory](../../out/scratch/terrain-r6/labels.tsv) and [camera list](../../out/scratch/terrain-r6/views.tsv). Round 5 covers the coasts, spur, sea and other land outside this review.
+
+### Ground and structures
+
+The inspection rows use four 600 px panels. For `name.png`, read `terrain-name-face`, `terrain-name-oblique`, `terrain-name-join`, `terrain-name-detail` left to right. The last two views of `key` are `terrain-key-heel` and `terrain-key-toe`. The retaining beds, coping and visible packing all come from the actual wall above the western olive plots.
+
+| Inventory label | Panels | Construction and contact | City view |
+| --- | --- | --- | --- |
+| `terrain.polis` | `polis` 1–4, `cuts` 1–4, `banks` 1–4, `works` 1–4 | Forecourt under stage, cut behind the west stoa, shed approach and workshop lane. In `banks` the first three look directly into the exposed beds and the last across the gravel track. | 1, 3, 4, 5, 7, 8 |
+| `terrain.hills.shale` | `drift` 1–4, `flake` 1–4, `shards` 4 | Cleavage planes below the high olive seat. Look under the edge of the same broken plate in `flake` 2–4. | Upper slope behind 7 |
+| `terrain.terraces.pinning` | `key` 1–3, `shims` 1–4, `terraces` 4 | Five broken corner profiles. The two largest openings take a separate upper leaf. `key` 3 looks from the return into the short packing behind the wall. | 7 |
+| `terrain.terraces.talus` | `key` 4, `toe` 1–4, `margin` 1–4, `terraces` 3–4 | Washed clay and graded chips below the open joints. Broken layers project from the soil at the unfinished ends of the fields. | 7 |
+| `terrain.road.gravel` | `road` 1–4, `shards` 1–2, `rut` 1–4 | Heavy deposits in the verge and finer grit at the edges of the wheel grooves. | 1, 7 |
+| `terrain.hills` | `margin` 1–4, `road` 1–4, `drift` 1 | Turn at end of field, natural slope, road and supporting earth below shale. | 1, 7 |
+| `terrain.terraces.wall` | `terraces` 1–4, `shims` 1–4 | Adjacent blocks share the profile of each pin. The long sides continue into the backfill. | 7 |
+| `terrain.terraces.coping` | `caps` 1–4, `terraces` 2–3 | Capstones bear on the upper course with an overhang toward the lower field. | 7 |
+
+`shards` 3 retains the previous spur talus camera for comparison. `cuts` 4 shows the reserved stair bed. The potters supply the built surface there. The flat sand pad at the market is reserved for the agora builder. Uniform excavations beneath occupied plots intentionally follow the housing survey.
+
+### Survey
+
+The [base sample](../../out/scratch/terrain-r6/base.txt) and [revised survey](../../out/scratch/terrain-r6/clearance.txt) used [tests/terrain.cpp](../../tests/terrain.cpp) and the Round 4 command with directory `build/terrain-r6`. A half-metre grid across X −940…218, Z −258…152 gives 1,902,257 samples of the actual terrain triangles. Its digest of the float values remained `3b1fd38be7c2dc35`. The 64 field rows and one road, with 6,299 points in total, retained digest `3d98d519eee1c863` including the path widths. The survey tests the bare support heights separately from individual stone placements. It checked 75,038 urban stone bounds, all 53 residential strips, 1,243 anchors, 1,620 route segments and 431 points of the sacred way. The market pad, temple sightline and road envelope remained clear. The pine seat at Y 60.3821 m and the 7.2524 m clearance under the hillside eye match the earlier survey.
+
+### Complete assembly
+
+See the [assembly inventory](../../out/scratch/terrain-r6/combined.tsv) and [assembly camera list](../../out/scratch/terrain-r6/combined-views.tsv). Read across the rows in two columns.
+
+| Sheet | Cameras in order | Contacts |
+| --- | --- | --- |
+| `combined` | 1, 3, 4, 5, 7, 8 | Inhabited slopes, awnings, potters’ lane, occupied theatre, hillside pine and evening view |
+| `checks` | `terrain-shoulder-detail`, `terrain-homes-detail`, `terrain-polis-detail`, `terrain-works-join` | Temple above the parapet, plot 175, seating above the theatre cut, steps through the potters’ bank |
+| `planting` | `vegetation-column-face`, `vegetation-column-oblique`, `terrain-margin-join`, `terrain-margin-detail` | Compare with `margin` in the same order. The straight excavations on the right of panels 1–2 lie under the residential plots behind the curtain wall. |
+| `farming` | `terrain-terraces-face`, `terrain-terraces-join`, `terrain-road-oblique`, `terrain-road-detail` | Planted fields, crop clearance above the coping, road with the verge planted, near wheel groove |
+| `return` | `terrain-return-face`, `terrain-return-oblique`, `terrain-return-join`, `terrain-return-detail` | Oblique and high angles into the packing partially hidden by the rock in `key` 3 |
+| `bowl` | `terrain-film-1296` | Individual still at 43.2 s. Check the north cypresses against the lit seating at the cut. |
+
+### Build and repeatable checks
+
+The development pod generated the terrain with seed `0x48c2cb56`. The `--only terrain` cache contains 10,821,689 unique triangles and 544,599 placements. All 23 terrain inventory rows matched the corresponding rows of the complete build. The latter used every registered module and `POLIS_BOTANY=1` for the planting log. Its 42,917,930 unique triangles, 1,868,237 placements and 84 lamps built in 76.54 s. The final combined cache is `build/terrain-r6/city.bin` on dev. Both passes used the frozen renderer `build/terrain-r6/orbit` with `--quality preview --spp 12`, 1280 × 720, seed 42, two indirect bounces and a centred 1/60 s shutter. Time is 0 s except `bowl`. Use `--clay --exposure -.68` first and then the normal materials and camera lighting at zero compensation. `build/analyze sheet` uses 776 px per view for `combined`, 676 for the other assembled sheets and 600 for the isolated terrain. `bowl` is the entire 1280 px still.
+
+The support probe checks upward gaps. A second ray from 3 m above each trunk detects rocks covering the rootstock. The [first pass](../../out/scratch/terrain-r6/roots-before.txt) found four centres covered by more than 27 cm. Reopening planting pockets on the grades beside the theatre, west stoa and terraces removed 488 rock or gravel placements. The [revised probe](../../out/scratch/terrain-r6/roots.txt) found a maximum rise of 1.61 cm. Those rays sample the centre of the trunk against the revised rock families and the urban surface. They do not test the entire spread of roots. The [support](../../out/scratch/terrain-r6/trees.txt) and [court tests](../../out/scratch/terrain-r6/courts.txt) cover 1,915 tree bases and 30 courts. Three trees on coastal tiles carry the `terrain.seabed` label at positive elevation above the tide.
+
+The [full lens clearance test](../../out/scratch/terrain-r6/cameras.txt) used the first assembly before removing those stones. For the final assembly, [visibility](../../out/scratch/terrain-r6/visibility.txt) counts the first mesh on 224 × 126 centre rays. In view 3, 51 hit temple geometry. In 4, 91 hit sailcloth. In 7, 171 hit the east island and 315 hit theatre benches. At frame 1296 the benches and orchestra receive 1,370 and 510 hits respectively. The counts measure unobstructed geometry at mid-shutter. Use the rendered stills to judge light, motion and the apparent outlines.
+
+After the standalone survey build above, use the following commands against a fresh full scene.
+
+```sh
+ops/remote --noslot '
+set -e
+u=build/terrain-r6
+./$u/test --roots $u/city.bin
+./$u/test --views $u/city.bin
+for item in foot court
+do
+    flock build/build.lock c++ -O3 -std=c++20 -Isrc tests/vegetation_$item.cpp build/libscene.a -o $u/plant-$item
+    ./$u/plant-$item $u/city.bin
+done
+./build/director_check $u/city.bin
+'
+```
