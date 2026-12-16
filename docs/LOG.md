@@ -758,3 +758,36 @@ The weakest three are **sea, spur beds and headland beds**. Give the sea a movin
 | Rock contact | 1B–C, 2C, 12B, 14E–F, ascent | 3 | 3 | Readable order of routes but uneven evidence of bearing. |
 
 The weakest three are **turns, approach and altar**. Expose the seats under the returns and remove narrow projections above the sloping coping. Step the lower footing into packed rubble and disturb the dirt at the margins. Use clustered split wood, heat loss at rim and plinth and deeper irregular soot as in reference 2. References 1, 3 and 8 integrate rock and vegetation more closely. The images alone leave the exact stair count, hidden bearings, drainage fall and route clearances open.
+
+## 28 · Fire and lamplight
+
+**Minimum 3/5.** A fresh reviewer saw the 30 [clay sheets](../out/scratch/effects-r1/clay/) first, followed by all 30 [colour sheets](../out/scratch/effects-r1/colour/), the two target overviews and all eight originals. All 19 [labels](../out/scratch/effects-r1/labels.tsv) appeared. Prefix `effects.`, source `b0253b2`. See the [overview and timing key](evidence/effects.md). Panels count across then down. Underlying geometry of the source, support or receiving surface limits the optical scores. Individual buildings, people, vessels and sky are separate.
+
+| Label or effect | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| tripod | tripod 1–4, porch 3 | 4 | 4 | The splayed legs, hoops, collars and riveted uprights bear a fire pan clear of the ground. |
+| brazier | brazier 1–4, hours 3 | 4 | 4 | Thick rolled rim and bands stiffen a bronze pan with slightly angular carrying rings. |
+| gate-fire | gate, porch | 4 | 3 | Paired bowls guide the climb. Bright curved blades repeat above the fuel. |
+| saucer | lamp 1–3, naos 3 | 4 | 4 | Shallow footed drip tray under the oil reservoir with a distinct edge. |
+| lamp | lamp 2–4, home 4 | 4 | 4 | Painted ceramic lamp with pinched nozzle and rear loop. Oil lacks sheen. |
+| wick | hours 1–2, flicker 3–4 | 4 | 3 | Twisted strand reaches a burnt tip. Nearly fixed and overbright teardrop. |
+| altar | altar 1–4 | 4 | 3 | Ash and radiating fuel retained by a rim. Coals show orange polygon faces. |
+| altar-fire | altar 3–4, plumes 1–2 | 4 | 3 | Fire over an offering bed. Puffy tongues rise above the smoulder in reference 2. |
+| stand | stand, home | 4 | 4 | Broad foot, moulded shaft and tray hold a doorway light. |
+| quay-fire | quay, flicker 1–2 | 4 | 3 | Wood fires mark the quay. Clear at distance with harsh contours and white centres up close. |
+| forge | forge 1–4 | 3 | 3 | Two side pipes enter a charcoal hearth. Very clean inner rim and evenly jointed rings. |
+| bellows | bellows | 4 | 3 | Handles, stitched leather and tied delivery pipes. Inflated folds too smooth on pristine supports. |
+| bench | bench | 4 | 4 | Pegs and wedged stretchers under boards with cut end grain. Little wear at the working edge. |
+| repairs | repairs | 4 | 4 | Hammer, domed stake and banded block for patching pots. Rivets, thickness and bails visible. |
+| forge-fire | forge 4, plumes 5–6 | 3 | 3 | Charcoal flames and sharp luminous facets, little heat around air inlets. |
+| coals | hearth 2–4, potters 1 | 3 | 3 | Domestic fire in a stone ring. Round sticks and blunt stubs repeat. |
+| hearth-fire | hearth, potters 1 | 3 | 3 | Flames between sticks, with little glow on their surfaces. |
+| kiln | kiln 3, firebox, potters 2 | 3 | 3 | Stoking mouth under lintel. Rail-like parallel logs and an isolated patch of coals. |
+| kiln-fire | firebox, kiln 3, potters 2 | 3 | 3 | Hot layer sits above fuel. Flat orange planes in a dark chamber. |
+| Smoke at 0 and 1.27 s | plumes, vents, courts-a, courts-b, flues | 3 | 3 | Changing density and shape. S-curves recur and a lower plume appears offset from its flue. |
+| Light spill | gate 1–2, home 1, window 2–4, lamp 1 | 4 | 3 | Convincing falloff at distance, yellow clipping around sharply circular shadows on sills. |
+| Reflections | night, special 4, quay 1, flicker 7–8 | 4 | 4 | Broken moving amber paths beneath their sources. Narrower than in reference 8. |
+| Flicker at 0 and 0.23 s | flicker | 4 | 3 | Altar and brazier shapes change. Little perceptible response in the wick and spill. |
+| Day and dusk | hours, flues | 4 | 4 | Wick and brazier light, with cool smoke as daylight fades. |
+
+The three priorities are **kiln fuel and heat, flame and ember edges, and smoke**. Set charred splits in deep ash with coals among them and illuminate the inner chamber. Grade luminous cracks, thin the flame edges, lower the altar fire and vary the wick. Check the plume at the second opening through its motion and diversify household smoke as in reference 7. The [support survey](evidence/effects.md) places the vent origins inside their openings. Recheck what the eye sees above the lip. Still pairs leave motion between phases, hidden joints and the contribution of individual oil lamps to the water unresolved.
