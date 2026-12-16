@@ -142,3 +142,72 @@ $b/render --load $b/city.bin --w 1152 --spp 12 --bounces 2 --time 14.36666667 --
 The [clearance check](../../out/scratch/harbour-r2/clearance.log) on this same assembly passed all eight still cameras, 1,800 shutter centres, 15 moves and both holds. After allowing for lens radius and shutter travel, still 6 clears the berth by 1.6678 m and still 8 clears the mole by 2.0562 m. At frame 431 the berth is 1.0155 m clear. The final move has 2.0561 m minimum clearance at frame 1762. This test checks the lens against the scene. It does not certify mutual clearance of moving hulls or ropes.
 
 In the assembled views, the landing bears on the flags and the mooring turns meet the ship's lead. The main shade lifts while the end ties hold. The row of flags is still more regular inland than along the worn outer edge. The back of the slip and the underside of the jetty fall into deep shadow in the ordinary views, so use Ways 3, Piles 5 and Support 1–3 to check the bearings. The two dusk boats frame the lit wall from the revised eye. Their separate leads and hull motion remain part of the ship inspection.
+
+## Round 3 · From the mole heads to the back of the quay
+
+The earlier wide views made both breakwaters look very slight, particularly against the light in [reference 1](../../refs/ref1.png). The lamp line in [reference 8](../../refs/ref8.png) also has working depth behind it. I kept the surveyed centrelines, moorings, lamp points, free road and slip alignments, and rebuilt the outside section of the moles and the bays behind the lamps. Compare Context 1 and 4 with Entrance 1–3 and Dusk. For [reference 6](../../refs/ref6.png), check the shaded load contacts in Bearing and Jars. Context 3 and Track 4 show the arms from inland, including the reverse from [reference 7](../../refs/ref7.png).
+
+### Panel key
+
+The [build](../../out/scratch/harbour-r3/build.log) and [inventory](../../out/scratch/harbour-r3/labels.tsv) cover all nineteen world modules, 31,187 meshes, 54,500,772 unique triangles, 2,052,359 placements and 84 lamps. The [harbour alone](../../out/scratch/harbour-r3/dry.tsv) occupies [1,095 meshes, 1,914,558 unique triangles and 87,324 placements](../../out/scratch/harbour-r3/dry.log). The [camera list](../../out/scratch/harbour-r3/views.tsv) uses the prefix `harbour-` before each named view below. The first four panels for a single named subject show its face, oblique view, join and detail in that order unless the row gives four explicit names. Numbered stills use the director cameras. Read each pair left to right, then down.
+
+| Sheet and inventory label | Panel order and contact | Paired sheets |
+| --- | --- | --- |
+| Quay · `harbour.quay` | quay 1–4, quay-head, quay-coping. Outlet and pavement above the retained wall | [Clay](../../out/scratch/harbour-r3/clay/quay.png) · [Colour](../../out/scratch/harbour-r3/colour/quay.png) |
+| Steps · `harbour.steps` | steps 1–4, steps-wear, moles-stair. Quay landing and breakwater flight | [Clay](../../out/scratch/harbour-r3/clay/steps.png) · [Colour](../../out/scratch/harbour-r3/colour/steps.png) |
+| Arms · `harbour.moles` | moles 1–4, moles-band, moles-counter. End return, bed and elbow | [Clay](../../out/scratch/harbour-r3/clay/arms.png) · [Colour](../../out/scratch/harbour-r3/colour/arms.png) |
+| Armour · `harbour.armour` | armour 1–4, armour-packed, armour-foot. Outer slope from each side and low at the water | [Clay](../../out/scratch/harbour-r3/clay/armour.png) · [Colour](../../out/scratch/harbour-r3/colour/armour.png) |
+| Entrance · `harbour.moles`, `harbour.armour`, `harbour.shed`, `harbour.roof` | moles-entry, moles-exit, moles-arm, quay-lading | [Clay](../../out/scratch/harbour-r3/clay/entrance.png) · [Colour](../../out/scratch/harbour-r3/colour/entrance.png) |
+| Coil · `harbour.coil` | coil 1–4, coil-end, coil-underside. Crossings, whipping, bearing on flags | [Clay](../../out/scratch/harbour-r3/clay/coil.png) · [Colour](../../out/scratch/harbour-r3/colour/coil.png) |
+| Hawser · `harbour.bollard`, `harbour.coil` | bollard 1–4, coil-lead, use-hawser. Standing part into ship lead and slack into coil | [Clay](../../out/scratch/harbour-r3/clay/hawser.png) · [Colour](../../out/scratch/harbour-r3/colour/hawser.png) |
+| Clear · `harbour.coil`, `harbour.net`, `harbour.quay` | coil-safe, coil-work, quay-edge, use-pair. Revised X83 turn, working feet and moorings | [Clay](../../out/scratch/harbour-r3/clay/clear.png) · [Colour](../../out/scratch/harbour-r3/colour/clear.png) |
+| Bales · `harbour.bales` | bales 1–4, bales-binding, bales-exposed. Sheltered and sunlit packs | [Clay](../../out/scratch/harbour-r3/clay/bales.png) · [Colour](../../out/scratch/harbour-r3/colour/bales.png) |
+| Racks · `harbour.racks`, `harbour.crates`, `harbour.bales`, `harbour.baskets` | racks 1–4, racks-second, racks-work. Bracing, post foot, shelves and retained stock | [Clay](../../out/scratch/harbour-r3/clay/racks.png) · [Colour](../../out/scratch/harbour-r3/colour/racks.png) |
+| Shade · `harbour.awning` | awning 1–4, awning-high, awning-high-angle. Landing and high trading bays | [Clay](../../out/scratch/harbour-r3/clay/shade.png) · [Colour](../../out/scratch/harbour-r3/colour/shade.png) |
+| Wind · `harbour.awning` | Each row pairs awning-high with awning-high-angle at 0, 0.39, 0.78 and 1.17 s | [Clay](../../out/scratch/harbour-r3/clay/wind.png) · [Colour](../../out/scratch/harbour-r3/colour/wind.png) |
+| Dusk · Quay, canopies, lamps and housing | evening, evening-gate, evening-west, evening-bank with lighting 8 | [Clay](../../out/scratch/harbour-r3/clay/dusk.png) · [Colour](../../out/scratch/harbour-r3/colour/dusk.png) |
+| Bearing · `harbour.berth`, `harbour.freight`, `harbour.net`, `harbour.crates` | use-landing, berth-pass, berth-flags, freight-sole, net-face, crates-runner | [Clay](../../out/scratch/harbour-r3/clay/bearing.png) · [Colour](../../out/scratch/harbour-r3/colour/bearing.png) |
+| Jars · `harbour.freight` | frame-431, freight-cut, freight-low, freight-sole. Film eye, widened view, low eye and contacts at 14.36666667 s | [Clay](../../out/scratch/harbour-r3/clay/jars.png) · [Colour](../../out/scratch/harbour-r3/colour/jars.png) |
+| Work · `harbour.slip`, `harbour.shed`, `harbour.roof` | slip-angle, slip-loaded, slip-enter, slip-detail. Six slips, occupied bay and ramp | [Clay](../../out/scratch/harbour-r3/clay/work.png) · [Colour](../../out/scratch/harbour-r3/colour/work.png) |
+| Context · Harbour in the city | Stills 1, 6, 7, 8 at time zero | [Clay](../../out/scratch/harbour-r3/clay/context.png) · [Colour](../../out/scratch/harbour-r3/colour/context.png) |
+| Track · Film eyes | frame-215, frame-216, frame-287, frame-1296, frame-1764, frame-300, each at its own frame / 30 s | [Clay](../../out/scratch/harbour-r3/clay/track.png) · [Colour](../../out/scratch/harbour-r3/colour/track.png) |
+
+The `harbour.piles` and `harbour.mending` assemblies retain the Piles and Mending views in round 2. For more views inside the loaded slips see the galleys inspection.
+
+### Construction and corrections
+
+* Both arms retain the 9 m plan width of the main platform. Seven stepped beds of quarried rock extend outward beneath the wash. Along the exposed top, three full 584 mm courses carry an interrupted fourth. Five courses turn at the head, seven meet at the elbow. Alternating headers pass through the bisector. The first clay showed thin, pointed projections in the broken stone. I limited the extreme cuts of the 68 rock forms, set their cleavages at different rakes, and packed gaps between larger pieces with shims.
+* The apron has smaller edge breaks, backing under the coping and at the drains, salt loss beside the joints and projecting outlets. Each tread uses 41 cross sections with local damage and two wear paths through the nosing. The central landing stays open.
+* Three laid strands follow a single transported frame from the turns on the post through the transition into the loose end. Sampling the fall every 6 mm lets later turns settle over the earlier ones. Repeated projection against the floor and crossing heights rounds the approaches. This is a shaped compressed rope. Local contact between fibres is approximate. The first clearance test located a worker's foot at the coil beside X83. I turned the fall to the opposite hand at that post and repeated the test with the nearby seine.
+* Five local wool packs vary in fill, end folds, seam placement and pressure under the bindings. The cords follow the compressed tracks and turn back on themselves at the knots. Shipboard cargo retains the original shared kit.
+* Twenty-four waterfront canopies now frame open intervals at different heights. Twelve braced stands carry three levels of cases, wool and basketry. The cargo stays drawn back under cover both day and evening. The three shades on the landing retain their stations. The nearest new awning edge is at Z136.356 m. The gate, routes, gangway and lamp points stay fixed.
+
+### Clearances and scope
+
+The [ship survey](../../out/scratch/harbour-r3/build.log) includes the outer edges of the breakwaters, steps and submerged rock. The west arm stays at X ≤ −30.4613 m and Z ≤ 279.755 m, the east at X ≥ 35.4803 m and Z ≤ 262.616 m. At least 65.94 m separates their X extents. The incoming ship's surveyed rocking envelope starts with X between −40.7999 and −22.9724 m, Z between 340.628 and 360.851 m. It translates by (+0.45, −1.43) m/s. Projecting the minimum X and Z of that envelope and the maximum X and Z of the west arm on the unit normal parallel to (1.43, 0.45) leaves more than 8.4 m throughout the transit. At 60 s the ship's easternmost X is still 31.45 m short of the east arm. Reversing this same envelope along this line would leave the same room. There is no separate outbound manoeuvre in the film.
+
+The low cargo hull envelope clears the reserved pier shelf by 2.1235 m. The two dusk boats and the vessel by the stair have 8.584, 7.972 and 3.454 m respectively to the nominal inner line of the east arm in the survey. These latter figures measure from the design line offset 4.5 m from the axis. They do not include projecting masonry or the intentional line and gangway contacts.
+
+The [shore check](../../tests/quay.cpp) reconsiders all 5,802 life placements on each of 181 samples, every tenth frame plus 1799. It filters by each part's centre, Y 0.65–5.45 m, on the quay within |X| < 152 m and Z 134–151.65 m or on the landing at X 110–143 m and Z 162.75–171 m. It takes the furniture from these zones at time zero and includes all canopies. At most 1,274 life placements are in range of the 2,403 pieces of furniture. The test pads transformed bounds by half the shutter travel plus 0.5 mm on each side and subdivides close pairs up to 22 levels. The [results](../../out/scratch/harbour-r3/quay.log) give conservative lower bounds at those times. Coils and workers clear by 0.4945 m, stands and people by 1.2568 m, coils and seines by 0.1631 m. The smallest reported separations for the canopies and tripods are 0.1600 m, the subdivision threshold. A person entering after time zero remains eligible. Parts outside the spatial limits and the intervening unsampled times are beyond this check.
+
+The [camera check](../../out/scratch/harbour-r3/clearance.log) passed all eight stills, 1,800 shutter centres, 15 moves and both holds on the assembled city with the revised X83 turn. The margin after lens radius and shutter travel is 1.6678 m at still 6, 2.0532 m at still 8, 1.0155 m at frame 431 and 2.0531 m at frame 1762 on the final move.
+
+### Inspection conditions and reproduction
+
+The paired passes share the same assembled scene, camera, times and centred 1/60 s shutter. The source seed is `0x57a7e005`, ray seed 42. The RTX A4500 rendered whole 1056 × 594 frames with two indirect bounces and denoising. Clay used 7 samples per pixel at −0.72 EV and colour 13 at 0 EV. Work 3 alone uses +1.30 and +2.38 EV respectively to inspect the shadow behind the colonnade. All other shadow and load contacts use the ordinary light. The sheets reduce the whole frames to 464 px per panel, 840 for Context, 548 for Dusk, 528 for Jars and Track and 412 for Wind.
+
+The frozen development build is in `build/harbour-r3`. The renderer, camera check and shore check were copied from `build/render`, `build/director_check` and `build/quay_check`. The renderer built a single full cache with `POLIS_SHIPS_AUDIT=1` for the paired evidence. To repeat a sample on the development pod while the cache is present, run the following from the project root.
+
+```sh
+ops/remote --noslot 'b=build/harbour-r3
+$b/quay $b/city2.bin
+$b/check2 $b/city2.bin'
+ops/remote 'b=build/harbour-r3
+mkdir -p $b/repeat
+$b/render2 --load $b/city2.bin --w 1056 --bounces 2 --clay --spp 7 --exposure -.72 --shot harbour-coil-face,harbour-coil-oblique,harbour-coil-join,harbour-coil-detail,harbour-coil-end,harbour-coil-underside --out $b/repeat
+build/analyze sheet $b/repeat/coil.png 2 464 $b/repeat/shotharbour-coil-{face,oblique,join,detail,end,underside}.png'
+ops/remote 'b=build/harbour-r3
+$b/render2 --load $b/city2.bin --w 1056 --bounces 2 --spp 13 --time 14.36666667 --shot harbour-frame-431,harbour-freight-cut,harbour-freight-low,harbour-freight-sole --out $b/repeat'
+```
+
+The new crowns remain visible from the sea even in backlight. The openings between the lit bays show the road and lower doorways, though the distant silhouettes of the timber stands still merge with the people in places. The gangway end, runners, reed feet and shaded packs cast shadows on the flags. Jars 2–4 show the full near group and its bearings, keeping the crop of the actual cut in Jars 1. The repeated light scuffs and applied handle roots on the shared vessel remain visible at that distance. The slip interior remains dark from the water. Work 3 isolates the bearing in shade and the [galley inspection](galleys.md) covers the inside supports.
