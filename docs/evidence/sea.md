@@ -193,3 +193,99 @@ $b/landing --load "$city" --shot 1,5,6,7,8,galleys-oars-blades --seed 42 \
 ```
 
 For the working quay, keep the R1 lamp radius and powers as a starting point and check the reservoir against the number of visible flames. The three probe lights leave dark intervals and produce short moving strokes. The actual lamp count, height, support and location will affect their reach. Recheck the occupied water at dusk and the right edge of view 7 when those light sources and the new solar direction are available.
+
+## Round 3 · Moving sea surface and shore contact
+
+Start with the [cape in clay](../../out/scratch/sea-r3/clay/swash-face.png), then [the same four moments in colour](../../out/scratch/sea-r3/colour/swash-face.png). Follow the small overhanging slab at lower left. A trough uncovers the cavity in panels 2 and 3. The next crest covers the lip in panel 4. The camera, tide datum, substrate and lighting stay fixed. The waves advance in absolute time from 0 to 0.9, 1.8 and 2.7 seconds. Each exposure lasts 1/60 s.
+
+### What the tracer intersects
+
+- The twelve triangles of `terrain.sea` remain in the [terrain inventory](../../out/scratch/terrain-r4/labels.tsv). Their bounds identify the footprint of the ocean. The [renderer](../../src/render.cu) retains the placement ID across animation updates and checks for changes to instance order. Two indices in the GPU world identify the proxy. This adds eight bytes of fields and no new mesh, per-frame elevation map or cache format.
+- [Ray traversal](../../src/gpu/trace.cuh) skips the proxy faces. It clips the ray to the ocean footprint, the closest solid and a vertical excursion of ±0.57 m. The [surface solver](../../src/gpu/swell.cuh) steps along the ray using the height residual, local tilt and an estimate of curvature. Once it brackets a crossing it refines the hit using Newton steps and bisection. The hit carries two slope components and the original placement and material identities. These change the depth, silhouette, occlusion and geometric normal of the water in both passes.
+- Ten crossing gravity waves have wavelengths of about 1.05 to 18 m. The nonlinear term sharpens crests. The two arms shelter the harbour, where the long swell falls to about one quarter of its open-water amplitude. A vessel adds pressure ridges tied to its moving waterline, including a diverging pair and shorter transverse train at the stern. The galley adds the two quarter rudders and local rises at immersed blades. A segment test excludes distant wakes before the height search.
+- [Short waves and light](../../src/gpu/sea.cuh) retain the higher 52 components of the earlier spectrum. Reflections and refraction ride on the displaced normals. A vertical probe tests the actual sea floor down to 1.45 m from each moving hit. Depth, backwash, slope, incident crest height and aeration control the foam. The glints come from short facets on the lip, sampled against the solar disc and tested for occlusion. The reflection filter now measures height vertically, so inclining the sea does not rotate the grazing-angle depth guide.
+- In shallow water the two principal stretches of a refracted wave bundle control the caustic folds. A near-zero stretch concentrates light into arcs. The other stretch sets the intensity along them. Direct rays to the bed test the submerged and above-water paths separately. Submerged stone and sand retain fine relief at close range. Upward facets collect pale sediment under the splash zone. The freshwater shader and its separate `WATER` meshes are unchanged in this round.
+
+### Terrain and moving contact
+
+For these sheets use the [terrain-r4 views](../../out/scratch/terrain-r4/views.tsv) and `build/terrain-r4/final.bin` on the development pod. The two dry pairs alone use `build/terrain-r4/section.bin` and its [dry inventory](../../out/scratch/terrain-r4/dry.tsv). Both passes use 1280 × 720, 12 samples per pixel, two indirect bounces, seed 42 and a centred 1/60 s shutter. Clay uses −0.70 EV and opaque water. Colour uses 0 EV. Time is zero unless a row lists four moments. Each quartet reads from upper left to lower right. The unqualified camera order is face, oblique, join and detail with the stated prefix.
+
+| Surface or contact | Cameras | Clay | Colour |
+| --- | --- | --- | --- |
+| `terrain.sea`, open water through the mouth to the cape | `terrain-sea` | [Sea](../../out/scratch/sea-r3/clay/sea.png) | [Sea](../../out/scratch/sea-r3/colour/sea.png) |
+| Incoming swell, two island lips and sheltered sand | `terrain-shelf` | [Shelf](../../out/scratch/sea-r3/clay/shelf.png) | [Shelf](../../out/scratch/sea-r3/colour/shelf.png) |
+| `terrain.headlands` and `terrain.headlands.beds` | `terrain-headlands` | [Cape](../../out/scratch/sea-r3/clay/headlands.png) | [Cape](../../out/scratch/sea-r3/colour/headlands.png) |
+| Enlarged joint and waterline | `terrain-headlands-detail`, full preview | [Bluff](../../out/scratch/sea-r3/clay/bluff.png) | [Bluff](../../out/scratch/sea-r3/colour/bluff.png) |
+| `terrain.west-island` and `terrain.west-island.beds` | `terrain-west` | [West](../../out/scratch/sea-r3/clay/west.png) | [West](../../out/scratch/sea-r3/colour/west.png) |
+| `terrain.east-island` and `terrain.east-island.beds` | `terrain-east` | [East](../../out/scratch/sea-r3/clay/east.png) | [East](../../out/scratch/sea-r3/colour/east.png) |
+| `terrain.seabed` and `terrain.seabed.rubble` below water | `terrain-seabed` | [Bed](../../out/scratch/sea-r3/clay/seabed.png) | [Bed](../../out/scratch/sea-r3/colour/seabed.png) |
+| Same substrate exposed | `terrain-seabed`, dry | [Section](../../out/scratch/sea-r3/clay/dry.png) | [Section](../../out/scratch/sea-r3/colour/dry.png) |
+| Eastern berth, local relief and focusing | `terrain-shoal` | [Shoal](../../out/scratch/sea-r3/clay/shoal.png) | [Shoal](../../out/scratch/sea-r3/colour/shoal.png) |
+| Same berth exposed | `terrain-shoal`, dry | [Ballast](../../out/scratch/sea-r3/clay/dry-shoal.png) | [Ballast](../../out/scratch/sea-r3/colour/dry-shoal.png) |
+| Cape, four moments as above | `terrain-shelf-face` | [Overhang](../../out/scratch/sea-r3/clay/swash-face.png) | [Overhang](../../out/scratch/sea-r3/colour/swash-face.png) |
+| West island, four moments | `terrain-shelf-oblique` | [Wave front](../../out/scratch/sea-r3/clay/swash-oblique.png) | [Wave front](../../out/scratch/sea-r3/colour/swash-oblique.png) |
+| East island, four moments | `terrain-shelf-join` | [Low ledge](../../out/scratch/sea-r3/clay/swash-join.png) | [Low ledge](../../out/scratch/sea-r3/colour/swash-join.png) |
+| More sheltered slip entrance, four moments | `terrain-shelf-detail` | [Sand](../../out/scratch/sea-r3/clay/swash-detail.png) | [Sand](../../out/scratch/sea-r3/colour/swash-detail.png) |
+
+### Occupied harbour and ships
+
+Use `build/director-r2/registered.bin` with the [camera list](../../out/scratch/director-r2/registered-views.tsv) and [placement inventory](../../out/scratch/director-r2/registered-labels.tsv). It holds 19 modules, 84 lamps and five wake records. The fixed views use 1280 × 720, 9 samples per pixel in clay and 14 in colour. Keep the seed, shutter, exposures and two indirect bounces from the terrain run. Compare [1, 5, 6](../../out/scratch/sea-r3/compare-a.png) and [7, 8](../../out/scratch/sea-r3/compare-b.png) to the reference at left in each row.
+
+| Contact | Panel order | Clay | Colour |
+| --- | --- | --- | --- |
+| `terrain.sea`, `harbour.moles`, berth, sunset and practical reflections between `ships.left` and `ships.right` | 1, 5, 6, 7, 8, harbour-moles-face | [Bay](../../out/scratch/sea-r3/clay/bay.png) | [Bay](../../out/scratch/sea-r3/colour/bay.png) |
+| `harbour.armour` on both sides of the passage, `harbour.steps` | harbour-armour-face, harbour-armour-detail and harbour-steps-detail. Left 0 s, right 0.9 s | [Arms](../../out/scratch/sea-r3/clay/arms.png) | [Arms](../../out/scratch/sea-r3/colour/arms.png) |
+| `harbour.slip` and `harbour.quay` | harbour-slip-detail, harbour-slip-sleeper, harbour-quay-detail. Same times | [Ramp](../../out/scratch/sea-r3/clay/ramp.png) | [Ramp](../../out/scratch/sea-r3/colour/ramp.png) |
+| `galleys.hull`, `galleys.steering`, `galleys.oars` | galleys-oars-oblique, galleys-hull-wake, galleys-oars-cycle and galleys-oars-blades | [Galley](../../out/scratch/sea-r3/clay/galley.png) | [Galley](../../out/scratch/sea-r3/colour/galley.png) |
+| Oar immersion and pressure lips | galleys-oars-cycle left and galleys-oars-blades right. Drive, release, feather and catch at 9.6, 10.2, 10.8 and 11.4 s | [Stroke](../../out/scratch/sea-r3/clay/stroke.png) | [Stroke](../../out/scratch/sea-r3/colour/stroke.png) |
+| `ships.inbound`, `ships.stair`, `ships.roads`, `ships.offing` and `ships.rudders` | One vessel per row in that order. Stern left, bow right | [Four ships](../../out/scratch/sea-r3/clay/ships.png) | [Four ships](../../out/scratch/sea-r3/colour/ships.png) |
+| Steering blade contacts and the slower stair boat | Galley stern and port bank, then stair stern and bow at 0 and 4 s | [Steering](../../out/scratch/sea-r3/clay/steering.png) | [Steering](../../out/scratch/sea-r3/colour/steering.png) |
+| Low views beside the keel line of `ships.inbound` and `ships.berth` | Top row looks along the moving ship, bottom row along the berthed one. Left 0 s, right 0.9 s | [Hull](../../out/scratch/sea-r3/clay/keel.png) | [Hull](../../out/scratch/sea-r3/colour/keel.png) |
+
+The last three pairs use 1088 × 612 at the same sample counts, light 1 and zero aperture. Use the [round 2 overrides](#camera-overrides) for all the merchant bows, sterns and galley views, choosing the **closer** stair cameras throughout. For the low moving hull use eye (−28.2,0.66,352), target (−29.7,0.16,347.6), 37°. For the berth use eye (136.4,0.62,172.18), target (128,0.14,173.9), 32°.
+
+The blade solver follows the three fulcrum heights, the 0.858 m rowing pitch, the individual offsets and the 2.4 s stroke of [the galley](galleys.md). The pressure rise follows the local intersection of the immersed blade with the incident swell. The smaller turbulence, foam and returning rings use the same cycle. Rings released at the nominal catch and extraction stay in the water as the hull moves east. The water has a single height at each plan position. The foam and the narrow wash behind a released blade are optical, with no ballistic spray. The approximation omits overturning waves, a retained wet trail on the rocks and dynamical feedback into the scripted motion of the vessels.
+
+### Cache and motion checks
+
+The [synthetic calibration in clay](../../out/scratch/sea-r3/clay/fixture.png) and [colour](../../out/scratch/sea-r3/colour/fixture.png) use `--benchmark` with the fixed-view settings. This checks the small rectangular SEA fixture. The dry terrain sections above check a cache with no ocean.
+
+The separate [clay log](../../out/scratch/sea-r3/clay/film.log) and [colour log](../../out/scratch/sea-r3/colour/film.log) show twelve independent sample frames per pass, using the original `build/effects-r1/city2.bin`, animated camera tracks and the same renderer through repeated refits and uploads. The frames use 1152 × 648, 7/12 spp, seed 42, two bounces, a 1/60 s shutter at 30 fps and the same exposure settings. The [clay sequence](../../out/scratch/sea-r3/clay/film.png) and [colour sequence](../../out/scratch/sea-r3/colour/film.png) show 0, 108, 215, 252, 1350, 1500, 1755 and 1799. The [wide stroke in clay](../../out/scratch/sea-r3/clay/drive.png) and [colour](../../out/scratch/sea-r3/colour/drive.png) shows 288, 306, 324 and 342. These are spot checks. They leave flicker between samples unmeasured.
+
+### Native inspection
+
+These are unscaled 1240 × 546 crops from 3840 × 2160, two indirect bounces, seed 42, time zero and 1/60 s shutter, using the registered city, including the cape camera. The [clay timing log](../../out/scratch/sea-r3/clay/native.log) uses 6 spp at −0.70 EV and the [colour timing log](../../out/scratch/sea-r3/colour/native.log) uses 16 spp at 0 EV. Other jobs can share the development GPU.
+
+| Crops from top to bottom with upper-left pixel coordinates | Clay | Colour |
+| --- | --- | --- |
+| 1, stern and starboard glints at (280,1580) and (2560,1580) | [Approach](../../out/scratch/sea-r3/clay/native-entry.png) | [Approach](../../out/scratch/sea-r3/colour/native-entry.png) |
+| 6 at (0,1614), terrain-shelf-face at (1080,1320) | [Bed and ledge](../../out/scratch/sea-r3/clay/native-bed.png) | [Bed and ledge](../../out/scratch/sea-r3/colour/native-bed.png) |
+| 7 at (2520,590), 8 at (1110,1170) | [Evening](../../out/scratch/sea-r3/clay/native-dusk.png) | [Evening](../../out/scratch/sea-r3/colour/native-dusk.png) |
+| galleys-oars-blades at (920,385) | [Drive](../../out/scratch/sea-r3/clay/native-blades.png) | [Drive](../../out/scratch/sea-r3/colour/native-blades.png) |
+
+The [clay overview](../../out/scratch/sea-r3/clay/overview.png) and [colour overview](../../out/scratch/sea-r3/colour/overview.png) give the six native views in render order, 1, 6, 7, 8, galley blades and shelf. The colour renders took 46.466, 8.871, 32.809, 17.520, 11.903 and 10.040 seconds including PNG encoding on an RTX A4500, with overlapping work during the first view. The approach sparkles are smaller and more evenly distributed than those in reference 1. The pools of lamplight in 8 reflect the actual quay lamps. Detail behind the oars is limited by refraction, moving blades and the exposure duration.
+
+### Throughput and earlier trials
+
+The [preceding renderer](../../out/scratch/sea-r3/test-before.log) and [round 3 renderer](../../out/scratch/sea-r3/test-final.log) ran back to back on the same RTX A4500. The GPU process list was empty before, between and after the two jobs. Both used the registered city at 1280 × 720, 8 spp, two indirect bounces, centred 1/60 s shutter, default camera lighting, seed 42 and time 0. These are full renderer builds, including the lighting changes made during the round. The numbered views together took 4.781 and 4.942 seconds to trace, a 3.4% increase. Adding the two close views gave 5.945 and 6.315 seconds, a 6.2% increase.
+
+| Registered camera | Earlier trace, s | Round 3 trace, s |
+| --- | ---: | ---: |
+| 1 | 1.189 | 1.211 |
+| 6 | 0.539 | 0.563 |
+| 7 | 2.049 | 2.089 |
+| 8 | 1.004 | 1.079 |
+| galleys-oars-blades | 0.579 | 0.733 |
+| terrain-shelf-face | 0.585 | 0.640 |
+
+The two retained executables are `build/sea-r3/before` and `build/sea-r3/final`. Use the following commands inside a slotted development-pod call to repeat the comparison.
+
+```sh
+for version in before final; do
+  build/sea-r3/$version --load build/director-r2/registered.bin --seed 42 \
+      --w 1280 --spp 8 --bounces 2 --shot 1,6,7,8,galleys-oars-blades,terrain-shelf-face \
+      --out build/sea-r3/test-$version
+done
+```
+
+The remaining images in the [inspection folder](../../out/scratch/sea-r3/) are development comparisons. The final pairs are the ones linked in the preceding tables. The earlier `first` pair shows the shelf quartet at 0 and 0.9 s before revising the caustics. The `caustic` pair shows 6, shoal detail, galley blades and cape. The `probe` pair shows 1, 6, 7, 8, both armour views, sleeper and stair after introducing the blade pressure. The `turn` pair shows 1, 6, 7, 8, blades, stern, shoal detail and join before the final glint adjustment. Three additional colour diagnostics show the first before/after comparison in `base`, earlier 1 and 7 crops in `glint` and 1, 6 and 7 in `turn-crops`. The separate `before.log` and `first.log` came from shared inspection runs on the older camera cache. Use the paired test logs above for cost.
