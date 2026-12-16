@@ -32,16 +32,21 @@ const WorldModule module{"market",80,build};
 | ---: | --- | --- |
 | 10 | `terrain` | Bare land and seabed, sea interface, crag, public site cuts, ridges, islands, terraced fields with retaining work, farm road and planting rows. Owns `src/terrain.hpp`. |
 | 20 | `walls` | Land curtains, towers, land gates and freestanding harbour gate. Leave the inner quay open. |
-| 30 | `acropolis` | Summit curtain, court paving, gateway, sacred way from the agora edge, two shrines, altar and bronze votives. |
-| 35 | `temple` | Entire main temple, including its steps, roof, sculpture and painted work. |
+| 30 | `acropolis` | Summit curtain, court paving, gateway, sacred way from the agora edge, two shrines and altar. |
+| 35 | `temple` | Main temple including its steps, roof, carved metopes, painted work and pediment seats. |
+| 36 | `sculpture` | Sculptures fitted into both pediments and two bronze dedications on stone plinths. |
 | 40 | `theatre` | Bowl, retaining structures, orchestra, aisles, side entrances, stage and seats. |
 | 50 | `agora` | Entire precinct surface, stoas, fountain house, waterworks, council house, stall sites. |
 | 60 | `harbour` | Quays, moles, slipways, sheds, cargo berth and decking, bollards, cargo, nets and quay awnings. |
-| 65 | `ships` | All vessels, fitted rigging, oars, sails, mooring lines to shore fixtures, gangways and wakes. |
-| 70 | `houses` | Plots, pads, homes, streets, market approach up from the harbour, potters' stair, doorstep display and garden sites. |
+| 65 | `ships` | Merchant and fishing craft with fitted rigging, oars, sails, mooring lines, gangways and wakes. |
+| 66 | `galleys` | Triremes including rigging, oars, steering, shore fixings, slip supports and wakes. |
+| 70 | `houses` | Plots, pads, homes, streets, market approach up from the harbour and garden sites outside the potters' strip. |
+| 71 | `potters` | Both rows of houses, workshops, display and stair along the potters’ strip. |
 | 80 | `market` | Agora stalls, goods, weighing gear and moving awnings. |
 | 90 | `vegetation` | Field crops, groves, vines, trees, courtyard plants, scrub and verge growth. |
-| 100 | `life` | People and carried loads, animals, birds, washing and banners. Coordinate poses with support owners. |
+| 100 | `life` | People and carried loads. Coordinate poses and facing with support owners. |
+| 101 | `animals` | Donkeys, panniers and harness, goats and seabirds. |
+| 102 | `cloth` | Washing and banners with supports and fixings. |
 | 110 | `effects` | Hearth and forge smoke, lamps, fire, supports and emitters at agreed sites. |
 
 The optional shared construction kit (`src/architecture.hpp`, `src/world/architecture.cpp`) supplies tiled roofs, shutters, doors and post assemblies. The props kit (`src/props.hpp`, `src/world/props.cpp`) supplies vessels, baskets, crates, sacks and dressing. Kit authors own their APIs. Libraries never register modules or place independent scenery. Consumers own locations, placement labels and inspection views for every kit asset used.

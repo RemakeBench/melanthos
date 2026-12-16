@@ -1,4 +1,5 @@
 node_modules/
+build/
 out/
 ops/ssh_addr
 ops/pod_id
