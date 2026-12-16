@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace polis {
 namespace {
@@ -86,10 +87,11 @@ static_assert(std::size(rehearsal)==std::size(facing));
 
 struct Yard {
     World& w;
+    Scene shop;
     arch::Kit kit;
-    std::vector<MeshId> chips,weeds,rough,boards,masonry,scree;
+    std::vector<MeshId> chips,weeds,rough,boards,masonry,scree,crust,straw;
     MeshId pin;
-    explicit Yard(World& world):w(world),kit(world.s) {}
+    explicit Yard(World& world):w(world),kit(shop) {}
     void place(View label,MeshId id,Affine a,Tint t=WHITE,Mat mat=INHERIT) {
         w.s.place(id,translate(centre)*a,mat,t,{},label);
     }
@@ -168,6 +170,31 @@ struct Yard {
             }
             scree.push_back(w.s.addMesh("theatre.scree",std::move(m)));
         }
+        // Slivers of the compacted surface levered up and broken by
+        // sandals. Preserve their flat underside, crumbling edge and
+        // slumped cap, pressed back into the softer earth below.
+        Rng mud(seed+4821);
+        for(int k=0;k<16;k++) {
+            Mesh m;
+            int n=8+mud.index(5);
+            V3 centre=V3{mud.range(-.21f,.17f),.51f,mud.range(-.23f,.21f)};
+            V3 toe=centre-Y*1.3f;
+            std::vector<V3> base,rim;
+            for(int i=0;i<n;i++) {
+                float a=TAU*(i+mud.range(-.33f,.34f))/n;
+                V3 v=V3{cosf(a),0,sinf(a)}*mud.range(.63f,1.18f);
+                base.push_back(v-Y*.41f);
+                rim.push_back(v*mud.range(.57f,.96f)+Y*mud.range(.094f,.65f));
+            }
+            for(int i=0;i<n;i++) {
+                int j=(i+1)%n;
+                m.tri(toe,base[i],base[j],CRAG,0x99826d);
+                m.quad(base[i],rim[i],rim[j],base[j],CRAG,0xc7b59c);
+                m.smooth(centre,rim[j],rim[i],Y,normalize(Y+rim[j]),normalize(Y+rim[i]),
+                         CRAG,tone(0xffeee6,mud.range(.89f,1.01f)));
+            }
+            crust.push_back(w.s.addMesh("theatre.fines",std::move(m)));
+        }
         for(int k=0;k<6;k++) {
             Mesh m;
             for(int j=0;j<7+k;j++) {
@@ -187,6 +214,26 @@ struct Yard {
             }
             weeds.push_back(w.s.addMesh("theatre.shoot",std::move(m)));
         }
+        for(int k=0;k<7;k++) {
+            Mesh m;
+            for(int j=0;j<21+k*2;j++) {
+                float a=g.range(-PI,PI),h=g.range(.067f,.232f);
+                float reach=g.range(.03f,.142f);
+                V3 dir{cosf(a),0,sinf(a)},side{dir.z,0,-dir.x};
+                V3 root=dir*g.range(.006f,.037f)-Y*.039f;
+                float droop=g.range(.37f,.78f);
+                std::vector<V3> blade;
+                for(int f=0;f<=5;f++) {
+                    float t=.2f*f;
+                    V3 p=root+dir*(reach*t*t)+Y*h*t*(1.38f-droop*t)-Z*(.016f*t*t);
+                    V3 across=side*(.00064f+.0038f*(1-t*t));
+                    blade.push_back(p-across);blade.push_back(p+across);
+                }
+                auto hue=g.chance(.33f)?0x96804c:0xf5d57e;
+                geo::sheet(m,2,6,blade,.00038f,GRASS,tone(hue,g.range(.68f,1)));
+            }
+            straw.push_back(w.s.addMesh("theatre.stubble",std::move(m)));
+        }
     }
     void chip(View name,Rng& g,V3 p,float size) {
         V3 dim{size,size*g.range(.48f,.99f),size*g.range(.51f,1.12f)};
@@ -196,14 +243,16 @@ struct Yard {
     }
     void tuft(View name,Rng& g,V3 p,float size) {
         auto pose=translate(p)*rotY(g.range(-PI,PI))*scale(size);
-        place(name,weeds[g.index(weeds.size())],pose);
+        auto& stock=size>1.98f?straw:weeds;
+        place(name,stock[g.index(stock.size())],pose);
     }
 
     // Courses of stones dressed to their own radial joint lines. The
     // foot hollow is a lower seat for the feet of the next row. Abrasion
     // varies across a tread, strongest on the walking line in the aisle.
-    // Each block has two end cuts, one or two nicks in the brow, a true
-    // bearing plane, and a splayed bottom sunk into the bed.
+    // Each block has two end cuts, a true bearing plane, and a splayed
+    // bottom sunk into the bed. Narrow chips gather where feet catch the
+    // nosing. Older spalls are shallower and have been rubbed smooth.
     void seat(Mesh& m,Span span,float r0,float u0,float u1,float y,Rng& g,Rng& scatter) {
         auto start=m.tris.size();
         auto laid=[&](V3 p) {
@@ -237,18 +286,23 @@ struct Yard {
         Rng chisel(seed+int(1431*r0)+int(931467*u0)+span.i*241);
         V3 mid=span.at(r0,.5f*(u0+u1),y);
         float age=.55f*sinf(mid.x*.51f+mid.z*.73f)+.45f*sinf(mid.z*.94f-y*.22f);
-        float chalk=(step?.893f:.785f)+.074f*age+.241f*(untint(base).x-.69f);
-        base=tint(V3(.986f,.969f,.993f)*chalk);
+        float traffic=step?1.f:saturate(.85f-std::min(u0,1-u1)*1.73f+.13f*age-.021f*y);
+        float chalk=(step?.912f:.891f)+.049f*age+.165f*(untint(base).x-.69f);
+        base=tint(V3(.987f,.995f,.999f)*chalk);
+        float scarWidth=.11f,corner=.1f;
         if(!occupied) {
             joint*=.49f;
             roll*=.52f;
             settle*=.65f;
-            front*=.69f;
-            fracture*=.75f;
-            bevel*=.84f;
-            damage*=chisel.range(.76f,1.41f);
-            tread*=chisel.range(.84f,1.23f);
-            if(chisel.chance(.28f)) scar=chisel.range(.034f,.081f);
+            front*=1.13f;
+            fracture*=.88f;
+            bevel*=1+.26f*traffic;
+            corner=chisel.range(.059f,.218f);
+            damage*=chisel.chance(.43f+.25f*traffic)?chisel.range(.31f,1.44f):.06f;
+            tread*=chisel.range(.97f,1.67f);
+            bool dropped=chisel.chance(.112f+.149f*traffic);
+            scarWidth=chisel.range(.058f,.207f);
+            scar=dropped?chisel.range(.027f,.087f):sq(chisel.unit())*.019f;
         }
         constexpr int N=16;
         constexpr float stations[]={0,0,.072f,.141f,.229f,.323f,.41f,.5f,.593f,
@@ -262,9 +316,9 @@ struct Yard {
             for(int j=2;j<=int(std::size(stations))-3;++j)
                 sections.push_back(stations[j]+chisel.range(-.014f,.014f));
             if(scar>.023f) {
-                nick=clamp(nick,.13f,.87f);
-                for(float d:{-.046f,-.024f,0.f,.021f,.048f})
-                    sections.push_back(nick+d);
+                nick=clamp(nick,scarWidth,1-scarWidth);
+                for(float d:{-.97f,-.51f,0.f,.29f,.84f})
+                    sections.push_back(nick+d*scarWidth);
             }
             if(damage && end<.029f)
                 sections.push_back(damagedEnd?1.f-end-.019f:end+.019f);
@@ -275,7 +329,8 @@ struct Yard {
         }
         int M=occupied?int(std::size(stations))-1:int(sections.size())-1;
         float heel=step?.028f:chisel.range(.034f,.058f);
-        float pitch=chisel.range(.70f,1.23f);
+        float wearCentre=chisel.range(.36f,.66f);
+        float wave=chisel.range(0,2*PI);
         float dent=chisel.range(.2f,.8f);
         float prevCut=0;
         for(int j=0;j<=M;j++) {
@@ -283,12 +338,19 @@ struct Yard {
             if(occupied && j>=2 && j<=M-2) t+=g.range(-.015f,.015f);
             float u=mix(u0,u1,mix(joint,1-joint,t));
             float breakage=scar*saturate(1.09f-std::abs(t-nick)*8.6f);
-            if(!occupied) breakage=scar*chisel.range(.85f,1.19f)*
-                              saturate(1.62f-std::abs(t-nick)*34.4f*pitch);
+            if(!occupied) {
+                float z=(t-nick)/scarWidth;
+                float bend=saturate(1.11f-sq(z)*(z<0?.99f:1.5f));
+                breakage=scar*chisel.range(.87f,1.15f)*bend;
+            }
             float arris=j==0||j==M?fracture*g.range(.54f,.89f):0;
-            float chip=damage*saturate(1-std::abs(t-damagedEnd)*(occupied?7.3f:13.72f));
+            float chip=damage*(occupied?saturate(1-std::abs(t-damagedEnd)*7.3f):
+                               sq(saturate(1-std::abs(t-damagedEnd)/corner)));
             float cut=std::min((step?.047f:.116f),.53f*arris+breakage+chip);
             float polish=tread*saturate(1.f-sq(2.1f*(t-.51f)));
+            float rubbed=saturate(.54f+.36f*sinf(t*5+wave)+.19f*cosf(t*9+age));
+            if(!occupied) polish=tread*saturate(1.f-sq(2.24f*(t-wearCentre)))*
+                                  (.6f+rubbed*.59f+.32f*traffic);
             float brow=front+g.range(-.007f,.009f)*(occupied?1:.65f)+.49f*polish+rake*(2*t-1);
             float level=y+settle+roll*(2*t-1)-arris*.66f;
             float topFace=level-polish+g.range(-.0045f,.0049f)-.24f*cut;
@@ -297,8 +359,9 @@ struct Yard {
             float round=bevel*(step?.86f:1.59f)*g.range(.83f,1.21f);
             float lip=step?.011f:.032f;
             if(!occupied) {
-                topFace-=.22f*cut;
-                round*=.89f+.17f*sinf(11*t+age);
+                topFace-=.19f*cut;
+                round=std::min(step?.041f:.082f,round*(1+.46f*rubbed));
+                lip*=.53f+.38f*rubbed;
             }
             auto p=[&](float s,float q){
                 float edge=std::max(.0f,1-s*3.76f);
@@ -340,7 +403,14 @@ struct Yard {
                              i<8?1.064f:i<=9?1.009f:i<13?.941f:.73f;
                 if(j==1 || j==M) value*=.896f;
                 if(i==11 || i==12) value*=.736f+.274f*g.range(.72f,.93f);
-                if(i>=5 && i<=8 && std::max(cut,prevCut)<.035f) {
+                if(i>=4 && i<=8) {
+                    float patina=saturate(.90f-rubbed+.11f*sinf(t*10+age)+.17f*traffic);
+                    value*=i==8?1.f-.11f*patina:.732f-.20f*patina;
+                    if(i==4) value*=.89f;
+                }
+                if(i==10 || i==11) value*=.92f+.116f*rubbed;
+                if(i==11 || i==12) value*=.96f+.083f*age;
+                if(i>=5 && i<=8 && std::max(cut,prevCut)<.077f) {
                     auto mat=tone(base,value);
                     m.smooth(last[i],row[i],row[k],oldNormals[i],normals[i],normals[k],LIMESTONE,mat);
                     m.smooth(last[i],row[k],last[k],oldNormals[i],normals[k],oldNormals[k],LIMESTONE,mat);
@@ -366,6 +436,24 @@ struct Yard {
                 float d=chisel.range(.076f,.94f);
                 auto p=laid(span.at(r0+run-.035f,mix(u0,u1,d),y-recess));
                 tuft(bench,chisel,p-Y*.016f,chisel.range(.65f,1.67f));
+            }
+            // Fine material stays where the stair meets the returns
+            // and in the sheltered cut just behind a seat.
+            if(u0==0 || u1==1) {
+                bool wall=(span.i==0 && u0==0) || (span.i==aisles && u1==1);
+                bool left=wall?span.i==0:u0==0;
+                int count=wall?49:chisel.index(18)+7;
+                for(int i=0;i<count;i++) {
+                    float d=chisel.range(.011f,wall?.121f:.073f);
+                    V3 p=laid(span.at(r0+chisel.range(.381f,.695f),
+                              mix(u0,u1,left?d:1-d),y-recess));
+                    float size=chisel.range(.014f,.066f);
+                    auto pose=translate(p)*rotY(chisel.range(-PI,PI))*
+                              scale({size,size*.36f,size*.62f});
+                    place(bench,crust[chisel.index(crust.size())],pose,0xccbaa7);
+                    if(wall && i<2 && chisel.chance(.48f))
+                        tuft(bench,chisel,p-Y*.032f,chisel.range(2.05f,3.51f));
+                }
             }
         }
         if(!step && y<15 && scatter.chance(.86f)) {
@@ -583,15 +671,17 @@ struct Yard {
         Rng g(seed+(side>0?9108:9109));
         auto point=[&](float r,float d){return arc(r,side*(wing(r)+d/r));};
         auto edge=[&](float r) {
-            return 5.81f+.45f*cosf(r*.53f+side)+.58f*sinf(r*1.15f)+
-                   .74f*saturate((r-34)*.32f);
+            return std::min(2.31f+.78f*(r-13.5f),
+                    6.19f+.45f*cosf(r*.53f+side)+.58f*sinf(r*1.15f)+
+                    .74f*saturate((r-34)*.32f));
         };
         auto skin=[&](float r,float d,V3 p) {
             float ground=bed(p);
             float t=saturate((d-.54f)/(edge(r)-.54f));
-            float reach=saturate((r-16.94f)*.31f)*saturate((41.57f-r)*.38f);
-            float crest=(r-bottom)*rise/going-.46f+.31f*cosf(1.14f*r+side)+.26f*sinf(r*.62f);
-            float toe=(1-t*t)*(1-t*.68f)+.059f*sinf(t*15+r*1.04f)*t*(1-t);
+            float reach=saturate((r-13.52f)*1.07f)*saturate((41.57f-r)*.38f);
+            float crest=(r-bottom)*rise/going+.127f+.44f*cosf(1.14f*r+side)+.23f*sinf(r*.62f);
+            float slump=.46f*sinf(t*15+r*1.04f)+.21f*sinf(t*27+r*.71f+side);
+            float toe=(1-t*t)*(1-t*.47f)+slump*t*(1-t);
             float high=mix(ground-.17f,std::max(ground-.17f,crest),reach*toe);
             return high+.098f*sinf(r*6+d)*cosf(4*d+.83f*r)+.056f*cosf(11*r+9*d);
         };
@@ -602,11 +692,11 @@ struct Yard {
         };
         if(side>0) {oil(25.82f,2.87f);oil(33.17f,2.67f);oil(38.76f,2.67f);}
         else {oil(29.39f,2.92f);oil(36.17f,3.13f);}
-        constexpr int N=64,M=232;
+        constexpr int N=64,M=264;
         std::array<V3,N+1> previous{},row{};
         Mesh fill;
         for(int i=0;i<=M;i++) {
-            float r=mix(16.72f,41.61f,i/float(M));
+            float r=mix(13.47f,41.61f,i/float(M));
             for(int j=0;j<=N;j++) {
                 float da=i==0||i==M?0:g.range(-.028f,.029f);
                 float d=mix(.17f,edge(r),(j+(j==0||j==N?0:g.range(-.21f,.21f)))/N);
@@ -635,7 +725,7 @@ struct Yard {
                         fill.quad(a,c,footc,foota,SOIL,0x75593b);
                     }
                 }
-                if(y<bare+.008f || nearest<.89f || d<.96f) continue;
+                if(y<bare+.008f || nearest<.89f || d<.79f) continue;
                 float ledge=saturate(.4f+.56f*cosf(1.29f*r-1.03f*d)+.35f*cosf(r*3.7f+d*.41f));
                 if(g.chance(.014f+.062f*ledge)) {
                     float size=g.range(.047f,.236f);
@@ -648,18 +738,97 @@ struct Yard {
                           tone(0xd7ccb3,g.range(.53f,.97f)),g.chance(.78f)?CRAG:LIMESTONE);
                 } else if(g.chance(.119f)) {
                     chip(retaining,g,p,g.range(.019f,.084f));
-                } else if(g.chance(.033f+.013f*ledge)) {
-                    tuft(retaining,g,p-Y*.025f,g.range(.67f,2.19f));
+                } else if(g.chance(.018f+.137f*ledge)) {
+                    tuft(retaining,g,p-Y*.043f,g.range(.78f,3.44f));
                 }
             }
             previous=row;
         }
         finish(retaining,std::move(fill));
     }
+    // The two short retaining walls start with a return facing the
+    // entrance. Short headers run into the packed bank behind the face.
+    // The longer front stretches tie those headers together.
+    void returns(float side) {
+        Rng g(seed+(side<0?3401:3402));
+        auto line=[&](float x,float z){return V3{x*side,0,.22f+z+.07f*(x-bottom)};};
+        auto back=[&](float z,float x){return V3{side*(bottom+.05f+x),0,z};};
+        for(int j=0;j<4;j++) {
+            float y=-.144f+j*.25f, end=20.61f-.37f*j;
+            float start=bottom+(j%2?.59f:.081f);
+            if(j%2) coursing(retaining,g,back,.16f,1.33f,y,.25f,.552f,.91f,.71f);
+            coursing(retaining,g,line,start,end,y,.25f,.74f-.04f*j,.63f+.07f*j,.68f);
+            if(!(j%2)) {
+                auto p=line(bottom+.044f,.912f);
+                bond(retaining,g,p+Y*y,p+Y*y+X*side*1.171f,Z*.502f,.25f,.741f);
+            }
+            for(float x=start+1.04f;x<end-.26f;x+=1.73f) {
+                V3 p=line(x,.58f)+Y*y;
+                bond(retaining,g,p-X*.221f,p+X*.221f,Z*.63f,.243f,.78f);
+            }
+        }
+        // Rough battered apron stones sit in the compacted earth, with
+        // washed fines and patches of grass along the lowest joint.
+        for(int j=0;j<48;++j) {
+            float x=g.range(13.59f,19.31f);
+            V3 p=line(x,g.range(.63f,.92f));
+            float h=g.range(.07f,.23f);
+            place(retaining,scree[g.index(scree.size())],translate(p-Y*(h*.06f))*
+                  rotY(g.range(-.67f,.47f))*scale({h*1.24f,h,h*.91f}),0xb09677);
+            if(g.chance(.43f)) tuft(retaining,g,p+Z*.117f-Y*.023f,g.range(.68f,1.88f));
+        }
+    }
+
+    // Remains of the excavated bank behind the rear wall. Tie it into
+    // the actual terrain. Limit the highest ledge to the foot of the
+    // walkway and leave the original edge of the coping exposed.
+    void tailings() {
+        Rng g(seed+7812);
+        float bound=wing(rear);
+        constexpr int M=643,N=27;
+        Mesh m;
+        std::array<V3,N+1> last{},row{};
+        for(int i=0;i<=M;i++) {
+            float a=bound*(2.f*i/M-1);
+            float toe=2.87f+.41f*cosf(a*33)+.24f*sinf(a*19);
+            float ridge=13.87f+1.03f*cosf(12*a)+.41f*sinf(a*32+.43f);
+            float fade=saturate((bound-std::abs(a))*19);
+            for(int j=0;j<=N;j++) {
+                float t=j/float(N),d=mix(.47f,toe,t);
+                float b=a+(i && i<M?g.range(-.00091f,.00091f):0);
+                V3 p={(rear+d)*sinf(b),0,-(rear+d)*cosf(b)};
+                float bare=bed(p);
+                float density=aggregate(p,.57f)+.35f*aggregate(p,1.4f);
+                float high=std::min(14.58f,ridge+.48f*density);
+                float y=std::min(high,bare+2.22f);
+                float z=saturate((t-.08f)*1.09f);
+                p.y=bare-.23f+fade*(std::max(.0f,y-bare+.23f)*(1-z*z)+
+                    .38f*aggregate(p,3.71f)+g.range(-.044f,.044f));
+                row[j]=p;
+                if(i&&j) {
+                    auto t=tone(0xac9279,g.range(.86f,1.08f)+.29f*density);
+                    m.quad(last[j-1],row[j-1],p,last[j],SOIL,t);
+                }
+                if(p.y<bare+.025f || j<6 || j>N-2) continue;
+                if(g.chance(.021f+.11f*saturate(.37f+density))) {
+                    float r=g.range(.08f,.38f);
+                    place(retaining,scree[g.index(scree.size())],
+                        translate(p-Y*(r*.21f))*rotY(-b)*rotX(g.range(-.36f,.15f))*
+                        scale({1.65f*r,r,r*.91f}),tone(0xbca88f,g.range(.69f,1.08f)));
+                } else if(g.chance(.033f+.237f*saturate(.114f-density))) {
+                    float size=g.range(1.29f,4.38f);
+                    tuft(retaining,g,p-Y*.049f,size);
+                }
+            }
+            last=row;
+        }
+        finish(retaining,std::move(m));
+    }
+
     void revetment() {
         Rng g(seed+451);
         for(int side:{-1,1}) {
-            Rng trim(seed+473+side);
+            Rng trim(seed+473+side),repair(seed+2189+side);
             auto flank=[&](float r,float d) {return arc(r,side*(wing(r)+d/r));};
             Mesh core;
             for(int course=-2;course<=rows+1;++course) {
@@ -691,11 +860,45 @@ struct Yard {
                     if(y+rise>=std::min({bed(a),bed(b),bed(flank(q,check*.71f)),
                                                       bed(flank(r,check*.71f))})-.55f) {
                         auto out=(c+e-a-b)*.69f;
+                        bool rake=cap && course<rows-1;
                         bond(retaining,g,a+out*.5f+Y*y,b+out*.5f+Y*y,out,
-                             size,cap?.91f:.84f);
+                             rake?.085f:size,cap?.91f:.84f);
+                        // A triangular packing course levels the rough
+                        // ends of the seating wall under the raking cap.
+                        // Fit the replacement stones a little proud.
+                        if(rake) {
+                            float h=.151f+repair.range(-.021f,.037f);
+                            V3 u=a+Y*(y+.081f)+out*.52f,v=u+b-a;
+                            auto n=normalize(cross(b-a,Y));
+                            auto shift=n*(length(out)*.44f);
+                            geo::slab(core,u+shift,v+shift,v+shift+Y*(rise+h-.079f),
+                                    u+shift+Y*(h-.079f),2*length(shift),LIMESTONE,
+                                    .019f,tone(0xb8ad9f,repair.range(.71f,1.08f)));
+                            float depth=repair.range(.157f,.293f);
+                            auto l=a+Y*(y+h)+out*.454f,r=b+Y*(y+h+rise)+out*.454f;
+                            auto cover=[&](V3 a,V3 b){
+                                bond(retaining,repair,a,b,out*repair.range(1.063f,1.179f),
+                                     depth,repair.range(.55f,.79f),true);
+                            };
+                            if(repair.chance(.39f)) {
+                                V3 mid=mix(l,r,repair.range(.37f,.58f));
+                                cover(l,mid);cover(mid,r);
+                            } else cover(l,r);
+                            if(repair.chance(.36f)) {
+                                // Late repairs pack the wider seams
+                                // between two coping stones with spalls.
+                                auto joint=l+Y*(depth-.021f);
+                                for(int i=0;i<9;i++)
+                                    chip(retaining,repair,joint+out*repair.range(-.39f,.42f),
+                                         repair.range(.013f,.047f));
+                                if(repair.chance(.62f))
+                                    tuft(retaining,repair,joint+out*.37f-Y*.06f,repair.range(2,2.67f));
+                            }
+                        }
                         if(cap && course<rows && trim.chance(.79f)) {
                             for(unsigned j=0,n=6+trim.index(15);j<n;++j) {
                                 auto p=mix(a,b,trim.range(.78f,.97f))+out*trim.range(.18f,.45f);
+                                if(rake) p.y=.137f+rise*dot(p-a,b-a)/length2(b-a)-size;
                                 chip(retaining,trim,p+Y*(y+size-.006f),trim.range(.016f,.055f));
                             }
                             if(trim.chance(.28f))
@@ -719,6 +922,7 @@ struct Yard {
             }
             finish(retaining,std::move(core));
             shoulders(side);
+            returns(side);
         }
         float theta=wing(rear);
         auto back=[&](float u,float d) {
@@ -752,6 +956,7 @@ struct Yard {
             a=c;b=d;
         }
         finish(retaining,std::move(landing));
+        tailings();
     }
 
     // A reamed gutter follows the toe of the earthwork. Its shallow
@@ -883,20 +1088,22 @@ struct Yard {
         // Alternate feet on curved paths, with a wandering centre line.
         // Each stamp has a narrow waist, a rounded heel, the broad turn of
         // the toe, and a ridge of powder pushed in the direction of travel.
-        struct Mark {V3 p,u;float span,depth,slur,side;};
+        struct Mark {V3 p,u;float span,depth,slur,side,roll;};
         std::vector<Mark> marks;
         std::array<std::vector<unsigned>,96*96> traffic;
         auto near=[&](V3 p)->const auto& {
             return traffic[int(48+2*p.x)+96*int(48+2*p.z)];
         };
         auto step=[&](V3 p,V3 u,float side,float force) {
+            if(g.chance(.14f) || std::abs(p.x)>22 || std::abs(p.z)>22) return;
             float angle=g.range(-.23f,.16f)+side*.094f;
             V3 axis=normalize(u+cross(Y,u)*angle);
             for(int i=int(48+2*p.x)-2;i<=int(48+2*p.x)+2;i++)
                 for(int j=int(48+2*p.z)-2;j<=int(48+2*p.z)+2;j++)
                     traffic[i+96*j].push_back(marks.size());
-            marks.push_back({p,axis,g.range(.86f,1.12f),g.range(.009f,.021f)*force,
-                             g.chance(.22f)?g.range(.02f,.174f):0.f,side});
+            marks.push_back({p,axis,g.range(.78f,1.17f),g.range(.005f,.024f)*force,
+                             g.chance(.38f)?g.range(.02f,.171f):0.f,side,
+                             g.range(-1.21f,1.28f)});
         };
         auto route=[&](V3 a,V3 control,V3 b,float force) {
             float path=length(control-a)+length(b-control);
@@ -915,22 +1122,23 @@ struct Yard {
             route({s*10.54f,0,-4.7f},{s*7.65f,0,-2.7f},{s*1.85f,0,.53f},.78f);
             route({s*5.7f,0,-10.24f},{s*6.08f,0,-6.26f},{s*3.82f,0,.5f},.73f);
         }
-        for(int i=0;i<154;i++) {
+        // Three overlapping passes cross the empty centre. The chorus
+        // has broken formation and approached from both sides. Old worn
+        // tracks survive as fragments between the fresher marks.
+        route({-8,0,-6},{-4,0,-3},{4,0,-2},.70f);
+        route({7,0,-7},{1,0,-5},{-4,0,6},.75f);
+        route({11,0,4},{5,0,1},{-7,0,-1},1.03f);
+        route({3,0,8},{-5,0,3},{-9,0,-4},.74f);
+        for(int i=0;i<229;i++) {
             float a=g.range(-PI,PI);
             V3 u{cosf(a),0,sinf(a)};
-            V3 p={g.range(-7.4f,7.46f),0,g.range(-4.79f,4.27f)};
-            if(i<88) {
+            V3 p={g.range(-9.74f,9.96f),0,g.range(-8.54f,7.27f)};
+            if(i<101) {
                 auto q=rehearsal[i%std::size(rehearsal)];
-                p=q+u*g.range(.38f,1.24f);
-                u=cross(Y,u);
+                p=q+u*g.range(.52f,2.14f);
+                if(g.chance(.43f)) u=cross(Y,u);
             }
-            step(p,u,i%2?1:-1,g.range(.49f,1.27f));
-        }
-        for(int i=0;i<74;i++) {
-            float a=-2.53f+i*.069f;
-            V3 u{cosf(a),0,sinf(a)};
-            V3 p=V3{6.32f*u.z,0,-4.48f*u.x}+cross(Y,u)*g.range(-.38f,.48f);
-            step(p,u,i%2?1:-1,g.range(.61f,1.2f));
+            step(p,u,i%2?1:-1,g.range(.31f,1.23f));
         }
         // Refine only the triangles enclosing those impressions. Each
         // edge is split according to its midpoint in plan, independently
@@ -940,14 +1148,19 @@ struct Yard {
             float x=p.x,z=p.z,r=length(p);
             float field=.5f*sinf(.81f*x+.24f*z+cosf(z))+.42f*cosf(z*.73f-.38f*x)
                        +.39f*sinf(x*3.31f-z*2.1f)*cosf(z*1.87f);
-            float sweep=saturate(1-sq((hypotf(x,1.41f*z)-6.3f-.48f*field)/1.21f));
+            float swing=.61f*sinf(z*1.16f+x*.76f)+field;
+            float sweep=saturate(1-sq((x*.51f-z*.894f-2.27f+.63f*swing)/1.75f))*
+                        saturate(1-sq((z+.62f)*.113f));
             float trail=saturate(1-sq((z-std::abs(x)*.236f+.45f*field)/1.36f));
             float apron=saturate(1-sq((std::abs(x)-14.17f+.31f*field)/1.53f))*saturate(z-3);
             float crossway=saturate(1-sq((x+.6f*field)/1.18f))*saturate(z-2)*saturate(9-z);
-            float walked=std::max({trail,apron,crossway,.7f*sweep});
-            float grains=sinf(x*37+z*19)*cosf(x*13-z*24);
-            float rise=grains*.005f+field*.012f-.016f*walked;
-            float stain=.558f+.029f*field-.119f*walked-.044f*sweep;
+            float walked=std::max({trail,apron,crossway,.75f*sweep});
+            float grains=aggregate(p,8.41f)+.78f*aggregate(p,14.28f);
+            float crush=aggregate(p+V3(.18f*field),2.76f);
+            float heel=aggregate({x*.93f,z*.86f,z*2.01f},6.3f);
+            float rise=(grains*.025f+crush*.037f+heel*.022f)*(1-.23f*walked)+
+                       field*.011f-.014f*walked;
+            float stain=.521f+.045f*field-.117f*walked-.014f*sweep+.143f*crush;
             V3 grad{};
             for(auto id:near(p)) {
                 const auto& m=marks[id];
@@ -960,31 +1173,42 @@ struct Yard {
                 float waist=saturate(1-sq((v+.017f)/.061f));
                 float width=.044f+.013f*ball-.009f*waist;
                 u+=m.side*(.004f*ball-.007f*waist);
-                float k=(sq(u)+sq(h))/sq(width)+.061f*grains;
+                float k=(sq(u)+sq(h))/sq(width)+.31f*grains-.18f*heel;
                 if(k>3.25f) continue;
                 float ridge=saturate(1-std::abs(k-1.73f)*.76f);
                 float pressure=saturate(1.3f-k);
-                float strength=m.depth*(1-.42f*waist);
-                rise+=strength*(ridge*.41f-pressure);
-                stain+=strength*(4.43f*ridge-11.5f*pressure);
+                float strength=m.depth*(1-.51f*waist)*
+                               clamp(.91f+v*7.1f*m.roll+grains*.57f,.08f,1.44f);
+                rise+=strength*(ridge*.48f-pressure);
+                stain+=strength*(4.09f*ridge-9.5f*pressure);
                 grad+=(u*cross(Y,m.u)+h*m.u)*(strength/sq(width))*
                       (k>1.73f?-.6f:k<.38f?.44f:1.63f);
             }
             float guard=1;
             for(auto q:rehearsal) guard=std::min(guard,saturate((length(p-q)-.55f)*4.8f));
-            if(z<.3f) guard*=saturate(std::abs(z)*8.f);
-            if(z>7.19f && z<21.3f && std::abs(x)<16.35f)
-                guard*=1-saturate((z-7.19f)*1.2f);
+            if(z<.3f) guard*=saturate(std::abs(z)*13.f);
+            if(z>7.93f && z<21.3f && std::abs(x)<16.35f)
+                guard*=1-saturate((z-7.93f)*1.36f);
             if(z>6.81f && std::abs(x)<1.99f) guard*=saturate((7.38f-z)*1.76f);
             float lip=saturate(1.3f*std::max(std::abs(x)-22.f,z-21.1f));
-            float margin=z<.25f?saturate((r-10.69f)*.58f):lip;
-            p.y=std::max(-.041f,rise)*guard-.136f*lip;
+            float atDrain=z<=0?hypotf(x,z)/(.943f+.057f*saturate(2.4f*std::abs(x)/(r+.1f))):0;
+            float margin=z<.25f?saturate((atDrain-10.43f)*.57f):lip;
+            // Windrows beneath the eaves, below the chipped nosing
+            // and beside the invert tail off into each walking lane.
+            float gradation=saturate(1-sq((atDrain-12.13f+.17f*crush)/.43f));
+            float alley=saturate(1-sq((std::abs(x)-15.82f+.08f*swing)/.54f))*
+                        saturate((z-4)*.4f)*saturate((9.13f-z)*2.21f);
+            float under=saturate(1-sq((z-9.23f+.052f*field)/.47f))*
+                        saturate((std::abs(x)-1.71f)*1.73f)*saturate(13-std::abs(x));
+            float drifts=std::max({gradation,alley,under});
+            p.y=std::max(-.041f,rise)*guard-.136f*lip+
+                drifts*(.023f+.022f*grains+.031f*crush)*saturate(std::abs(z)*9);
             if(std::abs(std::abs(x)-12.638f)<.299f && z<2.39f && z>-.04f) p.y=-.139f;
             float drift=aggregate(p+centre,.234f);
             float pool=aggregate((p+centre+V3(.31f,-.09f,.45f)*drift)*V3(.69f,1.5f,1),1.42f);
             float fines=saturate(.49f-1.38f*pool-.84f*drift);
             float edge=z<.21f?saturate((r-11.57f+.53f*sinf(2.3f*x)+.15f*field)*2):0;
-            stain*=(1+.066f*grains)*(1-.17f*margin-.128f*edge);
+            stain*=(1+.13f*grains)*(1-.124f*margin-.096f*edge-.127f*drifts);
             stain*=1.f-.116f*drift-.131f*pool+.156f*(fines-.5f);
             return Sample{p,normalize(Y-grad*guard),V3(.993f,.955f,.968f)*clamp(stain,.201f,.761f)};
         };
@@ -1018,7 +1242,7 @@ struct Yard {
                 if(bc) return one(b,c,a,f);
                 if(ca) return one(c,a,b,l);
             }
-            V3 n=normalize(cross(b.p-a.p,c.p-a.p))*.52f;
+            V3 n=normalize(cross(b.p-a.p,c.p-a.p))*1.18f;
             m.smooth(a.p,b.p,c.p,normalize(a.n+n),normalize(b.n+n),normalize(c.n+n),
                      SAND,tint((a.t+b.t+c.t)/3));
         };
@@ -1076,6 +1300,44 @@ struct Yard {
                 h=highest(m.tris[id],p,h);
             return h;
         };
+        // Pull up a broken patch, then walk some of it along a drag
+        // line. Ground each flake on the actual mesh. Avoid the full
+        // planted width of a performer and the clear drain slot.
+        Rng wash(seed+2854);
+        auto ravel=[&](V3 p,float radius,float yaw) {
+            if(fabsf(p.x)>22 || p.z>9.41f) return;
+            if(p.z<0 && length(p)>11.49f) return;
+            if(p.z>=0 && p.z<2.57f && fabsf(fabsf(p.x)-12.618f)<.53f) return;
+            for(auto q:rehearsal) if(length2(q-p)<sq(.53f+radius)) return;
+            p.y=contact(p);
+            if(p.y<-.052f) return;
+            float width=radius*wash.range(.46f,1.02f);
+            float height=std::min(.046f,radius*wash.range(.32f,.79f));
+            auto pose=translate(p-Y*height*.197f)*rotY(yaw)*scale({radius,height,width});
+            place(surface,crust[wash.index(crust.size())],pose,
+                  tone(0xf2eee8,wash.range(.75f,1.08f)),CRAG);
+        };
+        for(int j=0;j<2900;++j) {
+            float yaw=wash.range(-PI,PI);
+            float a=wash.range(-PI*.5f,PI*.5f);
+            V3 p=j<1250?arc(11.43f*sqrtf(wash.unit()),a):
+                 V3{wash.range(-20.74f,20.74f),0,wash.range(.05f,9.07f)};
+            if(j>2300) {
+                float x=wash.range(2.0f,12.3f);
+                if(j%3==0) p={wash.chance(.5f)?15.84f:-15.84f,0,wash.range(4.41f,8.24f)};
+                else p={wash.chance(.5f)?x:-x,0,wash.range(8.86f,9.24f)};
+            }
+            float w=aggregate(p,.82f)-.56f*aggregate(p+X*.858f,1.39f);
+            float radius=wash.range(.031f,.125f)*(.94f+.48f*w);
+            float scale=wash.range(.047f,.33f);
+            V3 u{cosf(yaw),0,-sinf(yaw)};
+            unsigned count=1+wash.index(j>2300?11:w>.06f?8:3);
+            for(unsigned i=0;i<count;i++) {
+                V3 along=u*wash.range(-scale,scale)+cross(Y,u)*wash.range(-.117f,.11f);
+                ravel(p+along,radius*(i==0?.95f:wash.range(.11f,.78f)),
+                      yaw+wash.range(-.45f,.72f));
+            }
+        }
         // Fine sweepings blow up against the inner kerb. The deposit
         // narrows where the stair traffic crosses the invert.
         for(int i=0;i<3610;i++) {
@@ -1086,9 +1348,9 @@ struct Yard {
             auto p=arc(12.27f-dr,a);
             p.y=contact(p);
             if(p.y<-.04f || gap<.13f) continue;
-            float size=g.range(.013f,.044f)*(.47f+gap);
-            auto pose=translate(p-Y*.003f)*rotY(g.range(-PI,PI))*scale({size,size*.43f,size*.87f});
-            place(surface,chips[g.index(chips.size())],pose,tone(0xa59178,g.range(.65f,1)),SOIL);
+            float size=g.range(.011f,.046f)*(.47f+gap);
+            auto pose=translate(p-Y*.004f)*rotY(g.range(-PI,PI))*scale({size,size*.39f,size*.87f});
+            place(surface,crust[g.index(crust.size())],pose,tone(0xf1ded1,g.range(.71f,1)),CRAG);
             if(g.chance(.006f)) tuft(surface,g,p,g.range(.42f,.72f));
         }
         for(int j=0;j<4450;++j) {
@@ -1098,12 +1360,12 @@ struct Yard {
                       V3{r*sinf(a),0,-r*cosf(a)};
             if(g.chance(.23f)) p={g.range(-21,21),0,g.range(1,8)};
             if(length(p)<7.5f && g.chance(.52f)) continue;
-            float size=g.range(.009f,edge?.057f:.035f);
-            if(edge && g.chance(.16f)) size*=1.7f;
+            float size=g.range(.009f,edge?.049f:.029f);
+            if(edge && g.chance(.16f)) size*=1.48f;
             bool clear=true;
             for(auto q:rehearsal) if(length(q-p)<.65f) clear=false;
             p.y=contact(p);
-            if(clear && p.y>-.05f) chip(surface,g,p-Y*size*g.range(.04f,.37f),size);
+            if(clear && p.y>-.05f) chip(surface,g,p-Y*size*g.range(.14f,.43f),size);
         }
         for(int i=0;i<int(std::size(rehearsal));i++) {
             if(std::abs(contact(rehearsal[i]))>.0005f)
@@ -1185,7 +1447,7 @@ struct Yard {
         // The exposed apron projects four more boards in front of the
         // posts. A slightly flared stone plinth beds the projecting ends
         // and the doubled joists under the four stepped post shoes.
-        constexpr float face=apron+.148f;
+        constexpr float face=apron+.074f;
         constexpr float beds[]={-.32f,-.054f,.208f,.417f,foot};
         for(int j=0;j<4;j++) {
             float y=beds[j],height=beds[j+1]-y;
@@ -1196,13 +1458,13 @@ struct Yard {
                     coursing(planks,g,back,-extent,extent,y,height,.468f,g.range(.49f,.89f),.92f);
                 } else {
                     float x=-extent;
-                    float depth=j==0?.647f:j==1?.577f:j==2?.498f:.528f;
+                    float depth=j==0?.74f:j==1?.64f:j==2?.548f:.587f;
                     while(x<extent-.001f) {
-                        float next=x+base.range(.37f,j==2?.81f:1.01f);
+                        float next=x+base.range(.29f,j==2?.74f:.91f);
                         if(next>extent-.31f) next=extent;
                         float z=face+.49f-depth*.5f+base.range(-.032f,.024f);
-                        float bright=base.chance(.17f)?.7f:1.03f;
-                        bond(planks,base,{x,y,z},{next,y,z},-Z*depth,height,bright);
+                        float bright=base.chance(.23f)?.77f:1.06f;
+                        bond(planks,base,{x,y,z},{next,y,z},-Z*depth,height,bright,true);
                         x=next;
                     }
                     // Recess the packed earthen joints behind the dressed
@@ -1236,6 +1498,17 @@ struct Yard {
         }
         // The front row of feet stands on packed doubled joists.
         for(float x:{-11.95f,-3.83f,3.83f,11.95f}) {
+            // Narrow projecting returns in the plinth take the load
+            // under each joist pair. The last bed receives the pinned
+            // end block. Keep the rest open to the air.
+            for(int j=0;j<4;j++) {
+                float width=j==0?.92f:j==1?.81f:j==2?.714f:.762f;
+                float z=face-.128f+.034f*j;
+                float offset=std::abs(x)>10?-signNZ(x)*.03f:0;
+                bond(planks,base,{x+offset-.5f*width,beds[j],z},
+                     {x+offset+.5f*width,beds[j],z},-Z*(.46f-.04f*j),
+                     beds[j+1]-beds[j],j<2?.749f:.922f);
+            }
             timber(planks,g,{x,foot+.1075f,fore+.183f},{x,foot+.1075f,12.68f},.162f,.215f);
             // Oak blocking keyed into the ends below the feet, with
             // visible end pins through the weathered face of each pair.
@@ -1500,6 +1773,91 @@ struct Yard {
         }
     }
 
+    // Build the joinery in the shop once. Roof boards settle together
+    // between trusses. The plate, pivot shoes and beam bearings stay at
+    // their marked levels. Move the pans and covers down the fall where
+    // the battens have eased, preserving their overlap and grain axes.
+    void fitShop(Affine frame,float pitch) {
+        std::unordered_map<uint32_t,MeshId> stock;
+        for(unsigned i=0;i<shop.placementCount();++i) {
+            auto piece=shop.placementInstance(i);
+            auto name=shop.label(i);
+            auto pose=inverse(piece.inv);
+            bool roof=name==tiling;
+            if(!roof && stock.contains(piece.root)) {
+                w.s.place(stock.at(piece.root),pose,piece.mat,piece.tint,{},name);
+                continue;
+            }
+            Affine relative=inverse(frame)*pose;
+            Affine source=inverse(relative);
+            auto warp=[&](V3 p,bool tile) {
+                V3 q=point(relative,p);
+                float x=q.x,z=q.z;
+                float bay=.5f+.5f*cosf(2.007f*x+.11f);
+                float cant=saturate((fabsf(z)-4.77f)*3.33f);
+                float span=saturate((q.y-.093f)*.93f);
+                float sag=(.028f+.028f*bay+.024f*sinf(.592f*x+.23f*z));
+                float drop=sag*span+.033f*bay*sq(cant);
+                V3 d{0,-drop,0};
+                if(tile) {
+                    float gate=saturate(fabsf(z)*2.83f)*saturate((16.1f-fabsf(x))*1.73f);
+                    float slide=.024f*sinf(9.06f*x+2.71f*z)+.022f*cosf(2.76f*x-3.47f*z);
+                    float edge=.024f*sinf(2.53f*x+z*.86f)+.013f*sinf(6.13f*x+z*4.49f);
+                    d+=V3{edge,-pitch*signNZ(z)*slide,slide}*gate;
+                }
+                return p+vector(source,d);
+            };
+            Mesh m;
+            // Kit meshes share storage between placements. Copy only
+            // their own leaves, keeping the wood's original local axis.
+            auto copy=[&](auto& self,unsigned node)->void {
+                auto leaf=shop.blas[node];
+                if(!leaf.count) {
+                    self(self,leaf.first);self(self,leaf.first+1);return;
+                }
+                for(unsigned j=leaf.first;j<leaf.first+leaf.count;++j) {
+                    auto t=shop.tris[j];
+                    bool tile=roof && t.mat==TERRACOTTA;
+                    V3 a=t.a,b=t.a+t.e1,c=t.a+t.e2;
+                    if(tile) {
+                        V3 site=point(relative,(a+b+c)/3);
+                        float x=site.x,z=site.z;
+                        float batch=.103f*cosf(1.7f*x-1.48f*z)+.051f*cosf(4.6f*x+2.4f*z);
+                        float worn=.736f+batch+.035f*sinf(3.21f*x+2.75f*z);
+                        // Newer lots at the repaired verge and eaves.
+                        float patch=std::min({sq((x-8.61f)/1.85f)+sq((z+3.86f)/.91f),
+                           sq((x+5.97f)/1.11f)+sq((z+2.34f)/.77f),
+                           sq((x+13.6f)/1.78f)+sq((z-3.37f)/1.62f)});
+                        float fresh=saturate((1.21f-patch+batch)*2.8f);
+                        V3 clay=untint(t.tint)*V3(.939f,1.064f,1.17f)*worn;
+                        t.tint=tint(mix(clay,V3(1,.843f,.792f),fresh*.94f));
+                    }
+                    if(roof) {
+                        a=warp(a,tile);b=warp(b,tile);c=warp(c,tile);
+                    }
+                    if(t.smooth==NONE) m.tri(a,b,c,t.mat,t.tint);
+                    else {
+                        auto ns=shop.smooth[t.smooth];
+                        auto bend=[&](uint32_t packed) {
+                            V3 n=unpackNormal(packed);
+                            if(!roof) return n;
+                            // Tilt the shading normal through the same
+                            // angle as the displaced triangular surface.
+                            V3 u=normalize(cross(t.e1,t.e2)),v=normalize(cross(b-a,c-a));
+                            V3 turn=cross(u,v);
+                            return normalize(n+cross(turn,n)+cross(turn,cross(turn,n))/
+                                             std::max(.1f,1+dot(u,v)));
+                        };
+                        m.smooth(a,b,c,bend(ns.a),bend(ns.b),bend(ns.c),t.mat,t.tint);
+                    }
+                }
+            };
+            copy(copy,piece.root);
+            auto id=w.s.addMesh(name,std::move(m));
+            if(!roof) stock.emplace(piece.root,id);
+            w.s.place(id,pose,piece.mat,piece.tint,{},name);
+        }
+    }
     void building() {
         Rng g(seed+1948);
         Mesh panels;
@@ -1599,9 +1957,12 @@ struct Yard {
         girder(posts,roofFront+.10f,{-postX,-11.91f,-3.83f,3.83f,11.91f,postX});
         girder(room,wallStart+.138f,{-11.91f,-3.86f,3.86f,11.91f});
         girder(room,roofBack-.10f,{-postX,-11.58f,-3.86f,3.86f,11.58f,postX});
-        arch::Roof roof{2*postX+.20f,roofBack-roofFront,.313f,.50f,false,INHERIT};
+        arch::Roof roof{2*postX+.20f,roofBack-roofFront,.313f,.32f,false,INHERIT};
+        roof.verge=.49f;
         roof.seed=6602;
-        kit.roof(translate(centre+V3{0,roofPlate,(roofFront+roofBack)*.5f}),tiling,roof);
+        Affine frame=translate(centre+V3{0,roofPlate,(roofFront+roofBack)*.5f});
+        kit.roof(frame,tiling,roof);
+        fitShop(frame,roof.pitch);
     }
 
     void inspections() {
@@ -1612,6 +1973,8 @@ struct Yard {
         view("benches-wear",arc(29.11f,.27f,10.54f),arc(30.73f,.289f,9.41f),32);
         view("benches-seated",{6.03f,1.77f,-9.75f},{9.14f,1.53f,-13.65f},42);
         view("benches-rim",arc(39.16f,-.63f,15.14f),arc(37.1f,-.55f,13.06f),33);
+        view("benches-corner",{12.45f,3.03f,-4.39f},{15.88f,1.38f,-1.18f},34);
+        view("benches-joint",{11.33f,2.69f,-10.38f},{12.94f,1.29f,-9.74f},37);
         auto inspect=[&](View name,int aisle,float from,float high,float towards,
                           float targetHeight,float sweep,float fov) {
             float a=centreline(aisle);
@@ -1631,6 +1994,11 @@ struct Yard {
         view("revetment-bed",{7.4f,16.7f,-45.41f},{9.2f,14.27f,-40.1f},48);
         view("revetment-tree",{27.01f,6.63f,2.56f},{25.79f,4.26f,-.99f},37);
         view("revetment-side",{-14.71f,5.62f,10.57f},{-22.34f,3.21f,-2.1f},42);
+        view("revetment-west",{-8.9f,4.32f,9.06f},{-17.21f,1.69f,-.67f},35);
+        view("revetment-east",{12.31f,4.79f,3.66f},{18.13f,1.69f,-.41f},35);
+        view("revetment-bank",{-36.21f,18.22f,-34.57f},{-29.67f,12.8f,-29.39f},41);
+        view("revetment-hill",{-68,34,-34},{-16,10,-12},32);
+        view("revetment-return",{12.74f,1.24f,3.22f},{13.95f,.56f,.76f},36);
 
         view("orchestra-face",{0,25,-24},{0,0,0},48);
         view("orchestra-oblique",{17,6,-9},{-3,0,0},43);
@@ -1640,6 +2008,10 @@ struct Yard {
         view("orchestra-heel",{.95f,1.31f,7.6f},{.25f,0,6.5f},36);
         view("orchestra-turn",{-5.76f,1.08f,4.63f},{-4.33f,0,3.14f},34);
         view("orchestra-step",{5.17f,.55f,-.12f},{6.08f,.08f,1.54f},27);
+        view("orchestra-drift",{-7.04f,.93f,-4.71f},{-7.18f,.02f,-3.3f},37);
+        view("orchestra-centre",{.5f,.33f,-6.2f},{.13f,.12f,-.43f},19);
+        view("orchestra-gap",{1.13f,3.21f,-3.91f},{-.59f,0,-3.12f},39);
+        view("orchestra-scuff",{16.69f,.44f,6.32f},{15.43f,.072f,7.99f},34);
         view("drain-face",{3.4f,13,4},{0,.31f,-10},43);
         view("drain-oblique",{6,1.9f,-8.5f},{11.1f,0,-6.1f},32);
         inspect("drain-join",0,10,2.04f,12.62f,0,1.53f,37);
@@ -1658,6 +2030,9 @@ struct Yard {
         view("platform-oblique",{-15.46f,4.44f,3},{-5.91f,1.3f,11.51f},35);
         view("platform-join",{-7.2f,.36f,8.51f-extension},{-5.97f,.83f,10.44f-extension},34);
         view("platform-head",{3.18f,.34f,8.26f},{3.79f,.94f,9.46f},39);
+        view("platform-support",{-5.31f,1.43f,6.39f},{-3.74f,.91f,10.27f},36);
+        view("platform-foot",{11.09f,.662f,7.61f},{11.93f,.48f,9.28f},37);
+        view("platform-act",{6.44f,1.76f,9.84f},{8.94f,.993f,12.62f},27);
         view("platform-bed",{9.46f,.651f,10.243f},{9.49f,.776f,9.36f},48);
         view("platform-detail",{2,1.97f,10.86f},{3.23f,1.f,11.48f},36);
         view("stair-face",{-1.2f,1.75f,4.2f-extension},{0,.55f,9.02f-extension},34);
@@ -1688,6 +2063,8 @@ struct Yard {
         view("roof-detail",{14.99f,6.14f,9.35f},{14.26f,5.06f,10.82f},38);
         view("roof-framing",{6.67f,2.47f,12.15f},{9.84f,5.36f,15.38f},56);
         view("roof-ridge",{17.52f,7.14f,16.19f},{15.74f,6.83f,15.45f},32);
+        view("roof-pass",{7.88f,7.51f,8.93f},{8.83f,5.36f,11.53f},37);
+        view("roof-board",{-11.58f,4.54f,9.36f},{-10.36f,5.02f,10.54f},39);
         view("study-lower",{-14.51f,12.79f,-27.83f},{5.56f,2.06f,-1.31f},40);
         view("study-axis",{-9.95f,11.08f,-26.31f},{4.02f,2.29f,1.12f},41);
         for(int frame:{720,792,800,812,818,846,863,864,936,1007,1295,1296,1314})
