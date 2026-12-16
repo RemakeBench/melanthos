@@ -278,3 +278,76 @@ The renderer is a copy of `build/surfaces-r4/checked`. Both passes use seed 42, 
 - Cases 9–12 show the bend from batten to chock and both sides of the return. The closer brace view in Cargo 14 shows the diagonal below the upper rail. The first camera of Working contacts looks low past that rail and shows the reed basket above it. The sides of the larger cases share a pattern, and adjacent jars in the central frame still use the same basic shape.
 
 After changing the lip and curvature at the landing, I re-rendered 35 views per pass with the same renderer and settings. These were the four furl, tackle and berth views, quarter-berth, manifest-berth, fleet-face, fleet-oblique, fleet-detail, quay14-face, numbered 6, both fixed berth-face and furl-detail sequences, film frames 216, 287, 1584 and 1655, and the two tackle details at 216 and 1655. The other panels retain the preceding renders. The correction is confined to the furled yard at the landing.
+
+## Round 4 · From the stern sweep to the forward thwart
+
+These are targeted proofs of the cloth, sweep and timber findings in [review 48](../LOG.md#48--the-landed-sail-and-the-steering-sweeps), with the added foreground equipment in 8 and the landing interface from review 64. See the previous round for the other ship labels. Use the [clay](../../out/scratch/ships-r4/clay/) and [colour](../../out/scratch/ships-r4/colour/) directories with the same key below. Read across, then down.
+
+### Panel key
+
+Camera names take the prefix `ships-` except numbered 6 and 8. A group of four indicated by a stem uses `-face`, `-oblique`, `-join`, `-detail` in that order. See [camera coordinates](../../out/scratch/ships-r4/views.tsv), [assembly inventory](../../out/scratch/ships-r4/labels.tsv) and [ship inventory](../../out/scratch/ships-r4/ships.tsv).
+
+| Sheet | Cameras in panel order |
+| --- | --- |
+| cloth | 1–4 furl, 5–8 swags, 9 fore-face, 10 neck-face, 11 neck-oblique, 12 neck-detail, 13 fore-join, 14 tail-oblique, 15 tail-join, 16 tail-detail |
+| steering | 1–4 scarf, 5–8 stays, 9 steer-face, 10 steer-oblique, 11 rudders-face, 12 steer-detail |
+| bearings | 1 blades-face, 2 blades-oblique, 3 steer-join, 4 stays-oblique, 5 seats-face, 6 rubs-join, 7 crush-join, 8 crush-oblique |
+| wood | 1 seats-detail, 2 crush-face, 3 crush-detail, 4 rubs-detail, 5 rubs-face, 6 rubs-oblique, 7 wear-detail, 8 inbound-detail, 9–12 heel, 13–16 plank |
+| roll | Each row uses furl-detail, swags-join, fore-face, heel-join, plank-detail. Fixed eyes at 0, 1.47 and 4.41 s. |
+| quay | 1 numbered 6, 2 film-1584, 3 numbered 8, 4 film-1656, 5 film-1799, 6 fore-detail |
+
+| Label | Test | Read with |
+| --- | --- | --- |
+| ships.furl | Multiple laps, folded edges, pinch and binding below the yard on the merchant and left tender | cloth 1–8, roll columns 1–2, quay 1–5 |
+| ships.rudders | Lower scarf, helical line, seized ends and both bearing pins. Loaded pair on inbound, single sweep retained on berth. | steering 1–12, bearings 1–4, quay 1 |
+| ships.inbound | Stock through the outer cheeks, tiller at crew grip and worn bow cap | steering 5–10,12 and wood 8 |
+| ships.work | Wear hollows, chocks and retaining pins beside the oars. Dented rail and cleat. | wood 1–6, bearings 5–8 |
+| ships.berth | Wear through the landing gap below the steering thwart | wood 7,9–11 and steering 11 |
+| ships.plank | Deck heel to quay, bearing shoes, through-pin, boards and lashings | wood 9–16, roll columns 4–5, quay 1 |
+| ships.left | Forward thwart, rail and bitt on the left foreground hull | cloth 9–16, roll column 3, quay 3–6 |
+| ships.coils | Spare warp from the forward bitt over the cap, down to the trailing end | cloth 9,12–16 and quay 6 |
+| ships.freight | Two thrown water jars of different profiles, handles, seats, pegs and breast ties | cloth 9–13, roll column 3, quay 3–5 |
+
+### Construction and motion
+
+* Each bay hangs from two gasket stations. The lower laps incline independently on the line between those bindings. Their folded hems move with them. Roll column 1 shows the changing lower lip and the effect of heel on the yard. The two close rigs have a second stationary overlap on the exposed face. I replaced a first trial where the upper selvedge disappeared into a ridge of the lower one. The support stays and yard remain rigid to the hull. No cloth simulation or transfer of the sail's weight from one tie to another is implied.
+* The stern sweep has a feathered build-up on both sides of the lower stock. One four-turn line follows the shoulder, comes back over the turns and is stopped to its other end. Steering 5 and 6 look at the opposed supports. Steering 12 checks the served tiller and fingers on the moving hull. The operating hand, travelling anchors, hull rolls and velocities are unchanged. The sweeps retain a set heading.
+* On the workboat the oar seats are cut hollows in the top surface. The raised chocks are pinned through them. A new angle exposed a short loom ending aft of the forward restraint. The loom now passes through both restraints and ends in a projecting grip. The rail and upper strakes lose material along the corners near the loading gap and the thole pins. Wear on submerged planks still comes from the common material and existing shell deposits.
+* Deck-mounted cheeks receive the transverse spindle through all four stringers. The plank stays on its shore bedding. The merchant rolls ±0.0057 rad about (−2.05,1.72) in its transverse section. The bearing centre (−2.16,1.456) stays within 1.7 mm of the centre of the pin. Roll columns 4–5 show the opposed limits and the shore shoe. This is a fitted clearance at the hinge. No passenger walks the plank in this test.
+* A spare warp passes round the left tender's forward bitt and over the cap in five hanging bights. The return crosses the outside of the group. A first trial intersected the bights on this last crossing. The two water jars have different heights and handle counts. Pegs, three turns under the foot and a breast tie carry them on the thwart. Local lashing and hemp strands compress into one another at the bearing surfaces.
+
+### Reproduction
+
+The [audit](../../out/scratch/ships-r4/clearance.txt) and [counts](../../out/scratch/ships-r4/counts.txt) use the dev pod. The four-module assembly took 54.468 s and has 19,659 meshes, 20,052,090 unique triangles and 843,102 placements. Ships alone took 5.143 s and has 174 meshes, 4,778,440 unique triangles and 851 placements. This proof includes the quay, sea, terrain and crew and omits the other city modules. In particular, the white slope behind the boats occupies the position of the climb through the town. There are no town lamps in this cache. The previous full assembly remains the context for the rest of the frame.
+
+`build/ships-r4/builder` built `build/ships-r4/scene.bin`. The frozen `build/ships-r4/render` is a copy of `build/sea-r6/locked`. Geometry seed 0x596f8cb3, sampling seed 42, camera lighting from the TSV, two indirect bounces, denoised. All sources are 1088 × 612. Clay uses 6 spp and −0.65 EV, colour 10 spp and 0 EV. Release camera samples use 52.8 s for 1584, 55.2 s for 1656, 59.966667 s for 1799 and 0.016667 s shutter. The other panels use 0.001 s shutter and time 0 apart from the indicated rows in Roll.
+
+Sample commands inside the remote wrapper. Build and inventory run CPU-only. Use a slotted call for each render batch.
+
+```sh
+d=build/ships-r4
+o=out/scratch/ships-r4
+POLIS_SHIPS_AUDIT=1 POLIS_LIFE_CONTACTS=1 $d/builder --only terrain,harbour,ships,life --inventory $o/labels.tsv --list-cameras $o/views.tsv --cache $d/scene.bin
+$d/builder --only ships --inventory $o/ships.tsv
+$d/render --load $d/scene.bin --shot ships-furl-detail,ships-swags-join,ships-fore-face,ships-heel-join,ships-plank-detail --w 1088 --clay --exposure -.65 --spp 6 --time 1.47 --shutter .001 --out $d/clay/heel1
+$d/render --load $d/scene.bin --shot ships-film-1656 --w 1088 --spp 10 --time 55.2 --shutter .016667 --out $d/colour/f1656
+```
+
+The clearance survey includes both heel limits, 48 mm extra for the loose hems and each numbered and film eye through frame 1799. Between the two framing hull envelopes the minimum gap is 5.826 m. Left and right clear the inside of the east arm by 8.584 and 7.973 m. The camera stays at least 8.148 m outside their envelopes. The separate line checks give a lower bound of 4.416 m from the four leads to the camera. These are conservative bounds for the enclosing geometry. They do not resolve individual rope fibres.
+
+### Render times and observations
+
+The final batches ran on the dev RTX A4500. Times include loading the cache and writing the PNGs. The base batch includes inspection angles beyond the sheet selections.
+
+| Batch | Clay seconds | Colour seconds |
+| --- | ---: | ---: |
+| Base | 16.907 | 27.062 |
+| 1.47 s | 2.838 | 4.364 |
+| 4.41 s | 2.936 | 4.231 |
+| Frame 1584 | 1.979 | 2.186 |
+| Frame 1656 | 1.991 | 2.492 |
+| Frame 1799 | 1.939 | 2.160 |
+
+Sheet columns and cell widths in pixels are cloth 4 × 372, steering 4 × 391, bearings 4 × 318, wood 4 × 350, roll 5 × 321 and quay 2 × 477. The full proof folder occupies 13.3 MiB. At the cut into 1656 the left edge crops most of the spare warp. More of the loops return by frame 1799. The handles read more clearly in cloth 9–13 than in the dusk views. The pressed lips show a fine light edge in cloth 4 and 7, and the shadows on the lower lap change with heel. The far jaw and restraint remain partly in shade in steering 6. The swell crosses the blade just below the scarf.
+
+During an earlier ships-only cache trial I left out the inventory option. The resulting default camera 1 render ran during the unslotted CPU call and wrote `out/scratch/shot1.png`. It took 0.076 s including PNG. I reported this to the coordinator and left that shared path alone. All subsequent CPU builds explicitly requested inventory, and all proof renders used the regular remote GPU slots.
