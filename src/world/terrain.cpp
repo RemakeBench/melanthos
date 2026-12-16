@@ -286,7 +286,9 @@ float landscape(float x,float z) {
 // Cross-cut tilted beds. The spur narrows irregularly as it rises, with
 // rougher, more deeply incised relief at its foot.
 float cragDistance(float x,float z) {
-    return std::min({box(x,z,22,-126,140,-63),box(x,z,22,-64,55,-48),box(x,z,104,-64,140,-48)});
+    return std::min({box(x,z,22,-126,140,summitRecess),
+                     box(x,z,22,summitRecess-1,55,-48),
+                     box(x,z,104,summitRecess-1,140,-48)});
 }
 float spur(float x,float z,float h) {
     float d=cragDistance(x,z);
@@ -352,16 +354,17 @@ float site(float x,float z) {
     }
     // The return at the east cheek can be built above this lower seat.
     // Keep the *rock* cut below the market ray through the wall inset.
-    if(x>=55 && x<=104 && z>-63 && z<-22) {
-        float corner=step(99,103.61f,x)*step(-63,-59,z)*step(-37,-48,z);
+    if(x>=55 && x<=104 && z>summitRecess && z<-22) {
+        float f=z-summitRecess;
+        float corner=step(99,103.61f,x)*step(0,4,f)*step(-37,-48,z);
         float fault=2.15f+1.15f*fbm(x*1.9f,z*.76f)+1.11f*ravines(x*.74f,z*.91f);
         // The sightline is a ceiling. Carve well below it before setting
         // the inclined beds. Preserve the full foundation of the stair.
-        float bank=step(-63,-61.67f,z)*step(-40,-48,z);
+        float bank=step(0,1.33f,f)*step(-40,-48,z);
         bank*=std::max(step(58,59.7f,x),step(-48,-49.76f,z));
-        float rake=.966f+.847f*step(-62.1f,-57.6f,z);
+        float rake=.966f+.847f*step(.9f,5.4f,f);
         float scar=1.08f*fbm(x*.52f,z*.39f)+.91f*ravines(x*.89f,z*.42f);
-        h=std::min(h,83.88f-.515f*(z+63)-corner*fault-bank*(rake+scar));
+        h=std::min(h,83.88f-.515f*f-corner*fault-bank*(rake+scar));
     }
     d=box(x,z,34,26,54,44);
     if(d<5.4f) {
@@ -459,11 +462,11 @@ struct Tile {
            && fabsf(seaBed(x+w*.5f,z+w*.5f))<w*.48f+2) return true;
         if(s>1 && s<=4 && (near(-692,128,-224,346) || near(218,119,743,320))
            && fabsf(landscape(x+w*.5f,z+w*.5f))<w*.51f+2) return true;
-        if(s>.25f && near(18,-68,145,-26)) return true;
+        if(s>.25f && near(18,summitRecess-5,145,-26)) return true;
         if(s>.125f && (near(18,-33,145,-25) || near(28,35,58,51))) return true;
         if(s>.25f && (near(-69,5,37,17) || near(-69,15,-58,85)
                      || near(-156,-43,-99,-18))) return true;
-        if(s>.125f && near(99,-64,105,-42)) return true;
+        if(s>.125f && near(99,summitRecess-1,105,-42)) return true;
         if(s>.5f && near(-195,-152,192,135)) return true;
         if(s>.5f && near(-178,-96,-77,-13)) return true;
         if(s>.5f && near(-66,8,38,85)) return true;
@@ -858,22 +861,58 @@ struct Rocks {
     std::array<MeshId,18> grains{};
     std::array<float,32> peak{},radiusXZ{};
 
-    explicit Rocks(Scene& s):scene(s) {
+    // Preserve the whole residential strip, including the uphill rooms,
+    // washing lines, gates and the full width of every lane. Test a bound
+    // of the actual transformed stone. The spur has sheared beds whose
+    // tops can reach several metres beyond their buried footing.
+    struct Bounds {V3 centre,half;};
+    std::vector<Bounds> shapes;
+    MeshId first;
+    MeshId add(const char* name,Mesh mesh) {
+        V3 lo(1e20f),hi(-1e20f);
+        for(const auto& t:mesh.tris) for(V3 v:{t.a,t.a+t.e1,t.a+t.e2}) {
+            lo=minv(lo,v);
+            hi=maxv(hi,v);
+        }
+        shapes.push_back({(hi+lo)*.5f,(hi-lo)*.5f});
+        return scene.addMesh(name,std::move(mesh));
+    }
+    void set(MeshId id,const Affine& pose,Mat mat,Tint col,const char* label) const {
+        auto [centre,half]=shapes.at(id-first);
+        V3 p=point(pose,centre);
+        V3 r=absv(pose.x)*half.x+absv(pose.y)*half.y+absv(pose.z)*half.z;
+        auto meets=[&](float l,float n,float e,float s,float gap=.48f) {
+            return p.x+r.x>=l-gap && p.x-r.x<=e+gap &&
+                   p.z+r.z>=n-gap && p.z-r.z<=s+gap;
+        };
+        if(meets(-198,-150,195,137)) {
+            for(auto& strip:housing::plan)
+                if(meets(strip.left,strip.north,strip.right,strip.south)) return;
+            if(meets(86,4,118,124) || meets(100,0,104,136,.085f)) return;
+            if(meets(-195.134f,46.4f,-60,49.6f) || meets(34,46.4f,191.536f,49.6f)) return;
+            if(meets(-68,79.75f,-60,82) || meets(34,79.75f,41,82)) return;
+            if(meets(-14.5f,82,-5.5f,136,.067f)) return;
+            for(float z:{95.5f,109.f,122.5f}) if(meets(-16,z-2,-4,z)) return;
+        }
+        scene.place(id,pose,mat,col,{},label);
+    }
+
+    explicit Rocks(Scene& s):scene(s),first(s.meshCount()) {
         for(size_t i=0;i<blocks.size();i++) {
-            blocks[i]=s.addMesh("terrain.limestone",worn(fracture(rootSeed+i,7),.936f));
-            chips[i]=s.addMesh("terrain.scree",worn(fracture(rootSeed+i+41,3),.968f));
+            blocks[i]=add("terrain.limestone",worn(fracture(rootSeed+i,7),.936f));
+            chips[i]=add("terrain.scree",worn(fracture(rootSeed+i+41,3),.968f));
             Mesh shelf=weathered(rootSeed+i+2908,Bed::ledge);
             for(auto& f:shelf.tris) for(V3 p:{f.a,f.a+f.e1,f.a+f.e2}) {
                 peak[i]=std::max(peak[i],p.y);
                 radiusXZ[i]=std::max(radiusXZ[i],hypotf(p.x,p.z));
             }
-            ledges[i]=s.addMesh("terrain.shelf",std::move(shelf));
-            plates[i]=s.addMesh("terrain.plate",weathered(rootSeed+i+3001,Bed::chip));
-            shale[i]=s.addMesh("terrain.shale",weathered(rootSeed+i+3201,Bed::shale));
-            shore[i]=s.addMesh("terrain.splash",weathered(rootSeed+i+3401,Bed::shore));
+            ledges[i]=add("terrain.shelf",std::move(shelf));
+            plates[i]=add("terrain.plate",weathered(rootSeed+i+3001,Bed::chip));
+            shale[i]=add("terrain.shale",weathered(rootSeed+i+3201,Bed::shale));
+            shore[i]=add("terrain.splash",weathered(rootSeed+i+3401,Bed::shore));
         }
         for(size_t i=0;i<grains.size();i++)
-            grains[i]=s.addMesh("terrain.clod",lag(rootSeed+3711+i));
+            grains[i]=add("terrain.clod",lag(rootSeed+3711+i));
     }
     void grit(Rng& g,const char* name,float x,float z,float r,float yaw) const {
         V3 n;
@@ -891,7 +930,7 @@ struct Rocks {
         if(sag>.34f*r) return;
         Affine base{{1,-n.x,0},{0,1,0},{0,-n.z,1},{x,y-.019f*r-.73f*sag,z}};
         Affine patch=base*rotY(yaw)*scale({r,r*g.range(.631f,1.14f),r*a});
-        scene.place(grains[g.index(grains.size())],patch,INHERIT,tint(V3(g.range(.761f,1))),{},name);
+        set(grains[g.index(grains.size())],patch,INHERIT,tint(V3(g.range(.761f,1))),name);
     }
     // Follow the supporting plane. Bound the dip on jagged slopes so
     // that the stone cuts into the uphill side instead of standing up.
@@ -914,14 +953,14 @@ struct Rocks {
             colour*=.468f+.176f*noise(.019f*pose.p.x,.022f*pose.p.z);
         else if(std::string_view(name)=="terrain.hills.lenses")
             colour*=.639f+.239f*noise(.056f*pose.p.x,.048f*pose.p.z);
-        scene.place(id,pose,mat,tint(colour*g.range(.685f,1)),{},name);
+        set(id,pose,mat,tint(colour*g.range(.685f,1)),name);
     }
     void lay(Rng& rng,const char* name,Affine pose,Mat mat=CRAG) const {
         bool small=length2(pose.x)+length2(pose.y)+length2(pose.z)<.15f;
         MeshId id=(small?chips:blocks)[rng.index(32)];
         float exposure=rng.range(.67f,1.f);
         V3 base=mix(V3(.81f,.88f,1.f),V3(1,.86f,.73f),rng.unit());
-        scene.place(id,pose,mat,tint(base*exposure),{},name);
+        set(id,pose,mat,tint(base*exposure),name);
     }
     void loose(Rng& rng,const char* name,float x,float z,float radius,Mat mat=CRAG) const {
         float t=radius*rng.range(.29f,.85f);
@@ -933,7 +972,7 @@ struct Rocks {
         // to guarantee the clearance for the entire inclined surface.
         int i=g.index(32);
         float h=ground(x,z);
-        float plane=83.812f-.515f*(z+63);
+        float plane=83.812f-.515f*(z-summitRecess);
         float top=plane-peak[i]*rise;
         float y=std::min(top,h+rise*g.range(-.31f,.42f));
         if(y+rise*peak[i]<h-.29f) return;
@@ -942,9 +981,9 @@ struct Rocks {
         float span=radiusXZ[i]*hypotf(pose.x.z,pose.z.z);
         float end=radiusXZ[i]*hypotf(pose.x.x,pose.z.x);
         if(z+span>-48 && x-end<58) return;
-        pose.p.y-=.515f*std::max(0.f,-63.f-z+span);
-        scene.place(ledges[i],pose,CRAG,tint(V3(.95f,.895f,.813f)*g.range(.69f,.987f)),
-                    {},"terrain.spur.beds");
+        pose.p.y-=.515f*std::max(0.f,summitRecess-z+span);
+        set(ledges[i],pose,CRAG,tint(V3(.95f,.895f,.813f)*g.range(.69f,.987f)),
+            "terrain.spur.beds");
     }
 };
 
@@ -1048,8 +1087,8 @@ void cliffs(const Rocks& rocks) {
         if(box(x,z,38-bound.x,-48-bound.z,58+bound.x,26+bound.z)<.16f) continue;
         float y=ground(x,z);
         float cap=83.31f;
-        if(x+bound.x>55 && x-bound.x<104 && z+bound.z>-63)
-            cap=std::min(cap,83.48f-.525f*(z+bound.z+63));
+        if(x+bound.x>55 && x-bound.x<104 && z+bound.z>summitRecess)
+            cap=std::min(cap,83.48f-.525f*(z+bound.z-summitRecess));
         if(y+bound.y*.44f>cap || d+std::max(bound.x,bound.z)>23) continue;
         pose.p={x,std::min(cap-bound.y,y-.03f*b),z};
         rocks.lay(rng,"terrain.spur.beds",pose,rng.chance(.063f)?LIMESTONE:CRAG);
@@ -1075,8 +1114,8 @@ void cliffs(const Rocks& rocks) {
     // Displaced strata run along the southerly fault at the foot of
     // the inset wall. Smaller beds carry the chips into the deep cut.
     Rng bank(rootSeed+2293);
-    for(int k=0;k<23;k++) for(float x=55.81f;x<104;) {
-        float z=-62.49f+k*.594f+.49f*noise(x*.46f,k)+.19f*bank.range(-1,1);
+    for(int k=0;summitRecess+k*.594f<-49.5f;k++) for(float x=55.81f;x<104;) {
+        float z=summitRecess+.51f+k*.594f+.49f*noise(x*.46f,k)+.19f*bank.range(-1,1);
         float yaw=.092f+.39f*noise(x*.16f,z*.34f)+bank.range(-.265f,.274f);
         float r=k==0?bank.range(.26f,.79f):bank.range(.66f,2.61f);
         if(x<59 && z>-51) {x+=.43f;continue;}
@@ -1097,7 +1136,7 @@ void cliffs(const Rocks& rocks) {
         float x=flank+d*sign;
         float a=rng.range(.27f,.64f)*d,b=(.35f+d)*rng.range(.47f,1.76f);
         float c=rng.range(.39f,1.81f)*a;
-        float cap=sign<0?83.37f:83.39f-.528f*(63+z+1.64f*c);
+        float cap=sign<0?83.37f:83.39f-.528f*(z-summitRecess+1.64f*c);
         float y=std::min(ground(x,z)-.09f*b,cap-1.38f*b);
         Affine pose{{a,-.14f*a,0},{0,b,0},{0,.18f*c,c},{x,y,z}};
         rocks.place(rng,"terrain.spur.beds",pose,false);
@@ -1106,20 +1145,20 @@ void cliffs(const Rocks& rocks) {
     // short bed is caught in the remaining rock beyond X 104. Keep the
     // crest below the same sightline as the long southerly cut.
     for(int i=0;i<271;i++) {
-        float z=rng.range(-61.9f,-46.f),d=rng.range(.21f,1.98f),x=104-d;
+        float z=rng.range(summitRecess+1.1f,-46.f),d=rng.range(.21f,1.98f),x=104-d;
         float a=(d+.44f)*rng.range(.73f,1.11f);
         float b=rng.range(.41f,1.84f),c=rng.range(.21f,1.43f);
-        float cap=83.59f-.518f*(63+z+1.42f*c);
+        float cap=83.59f-.518f*(z-summitRecess+1.42f*c);
         float y=std::min(ground(x,z)+.22f*b,cap-1.22f*b-.36f*a);
         Affine pose{{a,.16f*a,0},{0,b,0},{0,-.112f*c,c},{x,y,z}};
         rocks.place(rng,"terrain.spur.beds",pose,false);
     }
     // Short ribs beneath the east return die away entirely before the
-    // three protected sections at Z -48, -61 and -63. The western edge
+    // three protected sections beside the stair and inset. The western edge
     // of even the longest stone remains east of X 102, beyond the ray.
     for(int i=0;i<178;i++) {
-        float z=rng.range(-60.78f,-48.18f);
-        float c=std::min({rng.range(.24f,1.35f),z+60.97f,-48.03f-z});
+        float z=rng.range(summitRecess+2.22f,-48.18f);
+        float c=std::min({rng.range(.24f,1.35f),z-summitRecess-2.03f,-48.03f-z});
         float y=rng.range(ground(104,z),83.32f);
         float b=std::min(rng.range(.41f,1.81f),83.69f-y-.15f*c);
         if(b<.18f || c<.18f) continue;
@@ -1839,8 +1878,12 @@ void verify() {
     for(float x=34;x<=54;x+=.25f)
         for(float z=x<=42?40:42;z<=44;z+=.25f) joint(x,z,14.88f);
     for(float x=55;x<=104;x+=.25f) {
-        if(ground(x,-48)>=77 || ground(x,-61)>=83 || ground(x,-63)>=84)
+        if(ground(x,-48)>=77 || ground(x,summitRecess+2)>=83 || ground(x,summitRecess)>=84)
             throw std::logic_error("terrain: south curtain at x="+std::to_string(x));
+    }
+    for(float x=64;x<=87;x+=.25f) {
+        joint(x,-71,83.88f);
+        joint(x,summitRecess,83.88f);
     }
     for(int i=0;i<6;i++)
         for(float z=-19-i*4;z>=-23-i*4;z-=.25f)

@@ -3,6 +3,10 @@
 
 namespace polis {
 
+// South face of the recessed court, shared by the underlying spur,
+// retaining masonry, paving and their clearances.
+inline constexpr float summitRecess = -63.f;
+
 // Shared by the earthen cut, wheel grooves and the weathered verge.
 HD float farmRoadZ(float x) {
     float s=-201.134f-x;
