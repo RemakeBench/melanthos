@@ -1148,3 +1148,35 @@ Prioritise **chorus, walkers and buyer**. Blend palm into knuckles, shape finger
 | Other visible hulls | wide 2, decks 3A, film | 3 | 3 | Edges meet water. Distant contacts need closer views. |
 
 Prioritise **galley bow, oar extraction and stern trough**. Widen out to identify the bow. Show spreading shoulders on both sides of the stem. Vary the displaced volume under the three banks. Carry ripples and draining water onto recovery. Separate the stern roll from the shaded blade trail by shape. Reference 1 shows wider, uneven breaks, 6 stronger wet reflections and refraction. These samples leave the hidden bilges, intermediate motion and contact at other times uncertain.
+
+## 43 · Fitted quay, nets and cargo
+
+**Minimum 3/5 for clay and final.** An independent judge evaluated all 23 [harbour clay sheets](../out/scratch/harbour-r2/clay/) and the [two grip profiles](../out/scratch/props-r6/clay/grips.png) before the [harbour colours](../out/scratch/harbour-r2/colour/) and [grip colours](../out/scratch/props-r6/colour/grips.png). Both overviews and all eight originals followed. All eighteen [labels](../out/scratch/harbour-r2/labels.tsv) identified. Prefix `harbour.` unless given. The [port](evidence/harbour.md#round-2--the-working-quay) in `a7480d6` uses the [case kit](evidence/props.md#trial-6--alternate-drop-for-the-carrying-grip) in `f88e667`. Panels read across, then down.
+
+| Label or test | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| quay | quay 1–6 | 3 | 3 | Paved apron, courses and inset drain. Wide gaps, pointed facets and alternating stains. |
+| moles | moles 1–6 | 3 | 3 | Paved arms and stepped wall with end marker. Joints align at end, clean steps and rigid corner. |
+| armour | armour 1–6 | 3 | 3 | Wet band at foot of mixed rock apron. Similar wedge shapes and bands of facets. |
+| slip | ways 1–6, support 1–2 | 4 | 4 | Three rails on sleepers, stops pegged below keel. Even spacing. |
+| piles | piles 1–6, support 3 | 4 | 4 | Marine growth, pegged braces, capped beams. Feet unseen. |
+| berth | berth 1–6, support 4 | 4 | 4 | Edge timbers retain flags over joists and deck. Load of stone merits checking. |
+| bollard | ropes 1–6 | 4 | 4 | Split head grain, crosspin and wedge, chocks and mooring turns. Concealed anchorage. |
+| coil | slack 1–6 | 3 | 3 | Loose fall with serving and frayed end. Hard bend at lead and breaks in the chevron of the rope. |
+| net | net 1–4 | 4 | 4 | Knotted mesh over line pile. Float and sinker cords tied on. A few stiff crossings. |
+| awning | canvas 1–6 | 4 | 4 | Knee braces, diagonal lashings, stitched fabric, ties and fraying. Clean panels. |
+| crates | cases, unpacking | 4 | 4 | Boards on skids and battens, rope grips and fastened lid. Cloth rolls and padded jugs. Sharp bends over lid. |
+| steps | steps, moles 5 | 3 | 3 | Treads descend between cheeks. Tidal band and square, little worn noses. |
+| shed | sheds, track 5 | 4 | 4 | Six open bays on piers with vents and trusses. Similar openings. |
+| roof | roof, sheds 4 | 4 | 4 | Rafters, braces and ties carry bright tiles, ridges and valleys. Uniform louvres. |
+| mending | mending | 4 | 4 | Weighted net hung by float line for drying or repair. |
+| freight | jars, track 6 | 4 | 4 | Pointed jars in reed stands with tied plugs and paired handles. Even scuffs. |
+| bales | packing 1–4 | 3 | 3 | Stitched, compressed packs. Same bulges on four, sharp bends in cord. |
+| baskets | packing 5–8 | 4 | 4 | Interwoven sides on woven base, secured rim with loops. Heavy strands. |
+| Ship contact | ships, berth 2, track 3–4 | 4 | 4 | Turns to ship and landing on flags. Far end of line partly hidden. |
+| Wind | wind | 4 | 4 | Swing and return of hem from zero to 1.17 s, sheet moves less, posts stay fixed. |
+| props.crate | grips 1–2 left, cases 3 | 4 | 4 | Shallow fall to handle through two bores with stops inside. |
+| props.slung | grips 1–3 right, unpacking 1–2 | 4 | 4 | Lower grip, distinct droop and slight asymmetry. Same carrier. |
+| Stopper | grips 2,4 | 4 | 4 | Doubled turns wider than bore, visible free end. Core hidden. |
+
+Prioritise **quay, moles and coil**. Close the wedges of empty space and projecting slivers at the drain. Keep local wear near the loading area. Stagger courses, vary lengths and follow traffic and salt across the paving. Resolve the first bend and fibre crossings at the lead and support the upper turns on the lower ones. Context and track show approach, freight and lighting. The quay has fewer working groups and cleaner surfaces than 1, 6–8. These samples leave continuous motion, concealed joints, the underwater footing and safe loads uncertain.
