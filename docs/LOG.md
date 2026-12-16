@@ -1947,3 +1947,22 @@ Prioritise **lane, plane and court**. Change lean, taper, fork and spread among 
 **Motion minimum 3/5.** At 0, 0.58, 1.16 and 1.74 s the vine and stake stay planted while foliage shifts. Bunches barely move. Oats bend right and start to recover. Runners swing together. Flower heads travel, base outside frame. The [wind series](../out/scratch/understory-r2/colour/wind.png) predates the change to berry skin. Continuous motion and every attachment remain unverified.
 
 Prioritise **soil, oats and mastic**. Extend litter and mixed gravel through shallow furrows between plants. Separate sheathed tillers and round the bends towards the hanging seed heads. Taper woody bases into irregular soil at the stone and curve individual leaflets. Town 1 evokes 4, town 2 bare. Thinner growth than in 1, 3, 5 and 7. References 2, 6 and 8 give comparisons without matching views of a temple joint, quay and dusk planting.
+
+## 74 · The way through the upper gate
+
+**Minimum 3/5 clay and 3/5 final.** A fresh independent judge saw all nine [clay sheets](../out/scratch/acropolis-r4/clay/) before the [colour series](../out/scratch/acropolis-r4/colour/), both target sheets and all eight original references. Source `077b90f`. [Panel map and stepped survey](evidence/acropolis.md). Prefix `acropolis.`. Read A–F across then down.
+
+| Label or view | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| approach | bearing A–D, revisit D | 3 | 3 | The broad stair has capped walls and a stepped foot. Angular rubble obscures the bearing of the facing. |
+| stair and crag | revisit B–D, channel A–D | 3 | 3 | Jointed treads beside a sloping curb. The rock hides successive capstones. |
+| turns, foundations | context D–F | 3 | 3 | Repeated projecting triangular courses carry each landing. No distinct seat on the ledge. |
+| turns 0, 1, 2 | arrive and return A–C | 4 each | 4 each | Room for the first reversal around the pier, the next divider ends before the paving and the third echoes the first. |
+| turns 3, 4, 5 | arrive and return D–F | 4 each | 4 each | Uneven paving seams between flights. Clear fourth return past a foreground obstruction, then a level path to the columns. |
+| Gutter and outlet | channel D–F | 3 | 3 | Debris in the gutter, lintelled opening and projecting trough. Connection and fall hard to follow. |
+| gateway, leaves | return F, gate A–F, threshold C–D | 4 each | 4 each | Open strapped doors with hidden pivots. The side approach passes fluted columns to the court. |
+| 1068 and reveal 1063–1068 | threshold B, door A–F | 4 each | 4 each | Roughly ten pixels more paving visible than in unscored A. Temple stays framed without visible clipping. Foreground coping still crosses the width. |
+| 1 | context A | 4 | 4 | Stair and porch distinct from rock. |
+| 3, 8 | context B–C | 4 each | 3 each | Switchbacks repeat in the daylight view and merge into the crag in evening light. |
+
+Prioritise **cliff contact, drainage and upper supports**. Cut ledge beds, reduce packing size and seat the courses visibly. Show the complete run with a weathered lip and a runoff mark. Vary corbel projection with the ledge and bond into the returns. References 2 and 4–7 show more local edge wear and joint deposits. Hidden joints, water in motion and continuous pedestrian traversal remain unverified. The [survey of the lens and route](HANDOVER.md#from-the-upper-bank-to-the-doorway) covers clearance separately.
