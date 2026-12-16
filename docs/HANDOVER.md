@@ -223,3 +223,19 @@ Compare [clay A](../out/scratch/coord-city-b/clay-a.png), [clay B](../out/scratc
 | [8](../out/scratch/coord-city-b/colour-8.png) | 74 / 69 | 67 / 55 | Clear reach through the boats. Let the lights pick out the workers and a path up from the quay. Check dusk reflections, especially the broken bands below the three central posts. |
 
 For the market sightline trial preserve the walking loop of four figures between X = 64 and 87 on Z = −71, which runs independently of the approach path. Keep both groups on the temple side of the parapet and check the moving camera at the bronze. A single physically consistent morning sun and shadow treatment should also be judged in the lane, theatre and temple court before deciding the shade exposure.
+
+### Street exposure and indirect depth
+
+Compare [market](../out/scratch/coord-bounce/light-3.png) and [lane](../out/scratch/coord-bounce/light-4.png) at 1248 × 702, 26 samples per pixel, seed 42, centred 1/60 s at time zero, from the same eighteen-module cache. The [market measurements](../out/scratch/coord-bounce/stats-3.txt) and [lane measurements](../out/scratch/coord-bounce/stats-4.txt) start with the reference, followed by these panels in reading order.
+
+| Panel | Light | Indirect bounces | Compensation | Mean / median luma 3 | Mean / median luma 4 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Reference | | | | 119 / 118 | 119 / 117 |
+| 1 | Morning | 3 | 0 | 97 / 88 | 83 / 63 |
+| 2 | Morning | 7 | 0 | 97 / 89 | 83 / 63 |
+| 3 | Morning | 7 | +0.85 | 126 / 125 | 107 / 91 |
+| 4 | Noon | 7 | 0 | 111 / 123 | 93 / 71 |
+| 5 | Noon | 7 | +0.85 | 140 / 162 | 118 / 103 |
+| 6 | Noon | 7 | +1.45 | 160 / 189 | 136 / 131 |
+
+The extra four bounces buy less than a quarter of a display level in either mean. Stay at three. The last two exposures bring out the handler and the weight of the load. The sunlit road is too bright and the interior still lacks reflected light. Use an earlier sun, a gentler toe on the shaded lime and a longer shoulder for the far street and awnings. Meter for the different light levels in the lane and square. Hold the same meter setting on the jar and wider angle within each location, using the same sun for morning in the whole town. Set any changes between locations at the cuts. Check the two jar rims again at frames 431 and 432.
