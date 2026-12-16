@@ -217,3 +217,76 @@ POLIS_LIFE_CONTACTS=1 ./build/render --cache build/life-r2/check.bin \
 - The audit samples all 1,800 frame centres. The closest chest points were 0.665 m apart. The nearest head inside the cone covering the frame was the chorus leader at 9.075 m in frame 863. Including heads outside the cone, the closest was 6.941 m. At the market, the party and the new stall pairs stayed at least 11.859 m from the lens by head centre and 11.854 m by extended finger target.
 - The striking palm centres agreed within 0.000000246 m. Through all 144 theatre frames the check projects a disc of radius 119 mm at every head and 65 mm at a point 120 mm along each hand. Across all performers, the smallest projected separation was 0.00189 of frame height for performer 9 at frame 800. `Screen` rows list, in order, head, right hand, left hand and chest. The disc test approximates the sightline. It does not measure every fingertip silhouette, forearm or every instant during a shutter exposure.
 - The figure meshes still use overlapping articulated sections. Raking light can show a seam where the wrist enters the hand or the forearm meets the elbow. A few knuckle transitions look abrupt, particularly with straight fingers. Flexed grips can touch a binding or slightly enter a handle, and a hem can touch a shin or another fold. Footwork and drape follow keyed cyclic motion. Facial expressions remain fixed. The checks above measure target locations and sampled projections, without a swept collision test of every mesh.
+
+## Round 3 · Under load, at the stalls and on the beat
+
+This review follows the revised hands, work and performance through the assembled city. It uses the [cast](../../src/world/life.cpp), [anatomy and dress](../../src/figures.hpp), [inventory](../../out/scratch/life-r3/labels.tsv), [camera list](../../out/scratch/life-r3/views.tsv) and [pose measurements](../../out/scratch/life-r3/checks.txt). The [quay test](../../out/scratch/life-r3/quay.txt) includes workers, cargo and lamps.
+
+### Inspection order
+
+Read the [clay set](../../out/scratch/life-r3/clay/) first, followed by the [colour set](../../out/scratch/life-r3/colour/) in the same order. Numbers count across each row, then down. Each name in the first column is a PNG in both directories. Camera names in this map omit `life-`. The two numbered stills use the unprefixed cameras. Frames are absolute at 30 per second. Unmarked views are at time zero.
+
+| Sheet | Labels | Panels and camera order |
+| --- | --- | --- |
+| market | `life.buyer`, `life.seller` | Buyer face, oblique, join and detail. The four names run from `buyer-face` through `buyer-detail`. |
+| hands | `life.seller`, `life.buyer` | `seller-detail`, `buyer-lift` 36, `buyer-detail` 72, `buyer-release` 84, `buyer-oblique` 36 and 84. |
+| forge | `life.attendant` | Attendant face, oblique, join, detail, iron and palm. Then `attendant-draw` and `attendant-face` at 72. |
+| home | `life.neighbours` | House face, oblique, detail and clear. Then `house-face` and `house-lift` at 72. |
+| company | `life.walkers` | Walkers face, oblique, join and detail. Then `walkers-company` at 648 and 719. |
+| talk | `life.neighbours` | Neighbours face, oblique, join and detail. The two conversations, `shade-west` and `shade-east`, at 0 then 72. |
+| seats | `life.spectator`, `life.neighbours` | Spectator face, oblique, join and detail. Then `spectator-face` at 36 and `chorus-stage` at 0. |
+| chorus | `life.chorus` | Chorus face, oblique, join and detail. Then `chorus-strike` and `chorus-rest` at 747. |
+| clap | `life.chorus`, `life.leader` | Columns at 742, 747 and 752. First row `chorus-rest`, second row `chorus-reply`. |
+| arms | `life.handler`, `life.deckhand`, `life.helmsman`, `life.helm`, `life.water`, `life.basket` | Detail cameras for lead, deckhand, helmsman, helm, water and basket. The approved support positions remain in use. |
+| rig | `life.deckhand` | Haul face, oblique, detail, turn and bend. Then `haul-load` at 72 and `haul-sole` at 0 and 72. |
+| pull | `life.deckhand` | Read each row at 0, 36 and 72. `haul-shoulder` shows the lower block, `haul-quarter` shows weight transfer, `haul-hands` follows the grip. |
+| apron | `life.deckhand`, `life.neighbours` | Film eyes `f216`, `f287`, then `haul-shoulder` at both times. `ships-tackle-detail` at 216, 1655 and 1799, then `neighbours-lamps` at 1655. |
+| lead | `life.handler` | Columns at 504, 540 and 575. Film eye on the stairs, then handler face, join and oblique. Bottom row repeats `handler-detail`. |
+| square | `life.neighbours`, `life.walkers` | 3, `f648`, `walkers-cart` at 648 and `walkers-greeting` at 719. |
+| stagger | `life.chorus`, `life.leader` | 5 at 0 and 792. `chorus-angle` at 720 and 863. |
+| cut | `life.walkers`, `life.leader`, `life.chorus` | Film eyes `f719`, `f720`, `f846`, `f863` at their frame numbers. |
+| track | `life.chorus`, `life.leader` | Film eyes at 747, 774, 784, 792, 819, 830, 846 and 856. |
+| dance | `life.chorus`, `life.leader` | `chorus-reply` at 720, 747 and 774. `chorus-step` at 784, 792, 819, 830, 846 and 856. |
+| feet | `life.chorus` | `chorus-feet` at 774, 784, 792, 830, 846 and 856. |
+
+### Construction and contact
+
+- **Hands.** The hand has a hollow palm, paired muscle pads, tendon ridges, raised knuckles, narrow creases and short curved nails. The last two sections of the forearm share the wrist radii. The upper and lower arm turn around the same elbow radius. Each finger has its own motion around its root. Loaded pads flatten where they enclose a handle. Fingers curl, part and relax between applause strikes. The buyer's four fingers also extend from a second joint as the hand withdraws. In the earlier tests a fixed horizontal palm forced the forearm sharply up under the fruit. The new pose rotates the hand about the fruit centre as the elbow folds. The minimum forearm-to-palm direction cosine across the three buyers' keys is 0.916.
+- **Forge.** The attendant rolls the 28 mm sleeve, moving the elbow outward to keep the palm aligned. The earlier pose doubled the wrist back as the tip entered the coals. Across 36 keys the direction cosine is now at least 0.976, or at most about 13 degrees of bend. The iron curl stays within 100 mm of the bed axis and ranges from 616 to 659 mm above the quay, across the 634 mm bed level.
+- **Deck.** The worker at the unloading berth checks a short three-strand line hitched around the seizing below the port block. The line changes inclination from 0.206 to 0.360 rad as the worker braces and sinks. Right and left palm centres stay respectively 1.750 and 2.016 m along the taut part. The block stays fixed to the rig and the loose end turns away from the knee. Both braced feet, the line and the grip share the deck roll. The back view keeps the attachment in sight. The forward view separates the forearms. The minimum cosine across both loaded hands is 0.9992. This is a downward pull on a fixed hold. The sheave and shroud do not travel.
+- **Square.** At the two shade approaches a speaker turns and lifts a hand while the other person answers closer to the chest. The party has five different walking periods and five curves across the road. An early trial crossed two returning paths. After the adjustment, the closest chest centres in the city were 665 mm apart at frame centres. Head and extended fingertip targets on the crossing and near the two entrances remain at least 10.64 m from the film eye. The corresponding heads, chests, fingertips and ankle origins clear the parked cart's plan bounds by at least 3.616 m. The box includes both wheels and both shafts.
+- **Orchestra.** The held pose at 720 keeps the raised right palm at (0.437, 0.509), following the crosser's (0.436, 0.604) at 719. The twelve published marks and entrance directions are unchanged. The two supporting actors below the stairs now take opposite sides of their marks. The most distant corner of a planted sandal's test rectangle is 434.2 mm from its mark, inside the 550 mm level radius. The reply varies shoulder inclination, leading knee, turn and recovery. Extra width below the belt gives the short tunic room over a lifted knee. The seats have new folds across the lap and a hand resting along each thigh. The two groups strike at 720, 747, 774 and 792, 819, 846 respectively. The leader cues the opening accent. All turning and clapping keys share the same 144-frame loop.
+- **Numerical limits.** Stance key displacement is below 0.00000025 m. The largest error between opposing palm targets is below 0.00000027 m. Tiller and lead centres agree within 0.00000012 m and moving load targets within 0.000001 m. The smallest projected hand-to-face disc separation in the 144 theatre frames is 0.0017 of frame height at 856. At 181 samples of the quay the box tests report at least 0.160 m to the checked furniture, 0.4945 m from people to the nearest coil and 0.1631 m between the coil and net.
+
+### Matched setup
+
+The development renderer was frozen together with the temple review. The scene build took 102.966 s for 31,316 meshes, 55,784,200 unique triangles, 2,054,915 instances and 84 lights. The living cast has 310 people, 3,415,130 unique triangles and 8,296 placements. The cast seed is `0x75a8cb416fe`. Both passes use 960 × 540, eight samples, two indirect bounces, seed 42, the camera's own light and default denoising. Shutter time is zero for static construction and 1/60 s for the moving frames. The close clap sequence, the buyer's release at 84 and the lifted basket detail at 72 also use a zero shutter interval in both passes to separate the moving fingers. Exposure in clay is −0.78 EV and in colour 0 EV. Both stage panels use +1.95 EV. Each pair shares one cache and the same camera, time and width. There are no crops.
+
+The `analyze sheet` widths in pixels per panel, in the order of the map above, are 370, 419, 423, 412, 352, 348, 358, 378, 417, 349, 427, 420, 365, 366, 526, 528, 583, 480, 397 and 378. The three-column sheets are hands, home, clap, arms, pull, lead, dance and feet. All others use two columns.
+
+To repeat, build and write the cache on the development pod with `ops/remote --noslot`. Run the render batches via `ops/remote`. For example, the moving hands on the pull use the following commands at 36 frames. Replace `B` by a fresh directory when using this recipe.
+
+```sh
+B=build/life-r3/review
+mkdir -p "$B"
+flock build/build.lock cmake --build build -j10
+cp build/render "$B/final"
+POLIS_LIFE_CONTACTS=1 "$B/final" --cache "$B/full.bin" \
+  --inventory "$B/labels.tsv" --list-cameras "$B/views.tsv"
+build/quay_check "$B/full.bin"
+```
+
+```sh
+B=build/life-r3/review
+V=life-haul-shoulder,life-haul-quarter,life-haul-hands
+"$B/final" --load "$B/full.bin" --shot "$V" --w 960 --spp 8 --time 1.2 \
+  --shutter .016666667 --clay --exposure -.78 --out "$B/clay36"
+"$B/final" --load "$B/full.bin" --shot "$V" --w 960 --spp 8 --time 1.2 \
+  --shutter .016666667 --out "$B/colour36"
+```
+
+### Reading limits
+
+The [timings](../../out/scratch/life-r3/timings.txt) are the wall times printed by the renderer on the RTX A4500, including scene load for each batch. The letter in the filename identifies the frame. Batch z is 0, b–d are 36, 72 and 84, g–i are 504, 540 and 575, j–l are 648, 719 and 720, m–p are 747, 774, 784 and 792, q–u are 819, 830, 846, 856 and 863, and v is the shaded stage at 0. The four names starting with x carry their frame numbers. The decimal batch names are the times in seconds of the close clap sequence. The record for clay at 84 uses the sharper replacement pass. The two names ending in 72 are the replacements for the lifted basket detail.
+
+The measurements sample pose keys or frame centres. The shoulder and wrist checks follow bones. Joint overlaps, individual fingertips, soft tissue and cloth folds have no continuous collision solver. Raking light can still outline an elbow, the base of a thumb or the edge of a finger joint. The longest arm length measured 603 mm on a deckhand, including reach compensation on the existing coil. The release crosses a narrow strip of shadow. The knuckle roots are especially visible on the lead. The dark patch on the short tunic in `feet` follows the shadow cast from the arms. The public harbour views show the whole boarding area. In `apron` 5–7 the upper block hides the grip, which is why the lower block and moving hands have separate fixed eyes in `rig` and `pull`. The short raking movement is small beside the flames. The silhouettes on the left are close to the picture edge by 863. Expressions remain fixed and the poses repeat on cycles.

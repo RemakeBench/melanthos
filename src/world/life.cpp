@@ -14,7 +14,7 @@ using Name=std::string_view;
 
 enum Job {
     Talk, Listen, Signal, Watch, Helm, Handle, Chorus, Sale, Inspect,
-    CarryJar, CarryWater, CarryBale, CarryBasket, Offer, Sit, Stride, Coil, Greeting, Tend
+    CarryJar, CarryWater, CarryBale, CarryBasket, Offer, Sit, Stride, Coil, Greeting, Tend, Haul
 };
 struct Mark {
     V3 p;
@@ -67,6 +67,22 @@ Affine hold(V3 grip,Grasp g,V3 x,V3 approach,float side=0){
     V3 z=inPlane(approach,x);
     return Affine{x,cross(z,x),z,grip}*translate(-centre(g,side));
 }
+// The grip can roll around its support but its centre cannot move.
+// Select the elbow from the circle shared by both bones, preferring
+// a forearm normal to the handle over a transverse kink at the wrist.
+V3 bearingElbow(V3 shoulder,V3 wrist,V3 tangent,V3 preference){
+    V3 d=normalize(wrist-shoulder);
+    float dist=length(wrist-shoulder);
+    if(dist>.556f)return hinge(shoulder,wrist,.311f,.251f,preference);
+    float along=(sq(dist)+sq(.311f)-sq(.251f))/(2*dist);
+    V3 p=shoulder+d*along;
+    float r=sqrtf(std::max(.0001f,sq(.311f)-sq(along)));
+    V3 n=inPlane(tangent,d),b=normalize(cross(d,n));
+    if(dot(b,preference)<0)b=-b;
+    float y=dot(wrist-p,tangent)/std::max(.02f,dot(tangent,n));
+    y=clamp(y,-.884f*r,.884f*r);
+    return p+n*y+b*sqrtf(sq(r)-sq(y));
+}
 float shortArc(float a,float b,float k){return a+k*remainderf(b-a,TAU);}
 float beatDistance(float frame,float at){
     return std::abs(remainderf(frame-at,144.f));
@@ -74,7 +90,8 @@ float beatDistance(float frame,float at){
 
 struct Body {
     Affine waist,skirt,chest,head,prop;
-    Affine feet[2],thigh[2],calf[2],arm[2],fore[2],wrist[2],hand[2];
+    Affine feet[2],thigh[2],calf[2],arm[2],fore[2],hand[2];
+    float relax[2]{},fan[2]{};
     Grasp grasp[2]={Relax,Relax};
 };
 struct Soles {
@@ -134,7 +151,11 @@ Body sample(const Actor& a,float t){
     float check=fade(cosf(w),-.77f,.47f);
     float clap=0,opening=0,foot=0,accent=0;
     float delay=sin(a.beat*4.233f),style=cosf(a.beat*1.677f),stance=sinf(a.beat*.769f);
+    // Measured from the lower eye along the working part of the line.
+    float strain=fade(.52f-.48f*C+.054f*S,.07f,.94f);
     float wave=(a.job==Greeting||a.beat>=40)?1-fade(fabsf(remainderf((t-a.phase/TAU)*a.period-24.f,a.period)),.08f,1.09f):0;
+    float answer=dance?fade(beatDistance(frame,0),1.5f,10.f):0;
+    float support=0,landing=0;
     if(dance){
         int count=0;
         for(int frame0:{0,27,54,72,99,126}){
@@ -145,12 +166,19 @@ Body sample(const Actor& a,float t){
             if(a.beat==0&&frame0==126)level=.35f;
             clap=std::max(clap,level*(1-fade(d,.29f,primary?6.8f+1.9f*delay:9.7f)));
             float length=primary?1.f:.64f;
-            float follow=beatDistance(frame,frame0+9+1.91f*style);
-            opening=std::max(opening,length*(1-fade(follow,.3f,10.f+delay)));
-            float before=beatDistance(frame,frame0-8+1.66f*delay);
-            float step=length*(1-fade(before,.11f,7.94f));
+            // Each reply opens on its own elbow. The fast contraction
+            // on the clap eases into a delayed pivot of the loaded leg.
+            float lag=1.5f*delay+style*1.46f;
+            float age=remainderf(frame-frame0,144.f);
+            float follow=age-9.f-lag;
+            float recovery=follow<0?9.2f+lag:9.26f+2.14f*stance-1.8f*delay;
+            opening=std::max(opening,length*(1-fade(fabsf(follow),.3f,recovery)));
+            float before=age+8-1.52f*delay;
+            float step=length*(1-fade(fabsf(before),.11f,before<0?8.6f+lag:7.93f-1.52f*delay));
             bool left=((a.beat+count++)%2)==1;
             foot+=(left?1.f:-1.f)*step;
+            landing+=(left?1.f:-1.f)*length*(1-fade(fabsf(age-.7f),.5f,6.3f));
+            support+=(left?1.f:-1.f)*length*(1-fade(fabsf(before+1),.67f,8.6f));
             accent+=step;
         }
     }
@@ -159,6 +187,14 @@ Body sample(const Actor& a,float t){
     float move=.48f*S+.26f*secondary+.19f*sinf(3*w-h);
     Soles k;
     if(a.gait())k=pace(a,t);
+    if(dance){
+        // The entrance poses take different sides of the level marks.
+        // The near pair below the steps turn outward to answer the call.
+        constexpr V3 entrance[]={{},{-.052f,0,.052f},{-.135f,0,.016f},{.058f,0,-.139f},
+             {.109f,0,-.043f},{.202f,0,-.116f},{-.179f,0,.127f},{.104f,0,-.155f},
+             {-.055f,0,.14f},{.022f,0,-.119f},{.148f,0,.062f},{-.071f,0,.138f}};
+        k.basis=translate(vector(rotY(-a.mark.yaw),entrance[a.beat])/a.height);
+    }
     float ankles=sit?.11f:dance?.127f:a.cloth.floor()?.101f+.008f*h:
                        a.burden()?.124f:.117f+.023f*h;
     float back=(a.cloth.floor()?.059f:.081f)*(h<0?-1:1);
@@ -172,11 +208,14 @@ Body sample(const Actor& a,float t){
             float angle=side*(.133f+.089f*h)+.081f*h;
             float spread=side*(dance?.035f+.063f*style:back);
             if(a.job==Helm||a.job==Tend){spread=-side*.147f;ankles=.156f;}
+            if(a.job==Haul){spread=-side*.218f;ankles=.181f;angle+=side*.195f;}
             if(dance){
                 float step=std::max(side*foot,0.f);
-                V3 travel=V3{side*(.044f+.032f*style),.083f+.024f*delay,.122f*stance+.034f}*step;
-                out.feet[j]=translate(V3{side*ankles,0,spread-.061f}+travel)
-                      *rotY(angle+side*.236f*step)*rotX(step*.235f);
+                float sweep=.032f+.051f*style;
+                float turn=stance*.205f+side*.181f+.266f*delay;
+                V3 travel=V3{side*sweep,.088f+.024f*delay,.126f*stance+.073f*side}*step;
+                out.feet[j]=k.basis*translate(V3{side*ankles,0,spread-.061f}+travel)
+                      *rotY(angle+turn*step)*rotX(step*(.227f+.094f*style));
             }else out.feet[j]=translate({side*ankles,0,spread-.061f})*rotY(angle);
         }
     }
@@ -225,12 +264,31 @@ Body sample(const Actor& a,float t){
         bend=.079f+(.124f+.062f*delay)*clap-.071f*cue-.057f*opening;
         neck=.19f*secondary+.146f*style+.202f*cosf(2*w+delay)*opening;
         nod=.094f+.098f*clap-.18f*opening+.106f*delay;
-        shift=.023f*rhythm-.081f*foot;
+        shift=.023f*rhythm-.081f*foot+answer*(.029f*landing-.028f*support);
         z+=.032f*stance+.031f*clap;
         y=.987f-.036f*clap+.009f*opening-.035f*accent;
         sway=-.081f*rhythm+.109f*foot;
         twist=.174f*S+.057f*move+.181f*style+.146f*foot;
+        float accentTurn=answer*(a.beat<5?.71f:1.f);
+        sway+=accentTurn*(.087f*landing+.104f*opening*delay-.087f*support);
+        twist+=accentTurn*(.216f*landing-.21f*support+.256f*opening*stance);
+        bend+=accentTurn*(.1f*support+.091f*clap*style-.062f*delay*opening);
+        neck-=accentTurn*(.17f*landing-.09f*support+.235f*opening*stance);
+        z+=accentTurn*(.027f*opening*style+.024f*landing);
+        y+=accentTurn*(.017f*opening*style-.018f*clap*stance-.026f*accent);
         step=foot*.57f;
+    }
+    if(a.mark.tag=="stallside"&&a.beat>=48){
+        float spindle=sin(w+.47f*style);
+        float side=a.beat<=49?-1.f:1.f;
+        float idea=.5f+.5f*spindle;
+        float stress=fade(idea,.23f,.9f);
+        twist+=side*(.19f*stress-.075f);
+        shift+=side*.032f*idea;
+        neck-=side*.167f*stress;
+        nod+=.16f*secondary-.093f*idea;
+        bend+=a.job==Talk?.175f*idea:.075f*(1-idea);
+        y-=.027f*stress;
     }
     if(a.job==CarryBale){
         shift+=.019f;z+=.014f;
@@ -291,6 +349,19 @@ Body sample(const Actor& a,float t){
         nod=.297f;neck=-.196f+.084f*S;
     }
     if(a.job==Watch){nod=-.073f+.074f*S;neck=.42f*secondary;}
+    if(a.job==Haul){
+        y=.984f-.087f*strain;
+        shift=-.031f+.094f*strain;
+        z=.06f-.069f*strain;
+        bend=.208f-.166f*strain;
+        sway=-.042f+.141f*strain-.071f*S;
+        twist=-.044f+.219f*strain;
+        nod=-.162f+.348f*strain+.06f*S;
+        neck=-.519f+.22f*strain+.116f*S;
+        float dip=.206f+.154f*strain,az=.665f+.018f*strain+.012f*S;
+        V3 d={sinf(az)*cosf(dip),-sinf(dip),-cosf(az)*cosf(dip)};
+        out.prop=axes(d,Y,a.grip);
+    }
     if(a.job==Signal){neck=.232f*C+a.turn;nod=-.068f+.048f*move;}
     Affine centre= k.basis*translate({shift,y,z});
     out.waist=centre*rotY(-.12f*step)*rotZ(-sway*.31f);
@@ -338,6 +409,12 @@ Body sample(const Actor& a,float t){
         form.x.z=.19f*(left.z-right.z);
         form.x.x=1.f+.034f*fade(fabsf(left.x-right.x),.16f,.32f);
     }
+    if(dance&&!a.cloth.floor()){
+        form.y.x=-(knees[0].x+knees[1].x)-.51f*breeze.x*wind;
+        form.x.z=-.95f*lead;
+        form.z.z+=.097f*accent;
+        form.x.x+=.047f*accent;
+    }
     if(sit)form=Affine{};
     out.skirt=centre*form;
     if(a.cloth.floor()){
@@ -362,7 +439,11 @@ Body sample(const Actor& a,float t){
         float base=a.job==CarryJar?-.447f:a.job==CarryWater?-.334f:a.job==CarryBasket?-.242f:.143f;
         float reach=a.job==CarryBasket?.406f:a.job==Offer?.362f:a.job==CarryWater?.345f:.432f;
         if(a.job==CarryWater){base+=.037f*sinf(4*w);reach+=.013f*step;}
-        if(a.job==CarryBasket&&!a.gait()){base-=.153f*check;reach+=.103f*check;}
+        if(a.job==CarryBasket&&!a.gait()){
+            base-=.153f*check;
+            reach+=.107f*check;
+            if(a.mark.tag=="person")reach+=.063f+.021f*check;
+        }
         out.prop=centre*translate({.020f*move+(a.job==CarryWater?.051f:0),base+.031f*secondary,reach+.017f*C})
             *rotY(twist*.54f)*rotX(.044f*move)*rotZ(.024f*S);
     }
@@ -374,8 +455,8 @@ Body sample(const Actor& a,float t){
         out.prop=translate({-.135f,1.10f+.157f*test+.034f*(1-present),.665f-.26f*(1-present)+.221f*test})
              *rotZ(-1.184f+.12f*test);
     if(a.job==Tend){
-        V3 tip={-.244f+.051f*C,.639f+.047f*(1-check),1.036f+.083f*check};
-        V3 dir=normalize(V3{.08f+.022f*C,-.578f-.222f*(1-check),1});
+        V3 tip={-.236f+.034f*C,.644f+.041f*(1-check),1.033f+.065f*check};
+        V3 dir=normalize(V3{-.347f+.121f*check,-.887f+.078f*check,1});
         out.prop=axes(dir,Y,tip-dir*.692f);
     }
 
@@ -389,7 +470,17 @@ Body sample(const Actor& a,float t){
         V3 palm={s,.06f,.32f};
         Affine& hand=out.hand[j];
         Grasp& grasp=out.grasp[j];
-        bool fixed=false;
+        bool fixed=false,alignGrip=false;
+        V3 loadedElbow;
+        auto anchored=[&](V3 contact,V3 tangent,V3 aim){
+            tangent=normalize(tangent);
+            for(int n=0;n<6;n++){
+                hand=hold(contact,grasp,tangent,aim);
+                loadedElbow=bearingElbow(shoulder,hand.p,tangent,vector(out.chest,pole));
+                aim=normalize(mix(aim,inPlane(hand.p-loadedElbow,tangent),.63f));
+            }
+            fixed=true;alignGrip=true;
+        };
         if(a.gait()){
             wrist=point(out.chest,{s*(.258f+.017f*h),-.136f+.060f*sq(step),.079f+step*s*.216f});
             fingers.z=.22f+step*s*.29f;
@@ -407,6 +498,30 @@ Body sample(const Actor& a,float t){
             fingers={s*(.27f+.6f*move),.15f+.39f*secondary,1};
             palm={s*.64f,-.84f,.2f};
             grasp=Receive;
+        }
+        if(a.mark.tag=="stallside"&&a.beat>=48){
+            bool near=(a.beat==48||a.beat==51)==right;
+            bool speak=a.job==Talk;
+            float idea=.5f+.5f*sinf(w+.47f*style);
+            float flourish=fade(idea,.1f,.94f);
+            if(near&&speak){
+                wrist=point(out.chest,{s*(.326f+.119f*secondary),.176f+.274f*flourish,.364f+.055f*S});
+                fingers={s*(.243f-.46f*secondary),.245f+flourish,.786f-.32f*flourish};
+                palm={s*.712f,-.546f,-.24f};grasp=Receive;
+                pole={s*.89f,-1,-.29f};
+            }else if(!near&&speak){
+                wrist=point(out.chest,{s*(.226f+.036f*C),.145f-.082f*secondary,.238f+.047f*S});
+                fingers={s*(-.429f+.196f*C),.315f+.144f*secondary,.926f};
+                palm={s*.617f,-1,.136f};grasp=Receive;
+            }else if(near){
+                wrist=point(out.chest,{s*(.216f+.089f*h),-.045f+.071f*move,.183f});
+                fingers={-.315f*s,-.31f,.77f};
+                palm={s,.13f,.069f};grasp=Relax;
+            }else{
+                wrist=point(out.chest,{s*(.161f+.033f*C),.136f+.196f*flourish,.213f+.033f*h});
+                fingers={-.432f*s,.447f+.526f*flourish,.337f};
+                palm={s,.226f,.178f};grasp=Receive;
+            }
         }
         if(a.job==Greeting&&right){
             wrist=mix(wrist,point(out.chest,{-.241f,.544f,.447f}),wave);
@@ -454,14 +569,37 @@ Body sample(const Actor& a,float t){
         if(a.job==Tend){
             if(right){
                 grasp=Bar;
-                hand=out.prop*hold({},grasp,-Z,{.65f,1,0});
-                pole={-.68f,-1,-.56f};fixed=true;
+                // The bent arm turns the shaft on the way into the fire.
+                // Solve the elbow circle for each natural roll of the hand.
+                // A broad optimum avoids flipping branches at full flexion.
+                auto solve=[&](float angle){
+                    V3 reach=out.prop.x*cosf(angle)+out.prop.y*sinf(angle);
+                    hand=hold(out.prop.p,Bar,-out.prop.z,reach);
+                    V3 prefer=(hand.p-shoulder)-reach*.251f+V3{-.049f,-.031f,0};
+                    loadedElbow=hinge(shoulder,hand.p,.311f,.251f,prefer);
+                    float cosine=dot(normalize(hand.p-loadedElbow),reach);
+                    return cosine-.16f*sq(angle-.23f)-.43f*loadedElbow.x-.49f*loadedElbow.y;
+                };
+                float sum=0,angle=0;
+                for(int i=-24;i<=32;i++){
+                    float turn=i*.039f;
+                    float merit=expf(69.f*(solve(turn)-.52f));
+                    angle+=turn*merit; sum+=merit;
+                }
+                solve(angle/sum);
+                fixed=true;alignGrip=true;
             }else{
                 wrist=point(out.chest,{.256f,.307f+.098f*check,.281f});
                 fingers={-.56f,.69f,.276f};
                 palm={.27f,.18f,-1};grasp=Open;
                 pole={.76f,-1,.01f};
             }
+        }
+        if(a.job==Haul){
+            grasp=Bar;
+            pole={s*.84f,-.92f,-.26f};
+            V3 contact=point(out.prop,{0,0,right?1.75f:2.016f});
+            anchored(contact,out.prop.z,inPlane(Z+Y*.263f,out.prop.z));
         }
         if(a.job==Coil){
             grasp=right?Steer:Lead;
@@ -502,9 +640,20 @@ Body sample(const Actor& a,float t){
         }
         if(a.job==Inspect&&right){
             grasp=Pinch;
+            out.relax[j]=fade(-S,.048f,.478f);
             V3 target={-.135f,1.10f+.157f*test+.127f*(1-present),.665f-.221f*test-.22f*(1-present)};
-            hand=translate(target+mm(0,56,-80));
-            pole={-.92f,-.33f,-.77f};
+            float open=out.relax[j];
+            target.y+=.022f*open;
+            // The fruit rolls with the wrist as it comes closer to the eye.
+            // Pivot about its centre. Treat the final radius as the combined
+            // reach of forearm, palm and the measured offset of the fruit.
+            pole={-.61f,-.89f,-.37f};
+            V3 elbow=hinge(shoulder,target,.311f,.3357f,vector(out.chest,pole));
+            V3 d=normalize(target-elbow);
+            V3 tangent=normalize(d*.331f+inPlane(Y,d)*.056f);
+            auto reach=axes(tangent,Y,target);
+            float pivot=.082f+.907f*test+.63f*open;
+            hand=axes(mix(Z,reach.z,pivot),mix(Y,reach.y,pivot),target)*translate(mm(0,56,-80));
             fixed=true;
         }
         if(a.exchange()&&!right){
@@ -531,8 +680,13 @@ Body sample(const Actor& a,float t){
             if(a.beat==3)beat.z-=.086f;
             V3 arc={0,(.115f*style*s+.062f*delay)*opening-.124f,
                 -.125f*opening-.037f*stance*s};
-            float tilt=.327f*style+.162f*secondary-.072f*opening;
-            float roll=.243f*delay-.225f*opening;
+            float exchange=answer*opening*(a.beat<5?.54f:1.f);
+            height-=exchange*.036f;
+            beat.y=height-(a.beat==11?.069f:.023f)*answer;
+            if(a.beat==4)beat.y-=.06f*opening*answer;
+            arc+=V3{.066f*delay,.084f*s*stance,-.045f*s*style}*exchange;
+            float tilt=.327f*style+.162f*secondary-.072f*opening+.21f*answer*landing;
+            float roll=.243f*delay-.225f*opening+.217f*answer*support;
             auto align=rotY(tilt)*rotZ(roll);
             // If the selected strike would overreach, bring the common
             // palm plane in until even the outside elbow has some flexion.
@@ -555,12 +709,14 @@ Body sample(const Actor& a,float t){
             float scale=std::min(1.f,.548f/length(rel));
             wrist=shoulder+vector(out.chest,rel*scale);
             fingers=mix(fingers,{.134f*s,1,.225f},cue);grasp=Open;
-            pole={s*.71f,-1,-.3f};
+            float elbow=answer*(.174f*landing+.29f*s*opening*delay+.131f*style);
+            pole={s*(.71f+elbow),-1+elbow*1.27f,-.3f+.51f*exchange*stance};
+            fingers+=V3{.21f*s*delay,.106f*stance,-.055f*style}*exchange*ease;
         }
         if(sit){
-            float travel=.027f*move+.013f*style;
-            wrist=point(centre,{s*.115f,-.021f,.267f+travel});
-            hand=axes({.031f*s,-.018f,1},{s*.212f,1,.012f},wrist);
+            float travel=.023f*move+.021f*style+.017f*s;
+            wrist=point(centre,{s*(.114f+.02f*style),-.012f,.259f+travel});
+            hand=axes({(.118f+.112f*h)*s,-.027f+.021f*move,1},{s*.345f,1,.012f},wrist);
             grasp=Lap;fixed=true;
             if(a.beat%2&&right){
                 wrist=point(centre,{-.109f,.212f+.062f*move,.302f});
@@ -570,17 +726,28 @@ Body sample(const Actor& a,float t){
             }
         }
         if(!fixed)hand=axes(vector(out.chest,fingers),vector(out.chest,palm),wrist);
-        V3 elbow=hinge(shoulder,hand.p,.311f,.251f,vector(out.chest,pole));
+        V3 elbow=alignGrip?loadedElbow:hinge(shoulder,hand.p,.311f,.251f,vector(out.chest,pole));
         out.arm[j]=segment(shoulder,elbow,out.chest.z+out.chest.x*(s*.112f),.311f,a.weight);
         V3 fore=normalize(hand.p-elbow);
         if(!fixed&&!dance&&a.job!=Inspect&&dot(fore,hand.z)<.69f){
             V3 direction=normalize(hand.z+fore);
             hand=axes(direction,hand.y,wrist);
         }
-        out.fore[j]=segment(elbow,hand.p,hand.y,.251f,a.weight);
-        V3 d=grasp==Cradle?hand.z*.8f-hand.x*(s*.6f):hand.z;
-        V3 bisect=normalize(fore+d);
-        out.wrist[j]=segment(hand.p,hand.p+bisect,hand.y,1,.5f+.5f*a.weight);
+        out.fore[j]=segment(elbow,hand.p,hand.y,.251f,1);
+        if(dance){
+            out.relax[j]=(.52f+.36f*style)*opening+.31f*(1-clap)*(1-cue);
+            out.fan[j]=opening*(.67f+.26f*delay)+.25f*cue;
+        }else if(grasp==Relax){
+            out.relax[j]=-.09f+.19f*move+.084f*step*s;
+        }else if(grasp==Receive&&!fixed){
+            out.relax[j]=.21f+.29f*secondary;
+            out.fan[j]=.54f-.32f*S;
+        }else if(grasp==Receive&&a.job==Sale&&right){
+            out.relax[j]=.66f*test;
+        }else if(grasp==Lap){
+            out.relax[j]=.061f+.101f*move+.066f*h;
+            out.fan[j]=-.27f-.12f*S;
+        }else if(grasp==Wave)out.relax[j]=.62f*(1-wave);
     }
     return out;
 }
@@ -638,6 +805,58 @@ Mesh coiledLine(){
         },6);
     }
     return line;
+}
+
+// Three laid strands, separate centreline and whipping. The two palms
+// stay on the same stations throughout the downward pull. The last 41 cm
+// turn to the loose side and fall clear of the aft leg.
+void lay(Mesh& m,const std::vector<V3>& path){
+    std::array<std::vector<Knot>,3> cord;
+    float lay=0;
+    V3 u=Y;
+    for(int i=0;i<int(path.size());i++){
+        V3 d=normalize(path[std::min(i+1,int(path.size())-1)]-path[std::max(0,i-1)]);
+        u=inPlane(u,d);
+        V3 v=cross(d,u);
+        if(i)lay+=length(path[i]-path[i-1])*TAU/.119f;
+        for(int j=0;j<3;j++){
+            float a=lay+TAU*j/3;
+            cord[j].push_back({path[i]+(u*cosf(a)+v*sinf(a))*.0067f,.0074f});
+        }
+    }
+    for(int j=0;j<3;j++)tube(m,cord[j],ROPE,8,j?0xbd9c71:0xd3b186);
+}
+Mesh haulingPart(){
+    Mesh m;
+    std::vector<V3> points;
+    for(int i=0;i<=300;i++)points.push_back(Z*(i*2.106f/300));
+    for(int i=1;i<=57;i++)points.push_back(bezier(mm(0,0,2106),mm(0,0,2225),
+                                              mm(-145,-141,2247),mm(-151,-345,2223),i/57.f));
+    lay(m,points);
+    V3 d=normalize(points.back()-points[350]),a=inPlane(X,d),b=cross(d,a);
+    curve(m,106,ROPE,0x996d43,[&](float t){
+        float turn=TAU*7*t;
+        return Knot{points.back()-d*(.009f+.028f*t)+(a*cosf(turn)+b*sinf(turn))*.0138f,.0022f};
+    },7);
+    return m;
+}
+V3 pullAside(V3 y){return inPlane({.615f,-.21f,-.79f},y);}
+Mesh hitch(V3 y){
+    Mesh m;
+    V3 x=pullAside(y),z=cross(y,x);
+    std::vector<V3> points;
+    for(int i=0;i<=156;i++){
+        float t=i/156.f,angle=TAU*2.316f*t;
+        points.push_back(x*(.066f*cosf(angle)-.066f)+z*(.066f*sinf(angle))+y*(.029f-.065f*t));
+    }
+    V3 p=points.back();
+    for(int i=1;i<=31;i++)points.push_back(bezier(p,p-x*.095f,-x*.121f-y*.075f,-x*.066f-y*.103f,i/31.f));
+    lay(m,points);
+    curve(m,134,ROPE,0xbc9054,[&](float t){
+        float a=t*TAU*8;
+        return Knot{-x*.066f+y*(-.066f-.034f*t)+(x*cosf(a)+z*sinf(a))*.036f,.0027f};
+    },7);
+    return m;
 }
 
 // A ripe pomegranate offered for inspection above the bare board.
@@ -709,7 +928,7 @@ struct Troupe {
     int count=0;
     size_t triangles,instances=0;
     float maxPlant=0,maxGrip=0,maxLoad=0,maxArm=0,minFace=100;
-    float clapGap=0,clapOverlap=0;
+    float clapGap=0,clapOverlap=0,groundRadius=0,wheelClear=100;
     int closeFrame=-1,inFrame=-1;
     float inView=100,clear=100,marketClear=100,handClear=100;
     std::string near,where,longest;
@@ -769,9 +988,15 @@ struct Troupe {
         return a;
     }
     void checkMotion(const Actor& a,const std::vector<Body>& poses){
+        float wrist=1,delta=1;
         for(int i=0;i<a.samples();i++){
             const auto& b=poses[i];
             bool striking=a.beat<7?(i==27||i==54||(i==0&&a.beat!=0)):(i==72||i==99||i==126);
+            if(a.group())for(auto sole:b.feet)if(sole.p.y<.002f)
+                for(float x:{-.054f,.054f})for(float z:{-.066f,.19f}){
+                    V3 q=point(sole,{x,0,z});
+                    groundRadius=std::max(groundRadius,sqrtf(sq(q.x)+sq(q.z))*a.height);
+                }
             if(a.group()&&striking){
                 auto centre=[](Affine h){return point(h,mm(0,-19.5f,46));};
                 V3 d=centre(b.hand[0])-centre(b.hand[1]);
@@ -780,10 +1005,21 @@ struct Troupe {
             }
             for(int j:{0,1}){
                 float lengthArm=length(b.arm[j].y)*.311f+length(b.fore[j].y)*.251f;
+                if(audit&&((a.job==Tend&&!j)||a.job==Haul||(a.job==Inspect&&!j))){
+                    auto& prev=poses[(i+a.samples()-1)%a.samples()];
+                    wrist=std::min(wrist,dot(normalize(b.fore[j].y),b.hand[j].z));
+                    delta=std::min(delta,dot(prev.hand[j].z,b.hand[j].z));
+                }
                 reach[a.label]=std::max(reach[a.label],lengthArm);
                 if(lengthArm>maxArm){longest=a.label;maxArm=lengthArm;}
                 if((a.job==Handle||a.job==Helm)&&!j)
                     maxGrip=std::max(maxGrip,length(point(b.hand[j],centre(b.grasp[j]))-a.grip));
+                if(a.job==Haul||a.job==Tend){
+                    if(a.job==Haul||!j){
+                        V3 grip=point(b.prop,Z*(a.job==Tend?0.f:j?2.016f:1.75f));
+                        maxLoad=std::max(maxLoad,length(point(b.hand[j],centre(Bar))-grip));
+                    }
+                }
                 if(a.job==CarryBasket||a.job==CarryWater||a.job==CarryJar||a.job==Coil||
                         (a.job==CarryBale&&!j)){
                     V3 grip=a.job==CarryBasket?props::basketGrip:a.job==CarryWater?props::hydriaGrip:
@@ -797,6 +1033,16 @@ struct Troupe {
             }
         }
         if(audit){
+            if(a.job==Tend){
+                float radius=0,low=2,high=0;
+                for(auto& body:poses){
+                    V3 tip=point(a.frame()*body.prop,mm(0,-47,677))-V3{95.8f,1.5f,138.5f};
+                    radius=std::max(radius,sqrtf(sq(tip.x)+sq(tip.z)));
+                    low=std::min(low,tip.y); high=std::max(high,tip.y);
+                }
+                std::cerr<<"Forge curl radius "<<radius<<", height "<<low<<" to "<<high<<" m\n";
+            }
+            if(wrist<1)std::cerr<<"Wrist "<<a.label<<" minimum cosine "<<wrist<<", between keys "<<delta<<'\n';
             Track track{a.label,a.mark.p,{}};
             for(int f=0;f<FILM_FRAMES;f++){
                 auto camera=sampleFilm(f);
@@ -824,6 +1070,13 @@ struct Troupe {
                     for(int j:{0,1}){
                         auto tip=mix(point(poses[at].hand[j],Z*.177f),point(poses[next].hand[j],Z*.177f),weight);
                         handClear=std::min(handClear,length(eye-point(frame,tip)));
+                        auto sole=mix(poses[at].feet[j].p,poses[next].feet[j].p,weight);
+                        for(V3 p:{point(frame,tip),point(frame,sole),q,track.chest.back()}){
+                            V3 q=p;
+                            q.x=clamp(p.x,-7.77f,-3.06f);
+                            q.z=clamp(p.z,73.12f,75.40f);
+                            wheelClear=std::min(wheelClear,length(p-q));
+                        }
                     }
                 }
                 if((a.group()&&f>=720&&f<864)||(a.job==Greeting&&f==719)){
@@ -901,7 +1154,7 @@ struct Troupe {
         if(plan.fold()||plan.style==Mantle)
             part(mesh(200+design,[&]{return plan.fold()?overlap(plan):cloak(plan);}),
                a.drape,[&](const Body& b){return b.chest*shirtScale;});
-        part(mesh(300+design,[&]{return skirt(plan);}),a.fabric,
+        part(mesh(300+design+(a.group()&&!plan.floor()?600:0),[&]{return skirt(plan,a.group()&&!plan.floor());}),a.fabric,
                [](const Body& b){return b.skirt;});
         part(mesh(400+plan.variant,[&]{return belt(plan.variant);}),plan.variant%3?0x82624d:a.drape,
                [&](const Body& b){return b.waist*scale({std::max(1.f,width),1,1.021f});});
@@ -915,9 +1168,35 @@ struct Troupe {
             else part(mesh(504+j,[&]{return anatomy(Calf,side);}),a.skin,[&](const Body& b){return b.calf[j];});
             part(mesh(506+j,[&]{return anatomy(Arm,side);}),a.skin,[&](const Body& b){return b.arm[j];});
             part(mesh(508+j,[&]{return anatomy(Fore,side);}),a.skin,[&](const Body& b){return b.fore[j];});
-            part(mesh(512+j,[&]{return anatomy(Wrist,side);}),a.skin,[&](const Body& b){return b.wrist[j];});
             auto grasp=poses[0].grasp[j];
-            part(mesh(520+2*grasp+j,[&]{return hand(side,grasp);}),a.skin,[&](const Body& b){return b.hand[j];});
+            part(mesh(520+2*grasp+j,[&]{return palm(side,grasp);}),a.skin,
+                 [&](const Body& b){return b.hand[j];});
+            for(int digit=0;digit<5;digit++){
+                V3 root=fingerRoot(side,grasp,digit);
+                auto proximal=[&](const Body& b){
+                    float curl=b.relax[j],spread=b.fan[j];
+                    float bend=(.246f+digit*.049f)*curl;
+                    float abduct=spread*(1.32f-digit)*(-side*.063f);
+                    if(grasp==Pinch){
+                        bend=-curl*(.594f-.041f*digit);
+                        abduct=curl*(1.66f-digit)*(-side*.058f);
+                    }
+                    if(digit==4){
+                        bend=grasp==Pinch?-.62f*curl:curl*.159f;
+                        abduct=-side*(grasp==Pinch?.253f*curl:.127f*spread);
+                    }
+                    return b.hand[j]*translate(root)*rotY(abduct)*rotX(bend);
+                };
+                int code=600+grasp*20+j*10+digit;
+                part(mesh(code,[&]{return phalanges(side,grasp,digit);}),a.skin,proximal);
+                if(grasp==Pinch&&digit<4){
+                    V3 p=pinchPivot(side,digit);
+                    part(mesh(code+5,[&]{return phalanges(side,grasp,digit,true);}),a.skin,
+                         [&](const Body& b){
+                            return proximal(b)*translate(p)*rotX(-b.relax[j]*(.823f-.059f*digit))*translate(-p);
+                         });
+                }
+            }
         }
         if(a.job==Tend)part(mesh(552,rake),WHITE,[](const Body& b){return b.prop;});
         if(a.job==Handle){
@@ -925,6 +1204,11 @@ struct Troupe {
             ++instances;
         }
         if(a.job==Coil)part(mesh(551,coiledLine),WHITE,[](const Body& b){return b.prop;});
+        if(a.job==Haul){
+            part(mesh(555,haulingPart),WHITE,[](const Body& b){return b.prop;});
+            w.s.place(mesh(556,[&]{return hitch(a.axis);}),frame*translate(a.grip),INHERIT,WHITE,support,a.label);
+            ++instances;
+        }
         if(a.job==Sale)part(mesh(550,sampleFruit),WHITE,[](const Body& b){return b.prop;});
         if(a.burden()){
             Item item=a.job==CarryJar?Item::Amphora:a.job==CarryBale?Item::Sack:
@@ -970,6 +1254,7 @@ struct Troupe {
             }
             std::cerr<<"Claps: centre mismatch "<<clapGap<<" m, projected overlap "
                      <<clapOverlap<<" m\n";
+            std::cerr<<"Stance corners "<<groundRadius<<" m from mark, cart reserve "<<wheelClear<<" m\n";
             std::cerr<<"Market reserve: closest party or stallside head "<<marketClear
                 <<" m, closest extended fingertip target "<<handClear<<" m\n";
             std::cerr<<"Life check: maximum planted sole displacement "<<maxPlant
@@ -1069,9 +1354,34 @@ void Troupe::crews(){
             ++sail;
             add(a);
         }else if(at.tag=="person"&&at.carrier.angle!=0){
-            auto a=castAt(at,deck?Coil:Signal,"life.deckhand",deck?Chiton:Exomis,234+deck);
+            auto a=castAt(at,deck?Coil:Haul,"life.deckhand",deck?Chiton:Exomis,234+deck);
             a.fabric=deck?0x7c2c22:0xd8ba87;a.turn=-.31f;
             a.period=4.8f;
+            if(!deck){
+                // Ring under the aftermost lower block on the port side.
+                // Resolve in this actor's axes before inheriting the hull roll.
+                float t=-.582f,k=t*t,m=k*k;
+                V3 bitt={-(.087f*.86f+(2.88f-.087f*.86f)*(1-.44f*k-.56f*m)*.968f)+.103f,
+                       1.845f+.31f*k+(.82f-.12f*t)*m*m+.243f,9.50f*t};
+                V3 d=normalize(V3{-.123f,14.23f,0}-bitt);
+                a.axis=vector(rotY(1.26f),d);
+                V3 ring=vector(rotY(1.26f),bitt+d*(1.12f-.196f)-V3{.138f,1.38f,-4.55f});
+                a.grip=ring+pullAside(a.axis)*.066f;
+                a.phase=0;a.height=1;
+                V3 g=a.grip+sample(a,0).prop.z*1.75f;
+                views("haul",a,g,a.grip,{.58f,.17f,.32f},{2.63f,1.77f,2.91f},
+                    {-2.19f,1.53f,1.05f},.925f,48,34);
+                auto extra=[&](Name n,V3 p,V3 e,float f){show(n,point(a.frame(),e),point(a.frame(),p),f);};
+                extra("haul-wide",a.grip*.47f+Y*.24f,{1.974f,1.476f,2.574f},42);
+                extra("haul-turn",a.grip,a.grip+V3{-.212f,.156f,-.46f},34);
+                extra("haul-bend",a.grip,a.grip+V3{.329f,-.166f,-.139f},36);
+                extra("haul-shoulder",a.grip*.46f+Y*.31f,{-2.345f,2.1f,-1.184f},46);
+                extra("haul-quarter",a.grip*.355f+Y*.51f,{-2.53f,1.673f,.273f},42);
+                extra("haul-hands",g+mm(96,-170,-90),{.653f,1.357f,1.14f},38);
+                extra("haul-sole",{0,.197f,-.015f},{.64f,.46f,1.24f},34);
+                extra("haul-load",a.grip+sample(a,.5f).prop.z*2.016f,{.756f,1.19f,.64f},23);
+                if(audit)std::cerr<<"Haul grip "<<a.grip.x<<" "<<a.grip.y<<" "<<a.grip.z<<"\n";
+            }
             add(a);
             if(!deck++)show("deckhand-unload",{124,3.92f,170.02f},at.p+Y*.98f,29);
         }
@@ -1136,8 +1446,12 @@ void Troupe::harbour(){
     smith.height=1;smith.phase=0;smith.period=4.8f;smith.fabric=0x8c4d30;smith.skin=0xbf906c;
     smith.person=5;
     auto fire=sample(smith,0);
-    views("attendant",smith,fire.prop.p,point(fire.prop,Z*.64f),{-.923f,.48f,.225f},
+    views("attendant",smith,fire.prop.p,point(fire.prop,Z*.64f),{-.358f,.317f,.759f},
           {-2.88f,1.81f,1.69f},{1.24f,2.17f,-2.46f},.881f,39);
+    show("attendant-iron",point(smith.frame(),fire.prop.p+V3{.38f,.312f,.312f}),point(smith.frame(),fire.prop.p),31);
+    auto pulled=sample(smith,.5f);
+    show("attendant-palm",point(smith.frame(),fire.prop.p+V3{.513f,-.195f,.19f}),point(smith.frame(),fire.prop.p),24);
+    show("attendant-draw",point(smith.frame(),pulled.prop.p+V3{-.652f,.046f,.296f}),point(smith.frame(),pulled.prop.p),24);
     show("attendant-side",{96.77f,2.899f,141.98f},{96.23f,2.24f,138.84f},34);
     add(smith);
     auto loose=walkOn({116.58f,1.5f,167.75f},{119.42f,1.5f,167.75f},.43f,
@@ -1225,9 +1539,16 @@ void Troupe::theatre(){
                 show("chorus-pair",{-138,37.53f,-51.1f},{-127,34.95f,-45},29);
                 show("chorus-answer",{-121.89f,36.69f,-49.68f},{-122.5f,34.97f,-44.77f},34);
                 show("chorus-reply",{-131.4f,36.57f,-49.71f},{-130.69f,34.92f,-44.41f},36);
+                show("chorus-angle",{-126.14f,35.79f,-47.87f},{-128.52f,34.91f,-43.78f},33);
+                show("chorus-step",{-122.77f,35.282f,-48.47f},{-121.57f,34.943f,-43.64f},34);
                 show("chorus-feet",{-121.3f,34.72f,-46.63f},{-121.93f,34.31f,-44.12f},24);
             }else if(i==3){
                 Body b=sample(a,0);
+                auto f=a.frame();
+                auto clap=sample(a,27.f/144.f);
+                V3 pivot=point(clap.hand[0],{0,-.0195f,.042f});
+                show("chorus-strike",point(f,pivot+V3{-.48f,.179f,.546f}),point(f,pivot),26);
+                show("chorus-rest",point(f,{-.57f,1.634f,1.174f}),point(f,{-.089f,1.153f,.348f}),35);
                 views("chorus",a,point(b.hand[0],{0,0,.079f}),{0,.105f,.026f},
                      {.662f,.234f,.684f},point(inverse(a.frame()),{-129.58f,35.70f,-46.2f}),
                      {.411f,1.73f,-3.42f},.927f,42,53);
@@ -1281,6 +1602,9 @@ void Troupe::market(){
                     show("buyer-face",{-12.34f,16.25f,30.67f},{-14,15.93f,33.37f},38);
                     show("buyer-oblique",{-15.81f,16.51f,32.66f},{-14,15.99f,32.93f},57);
                     show("buyer-join",fruit+V3{.87f,.39f,-.34f},fruit,29);
+                    show("buyer-lift",fruit+V3{.573f,.34f,-.224f},fruit+Y*.174f+Z*.216f,27);
+                    show("buyer-return",fruit+V3{.492f,.285f,-.263f},fruit+Y*.144f+Z*.081f,31);
+                    show("buyer-release",fruit+V3{.521f,.275f,-.307f},fruit+Y*.192f+Z*.251f,25);
                     show("buyer-detail",fruit+V3{-.34f,.14f,-.104f},fruit+Y*.033f,33);
                 }
             }
@@ -1332,8 +1656,8 @@ void Troupe::market(){
         bool near=i<3,signal=i==1;
         float x0=near?-18.3f:-12.8f;
         float x1=near?-5.7f:-2.2f;
-        constexpr float x[]={-13.68f,-12,-10.42f,-8.46f,-6.91f};
-        constexpr float z[]={66.68f,67.f,66.54f,63.87f,64.173f};
+        constexpr float x[]={-14.14f,-12,-10.31f,-9.05f,-6.96f};
+        constexpr float z[]={66.88f,67.f,66.64f,63.34f,63.864f};
         constexpr Tint wear[]={0x275165,0xa03822,0xeace92,0xb77843,0xe9d8ac};
         constexpr Costume cuts[]={Chiton,Mantle,Peplos,Long,Exomis};
         Job role=signal?Greeting:i==2?CarryBasket:Stride;
@@ -1345,13 +1669,14 @@ void Troupe::market(){
         int straight=int(roundf((x1-x0)/((a.cloth.floor()?.403f:.497f)*a.height)));
         // Splay the party along the road, drawing the carriers back
         // together as they round each bend.
-        constexpr float drift[]={1.019f,0,.295f,.89f,0};
+        constexpr float drift[]={1.008f,0,.268f,.878f,.316f};
         for(auto& k:a.ways){
             float f=saturate(k.p.z*a.height/(x1-x0));
             k.p.x+=drift[i]*sq(sinus(f))/a.height;
             k.yaw+=atanf(drift[i]*PI*sinf(TAU*f)/(x1-x0));
         }
-        a.period=near?41.6f:34.8f;
+        constexpr float cadence[]={41.84f,41.6f,41.76f,35.25f,34.91f};
+        a.period=cadence[i];
         a.phase=TAU*((.5f+straight*(x[i]-x0)/(x1-x0))/a.steps()-24/a.period);
         a.fabric=wear[i];a.drape=signal?0x8c281b:i?0x9c6747:0x427282;
         a.turn=i%2?-.31f:.298f;
@@ -1362,17 +1687,26 @@ void Troupe::market(){
     show("walkers-company",{-11.69f,17.21f,74.45f},{-10.49f,15.86f,66.17f},32);
     // Nearby observers face each other across the two stalls' outer
     // approaches. Neither group enters the aisle or its camera reserve.
-    constexpr V3 pairs[]={{-17.69f,15,69.41f},{-3.86f,15,68.12f},
+    constexpr V3 pairs[]={{-14.11f,15,69.43f},{-7.01f,15,68.72f},
          {-38.15f,15,46.41f},{-38.22f,15,55.04f},{-30.74f,15,34.12f}};
     for(int i=0;i<5;i++)for(int j:{0,1}){
-        float yaw=i%2?-.87f:1.127f;
+        float yaw=i==0?1.39f:i==1?-1.185f:i%2?-.87f:1.127f;
         V3 p=pairs[i]+rotY(yaw).z*(j*1.145f);
         auto a=castAt({"stallside",p,yaw+j*(PI-.211f)},j?Talk:Listen,
                  "life.neighbours",i%2==j?Chiton:i%2?Mantle:Peplos,2900+2*i+j);
+        if(i<2){
+            a.beat=48+2*i+j;
+            a.phase=(j?1.13f:4.193f)-1.49f*i;
+            a.period=4.8f;
+            a.turn=j?.031f:-.13f;
+        }
         if(i==0){a.fabric=j?0xe6b45b:0x965132;a.drape=0x883326;}
         if(i==1){a.fabric=j?0x584e32:0xc4976e;a.drape=0xd2ba71;}
         add(a);
     }
+    show("shade-west",{-13.351f,16.582f,72.849f},{-13.51f,15.913f,69.51f},37);
+    show("shade-east",{-8.86f,16.54f,72.113f},{-7.53f,15.91f,68.882f},39);
+    show("walkers-cart",{-10.291f,17.756f,77.64f},{-7.91f,15.78f,70.15f},37);
     for(int i=0;i<4;i++)for(int j=0;j<2;j++){
         V3 p={-20.f+i*9.57f+j*.985f,15.f,33.6f+.32f*sinf(i*2.4f+j)};
         auto a=castAt({"aisle",p,(j?-1.46f:1.36f)+.23f*cosf(i*2.2f+j)},j?Talk:Listen,
@@ -1556,6 +1890,12 @@ void Troupe::lanes(){
             a.period=4.8f;
         }
         add(a);
+        if(home==1){
+            auto f=a.frame();
+            auto grip=point(f,sample(a,a.phase/TAU+.5f).prop.p+props::basketGrip);
+            show("house-clear",point(f,{.791f,.82f,.311f}),point(f,{.155f,.76f,.42f}),35);
+            show("house-lift",grip+vector(f,{.374f,.202f,.412f}),grip,32);
+        }
         if(home==1)views("house",a,point(sample(a,a.phase/TAU).prop,props::basketGrip),{0,.091f,.013f},
             {.59f,.46f,.62f},{-.94f,1.68f,2.04f},{-1.467f,1.76f,-1.774f},.89f,53);
     }
@@ -1606,7 +1946,7 @@ void buildPeople(World& w){
     team.sacred();
     team.lanes();
     team.totals();
-    for(int f:{0,216,252,287,324,540,575,576,648,703,719,720,726,729,747,765,774,784,792,807,812,819,830,833,846,856,863,864,936,
+    for(int f:{0,216,252,287,324,504,540,575,576,648,703,719,720,726,729,747,765,774,784,792,807,812,819,830,833,846,856,863,864,936,
                    1008,1044,1080,1116,1152,1259,1260,1295,1296,1583,1584,1764,1799})
         w.s.addCamera("life-f"+std::to_string(f),sampleFilm(f));
 }

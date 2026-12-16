@@ -136,7 +136,7 @@ void draw(Mesh& m,V3 a,V3 b,V3 c,V3 d,float w0,float w1,Mat mat,Tint t=WHITE,int
 // Axial length 311, 251, 429 and 416, respectively. The radius and drift
 // of the posterior surfaces reverse at the elbows and knees. Side is baked
 // before instancing to keep tendon and thumb placement unambiguous.
-enum Limb {Arm,Fore,Thigh,Calf,WalkingCalf,Wrist};
+enum Limb {Arm,Fore,Thigh,Calf,WalkingCalf};
 Mesh anatomy(Limb l,int side){
     Mesh m;
     auto contour=[&](std::initializer_list<Cut> cuts){
@@ -145,11 +145,13 @@ Mesh anatomy(Limb l,int side){
             if(l==Arm){
                 p.x+=side*(.007f*bump((h-.04f)/.047f)+.004f*bump((h-.195f)/.073f));
                 p.z+=.006f*bump((h-.156f)/.072f)*z*z*z;
-                p.z-=.005f*bump((h-.31f)/.019f)*sq(std::min(0.f,z));
+                p.z-=.0018f*bump((h-.297f)/.014f)*sq(std::min(0.f,z));
             }
             if(l==Fore){
-                p.x+=side*(.008f*bump((h-.071f)/.068f)-.003f*bump((h-.206f)/.039f));
-                p.z+=.005f*bump((h-.236f)/.016f)*sq(x);
+                p.x+=side*fade(h,.0f,.046f)*fade(h,.25f,.213f)*(.008f*bump((h-.071f)/.068f)-.003f*bump((h-.206f)/.039f));
+                p.z+=.0023f*bump((h-.223f)/.014f)*sq(x);
+                p.z+=.0012f*bump((h-.18f)/.052f)*sq(x)*z;
+                p.z+=.00087f*bump((h-.227f)/.015f)*bump((x+.27f)/.092f)*z;
             }
             if(l==Thigh){
                 p.x+=side*(.006f*bump((h-.166f)/.081f)-.012f*bump((h-.35f)/.045f));
@@ -169,22 +171,24 @@ Mesh anatomy(Limb l,int side){
     case Arm:
         contour({{-59,17,18},{-50,41,43},{-35,58,59},{-14,64,69},{5,63,72},
                  {33,64,68,-2},{76,57,62,-4},{116,51,57,-2},{155,50,59,0},
-                 {188,49,55,-2},{229,43,47,-6},{263,37,39,-5},{291,38,37,-2},
-                 {306,37,35,-2},{324,32,29,-4},{336,20,18,-4},{342,7,7,-5}});
+                 {188,49,55,-2},{229,43,47,-6},{263,38,41,-3},{283,37,38,-1},
+                 {300,37,37},{311,37,37},{319,36,36},{327,33.3f,33.3f},{337,26,26},
+                 {343,18.6f,18.6f},{347,8.4f,8.4f},{348,1,1}});
         break;
     case Fore:
-        contour({{-32,10,13,-5},{-24,26,27,-4},{-10,35,34,-2},{4,36,37,0},
-                 {25,38,41,2},{49,42,45,6},{71,42,43,7},{108,38,38,6},
-                 {147,33,31,4},{185,30,25,2},{212,29,22,1},{236,28,21,0},
-                 {247,26,20,0},{254,22,17,0},{263,14,11,0}});
+        // Both ends turn back on a continuous round of skin. Give the
+        // olecranon the same arc on both bones. Flexion exposes the
+        // outside of that turn and closes the fold on the inside.
+        contour({{-37,1,1},{-36,8.3f,8.3f},{-32,18.5f,18.5f},{-26,26,26},
+                 {-16,33.3f,33.3f},{-8,36,36},{0,37,37},{14,37.5f,37.5f,0},
+                 {32,38,40,2},{53,41,43,5},{75,42,42,6},{108,38,38,5},
+                 {147,33,31,4},{185,29,25,2},{208,28,22,1},{226,27,21,0},
+                 {240,26,20,0},{251,25,20,0},{258,24,18.7f,0},{264,20,15,0},
+                 {269,13,8.7f,0},{271,2,2,0}});
         break;
     case Thigh:
         contour({{144,20,36,-5},{175,44,61,-5},{241,61,76,0},{316,61,67,1},{356,57,54,4},
                  {389,51,49,0},{417,52,52,0},{439,50,48,-1},{461,37,34},{473,14,13}});
-        break;
-    case Wrist:
-        contour({{-23,17,15},{-17,23,18},{-11,26,20},{-5,27,21},{3,27,21},
-                 {9,27,20},{14,25,18},{18,21,14},{21,13,8}});
         break;
     case WalkingCalf:
         // The upper end lies inside the opaque folds, behind the hem.
@@ -258,123 +262,188 @@ enum Grasp {Relax,Open,Receive,Pinch,Lead,Bar,Steer,Clutch,Cradle,Lap,Wave};
 inline float radius(Grasp g){
     return g==Lead?.008f:(g==Bar||g==Cradle)?.014f:g==Steer?.026f:g==Clutch?.041f:0;
 }
-// Finger axes run along Z. A gripped object passes along X. +Y is always
-// the back of the hand. Thumb lies toward +X on the right hand.
-// Pads taper across each joint. Overlapping the nails at the root avoids
-// a floating crescent on a bent knuckle. Keep the thumb's saddle full.
-void digit(Mesh& m,std::initializer_list<Knot> controls,V3 dorsal){
-    int last=int(controls.size())-1;
-    auto k=[&](int i){return controls.begin()[std::clamp(i,0,last)];};
-    std::vector<Knot> path;
-    for(int i=0;i<last;i++){
-        Knot p=k(i-1),q=k(i),r=k(i+1),s=k(i+2);
-        V3 u=normalize(r.p-p.p)*length(r.p-q.p)/3;
-        V3 v=normalize(s.p-q.p)*length(r.p-q.p)/3;
-        for(int j=0;j<4;j++){
-            float t=j*.25f;
-            path.push_back({bezier(q.p,q.p+u,r.p-v,r.p,t),mix(q.radius,r.radius,cubic(t))});
-        }
-    }
-    path.push_back(k(last));
-    tube(m,path,SKIN,14);
-    V3 tip=k(last-2).p;
-    float r=k(last-2).radius;
-    V3 forward=normalize(tip-k(last-3).p),up=inPlane(dorsal,forward);
-    V3 side=normalize(cross(up,forward));
-    auto origin=tip+up*(r*.85f)-forward*(r*.216f);
-    shape(m,16,{{-7,2,1},{-6,3.4f,1.3f},{-2,4,1.48f},{2.4f,3.8f,1.2f},
-        {3.7f,3.3f,.77f},{4.35f,2,.54f}},SKIN,0xffe6d5,2,Affine{side,forward,-up,origin});
-}
+// The palmar arch is oriented along +Z with the extensor tendons
+// on +Y. Radial side is +X on the right hand. The transverse axis
+// through a straight grip is X, including the oblique cradle grip.
 inline V3 centre(Grasp g,float side=0){
     return (g==Cradle?mm(-38*side,-16,61):mm(0,-16,77))-Y*radius(g);
 }
-Mesh hand(int side,Grasp g){
+inline V3 fingerRoot(int side,Grasp g,int i){
+    if(i==4)return mm(-side*(g==Cradle?37:29),-7,g==Cradle?21:28);
+    float z=i==3?72:i==0?80:i==2?79:83;
+    return mm(-side*(29.4f-19.6f*i+(g==Cradle?38.f:0.f)),i==3?-3:-1,z-(g==Cradle?16:0));
+}
+Mesh palm(int side,Grasp g){
     Mesh m;
-    float sign=-float(side);
-    auto palm=carve(52,{{-27,11,8},{-18,19,13},{-10,24,18},{-2,27,20},{7,28,21},{22,33,21},
-                {46,40,20,-1},{65,41,17,0},{74,39,15,0},{82,36,13,0},
-                {87,32,11,1},{90,16,5,1}},[&](V3 p,float a){
-        float light=fade(p.y,.006f,.029f)*fade(p.y,.091f,.059f);
-        float tendons=0;
-        for(int j=0;j<4;j++){
-            float x=sign*(.030f-.0198f*j)*mix(.4f,1,p.y/.08f);
-            tendons+=bump((p.x-x)/.0042f);
+    auto skin=carve(72,{{-20,2,2},{-18,13,8.72f},{-13,20,15.1f},{-7,24,18.7f},
+                      {0,25,20},{9,26,20},{19,30,20},{29,34,19},{47,39,18},
+                      {61,41,16},{70,40.5f,14},{76,39.4f,12},{81,37,10.2f},
+                      {85,33,7},{88,25,4},{90,12,2}},[&](V3 p,float a){
+        float width=fade(p.y,.01f,.048f);
+        float dorsal=fade(-cosf(a),0,.45f);
+        float x=p.x*(-side),z=p.y,c=cosf(a);
+        float tendons=0,knuckle=0;
+        for(int i=0;i<4;i++){
+            float mid=(.0294f-.0196f*i)*mix(.46f,1,saturate(z/.073f));
+            tendons+=bump((x-mid)/.0041f);
+            knuckle+=bump((x-mid)/.008f)*bump((z-(i==3?.068f:.076f))/.012f);
         }
-        p.z-=.0018f*tendons*light*fade(-cosf(a),0,.7f);
-        // Longitudinal grips cross obliquely under the knuckles.
+        // Full thenar and hypothenar eminences and hollow of the palm.
+        float heel=.009f*bump((x-.024f)/.015f)*bump((z-.036f)/.027f)
+                  +.005f*bump((x+.024f)/.015f)*bump((z-.036f)/.032f);
+        float hollow=.0045f*bump((x+.001f)/.016f)*bump((z-.042f)/.02f);
+        p.z+=width*(.0051f*c*sq(sinf(a))+.0011f*c+.0019f*sq(x/.04f));
+        p.z+=width*mix(heel-hollow-.002f*fade(z,.05f,.066f),
+             -.0015f*tendons*fade(z,.082f,.063f)-.0034f*knuckle,dorsal);
+        p.y-=width*(.006f*sq(std::max(0.f,-x/.04f))+.002f*sq(x/.04f));
         if(g==Cradle){
             float k=fade(p.y,.004f,.063f);
-            p.x=p.x*(.837f+.163f*k)+p.y*.485f*sign;
-            p.y=p.y*.8f-p.x*(1.f-k)*.54f*sign;
+            p.x=p.x*(.841f+.159f*k)-p.y*.472f*side;
+            p.y=p.y*.8f+p.x*(1.f-k)*.52f*side;
         }
-        return vector(rotX(PI*.5f),p);
-    });
-    palm.close(m,SKIN);
-    for(int i=0;i<4;i++){
-        float x=sign*(30.f-19.8f*i),z=i==3?72:80,dx=sign*(2.1f-i*1.28f);
-        float r=mix(.0102f,.0086f,i/3.f);
-        if(g==Wave)dx*=3.78f;
-        V3 base=mm(x,-2,z);
-        if(g==Cradle)base+=mm(38*sign,0,-16);
-        V3 a,b,c,d;
-        if(g==Pinch){
-            // Grasp over the fruit. Offset the distal phalanges around
-            // its equator, leaving a socket for the six-pointed calyx.
-            float r=sqrtf(sq(50.f)-sq(x));
-            V3 fruit=mm(x,-56,80);
-            auto pad=[&](float t){return fruit+mm(0,r*cosf(t),r*sinf(t));};
-            a=pad(.41f);b=pad(.96f);c=pad(i==3?1.31f:1.47f);d=pad(i==3?1.68f:2.02f);
-        }else if(radius(g)>0){
-            float rr=radius(g)+r*.91f;
-            V3 o=centre(g,side)+X*(x*.001f);
-            float reach=std::min(3.69f,(i==3?.070f:.088f)/rr+.25f);
-            auto turn=[&](float v){return o+(Y*cosf(v)+Z*sinf(v))*rr;};
-            a=turn(reach*.28f);
-            b=turn(reach*.58f);
-            c=turn(reach*.84f);
-            d=turn(reach);
-        }else{
-            float curl=g==Relax?.36f+i*.149f:g==Receive?.23f:g==Lap?.171f+.027f*i:g==Wave?.093f+.046f*i:.04f;
-            float length=i==0?.089f:i==1?.097f:i==2?.088f:.073f;
-            auto phalanx=[&](V3 p,float angle,float len){
-                return p+Y*(-sinf(angle)*length*len)+Z*(cosf(angle)*length*len)
-                       +X*(dx*(g==Relax?.006f:.0025f)*len);
-            };
-            a=phalanx(base,curl*.34f,.24f);
-            b=phalanx(a,curl*.55f,.28f);
-            c=phalanx(b,curl*1.31f,.285f);
-            d=phalanx(c,curl*1.96f,.195f);
-        }
-        V3 nail=Y;
-        if(radius(g)>0)nail=d-centre(g,side)-X*(x*.001f);
-        if(g==Pinch)nail=d-mm(x,-56,80);
-        V3 root=base-Z*.015f;
-        if(g==Cradle)root-=X*(sign*.009f);
-        digit(m,{{root-X*(x*.00017f),r*.54f},{mix(root,base,.61f),r*1.04f},
-                {base,r*1.095f},{a,r},
-                {mix(a,b,.52f),r*.94f},{b,r*.985f},{c,r*.883f},{d,r*.806f},
-                {d+normalize(d-c)*.004f,r*.601f},{d+normalize(d-c)*.006f,r*.221f}},nail);
-    }
-    V3 a=mm(sign*23,-5,20),b=mm(sign*42,-10,52),
-       c=mm(sign*54,-14,77),d=mm(sign*59,-29,99);
-    if(radius(g)>0){
-        c=mm(sign*44,-25,66)-Y*radius(g);
-        d=centre(g,side)+mm(sign*23,-8,5)-Y*radius(g);
-        if(g==Cradle){
-            a+=mm(9*sign,0,-6);
-            b+=mm(22*sign,0,-12);
-            c+=mm(29*sign,0,-16);
+        return V3{p.x,-p.z,p.y};
+    },3);
+    skin.close(m,SKIN);
+    return m;
+}
+// Tapered phalanges. Preserve breadth across the knuckles, let the
+// tendon stand clear of the back, flatten the finger pad on a working
+// surface. The nail follows the last joint all the way over its curve.
+V3 pinchPivot(int side,int i){
+    V3 root=fingerRoot(side,Pinch,i);
+    float r=sqrtf(sq(50.f)-sq(root.x*1000.f));
+    return mm(root.x*1000.f,-56+r*cosf(.94f),80+r*sinf(.94f))-root;
+}
+Mesh phalanges(int side,Grasp g,int i,bool distal=false){
+    Mesh m;
+    bool thumb=i==4,loaded=radius(g)>0||g==Pinch;
+    V3 base=fingerRoot(side,g,i);
+    float sign=-side,x=sign*(29.4f-19.6f*i);
+    float r=thumb?.0129f:i==3?.0087f:i==2?.0096f:.0101f;
+    V3 a,b,c,d,across=X;
+    if(thumb){
+        a=mm(sign*37,-12,43);b=mm(sign*44,-17,61);
+        c=mm(sign*52,-23,77);d=mm(sign*57,-32,94);
+        if(radius(g)>0){
+            c=mm(sign*43,-23,69)-Y*radius(g);
+            d=centre(g,side)+mm(sign*21,-8,4)-Y*radius(g);
+            if(g==Cradle){
+                a+=mm(sign*17,0,-8);
+                b+=mm(sign*26,0,-15);
+                c+=mm(sign*34,0,-16);
+            }
+        }else if(g==Pinch){
+            b=mm(sign*44,-20,49);
+            c=mm(sign*48,-42,64);d=mm(sign*43,-69,65);
+        }else if(g==Lap||g==Open||g==Receive){
+            a=mm(sign*36,-9,43);b=mm(sign*42,-11,61);
+            c=mm(sign*46,-14,79);d=mm(sign*51,-18,g==Lap?94:100);
         }
     }else if(g==Pinch){
-        b=mm(sign*43,-14,47);
-        c=mm(sign*50,-43,66);d=mm(sign*44,-70,66);
-    }else if(g==Lap){
-        b=mm(sign*41,-4,45);
-        c=mm(sign*46,-6,71);d=mm(sign*51,-15,96);
+        float rr=sqrtf(sq(50.f)-sq(x));
+        V3 fruit=mm(x,-56,80);
+        auto pad=[&](float t){return fruit+mm(0,rr*cosf(t),rr*sinf(t));};
+        a=pad(.395f);b=pad(.94f);c=pad(i==3?1.30f:1.52f);d=pad(i==3?1.68f:2.038f);
+    }else if(loaded){
+        float rr=radius(g)+r*.906f;
+        V3 o=centre(g,side)+X*(x*.001f);
+        float reach=std::min(3.65f,(i==3?.069f:.088f)/rr+.21f);
+        auto turn=[&](float v){return o+(Y*cosf(v)+Z*sinf(v))*rr;};
+        a=turn(reach*.29f);b=turn(reach*.58f);c=turn(reach*.837f);d=turn(reach);
+    }else{
+        float curl=g==Relax?.368f+i*.166f:g==Receive?.178f+.074f*i:g==Lap?.093f+.035f*i:
+                   g==Wave?.125f+.062f*i:.057f+.026f*i;
+        float len=i==0?.086f:i==1?.091f:i==2?.085f:.069f;
+        float dx=sign*(2.3f-i*1.39f)*(g==Wave?.008f:g==Open?.0042f:.0035f);
+        auto joint=[&](V3 p,float angle,float f){
+            return p+V3{dx,-sinf(angle)*len,cosf(angle)*len}*f;
+        };
+        a=joint(base,curl*.31f,.24f);
+        b=joint(a,curl*.51f,.232f);
+        c=joint(b,curl*1.39f,.306f);
+        d=joint(c,curl*1.972f,.222f);
     }
-    digit(m,{{a-X*(sign*.011f),.008f},{a,.012f},{mix(a,b,.56f)-Y*.005f,.017f},{b,.014f},
-            {c,.0127f},{d,.0103f},{d+normalize(d-c)*.006f,.006f},
-            {d+normalize(d-c)*.009f,.001f}},X*sign);
+    V3 root=base-Z*(thumb?.019f:.017f)-X*(thumb?.02f*sign:x*.00019f);
+    V3 end=normalize(d-c);
+    std::array<V3,10> ctrl={root,mix(root,base,.61f),base,a,b,c,d,d+end*(r*.36f),
+                               d+end*(r*.62f),d+end*(r*.71f)};
+    constexpr int sides=24,divs=6;
+    Net net(sides,divs*9+1);
+    float radial[]={.35f,1.063f,1.096f,.927f,1.022f,.915f,.824f,.727f,.471f,.108f};
+    if(thumb){radial[1]=1.237f;radial[2]=1.358f;radial[3]=1.207f;}
+    for(int j=0;j<net.rows;j++){
+        int u=std::min(j/divs,8);
+        auto at=[&](int i){return ctrl[std::clamp(i,0,9)];};
+        V3 p=at(u),q=at(u+1);
+        float t=float(j-u*divs)/divs,w=j/float(divs);
+        float h=length(q-p)*.34f;
+        V3 r1=p+normalize(q-at(u-1))*h,r2=q-normalize(at(u+2)-p)*h;
+        V3 pt=bezier(p,r1,r2,q,t);
+        V3 f=normalize(bezier(p,r1,r2,q,t+.01f)-bezier(p,r1,r2,q,t-.01f));
+        V3 up=thumb?inPlane(normalize(X*sign+Y*.21f-Z*.17f),f):normalize(cross(f,across));
+        if(thumb&&loaded&&g!=Pinch)up=normalize(mix(up,inPlane(-Y,f),fade(w,4.f,5.7f)));
+        V3 axis=normalize(cross(f,up));
+        float span=r*mix(radial[u],radial[u+1],cubic(t));
+        float crease=bump((w-4.f)/.12f)+bump((w-5.02f)/.104f);
+        for(int col=0;col<sides;col++){
+            float angle=TAU*col/sides,s=sinf(angle),co=cosf(angle);
+            float knuckle=bump((w-4)/.29f)+bump((w-5)/.24f);
+            float ridge=bump((w-3.54f)/.57f);
+            float flesh=.91f+.038f*sq(s)+.116f*sq(s)*fade(w,4.88f,5.6f);
+            float extensor=1+.153f*knuckle+.052f*ridge*bump(s/.22f)-.055f*crease;
+            float pad=1.023f+.085f*sinus(w)*sinus(w)-.107f*crease;
+            if(loaded)pad*=1-.093f*fade(-co,.67f,.95f);
+            float k=co>0?extensor:pad;
+            net(col,j)=pt+axis*(span*flesh*s)+up*(co*span*k)-base;
+        }
+    }
+    bool bend=g==Pinch&&!thumb;
+    int start=distal?4*divs:0;
+    Net section(sides,bend&&!distal?4*divs+1:net.rows-start);
+    for(int row=0;row<section.rows;row++)for(int col=0;col<sides;col++)
+        section(col,row)=net(col,start+row);
+    section.dress(m,SKIN,[&](int col,int j){
+        j+=start;
+        float w=(j+.5f)/divs,c=cosf((col+.5f)*TAU/sides);
+        float joint=bump((w-4)/.46f)+bump((w-5)/.37f);
+        auto tone=V3{1,.99f-.053f*joint,.974f-.069f*joint};
+        if(loaded&&c<-.48f&&w>3.1f)tone=mix(tone,V3{1,.92f,.854f},fade(-c,.48f,.95f));
+        return tint(tone);
+    });
+    if(bend){
+        // Both knuckles meet on the joint plane. As the finger opens
+        // the common return rolls around that joint to cover the back.
+        V3 pivot=b-base;
+        V3 axis=normalize(c-a);
+        Net joint(sides,7);
+        for(int row=0;row<joint.rows;row++)for(int col=0;col<sides;col++){
+            float angle=(distal?row-6:row)*.255f;
+            V3 radius=net(col,4*divs)-pivot;
+            joint(col,row)=pivot+axis*(r*sinf(angle))+radius*cosf(angle);
+        }
+        joint.dress(m,SKIN,[](int,int){return 0xffeee7u;});
+    }
+    V3 tip=ctrl[9]-base;
+    for(int i=0;i<sides;i++){
+        if(!bend||distal)m.tri(tip,net(i,net.rows-1),net(i+1,net.rows-1),SKIN);
+        if(!distal)m.tri(root-base,net(i+1,0),net(i,0),SKIN);
+    }
+    if(bend&&!distal)return m;
+    Net nail(13,17,false);
+    auto sample=[&](float x,float y){
+        int col=int(floorf(x)),row=int(floorf(y));
+        return mix(mix(net(col,row),net(col+1,row),x-col),
+                   mix(net(col,row+1),net(col+1,row+1),x-col),y-row);
+    };
+    for(int j=0;j<nail.rows;j++)for(int k=0;k<nail.cols;k++){
+        float v=j/16.f,u=k/6.f-1;
+        float col=u*(2.157f+.41f*sinus(v));
+        float row=mix(5.556f+.118f*sq(u),6.697f-.207f*sq(u),v)*divs;
+        V3 p=sample(col,row),n=normalize(cross(sample(col+.3f,row)-sample(col-.3f,row),
+                          sample(col,row+.3f)-sample(col,row-.3f)));
+        nail(k,j)=p+n*(.000286f+.000195f*(1-sq(u))*sinus(v));
+    }
+    nail.dress(m,SKIN,[](int,int j){return j>13?0xffe1d2u:0xffcec5u;},.00054f);
     return m;
 }
 
@@ -732,7 +801,7 @@ Mesh belt(int v){
     return m;
 }
 
-Mesh skirt(CutPlan cut){
+Mesh skirt(CutPlan cut,bool moving=false){
     Mesh m;
     float phase=cut.phase(),depth=cut.depth();
     bool longFall=cut.floor(),sitting=cut.style==Seated;
@@ -754,6 +823,12 @@ Mesh skirt(CutPlan cut){
             if(longFall)roll+=.004f*sinf(t*36-6*s)*sq(c)*sinus(t);
             float radius=.147f+.044f*swell+.010f*hip+.026f*t+fold+roll;
             float deep=.103f+.053f*swell+.011f*hip+(longFall?.082f:.055f)*t+fold+roll;
+            if(moving){
+                // Extra bias below the girdle lets the side hem clear
+                // the outside of the lifted knee during a crossing step.
+                radius+=.035f*fade(t,.32f,.84f);
+                deep+=.019f*fade(t,.43f,.93f);
+            }
             float x=s*radius*(1+.082f*c*c);
             float z=c*deep*(1+.18f*s*s)-.006f-.007f*hip;
             float h=.022f-(depth+open)*t+.009f*sinf(15*a+phase)*sq(t);
@@ -769,8 +844,12 @@ Mesh skirt(CutPlan cut){
                 z=c*(.115f+fold*.68f)+.361f*run*f;
                 z+=(.041f*ridge-.028f*hollow+.016f*s)*turn;
                 z-=.025f*fade(t,.81f,1.f)*(1.f-ridge*.4f);
-                float crease=.007f*sinf(31*t-8*s+phase)*sinus(t);
-                float thigh=-.062f+.035f*ridge-.021f*hollow-.027f*sq(s);
+                float pull=t+.084f*sin(2.6f*s+phase)+.077f*sq(s);
+                float pinch=bump((pull-.566f)/.032f)-.51f*bump((pull-.608f)/.03f);
+                pinch+=.68f*bump((pull-.379f)/.024f)-.46f*bump((pull-.412f)/.027f);
+                float crease=.009f*sinf(31*t-8*s+phase)*sinus(t)+.013f*pinch;
+                z+=.015f*pinch*sinus(t)+.006f*fan;
+                float thigh=-.068f+.041f*ridge-.028f*hollow-.033f*sq(s);
                 float lap=mix(.016f,thigh,hipfold)+crease*(1-.68f*ridge);
                 lap+=.012f*fan*(.26f+turn)+.012f*s*turn;
                 lap-=(.212f+.035f*sin(6*a+phase))*fade(t,.65f,1);
