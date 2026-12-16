@@ -1093,3 +1093,31 @@ Prioritise **5, 1 and 3**. Bring the performers closer. Fit uneven seat ends int
 | ships.crates | deck, cargo, loaded | 3 | 3 | Cloth rolls in one case with a covered one beside it. Stops, eyes and bars, angular lashings with unclear ends. |
 
 Prioritise **ship lashings, dockside cases and onion necks**. Show laid rope bearing on bars and passing through eyes, the last turn and the tail. Stagger and load the cases, vary the drop of the grip and wear at runners and corners. Refine the curled membrane at its bluntest tips. The panel scale cannot resolve internal peg depth, the full path of the knot or every placement. Reference 6 shows more distinct bleaching of individual boards. Reference 3 shows finer dry fibres at the neck.
+
+## 41 · A greeting and an answering hand
+
+**Minimum 3/5 for clay and final. The 719–720 cut and move 8 now score 4/5.** The fresh reviewer inspected all 37 [clay sheets](../out/scratch/life-r2/clay/) before all 37 [colour pairs](../out/scratch/life-r2/colour/), two target sheets and eight originals. Scores for the fourteen actors or groups and five supporting tests refer to `aee129f`. See the [pose guide](evidence/life.md#round-2--work-and-rehearsal) for the frames, [inventory](../out/scratch/life-r2/labels.tsv) for the roles and 24 for the remaining six. Prefix `life.`. Read panels across, then down.
+
+| Label or test | Sheets | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| helmsman | helmsman, roll | 4 | 4 | Sandals braced on deck. Sailor keeps hand on the bound steering grip as knees and torso follow the roll. |
+| helm | helm, steering | 4 | 4 | Hand seated on paired curved control above galley at 18 and 84. Little tiller travel. |
+| deckhand | deckhand | 4 | 4 | Arms support laid coil and grip slack end. Planted stance. Wrist seam, winding action unseen. |
+| attendant | attendant, apron 1, labour 3–4 | 3 | 3 | Worker straightens with poker in coals. Kinked wrist, fire above bellows and coals shows facets. |
+| basket | basket, labour 1–2 | 4 | 4 | Two loop grips, bound rim, stakes and visible load. Knees bend to lift. |
+| handler | handler, lead | 4 | 4 | Closed fist on slack line with bound stop. Straps hold panniers. Abrupt finger roots. |
+| water | water, lift, north 1 | 4 | 4 | Jar with foot and three handles. Side loops held in close. Level and initial pickup unclear. |
+| seller | seller, sale, exchange | 4 | 4 | Supports fruit, lowers empty hand, receives fruit again. Flat fingers. |
+| buyer | buyer 3–4, exchange | 3 | 3 | Inspects fruit then returns it. Fingers hold grip after release. Elbow and wrist look socketed. |
+| neighbours | neighbours, house, audience 3–4, north 2–3, apron 3 | 3 | 3 | Distant pair in conversation, household worker lifts wicker with both hands. Cloth may enter inner basket wall. |
+| walkers | walkers, crowd, market | 3 | 3 | Stride and swing with layered hems. Greeting at 719. Regular intervals and similar profiles. |
+| spectator | spectator, audience 1–2 | 3 | 3 | Feet below seat. Turns with hand up. Stiff lap folds and visible thumb joint. |
+| leader | leader, call, shift 1 | 4 | 4 | Mantle falls across shoulder. Raised cue, lowering, clap and release read from across stage. |
+| chorus | chorus, reply, feet, shift 2 | 3 | 3 | Two groups answer. One supporting foot stays down through lifts at 784 and 856. Similar torso angles and straight digits. |
+| 719 → 720 | cut 1–2 | 4 | 4 | High hand and red mantle near 43% of frame width. Gesture carries through the rise and change of scale. |
+| Move 8 | accents, inside, cut 3 | 4 | 4 | Leader and both groups hold the frame. Narrow margin on left at 846–863. |
+| Contacts | basket 3–4, steering 2,4, house 4 | 3 | 3 | Secure grip on load and helm. Check overlap in house. |
+| Motion | labour, exchange, crowd, call, reply, feet | 3 | 3 | Distinct poses with similar changes in balance, hands retain shape. |
+| Skin and grips | deckhand 4, buyer 3–4, spectator 3–4, chorus 4 | 3 | 3 | Matte skin, cylindrical fingers and wrist seams. |
+
+Prioritise **chorus, walkers and buyer**. Blend palm into knuckles, shape fingertips and vary transfer of weight under the shared beat. Inspect the patch of skin at the hem in feet 2. Stagger the walking paths and let companions turn while keeping the greeting visible. Relax the buyer’s hand on release. Cloth and loads compare well against 4 and 6. Targets 3 and 5 show less even spacing. Distant street activity at dusk, hidden joints, foot slip and continuity between these samples remain uncertain.
