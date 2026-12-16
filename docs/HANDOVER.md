@@ -158,3 +158,18 @@ The [timing log](../out/scratch/coord-trees/trace.log) covers four probes after 
 | [7](../out/scratch/coord-trees/tower.png) | 66.809 | 102.43 | 99 | Roof patterns repeat behind the wall. Preserve the low sun on the front face. Keep a bright sea beyond the bough. Check the sharp triangular creases in the near rocks and the edges of the area behind the theatre. |
 
 Allow for a fresh assessment of all fifteen moves at their intended times with movement, cloth, water, lamps and smoke enabled. Time these on a dedicated candidate GPU before estimating the full cut. A 30 s average would imply 15 GPU-hours on this A4500. Plan for separate shot ranges to run on several faster devices and retrieve an encoded, verified sequence for each range. Reserve startup, checking and assembly time. Only run the final cut after approval.
+
+### At the last pickup and the reverse
+
+On the last half of bar 18 the close bronze can carry the cut to bar 19. The first three studies in [clay](../out/scratch/coord-rims/clay.png) and [colour](../out/scratch/coord-rims/colour.png) vary the distance and angle onto the harbour. Keep the broader view in the top row. It leaves the tilted golden roofs low in frame and admits the lower seats on the right. The second row loses the temple court. The third keeps more sky but the rim ends too soon.
+
+Use the **upper pair** in the [aligned clay](../out/scratch/coord-aligned/clay.png) and [colour](../out/scratch/coord-aligned/colour.png) study. The left rim sits above the first shoulder of the mole, the right nearly reaches the bend in the other arm. The arm holding the bowl becomes the cliff edge. On the next frame the boats gain movement against a bright sea. A few fingers, folds and details on the cliff still need refinement. Give the camera time to find the theatre in the lower corner as the bar unfolds.
+
+| Frame | Eye | Aim | Vertical field | Focus | Aperture radius |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 1295 | (103.46,85.94,−74.30) | (100.98,86.125,−75.963) | 6.44° | 3 m | 16 mm |
+| 1296 | (−105,134,−160) | (−20,44,60) | 45.75° | 100 m | 1.045 mm |
+
+The probes used the later fourteen-module cache with 1,320,168 placements. Time = frame / 30, centred 1/60 s, seed 42, lighting 10 then 7, three indirect bounces. The first studies are 1120 × 630 at five samples in clay and 20 in colour. The aligned trials are 1408 × 792 at eight and 32 respectively. Clay compensation is −0.65 EV. The upper pair uses zero camera velocity. Repeat with the moving lens and focus. Use enough samples or a smaller stop on the hand to control noise in the defocused columns.
+
+Before the close-up, use the [moving olive study](../out/scratch/vegetation-r1/colour/summit.png) to keep the three upright shoots off the frieze as the view turns past the painted gable. At frame 1296 the camera looks from above the city. The olive branch in the upper right of still 7 is over 150 m west of this eye. Preserve the match to the bowl on this cut. The framing branch belongs in the hillside still.
