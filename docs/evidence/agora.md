@@ -89,3 +89,128 @@ The [shot 3 comparison](../../out/scratch/agora-r1/market.png) pairs ref3 at lef
 The [statistics](../../out/scratch/agora-r1/stats.txt) use native-size images. For the sunlit ground, `build/analyze crop` samples (690,576) at 260 × 132 in ref3 and (530,493) at 180 × 90 in shot 3, with origins measured from the upper left. In the initial colour test the dust averaged 163.89 luma units. The revised ground averages 178.79 with standard deviation 17.41, against 181.68 and 17.52 for ref3. The mean red minus blue is 67.23 for that patch against 68.94. The complete shot averages 130.84 luma and −4.09 red minus blue against 119.44 and 34.52. Blue sky and unoccupied ground cover a much larger area in this test. Recheck after adding the market awnings, people, planting and houses. The 0.12 m bare bed below the harbour threshold in 1G receives the rise from the housing module.
 
 The first clay tests led to moving the council supports off the speaker's sightline, closing a seam behind the fountain and cutting back the plinth under the exposed stair noses. The later tests show the recut lion faces and smoother traffic marks. Some grain persists in deep shadow at the high inspection exposures. The water material renders the jets and spillway very pale and opaque, particularly in 11H, 13G and 14A. The small moving droplets blur at the film shutter. Review the shared water material at these same views after any change. The lining views make the support of the filling jar visible from below while 13C shows contact from above.
+
+# Agora · round 2
+
+## What changed
+
+The revised [geometry](../../src/world/agora.cpp) takes up [reviews 15](../LOG.md#15--market-square-and-civic-buildings), [21](../LOG.md#21--hull-wake-blade-and-fountain), [30](../LOG.md#30--sunlight-from-first-arrival-through-twilight), [39](../LOG.md#39--one-city-from-eight-positions), [44](../LOG.md#44--the-open-end-of-the-theatre) and [47](../LOG.md#47--wheel-marks-and-the-lane-bed). The [first set of panels](#inventory-to-panel-map) still covers the council house, chamber fittings and unchanged lion heads. This inspection adds the occupied market, the crossing at the cut to the chorus, and the revised supplies, seats and drainage.
+
+- **South walk.** A pair of 1.414 m gauge wagon grooves runs inland from the housing flight. Curving tracks from the chocked market cart cross both grooves on a wider 1.568 m gauge. Look for old round pot seats under the wing, shallower strokes from the heels of people turning, and overlapping hoof and sandal impressions. More angular inclusions collect along the loose shoulders of the compacted walk and around the skirt of each stoa. The stone patches sit lower, with grit in the gaps. Fine packed dust laps onto the paving edges. The sacred way and housing finish against a single edge at the original heights.
+- **Crossing.** The raised and indented ground and the shared `packedEarth` shader use the same axle course and a local origin at Y 15. The shader sets the colour and roughness of the hard tracks. The mesh gives them their profile. Under the two crossing parties at Z 61.4…68.2, the ground model reduces the depth of old tracks to 11.2% at the centre of the lane. The chocks, loaded donkey, main stands and vendor stations sit in flattened areas. All twelve stalls keep their original centres and angles. The other conversation, seating, donkey and lamp anchors keep their original positions and order. A paired test on the development pod compared the full anchor lists for the original and revised ground and stoa builds to five decimals. All positions and yaws matched.
+- **Walks.** The warm lime on the fluted shafts wears through around the base. Openings vary by wood, upper repair course, threshold debris and angle of the leaves. The waiting benches differ in length while retaining the hip positions. On each range two high counters with pinned legs and underbraces carry vessels, including the pointed transport jars in their fitted stands. Two low cribs carry bound bales clear of dust. The weighted sacks lie alongside. These small consignments extend the trade of the covered stalls into the shade.
+- **Supply.** Hand-formed ceramic sockets, compressed joints, cord and bronze straps tie the risers into stepped masonry cheeks. A tapered bronze key with a turned tail passes through the eye on each band end. A broad pad behind the strap bears against the side block. One line has four fired sections and the other five. A hollow bend from each line fits over the tail of the bronze spout. Each spout penetrates a bored backing stone. There is a lime seal around the exterior mouth of the bore. The supply from below the square remains underground.
+- **Basin.** Shaped braces support worn copings where jars are lifted out. At the left, the submerged jar support has a broad bed sealed to the floor, a narrowing shaft, a shallow dished stop and a seat for the jar foot. At the right, water passes over a shaped stone saddle, falls onto the sloping channel and runs through the grate and a lintelled opening. The last curtain falls clear of both steps into a gravel soakaway. The pier, jar seat and soakaway are functional reconstruction choices.
+- **Water.** The jet exits at 0.744 m/s forward and 0.32 m/s down. Its section decreases with increasing speed. Eighteen small lobes per jet move downstream along the free-fall trajectory. Both jets now meet water, one in the full hydria with two narrow overflows from its lip, one in the pool. At each impact an irregular moving crown surrounds the stream. Airborne drops turn with their velocity over 24 active keys under 9.81 m/s² and return beneath the interface over the remaining eight. The larger ripple depression and folds of the spill sheets have fixed geometry. Smaller waves and reflected highlights move with the [freshwater shader](../../src/gpu/sea.cuh). The rendering uses prescribed flow and animated splashes. It does not solve the hydraulic head or measure filling time.
+
+## Repeat the round 2 inspection
+
+The isolated build has 520 meshes, 2,864,010 unique triangles and 35,185 placements. The assembled test on the development RTX A4500 has 33,716,485 unique triangles, 1,653,625 placements and 216 people. It uses one frozen renderer and one cache. It includes the market, people, animals, planting, housing, theatre and sanctuary. Long views outside the precinct omit parts of the harbour and the outer neighbourhoods.
+
+Run the build through `ops/remote` in a GPU slot. The [label inventory](../../out/scratch/agora-r2/labels.tsv) and [camera table](../../out/scratch/agora-r2/views.tsv) record this assembly. The root seed is `0xa60aa421`, the render seed 42.
+
+```sh
+B=build/agora-r2
+O=out/scratch/agora-r2
+mkdir -p "$B" "$O"
+flock build/build.lock cmake --build build -j10
+cp build/render "$B/render"
+"$B/render" --only terrain,acropolis,temple,sculpture,theatre,agora,houses,market,vegetation,understory,animals,life \
+  --cache "$B/scene.bin" --inventory "$O/labels.tsv" --list-cameras "$O/views.tsv"
+```
+
+All exposures use the default denoiser, two indirect bounces and a centred 1/60 s shutter. Time is zero except for the film and flow series. Inspections have morning light. The static context follows numbered lighting. The sampled cut uses the noon setting. Clay forces neutral morning light. Changes in exposure show joints in the deep shade beneath the roof and water. They do not change the numbered colour views.
+
+| Subjects | Width × height | Samples per pixel, clay / colour | EV, clay / colour |
+| --- | --- | --- | --- |
+| Square, walk, repairs, verge, skid, turn, north, west, order, pottery, fountain (E, F, H), supply (A, C), shoe (E, G, H), business (A–B) | 1024 × 576 | 10 / 14 | −0.77 / 0 |
+| North and west walks, counter, bundle, fountain (G), outfall (A, B, D), supply (B), shoe (F) | 1024 × 576 | 14 / 18 | +1.11 / +1.76 |
+| Basin, curb, flow, fill, drain, spill, north and west rooms, business (C–D), supply (D) | 1024 × 576 | 18 / 24 | +2.85 / +2.68 |
+| Seat, lining, outfall (C) | 1024 × 576 | 24 / 32 | +4.91 / +4.78 |
+| 1, 3, 7 | 1440 × 810 | 10 / 16 | −0.77 / 0 |
+| Film and crossing | 1280 × 720 | 10 / 16 | −0.77 / 0 |
+
+Use the camera names in each row in one comma-separated `--shot` list for shots with the same settings. For example, run the following two inspections in clay, followed by their colour counterparts.
+
+```sh
+"$B/render" --load "$B/scene.bin" --w 1024 --bounces 2 --spp 18 --exposure 2.85 \
+  --clay --time 0.06666667 --shot agora-flow-detail,agora-spill-join --out "$B/check-clay"
+"$B/render" --load "$B/scene.bin" --w 1024 --bounces 2 --spp 24 --exposure 2.68 \
+  --time 0.06666667 --shot agora-flow-detail,agora-spill-join --out "$B/check-colour"
+```
+
+## Round 2 sheets
+
+Read left to right, then top to bottom. In sheets 1–15 each cell below gives a camera stem. Append `-face`, `-oblique`, `-join`, `-detail` in that order. Each pair uses `./build/analyze sheet OUTPUT.png 4 480 INPUTS...`, with the same input order in both passes.
+
+In panel 7E the rear of a canopy crossed the upper third of the default view. Both passes use `--shot agora-order-face --pos 9.684,17.92,34.233 --target 9.684,17.96,26.9 --vfov 49` in a separate invocation to see between awnings. Other panels use the registered camera values.
+
+| Sheet | A–D | E–H |
+| --- | --- | --- |
+| [Clay 1](../../out/scratch/agora-r2/clay/1.png) · [Colour 1](../../out/scratch/agora-r2/colour/1.png) | `agora-square` | `agora-walk` |
+| [Clay 2](../../out/scratch/agora-r2/clay/2.png) · [Colour 2](../../out/scratch/agora-r2/colour/2.png) | `agora-repairs` | `agora-verge` |
+| [Clay 3](../../out/scratch/agora-r2/clay/3.png) · [Colour 3](../../out/scratch/agora-r2/colour/3.png) | `agora-skid` | `agora-turn` |
+| [Clay 4](../../out/scratch/agora-r2/clay/4.png) · [Colour 4](../../out/scratch/agora-r2/colour/4.png) | `agora-north` | `agora-west` |
+| [Clay 5](../../out/scratch/agora-r2/clay/5.png) · [Colour 5](../../out/scratch/agora-r2/colour/5.png) | `agora-north-walk` | `agora-west-walk` |
+| [Clay 6](../../out/scratch/agora-r2/clay/6.png) · [Colour 6](../../out/scratch/agora-r2/colour/6.png) | `agora-north-room` | `agora-west-room` |
+| [Clay 7](../../out/scratch/agora-r2/clay/7.png) · [Colour 7](../../out/scratch/agora-r2/colour/7.png) | `agora-business` | `agora-order` |
+| [Clay 8](../../out/scratch/agora-r2/clay/8.png) · [Colour 8](../../out/scratch/agora-r2/colour/8.png) | `agora-counter` | `agora-bundle` |
+| [Clay 9](../../out/scratch/agora-r2/clay/9.png) · [Colour 9](../../out/scratch/agora-r2/colour/9.png) | `agora-pottery` | `agora-fountain` |
+| [Clay 10](../../out/scratch/agora-r2/clay/10.png) · [Colour 10](../../out/scratch/agora-r2/colour/10.png) | `agora-supply` | `agora-shoe` |
+| [Clay 11](../../out/scratch/agora-r2/clay/11.png) · [Colour 11](../../out/scratch/agora-r2/colour/11.png) | `agora-basin` | `agora-curb` |
+| [Clay 12](../../out/scratch/agora-r2/clay/12.png) · [Colour 12](../../out/scratch/agora-r2/colour/12.png) | `agora-seat` | `agora-lining` |
+| [Clay 13](../../out/scratch/agora-r2/clay/13.png) · [Colour 13](../../out/scratch/agora-r2/colour/13.png) | `agora-fill` | `agora-flow` |
+| [Clay 14](../../out/scratch/agora-r2/clay/14.png) · [Colour 14](../../out/scratch/agora-r2/colour/14.png) | `agora-drain` | `agora-spill` |
+| [Clay 15](../../out/scratch/agora-r2/clay/15.png) · [Colour 15](../../out/scratch/agora-r2/colour/15.png) | `agora-outfall` | — |
+
+- [Clay 16](../../out/scratch/agora-r2/clay/16.png) and [colour 16](../../out/scratch/agora-r2/colour/16.png) use three columns at 688 pixels per panel. A–C are 1, 3, 7 at zero. D–F use `agora-film-576`, `agora-film-648` and `agora-film-719`. These and the following film panels use the original `sampleFilm` camera and velocities at the stated frame / 30 seconds.
+- [Clay 17](../../out/scratch/agora-r2/clay/17.png) and [colour 17](../../out/scratch/agora-r2/colour/17.png) use two columns at 672 pixels. A–B show the cut from `agora-film-719` to `agora-film-720`. C–F use `agora-cross-face`, `agora-cross-oblique`, `agora-cross-join` and `agora-cross-detail` at frame 719.
+- [Clay 18](../../out/scratch/agora-r2/clay/18.png) and [colour 18](../../out/scratch/agora-r2/colour/18.png) use four columns at 512 pixels. Columns show times 0, 0.03333333, 0.06666667 and 0.1 s, all at the film shutter. Rows A–D, E–H and I–L use `agora-flow-detail`, `agora-spill-join` and `agora-fill-oblique`, respectively. The first column repeats 13H, 14G and 13B.
+
+## Round 2 inventory map
+
+These panels refer to both passes. In the numbered views the fountain, channel, cargo and individual chips are located by the surrounding ranges and crossing. Use the inspections to identify their construction. The high oblique in 1B shows the relationship of the fountain, two wings and occupied walking surface in this assembly.
+
+| Label | Function and contact | Panels | Numbered context at 0 s |
+| --- | --- | --- | --- |
+| `agora.earth` | Compacted ground, cross traffic, wheel turn, sheltered banks and feet in motion | 1A–B, E–H, 2E–H, 3A–H, 16B, D–F, 17A, C–F | 3 |
+| `agora.aprons` | Dust carried over the threshold joints, stone and grit bed, level sacred way handoff | 1C–D, G, 2A–D | 3 |
+| `agora.north` | Chalk on shafts, bays in use, exposed post bearing and threshold | 4A–D, 5A–D, 6A–D, 7A–H, 8A–H | 1, 3, 7 |
+| `agora.west` | Western walk, light on worn flutes and angled doors, rear rooms | 4E–H, 5E–H, 6E–H, 9A–D | 1, 3, 7 |
+| `agora.benches` | Waiting slabs of varying span against the rear wall | 5A–B, E–F, 6A–B, E–F, 7C–D, 8E, plus round 1 sheet 7A–D | 3 |
+| `agora.counters` | Braces, bearing surfaces, board joints and keys on high counters and low cribs | 8A–H, 9A–D | 3 |
+| `agora.goods` | Jar in its reed support, footed jug and bowls, sacks and tied bales, pottery and floor jar | 8A–B, D–F, H, 9A–D | 3 |
+| `agora.fountain` | Shelter, bored stone backing and opening cut through right wall | 9E–H, 10A–C, 11A–B, 15A–C | 1, 7 |
+| `agora.feeds` | Rise from pavement to clamps, wrapped sockets, bend and rear bore | 10A–H | 7 |
+| `agora.basin` | Strengthened front, recessed coping, curved overflow bed, lined interior and jar support | 11A–H, 12A–H, 14G–H | 1, 7 |
+| `agora.drain` | Sill and drop, channel, removable grate, wall penetration, terminal soakaway | 14A–H, 15A–D | 7 |
+| `agora.water` | Parabolic flow, full hydria, moving crowns, wet channel and secondary fall | 11A–D, 12E, 13A–H, 14A–H, 15A–D, 18A–L | 1, 7 |
+| `agora.spouts` | Unchanged bronze mouths in use | 11A–B, 13A, E–F, round 1 sheet 11E–H | 1 |
+| `agora.hydriae` | Unchanged vessels with water now reaching the lip | 11C, 12D, 13A–D, round 1 sheet 13A–D | 1 |
+| `agora.council` | Unchanged assembly entrance and frame | 1A–B, round 1 sheets 8A–H and 9A–D | 1, 7 |
+| `agora.assembly` | Unchanged seating, steps, speaker and clerk | Round 1 sheets 9E–H and 10A–D | 1, 7 |
+
+### Native details
+
+The [clay](../../out/scratch/agora-r2/clay/native.png) and [colour](../../out/scratch/agora-r2/colour/native.png) details are 512 × 288 crops at source resolution. The table gives the upper left pixel. The sheet uses `./build/analyze sheet OUTPUT.png 3 512 INPUTS...`.
+
+| Panel | Source | Origin X, Y | What to inspect |
+| --- | --- | --- | --- |
+| A | 16B, `3` | 461, 521 | Market tracks across the approach |
+| B | 3G, `agora-turn-join` | 237, 202 | Rim against chocks and compacted ground |
+| C | 17E, `agora-cross-join` | 345, 377 | Sandal shadow over gravel at the crossing |
+| D | 10D, `agora-supply-detail` | 460, 188 | Bronze eye, key and pressure pad |
+| E | 13H, `agora-flow-detail` | 270, 119 | Torn collar at impact and motion of fine spray at the shutter |
+| F | 14D, `agora-drain-detail` | 258, 124 | Pins retaining the grate |
+
+The [stopped clay](../../out/scratch/agora-r2/clay/stopped.png) and [stopped colour](../../out/scratch/agora-r2/colour/stopped.png) panels give a supplementary view of small drops in the pool, outflow and jar. Use `--shot agora-flow-detail,agora-spill-join,agora-fill-oblique --shutter 0 --time 0.06666667 --spp 40 --w 640` with the same EV as sheet 18. Each 640 × 360 panel shows the instant at the centre of its film exposure. Compare with 18C, G and K.
+
+### Comparison and remaining limits
+
+[The market pair](../../out/scratch/agora-r2/market.png) places ref3 at left and numbered 3 at right. Both awnings frame the crossing, wheel and north range. The sequence in 16D–F keeps the cart out of the central lane. The upper temple frieze remains visible to the right of the high switchback. The stair and crag occupy much more of the sky than in ref3. The nearest stalls occupy less of the frame, the north range sits lower and there is less shade on the approach. The walk opens out between the regular line of stalls and the chalky colonnade in 7B and F.
+
+The [statistics](../../out/scratch/agora-r2/stats.txt) use the native 1672 × 941 reference and 1440 × 810 colour frame. On the approach, the reference crop at (690,576) measures 260 × 132, mean luma 181.68, standard deviation 17.52 and mean red minus blue 68.94. The shot 3 crop at (594,605) measures 213 × 104, mean 169.76, deviation 22.08 and red minus blue 72.72. The latter includes foot shadows at its upper edge. Over the full frame the means are 119.44 and 113.19 respectively. The high, blue sky contributes to the remaining red minus blue difference of 34.52 versus 13.51.
+
+Notice the wheel turn across the older grooves in 3A–B and E, the chocks in 3F–G and the rust mantle and lifted hand at 17A–B. Individual chips and shadows read under feet in 17D–F. In colour some of the shallow foot marks merge with the warm mottling. Small bright grains remain on the sheltered paths. The threshold joints at 2C–D are filled with dust, but the exposed edges still catch a pale rim of light. These tests sample the crossing at the film shutter. They cannot establish foot sliding between poses.
+
+In pilot views, pale radial seams on the rear blocks of the fountain traced the boundaries between wedges. The revised backing has a continuous bored face with no visible radiating seams in 10C. The shallow basin camera looks along the floor to the whole bed of the jar support in 12E. Tracing the drain from 14B to 15C requires a large exposure change, which clips the sunlit exit in 15C. The secondary drop clears the wall and both steps in 15A. The shared freshwater response leaves a milky highlight on the full jar and faceted reflections over the brown bed of the flume. Spray blurs at the film shutter in 18A–H. No changes to the shader were made in this round.
