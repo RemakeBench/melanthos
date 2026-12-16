@@ -2359,3 +2359,24 @@ Prioritise **submerged support, reflected colour and blade entry**. Include dry 
 Market activity is 4/4 in frames B, E–G and detail E. Rehearsal grouping is 3/3, leader 4/4 in C, H–J and detail C/F. Context alone has a **minimum 0/5** for cast visibility. Frames A/D and details A/B/D show no verifiable grips or people in the distance. Rear stage and temple visitors in the public panels resolve only to 1/1. Use dedicated views to assess those people. Cleaner hems, smooth skin and less weight shift than refs 3, 4 and 6. No continuous proof of a full gait cycle.
 
 Prioritise **hauling, exchange and chorus**. Lower elbows and shift the hips into the pull, let one hand slide as the other grips, and show the recovery. Distinguish the person testing the fruit from the one offering it. The [action](evidence/life.md#what-moved) ends in a return. A shot following the hand away should make this legible. Break the line into smaller uneven clusters and vary orientation, steps and response to the caller.
+
+## 92 · Looking past the tower
+
+**Minimum 3/5 in clay and final.** Independent review of [frames](../out/scratch/director-r5/frames-clay.png), [detail](../out/scratch/director-r5/detail-clay.png) and [7](../out/scratch/director-r5/seven-clay.png) in clay, then [frames](../out/scratch/director-r5/frames-colour.png), [detail](../out/scratch/director-r5/detail-colour.png) and [7](../out/scratch/director-r5/seven-colour.png) in colour, both target boards and originals 1–8. Scope framing, legibility and visible geography at `c988091` with the [two assemblies](evidence/director.md#round-5--bringing-the-crossing-closer). Replace control row 2 right with the new ledge shot. All [1,800 shutter centres](../out/scratch/director-r5/director.log) passed the clearance test. Only frames 576–719 and 1008–1151 contain changes to the moving camera.
+
+| Frame or subject | Clay | Final | Interpretation |
+| --- | ---: | ---: | --- |
+| 1, mast detail | 3 each | 3 each | Sail between breakwaters leads ashore, dense roofs conceal square and theatre. Yard and rigging clarify use. |
+| 3 | 4 | 3 | Cart and awning open on occupied colonnade. Summit reads like a little end-on pavilion, ascent continues out of frame. |
+| Summit detail | 4 | 4 | Switchback landings and sanctuary emerge in crop. |
+| 5, group detail | 4 each | 4 each | Arc of seats, two groups, raised stage and sea. Steeper view and smaller players than ref 5. |
+| 7, far tiers detail | 4 each | 4 each | Wall, tower, theatre, roofs and harbour separated. Trees and houses hide part of the stage and floor. |
+| 576, 648 | 4 each | 4 each | Canopy and wheel frame entrance. Space opens as crowd competes with central figure. |
+| 719, greeting detail | 3 each | 3 each | Small hand on pale edge, summit tight above. |
+| 720, answer detail | 4 each | 4 each | Raised arms against clear ground, facing group and stone tiers. |
+| 792, 864 | 4 each | 4 each | Respondents still in line as caller lowers arms. Theatre connects with harbour on the lift. |
+| 1068 | 3 | 3 | Lintel and columns fill frame, narrow strip of court beyond. |
+| 1102 | 4 | 3 | People give scale as lens passes through. Temple entrance remains concealed on right. |
+| 719 to 720 | 3 | 3 | Rising hand and red cloth link a frontal single-arm gesture to a larger rear view with both arms raised. |
+
+Prioritise **the matching gesture, landfall and gateway reveal**. Approach the greeting more closely and clear the edge behind the hand. Match height and phase before the second arm rises. Try a higher lateral view of the harbour to separate roofs from the civic area. Carry the lens farther into the court and turn toward the corner. Check how the façade emerges through the next cut. No proof between frames or separate ratings of 4, 6 and 8 here.
