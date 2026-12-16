@@ -1751,3 +1751,47 @@ Prioritise **armour, moles and steps**. Break shore planes with damage and small
 | Doorway light | 5.5–6, 6.4–5, 8.1–2, court | 4 | 3 | Strapped leaves, sunlit threshold and dark shrine. Three bright points visible in 2 are lost from this angle. |
 
 Prioritise **horses, riders and pairs, and fruit**. Blend the limbs over the trunk, vary the manes, articulate fetlock and hoof at the ground. Turn fingers around rein, wreath and partner. Show the foot bearing weight and tension in the drape. Shape the calyx and split rind with partitions between groups of seeds. Revisit stem and binding on each wreath. Check the three flames in the line of sight from 2. Original 2 is the closest guide. No close comparison exists for the interior or west face. Reverse faces and joints deep in shadow remain unverified. Poses 1260–1296 provide context only. Detached statues and pediments have their own review.
+
+## 66 · From pomegranate to applause
+
+**Minimum 3/5 in clay and final. Rehearsal, claps and steps now reach 4.** A new judge saw all twenty [neutral sheets](../out/scratch/life-r3/clay/) before the twenty [colour sheets](../out/scratch/life-r3/colour/), both overviews and eight originals. See [poses and keys](evidence/life.md#round-3--under-load-at-the-stalls-and-on-the-beat) for 2f3a83c. Prefix life. Panel numbers run across, then down.
+
+| Figure | Panels | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| buyer | market, hands | 3 | 3 | Lifts fruit over counter and returns it, fingers at top with little visible opposition. |
+| seller | market, hands 1,3,5–6 | 3 | 3 | Receives fruit palm up. Flat hand, fingers splayed. |
+| attendant | forge | 3 | 3 | Braced before hearth with poker. Similar finger curls, angular elbow and little response of free hand. |
+| neighbours | talk, home, apron 8 | 3 | 3 | Paired speakers and carrier lifting wicker. Clothing and sandals clear. Recurrent builds and stiff wrists. |
+| walkers | company, square 3–4 | 3 | 3 | Border and belt over sandal ties. Greeting and passing poses, rigid upper arms. |
+| spectator | seats 1–5 | 3 | 3 | Feet below bench, long fingers appear to float above lap. Little compression. |
+| chorus | chorus, dance 4–9, feet | 3 | 3 | Gathered dress, steps and replies. Cylindrical digits and round nails. |
+| leader | stagger 3–4, dance 1–3, cut 2–4, track | 3 | 3 | Red-draped caller directs with raised hands. Stiff shoulders and familiar face. |
+| deckhand | rig, pull, apron 3–7 | 3 | 3 | Line held to lashed block, slack at belt. Sharp wrists and bulging shoulder. |
+| handler | lead, arms 1 | 3 | 3 | Lead curves from bound end to animal. Unchanging grip, hard to see feet through time. |
+
+| Contact | Panels | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| Handler | arms 1, lead 5,7–9 | 3 | 3 | Even hooks, similar knuckles. |
+| Deckhand | arms 2, rig 3,6 | 4 | 4 | Plausible different holds on strand and coil. |
+| Helmsman | arms 3 | 3 | 3 | Palm on wood. Other side hidden. |
+| Helm | arms 4 | 3 | 3 | Nearly parallel fingers curl over bar. |
+| Water | arms 5 | 3 | 3 | Fingers on jar loop, heel of palm hard to see. |
+| Basket | arms 6, home 3–4,6 | 3 | 3 | Closed grip over loops, sharp wrist transition. |
+| Skin and grips | arms, chorus 4–5, seats 3–4 | 3 | 3 | Smooth surface, even taper and round nail plates. |
+| Loaded line | rig 3–6, apron 3–7 | 4 | 4 | Laid strands take several turns on fitting. Block motion unclear. |
+| Deck support | rig 7–8 | 4 | 4 | Planted feet and knee flexion at 0 and 72. |
+
+| Movement | Sheet | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| Release | hands 0,36,72,84 | 3 | 3 | Transfer and relaxation visible. Precarious lift at 36. |
+| Conversation | talk 5–8, seats 1,5 | 4 | 4 | Answering gestures and head turns. |
+| Walking | company 3,5–6, lead 504–575 | 3 | 3 | Clear traverse, footfalls on slope uncertain. |
+| Hauling | pull, apron 216–287 | 3 | 3 | Line goes down as arms extend. Limited weight transfer or visible effect on load. |
+| Rehearsal | track, dance | 4 | 4 | Lean, lower, raise, staggered answers. |
+| Clap | clap 742,747,752 | 4 | 4 | Hands open, meet and part. |
+| Steps | feet 784–856 | 4 | 4 | One foot lifts and returns before the other moves. |
+| Crowd 3 | square | 4 | 4 | Active pairs in front of stalls, centre open. Sparser than 3. |
+| Crowd 5 | stagger | 3 | 3 | Two groups with one in file, similar poses in wide at zero and 792. |
+| 719 → 720 | square 4, cut 1–2 | 3 | 3 | Gesture and red agree. Judge sees a small figure replaced by a larger one farther right. |
+
+Prioritise **buyer, deckhand and spectator**. Bring the thumb across and fingertips below the equator of the fruit. Ease the hand open. Shift the hips against tension, lower the shoulder and show the load moving across the pull. Sink the hand into the cloth, vary the nails and bends of the fingers. Compare 3–6 especially for posture, skin and wear. Reference 1, 2, 7 and 8 give more distant context. No obvious textured primitives. Foot sliding, unseen contacts and continuous timing remain open. The [projected hand centres](HANDOVER.md#passing-through-the-square) agree in X to about 0.1% of frame width. The new reading of the whole figures is weaker than in 41 and warrants renewed attention to the gesture at both scales.
