@@ -79,6 +79,40 @@ bool crosses(const Scene& s,uint32_t index,V3 p,V3 v,const Affine* pose=nullptr)
 std::optional<World> precinct;
 const WorldModule snapshot{"survey",69,[](World& w){precinct.emplace(w);}};
 int faults;
+template<class Check>
+void alongFoot(Check test) {
+    for(float z=26.75f;z<=39.5f;z+=.125f) for(float side:{-1.f,1.f}) {
+        float limit=14.1f+.5f*(std::clamp(42-z,0.f,6.f)+std::clamp(34-z,0.f,6.f));
+        for(float d=-.45f;d<(z>=32.5f?1.39f:.49f);d+=.15f) {
+            float x=48+side*(5.614f+d);
+            V3 p{x,ground(x,z),z};
+            test(p,d,p.y-limit);
+        }
+    }
+}
+// Report the actual overlying builder for the eased margin. Separate
+// the inner bevel along the flight from the outer toe of the mound.
+int footing(const char* cache) {
+    Scene s=Scene::load(cache);
+    int inside=0,outside=0,open=0,high=0;
+    float worst=-1e6f;
+    alongFoot([&](V3 p,float d,float excess) {
+        worst=std::max(worst,excess);
+        if(excess<=.002f) return;
+        if(excess>.014f) ++high;
+        plant_test::Ray probe{p+V3{0,2,0},{.000001f,-1,.000001f}};
+        probe.cast(s,[](auto label){return label=="acropolis.approach";});
+        const char* kind;
+        if(probe.id==NONE || probe.best>2) {++open; kind="exposed";}
+        else if(d<0) {++inside; kind="inside";}
+        else {++outside; kind="outside";}
+        std::printf("%s X %.4f Z %.4f ground %.6f delta %+.4f mm, approach height above ground %+.4f m (id %u)\n",
+            kind,p.x,p.z,p.y,1000*excess,2-probe.best,probe.id);
+    });
+    std::printf("Above +2 mm, inside covered %d, outside covered %d, exposed %d. "
+                "Maximum %.5f mm, %d over +14 mm\n",inside,outside,open,1000*worst,high);
+    return inside || outside || open;
+}
 void inspect(World& w) {
     const auto& s=w.s;
     auto& prior=*precinct;
@@ -154,6 +188,17 @@ void inspect(World& w) {
         for(float x:{22.5f,139.5f})
             if(std::abs(ground(x,z)-83.88f)>.002f) ++plateau;
 
+    int cheeks=0,rebate=0,seats=0,fringe=0;
+    float highEdge=0;
+    alongFoot([&](V3,float,float excess) {
+        ++seats;
+        // At the last sample before the transition some triangles
+        // span both surfaces. Report nominal error and the same
+        // 14 mm tolerance as the assembled stair survey.
+        highEdge=std::max(highEdge,excess);
+        if(excess>.002f) ++fringe;
+        if(excess>.014f) ++rebate;
+    });
     int stone=0,plots=0,routes=0,fixtures=0,stair=0,terrain=0,masonry=0;
     int intrusions=0,berth=0,proud=0,pine=0,road=0,market=0,olives=0;
     float highest=0;
@@ -190,6 +235,9 @@ void inspect(World& w) {
             ++berth;
         if(!box.overlap({{-198,-5,-152},{198,110,138}})) continue;
         ++stone;
+        if(box.overlap({{37.22f,-5,-43},{58.78f,110,-19}}) ||
+           box.overlap({{41.7f,-5,26},{42.6f,110,42}}) ||
+           box.overlap({{53.4f,-5,26},{54.25f,110,42}})) ++cheeks;
         if(box.overlap({{-60,14.88f,14},{34,17.2f,82}})) ++market;
         V3 a=box.lo,b=box.hi;
         bool clash=w.occupied(a.x,a.z,b.x,b.z) && !prior.occupied(a.x,a.z,b.x,b.z);
@@ -225,6 +273,8 @@ void inspect(World& w) {
     std::printf("%d sacred way points, %d approach or court grade errors, %d path/anchor grade flags, %d stair overlaps\n",
                 points,plateau,grades,stair);
     std::printf("%d raised rock hits on sacred way, %d berth bounds above minimum depth\n",intrusions,berth);
+    std::printf("%d footing samples, %d over +2 mm, %d over +14 mm (maximum %+.2f mm), "
+                "%d bounds across cheek or approach beds\n",seats,fringe,rebate,highEdge*1000,cheeks);
     std::printf("Highest rock on the spur %.4f m, %d above the court bed\n",highest,proud);
     std::printf("Inset %.2f, market line to Y=90 encounters %d terrain and %d other placements\n",
                 summitRecess,terrain,masonry);
@@ -241,7 +291,7 @@ void inspect(World& w) {
     std::printf("West passage least sampled depth %.4f m, 4 m grid across X -2016..-404, Z 1376..1460\n",
                 -passage);
     faults=plots+routes+fixtures+plateau+grades+stair+intrusions+berth+proud+terrain+masonry+
-           pine+road+market+(passage>-3)+(lookout>=105.6f)+olives+
+           pine+road+market+(passage>-3)+(lookout>=105.6f)+olives+cheeks+fringe+
            (fabsf(west-100.28f)>.035f)+(fabsf(east-69.5155f)>.035f);
 }
 const WorldModule verify{"test",72,inspect};
@@ -379,11 +429,15 @@ int roots(const char* cache) {
         ++trees;
         V3 p=inverse(i.inv).p;
         plant_test::Ray ray{p+V3{0,3,0},{.00001f,-1,.00001f}};
-        ray.cast(s,[](auto name){
-            return name=="terrain.polis" || name=="terrain.road.gravel" ||
+        bool collar=(std::abs(p.x+240)<.1f && std::abs(p.z+154)<.1f) ||
+                    (std::abs(p.x-62.6177f)<.1f && std::abs(p.z+42.6618f)<.1f) ||
+                    (std::abs(p.x+237.55f)<.1f && std::abs(p.z+98.05f)<.1f);
+        ray.cast(s,[collar](auto name){
+            return (collar && (name.starts_with("terrain.spur") || name.starts_with("terrain.hills"))) ||
+                   name=="terrain.polis" || name=="terrain.road.gravel" ||
                    name=="terrain.hills.shale" || name.starts_with("terrain.terraces.");
         });
-        if(ray.id!=NONE && ((std::abs(p.x+64.41f)<.002f && std::abs(p.z-42.8f)<.002f) ||
+        if(ray.id!=NONE && (collar || (std::abs(p.x+64.41f)<.002f && std::abs(p.z-42.8f)<.002f) ||
            (p.x>-174 && p.x<-81 && p.z<-63 && p.z>-94))) {
             std::printf("Bank at %.4f %.4f %.4f, work minus root %+.2f mm\n",
                         p.x,p.y,p.z,(3-ray.best)*1000);
@@ -442,6 +496,7 @@ int views(const char* cache) {
 }
 }
 int main(int argc,char** argv) {
+    if(argc==3 && std::string_view(argv[1])=="--footing") return footing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--beds") return beds(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--bearing") return bearing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--roots") return roots(argv[2]);
