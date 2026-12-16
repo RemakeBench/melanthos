@@ -98,7 +98,7 @@ copy or port its code.** Your world, engine and modules are your own. Read-only:
    render the 8 matching shots as 4K stills to `out/stills/`, write `docs/STATUS.md` (scores, what is
    weak, the planned camera path, an estimate of the final render time and cost), **and stop**. Do not
    render the clip until the operator approves the stills.
-8. **The clip** (after approval): render frame by frame at 3840×2160, 30 fps, ~40 s, slow cinematic
+8. **The clip** (after approval) — **superseded by `docs/CINEMATIC.md`** (60 s, scored, cut to the music; read it now): render frame by frame at 3840×2160, 30 fps, ~40 s, slow cinematic
    camera moves through the city, impressive from the first frame, no text, no audio. Encode a
    high-bitrate H.264 or H.265 MP4 to `out/final/polis_4k.mp4`, plus a 1080p preview. Write `README.md`
    (what is in it, numbers, how to run, how it was made).
