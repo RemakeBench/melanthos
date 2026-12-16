@@ -2396,3 +2396,27 @@ Prioritise **the matching gesture, landfall and gateway reveal**. Approach the g
 | Motion | wind 1–4 | 2 | 2 | Slight changes at leaf edges. Steady trunks, timing and tip travel unclear. |
 
 Prioritise **wind, roots and pruning collars**. Follow a single moving shoot per tree at a larger scale. Taper and bury exposed ends. Recess the old wood in the hillside trunk and ease the spiked rim. References 2 and 7 clarify leaf curves and glancing highlights. No proof of continuous motion or all hidden contacts. The [2,020 sampled centres](../out/scratch/vegetation-r7/banks.txt) have no cover above 16 mm after shifting the buried cypress. None of [2,592 underside rays](../out/scratch/vegetation-r7/vegetation_foot.txt) reached the buried end. The [glint and island silhouette](../out/scratch/vegetation-r7/vegetation_spur.txt) stayed clear at seven times. These checks do not address the appearance of individual exposed roots.
+
+## 94 · Timbers, stone and light below the waterline
+
+**Minimum 3/5 in clay and final. All three previously hidden contacts now 4/4.** A fresh independent judge locked the [eight clay sheets](../out/scratch/sea-r8/clay/) before the [matching colour sheets](../out/scratch/sea-r8/colour/), both boards and refs 1–8. The [guide](evidence/sea.md#round-8--submerged-bearings-and-broken-reflections) pairs dry and wet renders at 0 s, then Ebb and Return at 1.47 s. Scope `terrain.sea` contacts in `deb11cd`. The dry diagnostic only ran on the pod. In normal mode its nine test images matched the unmodified renderer byte for byte.
+
+| Contact or effect | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| Launch rail | dry/wet A, ebb/return A | 4 | 4 | A crest covers the middle. More rail emerges above the crosspieces. |
+| Submerged sleepers | dry/wet B–E, ebb/return B | 4 | 4 | Pegged stops and sleepers bear rails over pavement. Ripples bend their edges. |
+| Quay and rubble | dry/wet F–H, ebb/return C | 4 | 4 | Courses below surface with loose stones against the foot in shifting light. |
+| Berth shoal | dry/wet I–L, ebb/return D | 4 | 4 | Shadow reaches pebbled bed with clearance under hull. Light loops rather even. |
+| Lower planks | plank A–B | 4 | 4 | Stains and fasteners hold while waterline moves. |
+| Steering sweep | plank C–F | 4 | 4 | Water climbs lashed blade. Reflected edge differs at .26 and .93 s. |
+| Red strakes and stock | mirror A–B, G | 4 | 3 | Deep patch and thin streak, little reflected timber or paint. |
+| Blue strakes | mirror C–D | 4 | 4 | Broken blue and gold bands convey planks and hanging rope. |
+| Left and right tenders | mirror E–F | 4 each | 4 each | At 58.8 s both interrupt sky image. Mast and rigging waver at left. |
+| Quay reflection | mirror H | 4 | 4 | Uprights, masonry and lamp visible below sources. |
+| 1 | path/window A | 3 | 3 | Blue, shoals and flecks work. Regular rows, thin wake. |
+| 5 | path/window B | 4 | 4 | Flecks recede to horizon behind trees. |
+| 7 | path/window C | 3 | 3 | Parallel rows near sail, pink-grey reflection too widespread. |
+| 8 and lamps | path/window D, path E–F | 4 each | 4 each | Light paths break below the lamps with changing segments. Cores brighter and wider than ref 8. |
+| 6 | window E–F | 4 | 4 | Hull shade, partly submerged blade and clear shallows. |
+
+Prioritise **7, 1 and the red strakes**. Break regular distant spacing, tighten warm glints toward the sun and vary crest direction. Widen the trailing wake from both quarters and let the timber interrupt the dark hull image. No proof of continuous motion. Mirror C–D changes angle as well as time. Refs 2–3 have no sea, 4 no matching sample. [Two orders of the timing test](evidence/sea.md#cost-on-light) showed a 1.2% increase over nine samples and 12% at dusk.
