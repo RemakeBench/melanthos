@@ -16,7 +16,10 @@ HD float farmRoadZ(float x) {
 // Sample foundations at both ends. Use the receiver's finished surface for
 // feet, thresholds, furniture, bollards and gangways.
 //
-// Central inhabited slope, piecewise linear in z before site cuts:
+// Central inhabited slope, nominal profile before site cuts. Open soil
+// between these contours includes shallow gullies. Use ground() under
+// each house pad, wall pier and roadside object. Fixed public supports
+// keep the grades listed below.
 //   z     -155   -90   -45    0    14     48     82   124   136   150
 //   y       56    45    34   24    20   17.5     15     4   1.5   1.5
 // Potters' stair X=100..104 Z=4..124 uses this section minus 0.12.
