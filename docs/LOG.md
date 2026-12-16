@@ -1730,3 +1730,24 @@ Prioritise **rowers, foot brace and keel bearing**. Compress cloth at waist, hip
 | Harbour in use | context, track, dusk | 4 | 4 | Arrival, transfer, shelter and evening work, sparser than originals 1,6,7,8. |
 
 Prioritise **armour, moles and steps**. Break shore planes with damage and smaller stones. Tighten corner interlock and vary cap lengths and recessed joints. Concentrate wear along the walking line, especially at projecting lips and cheek corners. Review the vessel end of the plank with the next merchant fittings and the loaded ways alongside 63. Track shows frames 215, 216, 287, 1296, 1764 and 300. Continuous motion, submerged bases and concealed bearings remain unproven.
+
+## 65 · The chamber and its dedication
+
+**Minimum 3/5 in clay and final for both naos and relief.** A fresh judge rated the nine [neutral sheets](../out/scratch/temple-r2/clay/) before all nine [colour matches](../out/scratch/temple-r2/colour/), both target boards and the eight originals. See [evidence map](evidence/temple.md#east-temple--round-2) for e19f039. Prefix temple. First two sheets have the roof removed. The assembled, lamp-lit chamber appears in 8. Read across rows. Panel numbers follow sheet numbers.
+
+| Subject | Sheet and panel | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| naos wall | 1.1, 2.8, 5.7–8, court | 4 | 4 | Red wall and bands over stone plinth, pale returns. Even mottling. |
+| Assembled interior | 1.1, 2.8, 8.1–3 | 4 | 4 | Processional route past table to raised dedication clear even with roof in place. |
+| Ship dedication | 1.2–6, 8.2–3 | 4 | 4 | Sail and oars in thick roundel above corbels with straps on each side. Schematic waves and eye. |
+| Table, vessels and contacts | 1.7–8, 2.1–4, 8.3–4 | 4 | 4 | Turned legs and studded rail, bowl on fringed cloth, vessels on steps and ledge. Crisp edges. |
+| Fruit offerings | 2.4–5 | 3 | 3 | Cut pomegranate with seeds. Uniform contours, tubular crowns, hollow interior. |
+| Wreaths | 2.6–8 | 3 | 3 | Leaf rings with ribbons hung from headed pegs. Thick leaves, little visible binding. |
+| relief horses | 3.1–8, 5.2,4 | 3 | 3 | Free and ridden horses on ledges, reins to bridle. Seams at haunch and shoulder. Angular legs, similar locks. |
+| Riders | 3.2–5,7 | 3 | 3 | Riders lean forward with pinned mantle behind. Wedge feet, hand at mane with uncertain purchase. |
+| Gestures and offerings | 4.1–8 | 3 | 3 | Grappling, award, dance and offering. Indistinct hand contacts. Loose belts and repeated folds. |
+| Installed metopes | 5.1–4, 6.2,5–6, 7.1–3, court | 4 | 4 | Recessed red fields between blue triglyphs hold raised groups. Read best from the court in light. |
+| West elevation | 5.3–4,7, 6.6 | 4 | 4 | Six columns stand ahead of closed wall under carved bays. Clear depth. |
+| Doorway light | 5.5–6, 6.4–5, 8.1–2, court | 4 | 3 | Strapped leaves, sunlit threshold and dark shrine. Three bright points visible in 2 are lost from this angle. |
+
+Prioritise **horses, riders and pairs, and fruit**. Blend the limbs over the trunk, vary the manes, articulate fetlock and hoof at the ground. Turn fingers around rein, wreath and partner. Show the foot bearing weight and tension in the drape. Shape the calyx and split rind with partitions between groups of seeds. Revisit stem and binding on each wreath. Check the three flames in the line of sight from 2. Original 2 is the closest guide. No close comparison exists for the interior or west face. Reverse faces and joints deep in shadow remain unverified. Poses 1260–1296 provide context only. Detached statues and pediments have their own review.
