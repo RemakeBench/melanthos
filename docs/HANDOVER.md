@@ -423,3 +423,34 @@ The [field survey inventory](../out/scratch/terrain-r6/combined.tsv) has 326 nam
 | effects | 28, 30, 41 | Forge and attendant, hearth and kiln beds, flame, fuel, lamp spill, flicker, vents and the movement of smoke. |
 
 Inspect the [joint and roof studies](evidence/architecture.md) with reviews 01, 03, 08 and 19. For the [goods](evidence/props.md) see 02, 08, 33, 40 and 43. Check the use of these constructions on site as well. For finishes compare 19, 37 and 45. For [water](evidence/sea.md) see 21, 31, 42 and 45. Distinguish open waves, the bed under refraction, the wet boundary on land and boats, displaced water in motion, reflected light and freshwater. Compare [light](evidence/sky.md) in 06, 12 and 30 with the revised city in 39. For movement, registration and continuity read 29 and 32 alongside 41 and 44. The final eight views and the complete timed edit require inspection with all these revisions in place.
+
+## Continuity across assemblies and encoders
+
+After the planting pockets were cleared, the [1,868,237-placement lens test](../out/scratch/union46/director.log) passed on `build/terrain-r6/city.bin`. All eight still eyes were registered. The nearest moving clearance remained 0.759 m at 864, followed by the landing at 431 with 1.015 m. At 1084 the turns had 1.189 m. Compare the 513 samples per frame of the [rim test](../out/scratch/union46/sight.log) with the [earlier measurement](../out/scratch/union40/sight.log). From 1296 through 1314 at intervals of three frames the visible arc remains clear. This assembly predates the latest sail, earth and street changes.
+
+If production needs separate machines after approval, place the boundaries on cuts. Each move contains a multiple of three frames. Each part therefore contains an exact number of milliseconds at 30 fps. Use matching encoder settings and a 15,360 Hz video time base throughout. Keep the frame numbers absolute when preparing the images. Encode each part from presentation time zero with no audio. Assemble in story order using stream copy and add the stereo master just once. Check all per-part frame receipts before joining, then verify the duration and every presentation time in the combined movie.
+
+A test on twelve existing [development frames](../out/scratch/sequence-test/cut.png) divided the last six pictures of the bowl and the first six of the theatre into separate streams. The [source inspection](../out/scratch/segment-test/check.txt) passed. The [320 × 180](../out/scratch/segment-test/movie-320.txt) and [160 × 90](../out/scratch/segment-test/movie-160.txt) joins both contained twelve picture times, 19,200 stereo sample periods and a duration of 400 ms. Both audio edit lists trimmed 1,024 samples. This checks the frame schedule and the mux tables. Use the complete original mix from sample zero on the approval cut and master. The offset below is specific to this test.
+
+Run on the pod with the [test pictures](evidence/sequence.md#development-check) available.
+
+```sh
+set -eo pipefail
+b=build/segment-test
+o=out/scratch/segment-test
+s=build/sequence-test/sample
+mkdir -p "$b" "$o"
+./build/sequence check "$s" --w 320 --h 180 --start 1290 --end 1302 > "$o/source.tsv" 2>"$o/check.txt"
+for pic in 320 160; do
+  dims=320x180; h=180; half=
+  if [ $pic = 160 ]; then dims=160x90; h=90; half=--half; fi
+  for start in 1290 1296; do
+    ./build/sequence yuv "$s" --w 320 --h 180 --start $start --end $((start+6)) $half |
+    ffmpeg -y -hide_banner -loglevel warning -nostdin -f rawvideo -pixel_format yuv420p -video_size $dims -framerate 30 -i pipe:0 -map 0:v:0 -an -c:v libx264 -crf 14 -preset fast -pix_fmt yuv420p -flags +cgop -x264-params open-gop=0:repeat-headers=1 -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -color_range tv -chroma_sample_location center -video_track_timescale 15360 "$b/seg-$pic-$start.mp4"
+  done
+  printf "file seg-$pic-1290.mp4\nfile seg-$pic-1296.mp4\n" > "$b/list-$pic.txt"
+  ffmpeg -y -hide_banner -loglevel info -nostdin -f concat -safe 1 -i "$b/list-$pic.txt" -ss 43 -t 0.400 -i audio/score.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 320k -ar 48000 -ac 2 -video_track_timescale 15360 -movflags +faststart "$b/test-$pic.mp4" 2>"$o/encode-$pic.log" || { tail -20 "$o/encode-$pic.log"; exit 1; }
+  ./build/sequence mp4 "$b/test-$pic.mp4" --w $pic --h $h --start 1290 --end 1302 2>&1 | tee "$o/movie-$pic.txt"
+  sha256sum "$b/test-$pic.mp4"
+done
+```
