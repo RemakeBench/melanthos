@@ -100,3 +100,70 @@ do
     "$B/$p"/shotanimals-{donkey,lead}-{face,oblique,join,detail}.png
 done
 ```
+
+## Round 2 · Four footfalls on the landing
+
+The donkey on the potters' stair now walks 338 mm within the level pad. The feet advance in the order fore −X, hind +X, fore +X, hind −X, where +X is the handler's side. This is a single cautious stride beside a waiting handler. The animal backs during the unseen return of its eight-second cycle. The market donkey adjusts one foot at a time. Both keep the same handler and palm anchors. The [source](../../src/world/animals.cpp) and this record are the changed files.
+
+### Round 2 inspection key
+
+Use the paired links in the table for review. Panels run left to right, then down. Prefix each camera name with `animals-` except the five numbered views. Frame zero is the still. Other times are frame / 30 seconds. The three film samples `f504`, `f540` and `f575` copy the moving lens exactly. The second and third columns of that sheet keep fixed eyes as the baskets approach. The hand and the leading legs have their own fixed-eye sequences.
+
+| Set | Clay and colour | Frames | Camera order | Columns × panel width | EV clay / colour | Exposure |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | [clay](../../out/scratch/animals-r2/clay/context.png) · [colour](../../out/scratch/animals-r2/colour/context.png) | 0 | 1, 3, 4, lane, 7, 8 | 3 × 392 | −0.51 / 0 | 1/60 s |
+| B | [clay](../../out/scratch/animals-r2/clay/lane.png) · [colour](../../out/scratch/animals-r2/colour/lane.png) | 504, 540, 575 | f504, follow, cross. Substitute f540 then f575 in column 1 | 3 × 393 | −0.43 / +0.10 | 1/60 s |
+| C | [clay](../../out/scratch/animals-r2/clay/lead.png) · [colour](../../out/scratch/animals-r2/colour/lead.png) | 504, 540, 575 | pull, clasp, pair | 3 × 388 | +0.13 / +0.89 | 1/60 s |
+| D | [clay](../../out/scratch/animals-r2/clay/walk.png) · [colour](../../out/scratch/animals-r2/colour/walk.png) | 498, 507, 518, 527, 538, 548, 558, 568, 578 | stride for all nine | 3 × 422 | +0.20 / +0.98 | 1/300 s |
+| E | [clay](../../out/scratch/animals-r2/clay/contact.png) · [colour](../../out/scratch/animals-r2/colour/contact.png) | 504, 568, 0 | four, trail in the first two rows. Then cloven, knot-side | 2 × 376 | +0.17 / +0.90 for rows 1–2, −0.59 / +0.16 for row 3 | 1/300 s then 1/60 s |
+| F | [clay](../../out/scratch/animals-r2/clay/trade.png) · [colour](../../out/scratch/animals-r2/colour/trade.png) | 0 | donkey-face, donkey-oblique, earing, lead-join, knot, coronet, pack-oblique, pack-join, cinch | 3 × 380 | −0.59 / +0.16 | 1/60 s |
+| G | [clay](../../out/scratch/animals-r2/clay/gear.png) · [colour](../../out/scratch/animals-r2/colour/gear.png) | 540 | stair-detail, tree, jars, sling, stair-oblique, trail | 3 × 378 | +0.12 / +0.79 | 1/60 s |
+| H | [clay](../../out/scratch/animals-r2/clay/grass.png) · [colour](../../out/scratch/animals-r2/colour/grass.png) | 0 | lane, goat-face, nibble, horn-face, horn-join, goat-join | 3 × 374 | −0.60 / +0.06 | 1/60 s |
+| I | [clay](../../out/scratch/animals-r2/clay/nibble.png) · [colour](../../out/scratch/animals-r2/colour/nibble.png) | 53, 67, 83 | goat-face, nibble, goat-join. Then goat-face, goat-detail, goat-join. Then browse-face, chew, goat-join | 3 × 381 | −0.54 / +0.02 | 1/300 s |
+| J | [clay](../../out/scratch/animals-r2/clay/bank.png) · [colour](../../out/scratch/animals-r2/colour/bank.png) | 53, 73, 83 | cloven, goat-face | 2 × 380 | −0.46 / +0.31 | 1/300 s |
+| K | [clay](../../out/scratch/animals-r2/clay/flight.png) · [colour](../../out/scratch/animals-r2/colour/flight.png) | 0, 31, 44, 58 | gull-face, gull-join, plumage-detail. Then wing, wrist, axil with the frame appended to each name | 3 × 356 | −0.46 / −0.22 | 1/2000 s |
+| L | [clay](../../out/scratch/animals-r2/clay/spray.png) · [colour](../../out/scratch/animals-r2/colour/spray.png) | 108, 136, 159 | water, touch with the frame appended to each name | 2 × 381 | −0.39 / −0.15 | 1/2000 s |
+| M | [clay](../../out/scratch/animals-r2/clay/joint.png) · [colour](../../out/scratch/animals-r2/colour/joint.png) | 504, 540, 575 | four, trail, fingers | 3 × 376 | +0.11 / +0.93 | 1/300 s |
+
+### What carries the load
+
+| Inventory label | Panels in both passes | Connection and motion | Numbered context |
+| --- | --- | --- | --- |
+| `animals.donkey` | B2–3, B5–6, B8–9, C3,6,9, D1–9, E1–4, F1–3,6,8–9, G5–6, M1–2,4–5,7–8 | Shoulder and hip follow the barrel. Knees and hocks flex in opposite directions. Look for heel lift, scuffed walls and trailing fetlock hair in E. The ears turn independently. | 3, 4 |
+| `animals.halter` | C1,4,7, F2,5, E6 | Nose band and cheek strap on the moving bronze ring | 3, 4 |
+| `animals.lead` | B3,6,9, C1–9, E6, F2,4–5, M3,6,9 | A spliced eye, a line of changing sag and three laid strands entering the leather stop horizontally. The free fall continues beyond the hand. | 3, 4 |
+| `animals.packsaddle` | G1–5, F7–9, D1–9 | Curved wooden trees compress the pad and the coat. The centre girth indents the barrel. | 3, 4 |
+| `animals.pannier` | G1–5, F7, B2,5,8 | Two leather slings loop below each floor. Ties above the rim return to the horns. The loaded baskets swing about the two lashings. | 3, 4 |
+| `animals.jars` | G1–3, B2,5,8 | Upright in straw, supported inside the slings. Recheck both jars in round 1 panels 9C–D. | 4 |
+| `animals.sacks` | F1–2,7 | Tied sacks of unequal height moving with the market baskets. Round 1 panel 2H shows the gathered opening. | 3 |
+| `animals.goat` | H1–6, I1–9, J1–6, E5 | A turning ruff bridges shoulder and neck. Look along the horns to their roots, across the lid to the horizontal pupil and down to the cloven feet. The reverse view J shows a forefoot lifting against the light stone. | 7, road detail A4 |
+| `animals.browse` | H2–5, I1–2,4–5,7–8, J2,4,6 | Cupped leaves supported by veins. The stem caught under the upper lip lifts away from the rooted shoots. | 7, road detail A4 |
+| `animals.gull` | K1–12, L1–6 | Upper and lower contour feathers overlap the arm. The wrist fan closes under the primaries on recovery. A second bird opens its feet and brakes at the water. | 1, 8 |
+
+### Builds, checks and limits
+
+All views use the module seed `0xa562b915`, render seed 42, two indirect bounces and default denoising. A and B use 1072 × 603, 9 spp. C–M use 960 × 540, 8 spp. Run `flock build/build.lock cmake --build build -j10` and construct caches with `POLIS_ANIMALS_CHECK=1` inside CPU-only `ops/remote --noslot` calls. Use slotted `ops/remote` for the paired views. Render clay first with `--clay` and then colour using each camera's lighting. The shutter is centred. Short exposures in the close studies separate the legs and outer feathers. The [timings](../../out/scratch/animals-r2/timings.txt) include PNG writing. On the shared RTX A4500 the three camera frames in B took 0.588, 0.624 and 0.624 seconds in clay, 0.715, 0.746 and 0.748 in colour, excluding loading.
+
+- A and M use the retained whole city, `build/animals-r2/full.bin`. [Build and contact survey](../../out/scratch/animals-r2/full.txt), [labels](../../out/scratch/animals-r2/full-labels.tsv), [cameras](../../out/scratch/animals-r2/full-views.tsv). The last two files extract the animal rows. This build took 113.461 s for 57,667,374 triangles, 2,058,007 placements and 84 lamps. The animals account for 1,614,784 unique triangles and 379 placements.
+- B uses the whole city just before the last adjustment to the roots of the gull's shoulder feathers. [Build](../../out/scratch/animals-r2/city2.txt), [labels](../../out/scratch/animals-r2/latest-labels.tsv), [cameras](../../out/scratch/animals-r2/latest-views.tsv). The counts are identical. Reproduce B with the retained cache.
+- C–I use `--only terrain,potters,agora,market,animals,life` before the final wing passes. [Build and probe results](../../out/scratch/animals-r2/contacts.txt), [labels](../../out/scratch/animals-r2/labels.tsv), [cameras](../../out/scratch/animals-r2/views.tsv). For E5, E6 and F5 use the new camera registrations listed above, which reproduce overrides on the earlier cache. The three overrides respectively used `--pos -221.611,17.988,46.310 --target -221.299,17.789,46.747 --vfov 34`, `--pos -2.764,16.01,57.442 --target -2.981,16.025,57.740 --vfov 22` and `--pos -2.932,16.154,57.382 --target -2.986,16.022,57.735 --vfov 23`.
+- J–L use `--only terrain,animals`. The [goat check](../../out/scratch/animals-r2/sea.txt) uses [these labels](../../out/scratch/animals-r2/sea-labels.tsv) and [angles](../../out/scratch/animals-r2/sea-views.tsv). The [final wing check](../../out/scratch/animals-r2/water.txt) uses [these labels](../../out/scratch/animals-r2/water-labels.tsv) and [angles](../../out/scratch/animals-r2/water-views.tsv).
+
+For example, run the following on the development pod with a GPU slot for the two passes of B4–6.
+
+```sh
+B=build/animals-r2
+C=animals-f540,animals-follow,animals-cross
+./build/render --load "$B/full.bin" --shot "$C" --time 18 --w 1072 --spp 9 \
+  --clay --exposure -.43 --out "$B/inspect-clay"
+./build/render --load "$B/full.bin" --shot "$C" --time 18 --w 1072 --spp 9 \
+  --exposure .10 --out "$B/inspect-colour"
+```
+
+The 44 sections in the moving span divide its arc length equally, with the end tangent along the stop. At 1,800 frame centres the separation of adjacent ends on both leads stayed below 0.047 mm and the grip error below 0.023 mm. The landing span varied from 607.575 to 607.842 mm. The market span varied from 761.445 to 761.643 mm. The check covers the centreline. It cannot establish finger pressure. The handler's feet remain in place during the donkey's approach. The `life` builder owns those poses, the hands and the stop.
+
+The survey compares an interpolated point beneath each planted toe to its intended rest point. Peak deviations are 0.016 mm on stone, 0.215 mm in the market and 0.201 mm on the verge, rounded up. At the two ends of each step the bearing rims sit about 3.5 mm into the stair or 7 mm into the dust. Thin grit, the entire rim and individual hairs are outside this measurement. J shows the verge hoof against a near rock. The ground model follows the soil tangent and does not resolve contact with every small loose stone.
+
+Compared with [the assembled street](../../out/scratch/assembly60/pair-4.png) and [the rehearsal](../../out/scratch/rough/animatic-2.png), the space between the two panniers now shifts with the lumbar roll. The animal stays below the opening to the ships. Its hind legs still overlap when viewed along the spine. Read D beside B. The [market](../../out/scratch/assembly60/pair-3.png) has very little lateral space between the muzzle and the cart. The hand, jar bases, birds and roadside shoots are too small or hidden for a construction check in the numbered views.
+
+The goat carries a bitten stem throughout its cycle. There is no simulation of tearing the rooted plant. The wrist has three intermediate rows turning through one quarter, one half and three quarters of the hand angle. The individual vanes stay rigid. The outer bird checks its flight with a brief water landing. At the sampled phases its lowest ankle is 5.48 mm below the mean sea plane and its lowest measured wingtip is 348 mm above it. Surface ripples come from the existing sea model. There is no separate splash emitter or sustained floating phase.

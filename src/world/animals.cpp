@@ -1,4 +1,4 @@
-// The muleteer waits on the level ground between flights.  +Z points to
+// The muleteer steadies a load on the level ground between flights.  +Z points to
 // the nose, +X to the handler's side.  All the animal surfaces, including
 // the feet, come from sections drawn here in metres.
 #include "world.hpp"
@@ -180,16 +180,24 @@ void hair(Mesh& m,Rng& rng,float density,float size,Direction comb){
             float len=length(flow)*size*rng.range(.48f,1.24f);
             if(len<.001f)continue;
             V3 edge=normalize(cross(n,flow));
-            V3 dir=normalize(cross(edge,n)+edge*rng.range(-.23f,.23f));
-            V3 w=edge*std::min(.0026f,len*rng.range(.075f,.127f));
-            V3 p=a-w-n*.0005f,r=a+w-n*.0005f;
-            V3 b=a+(dir*.36f+n*rng.range(.102f,.18f))*len;
-            V3 c=a+(dir+n*rng.range(.07f,.26f))*len;
-            auto light=fade(tri.tint,rng.range(.82f,1.3f));
-            m.smooth(p,c,b,n-edge*.31f,n,n,tri.mat,light);
-            m.smooth(b,c,r,n,n,n+edge*.31f,tri.mat,fade(light,.83f));
-            m.tri(p,r,c,tri.mat,tri.tint);
-            m.tri(p,b,r,tri.mat,light);
+            V3 dir=normalize(cross(edge,n)+edge*(.26f*sinf(48*a.y+36*a.z)+rng.range(-.26f,.26f)));
+            // Draw the lock with a curved crest crossing the next layer.
+            // At the bearing surfaces the short undercoat is nearly flush.
+            float volume=rng.range(.049f,.118f);
+            V3 w=edge*std::min(.00139f,len*rng.range(.029f,.088f));
+            V3 p=a-w-n*.00036f,r=a+w-n*.00036f;
+            V3 elbow=a+(dir*.56f+n*volume)*len;
+            V3 c=a+(dir+n*volume*rng.range(.4f,1.63f)+edge*rng.range(-.19f,.19f))*len;
+            V3 b=elbow-w*.62f,d=elbow+w*.62f,e=elbow+n*length(w)*.48f;
+            auto light=fade(tri.tint,rng.range(.91f,1.16f));
+            m.smooth(p,b,e,n,n-edge*.17f,n,tri.mat,light);
+            m.smooth(p,e,r,n,n,n,tri.mat,light);
+            m.smooth(r,e,d,n,n,n+edge*.17f,tri.mat,light);
+            m.smooth(b,c,e,n-edge*.17f,n,n,tri.mat,light);
+            m.smooth(e,c,d,n,n,n+edge*.17f,tri.mat,light);
+            m.smooth(p,r,d,-n,-n,-n,tri.mat,tri.tint);
+            m.smooth(p,d,b,-n,-n,-n,tri.mat,tri.tint);
+            m.smooth(b,d,c,-n,-n,-n,tri.mat,tri.tint);
         }
     }
 }
@@ -259,10 +267,13 @@ float torso(V3 p,bool goat){
         float mass=1-(goat?.152f:0.f)*ease(.82f,.34f,y);
         float tendon=1-.083f*ease(.51f,.26f,y)*bump(dz-.013f,.012f);
         float a=oval(dx,dz,t.y*mass*tendon,t.z*mass);
-        a=std::max(a,std::max(.026f-y,y-(front?1.161f:1.169f)));
+        a=std::max(a,std::max(.688f-y+.025f*sq(dx/.1f),y-(front?1.161f:1.169f)));
         body=join(body,a,.049f);
     }
-    return goat?body:join(body,neckField(p),.079f);
+    if(goat)return body;
+    float girth=.009f*bump(z-.137f,.053f)*(1-ease(.91f,1.01f,y));
+    float bearing=(.006f*bump(z+.243f,.07f)+.009f*bump(z-.137f,.075f))*ease(1.01f,1.14f,y);
+    return join(body+girth+bearing,neckField(p),.079f);
 }
 Tint pelt(V3 p,bool goat){
     float x=fabsf(p.x),z=p.z,y=p.y,cloud=.49f*sinf(31*x+19*y-7*z)+.51f*sinf(10*y+21*z);
@@ -281,10 +292,14 @@ Tint pelt(V3 p,bool goat){
 Mesh body(bool goat) {
     Rng rng(rootSeed+goat);
     Mesh m;
-    hide(m,{-.32f,-.008f,-.81f},{.32f,goat?1.31f:1.47f,goat?.701f:1.01f},goat?.0127f:.0105f,
+    hide(m,{-.32f,.56f,-.81f},{.32f,goat?1.31f:1.47f,goat?.701f:1.01f},goat?.0127f:.0105f,
          [&](V3 p){return torso(p,goat);},[&](V3 p){return pelt(p,goat);});
-    hair(m,rng,goat?5900:7900,goat?.056f:.016f,[](V3 p) {
-        return V3{.02f,-mix(.2f,.85f,ease(.13f,.58f,p.y)),-.54f*ease(.44f,.83f,p.y)};
+    hair(m,rng,goat?7150:8150,goat?.042f:.022f,[&](V3 p) {
+        float r=bump(p.z+.48f,.237f),whorl=sin(18*p.z+13*p.y);
+        float compression=goat?0.f:std::max(bump(p.z-.137f,.067f),
+           ease(.32f,.265f,fabsf(p.z+.053f))*ease(.799f,.907f,p.y));
+        return V3{.16f*signNZ(p.x)*r,-.61f-.34f*r-.25f*whorl,-.78f+.66f*r+.17f*whorl}*
+            (1-.96f*compression);
     });
     return m;
 }
@@ -297,26 +312,196 @@ Mesh hoof(bool goat) {
         {.009f,{.009f,.051f,.063f}},{.044f,{-.003f,.046f,.054f}},
         {.063f,{-.009f,.042f,.048f}},{.068f,{-.010f,.040f,.045f}},
         {.075f,{-.011f,.041f,.045f}},{.081f,{-.011f,.035f,.036f}}};
+    Rng rng(rootSeed+22);
     for(int j=0;j<(goat?2:1);j++){
-        loft(m,32,13,[&](float a,float t) {
+        auto zone=[&](float a,float t) {
             float y=mix(-.007f,.081f,t),c=cosf(a),s=-sinf(a);
             auto h=read(wall,y);
-            float x=h.y*c*(1+.13f*s+.016f*cosf(29*a));
-            if(goat)x=x*.422f+(j?1:-1)*(.020f+.007f*s);
-            return V3{x,y+t*(.009f*s+.0023f*cosf(3*a)),h.x+s*h.z};
-        },[](V3,float a,float t){
-            return fade(blend(0x9c836a,0x524746,ease(.17f,.84f,t)),.93f+.085f*sinf(17*a)+.064f*sinf(t*25));
-        },LEATHER);
+            float toe=ease(.62f,.95f,s);
+            float heel=ease(-.43f,-.99f,s);
+            float cleft=heel*bump(c,.42f), bulbs=heel*bump(fabsf(c)-.39f,.33f);
+            float breakage=bump(s+.22f,.072f)+.44f*bump(c-.522f,.14f)+.73f*bump(c+.14f,.08f);
+            float ribs=.00032f*cosf(48*t+2.24f*s+.61f*cosf(6*a))+.00027f*cosf(37*a);
+            float chip=ease(.136f,0,t)*breakage;
+            float x=(h.y+ribs-.005f*chip)*c*(1-.092f*s+.014f*cosf(29*a));
+            float z=h.x+s*(h.z+ribs)+.03f*cleft-.008f*bulbs-.014f*toe*t-.005f*chip*s;
+            y+=t*(.023f*s+.0023f*cosf(3*a))+.008f*chip+.014f*cleft+.014f*bulbs*t;
+            if(goat)x=x*.422f+(j?1:-1)*(.022f+.007f*s);
+            return V3{x,y,z};
+        };
+        loft(m,68,33,zone,[](V3,float a,float t){
+            float dust=ease(.37f,.015f,t+.064f*cosf(11*a));
+            return fade(blend(0x3f3733,0x928372,dust),
+                .87f+.08f*sinf(37*a)+.041f*sinf(t*48-2.2f*sinf(a)));
+        },FUR);
+        for(int i=0;i<25;i++){
+            float a=rng.range(0,TAU),d=rng.range(.06f,.36f);
+            auto l=V3{cosf(a),0,-sinf(a)}*.00054f;
+            geo::tube(m,{{zone(a,0)+l,.0009f},{zone(a+.013f,d*.52f)+l,.00088f},
+                       {zone(a-.011f,d)+l,0}},FUR,5,i%4?0x2b211b:0xb7a889);
+        }
     }
-    Rng rng(rootSeed+22);
-    for(int i=0;i<76;i++){
-        float a=i*TAU/76;
-        float x=.039f*cosf(a),s=sinf(a);
-        V3 p{x,.089f+.011f*s,.033f*s-.012f};
-        geo::tube(m,{{p*.88f,.0014f},{p,.0028f},{p+V3{x*.14f,rng.range(-.037f,-.017f),s*.014f},0}},
-                  FUR,4,fade(0x4a392e,rng.range(.63f,1.2f)));
+    // Paired elastic heels and the frog beneath the lifted foot.
+    for(float s:{-1.f,1.f}){
+        geo::tube(m,{{{s*.022f,.038f,-.033f},.018f},{{s*.020f,.037f,-.054f},.019f},
+                    {{s*.017f,.042f,-.063f},.011f},{{s*.013f,.045f,-.068f},0}},FUR,16,0x41332a);
+        if(!goat)geo::tube(m,{{{s*.017f,.002f,-.041f},.007f},{{s*.010f,.002f,-.013f},.009f},
+                    {{s*.004f,.003f,.039f},.002f}},FUR,9,0x2b211d);
+    }
+    for(int i=0;i<173;i++){
+        float a=i*2.398f, x=.037f*cosf(a),s=sinf(a);
+        V3 p{x,.087f+.019f*s,.038f*s-.011f};
+        geo::tube(m,{{p*.77f+Y*.020f,.0011f},{p,.00177f},{p+V3{x*.17f,rng.range(-.041f,-.012f),s*.014f},0}},
+                  FUR,4,fade(0x443a30,rng.range(.59f,1.4f)));
     }
     return m;
+}
+
+// Leg pieces include both ends of the joint. Section centres follow
+// the original bones. Reaching a planted foot changes knee and pastern
+// flexion without sweeping the toe along the paving.
+V3 bone(bool forelimb,float side,float y) {
+    auto h=forelimb?read(fore,y):read(rear,y);
+    return {axle(forelimb,side)*(1-.34f*ease(.51f,1.14f,y)),y,
+            h.x+stance(forelimb,side)*ease(.885f,.106f,y)};
+}
+constexpr float jointY[]={.060f,.160f,.444f,.775f};
+Mesh limb(bool front,bool goat,int part) {
+    Mesh m;
+    float lo[]={.026f,.125f,.402f},hi[]={.196f,.486f,.865f};
+    Rng rng(rootSeed+part+front*6);
+    loft(m,30,38,[&](float a,float v){
+        float y=mix(lo[part],hi[part],v);
+        auto s=front?read(fore,y):read(rear,y);
+        float t=-sinf(a);
+        float w=s.y*(1-.17f*bump(t+.50f,.24f)*ease(.56f,.21f,y));
+        float mass=goat?.84f+.16f*ease(.49f,.80f,y):1;
+        float roll=.42f+.58f*ease(0,.095f,std::min(v,1-v));
+        auto p=bone(front,1,y);
+        return p+V3{cosf(a)*w,0,t*s.z}*(mass*roll*(1+.021f*cosf(5*a)));
+    },[&](V3 p,float,float){return pelt(p,goat);},FUR);
+    hair(m,rng,7900,goat?.027f:.019f,[&](V3 p){return V3{0,-1,-.16f-.42f*bump(p.y-.18f,.079f)};});
+    if(part==1){
+        auto p=bone(front,1,.19f);
+        for(int i=0;i<169;i++){
+            float x=rng.range(-.030f,.030f),y=rng.range(-.013f,.024f);
+            V3 r=p+V3{x,y,-.027f+.014f*sq(x/.03f)};
+            geo::tube(m,{{r,.0012f},{r+V3{0,-.033f,-.015f},.002f},
+                         {r+V3{x*.27f,-rng.range(.052f,.091f),-.023f},0}},FUR,4,
+                         fade(0x362922,rng.range(.60f,1.41f)));
+        }
+    }
+    return m;
+}
+Affine bridge(V3 a,V3 b){
+    auto y=b-a;
+    auto z=normalize(cross(X,y));
+    return {cross(normalize(y),z),y,z,a};
+}
+struct Travel {
+    float advance=0,lift=0,roll=0;
+};
+struct Walk {
+    bool goat,stairs;
+    float swing(float t)const{
+        // One forward walk on the landing, then a pause before backing.
+        float sec=t*(8.f/TAU);
+        return std::min(sec,8-sec);
+    }
+    int order(float side,bool front)const{
+        return front?(side<0?0:2):(side<0?3:1);
+    }
+    Travel leg(float t,float side,bool front)const{
+        if(stairs){
+            float u=saturate((swing(t)-.592f-order(side,front)*.676f)/.624f);
+            float h=sq(sinf(PI*u));
+            float angle=.508f*sinf(TAU*u)*ease(.61f,.31f,u)-.152f*h*ease(.49f,.77f,u);
+            return {.338f*(ease(.052f,.944f,u)-.5f),.112f*h,angle};
+        }
+        float l=goat?.094f:.082f;
+        float c=cosf(t+(front?.35f:-1.14f)+(side>0?PI:0));
+        float u=ease(.832f,1,c);
+        return {l*u,.069f*4*u*(1-u),.21f*4*u*(1-u)};
+    }
+    Affine back(float t)const{
+        float sec=swing(t);
+        float sway=stairs?sinf(PI*(sec-.47f)/1.352f):sinf(t);
+        float tilt=stairs?cosf(PI*(sec-.31f)/.676f):cosf(2*t+.3f);
+        float active=stairs?ease(.25f,.82f,sec)*ease(3.84f,3.16f,sec):.56f;
+        float advance=stairs?.338f*(ease(.315f,3.56f,sec)-.5f):.025f*sinf(t);
+        return translate({active*.032f*sway,-.011f+active*.012f*tilt+.004f*sinf(3*t),advance})*
+             about({0,.956f,.02f},rotZ(-.009f-.062f*active*sway)*rotX(.022f*active*tilt)*
+             rotY(.024f*active*cosf(t*4-.26f)));
+    }
+};
+bool survey();
+void legs(PathPose& d,Walk g,float hz,float phase,Tint c,MeshId foot,float side,
+          const MeshId limbId[2][3]){
+    auto f=d.f;
+    for(bool front:{false,true}){
+        V3 p{axle(front,side),g.stairs?.0035f:0,(front?.410f:-.486f)+stance(front,side)};
+        auto plant=[&](float z) {
+            auto bed=f*translate(p+Z*z)*rotY(side*(g.goat?.096f:.066f));
+            if(g.goat) {
+                bed=bed*scale({.87f,1,.88f});
+                bed.p.y=ground(bed.p.x,bed.p.z)-.0008f;
+                auto ht=[](V3 q){return ground(q.x,q.z);};
+                bed.x.y=(ht(bed.p+bed.x*.048f)-ht(bed.p-bed.x*.048f))/.096f;
+                bed.z.y=(ht(bed.p+bed.z*.064f)-ht(bed.p-bed.z*.064f))/.128f;
+            }
+            return bed;
+        };
+        auto solePose=[&](Travel u){
+            auto bed=inverse(f)*plant(u.advance);
+            auto pivot=V3{0,-.007f,u.roll>0?.074f:-.052f};
+            return translate(Y*u.lift)*bed*about(pivot,rotX(u.roll));
+        };
+        auto pins=[&](float t){
+            auto u=g.leg(t,side,front);
+            auto upper=point(g.back(t),bone(front,side,jointY[3]));
+            auto h=solePose(u);
+            V3 first=point(h,{0,.060f,-.008f});
+            float angle=(front?.379f:.498f)+.84f*u.roll+.127f*cosf(3*t)+1.47f*u.lift;
+            V3 fetlock=first+V3{-.003f*side,.104f*cosf(angle),-.104f*sinf(angle)};
+            V3 mid=mix(fetlock,upper,.462f);
+            mid.z+=front?.038f+.94f*u.lift:-.070f-.72f*u.lift;
+            mid.x+=side*(.014f+.146f*u.lift);
+            return std::array<V3,4>{first,fetlock,mid,upper};
+        };
+        auto footId=d.w.s.placementCount();
+        d.moving(foot,[&](float t){return solePose(g.leg(t,side,front));},480,hz,phase,g.goat?0xc7ada3:WHITE);
+        if(survey()){
+            auto& scene=d.w.s;
+            auto before=scene.time;
+            float drift=0,reach=0,air=0;
+            int count=0;
+            for(int frame=0;frame<FILM_FRAMES;frame++){
+                scene.time=frame/float(FILM_FPS);
+                float angle=fmodf(scene.time*TAU*hz+phase,TAU);
+                auto u=g.leg(angle,side,front);
+                auto leg=inverse(scene.placementInstance(footId).inv);
+                auto base=plant(u.advance);
+                auto rim=point(leg,{0,-.007f,.024f});
+                auto expected=point(base,{0,-.007f,.024f});
+                air=std::max(air,rim.y-expected.y);
+                reach=std::max(reach,u.advance);
+                if(u.lift>.00001f || fabsf(u.roll)>.00001f)continue;
+                ++count;
+                drift=std::max(drift,length(rim-expected));
+            }
+            scene.time=before;
+            std::cerr<<(g.stairs?"landing":g.goat?"verge":"market")<<" x "<<p.x<<" z "<<p.z
+                <<" samples on ground "<<count<<" max planted error mm "<<drift*1000
+                <<" lift mm "<<air*1000<<" step mm "<<reach*(g.stairs?2000:1000)<<"\n";
+        }
+        for(int j=0;j<3;j++) {
+            auto rest=inverse(bridge(bone(front,1,jointY[j]),bone(front,1,jointY[j+1])));
+            d.moving(limbId[int(front)][j],[&](float t){
+                auto v=pins(t);
+                return bridge(v[j],v[j+1])*scale({side,1,1})*rest;
+            },480,hz,phase,c);
+        }
+    }
 }
 
 constexpr Section neck[]={
@@ -342,14 +527,14 @@ Mesh mane(bool goat) {
     if(goat)loft(m,54,46,[=](float a,float t){
         float z=mix(-.056f,.551f,t);
         auto p=read(neck,z);
-        float k=goat?.831f:1;
+        float k=.868f+.133f*bump(z-.077f,.17f);
         float y=p.x+p.z*sinf(a)*k;
         return V3{p.y*cosf(a)*k*(1-.22f*sinf(a)+.04f*cosf(7*a-z*4)),y,z};
     },[=](V3 p,float,float){
-        auto c=goat?0x965d32u:0x524945u;
-        return blend(c,goat?0xfcebb6:0xc4b195,ease(-.071f,-.139f,p.y));
+        auto c=blend(0x975f33,0xbe9058,ease(.38f,.04f,p.z));
+        return blend(c,0xfcebb6,ease(-.071f,-.139f,p.y));
     },FUR);
-    hair(m,rng,8500,goat?.039f:.014f,[](V3){return V3{0,-.96f,-.35f};});
+    hair(m,rng,11500,.044f,[](V3 p){return V3{0,-.67f-.22f*cosf(60*p.x),-.72f};});
     if(!goat)for(int j=0;j<455;j++){
         float z=rng.range(.137f,.534f),h=read(neck,z).x+read(neck,z).z;
         V3 a{rng.range(-.031f,.031f),h-.031f,z};
@@ -419,15 +604,15 @@ Mesh face(bool goat) {
         V3 e=eye*V3{s,1,1};
         V3 u=normalize(V3{s,.22f,.21f}),v=normalize(cross(u,Y)),w=cross(v,u);
         Mesh iris;
-        geo::ellipsoid(iris,{}, {.015f,.015f,.024f},CERAMIC,24,12,0x0c0806);
-        geo::ellipsoid(iris,{.011f,0,0},{.0047f,.0109f,.0128f},CERAMIC,22,10,goat?0x56391a:0x0d0a06);
-        geo::ellipsoid(iris,{.014f,0,0},{.0021f,.005f,.0115f},CERAMIC,20,10,0x040305);
+        geo::ellipsoid(iris,{}, {.013f,.012f,.022f},CERAMIC,24,12,0x22120d);
+        geo::ellipsoid(iris,{.010f,0,0},{.0042f,.0091f,.0151f},CERAMIC,22,10,goat?0xd68231:0x582c11);
+        geo::ellipsoid(iris,{.0131f,0,0},{.0017f,.0025f,.0135f},CERAMIC,20,10,0x040305);
         geo::append(m,iris,{u,w,v,e});
         for(float top:{-1.f,1.f}){
             Knots lid;
             for(int i=0;i<=22;i++){
                 float t=i/11.f-1;
-                auto center=e+v*(.028f*t)+w*(.014f*top*(1-sq(t))-.002f*t)+u*(.008f-.014f*sq(t));
+                auto center=e+v*(.028f*t)+w*(.012f*top*(1-sq(t))-.002f*t)+u*(.0095f-.016f*sq(t));
                 lid.push_back({center,.003f+.0026f*(1-sq(t))});
                 if(top>0 && i%2)geo::tube(m,{{center,.0015f},{center+u*.007f,.0009f},
                     {center+u*.012f+w*.005f-v*.005f,0}},HAIR,4);
@@ -481,7 +666,16 @@ Mesh ear(bool goat){
         return blend(sinf(a)<0?inside:base,0x201819,ease(.76f,.95f,t));
     },FUR);
     Rng rng(rootSeed+56);
-    hair(m,rng,28000,.012f,[](V3 p){return V3{-.44f*signNZ(p.x),.84f,.22f};});
+    hair(m,rng,28000,.020f,[](V3 p){return V3{-.62f*signNZ(p.x),.79f,.24f};});
+    for(float s:{-1.f,1.f}){
+        Knots ridge;
+        for(int q=0;q<=24;q++){
+            float t=q/24.f;
+            auto p=read(cut,t);
+            ridge.push_back({{p.y*s,t*(goat?.184f:.289f),p.x+.014f*sinf(PI*t)},.001f+.003f*sinf(PI*t)});
+        }
+        geo::tube(m,ridge,FUR,7,0x422d1d);
+    }
     return m;
 }
 Mesh tail(bool goat){
@@ -538,7 +732,25 @@ void strap(Mesh& m,const Points& control,V3 across,float width,float thick,Tint 
 }
 
 constexpr V3 cheekRing{.080f,-.009f,.286f};
-constexpr V3 leadEye{.112f,-.032f,.289f};
+constexpr V3 leadEye{.139f,-.044f,.291f};
+// Three plies share a transported transverse frame. Reparameterise the
+// static turns by arc length so the lay continues round a small eye.
+void cable(Mesh& m,Points path,float radius=.008f){
+    V3 x=normalize(cross(Y,path[1]-path[0]));
+    std::array<Knots,3> strands;
+    float len=0;
+    for(size_t i=0;i<path.size();i++){
+        auto tangent=normalize(path[std::min(i+1,path.size()-1)]-path[i?i-1:0]);
+        x=normalize(x-tangent*dot(tangent,x));
+        auto y=cross(tangent,x);
+        if(i)len+=length(path[i]-path[i-1]);
+        for(int j=0;j<3;j++){
+            float a=TAU*(len/.052f+j/3.f);
+            strands[j].push_back({path[i]+(x*cosf(a)+y*sinf(a))*radius*.48f,radius*.52f});
+        }
+    }
+    for(auto& p:strands)geo::tube(m,p,ROPE,7,0xf5e3bd);
+}
 Mesh bridle(){
     Mesh m;
     Tint t=0xa48971;
@@ -563,9 +775,14 @@ Mesh bridle(){
         strap(m,nose,Z,.029f,.005f,t,true);
     }
     // A loop spliced back on the standing part through the near ring.
-    cord(m,{leadEye,{.095f,-.029f,.285f},{.074f,-.019f,.285f},{.071f,-.037f,.286f},
-          {.088f,-.045f,.289f},leadEye+V3{.002f,-.009f,-.002f}},.0076f,ROPE);
-    for(int i=0;i<4;i++)loop(m,leadEye+V3{.003f*i-.009f,-.003f,0},Y*.012f,Z*.009f,.0018f,ROPE,0x8e5538,14);
+    cable(m,spline({leadEye,{.114f,-.035f,.287f},{.095f,-.025f,.283f},{.073f,-.018f,.284f},
+         {.067f,-.032f,.285f},{.074f,-.044f,.287f},{.094f,-.047f,.29f},
+         {.119f,-.047f,.289f},{.138f,-.045f,.290f}},6),.0068f);
+    for(int i=0;i<10;i++){
+        float u=i/9.f;
+        loop(m,{.109f+.031f*u,-.041f-.003f*u,.289f+.002f*u},
+             Y*(.0124f-.0041f*u),Z*(.0092f-.0008f*u),.00203f,ROPE,0xae714b,17);
+    }
     return m;
 }
 
@@ -575,21 +792,40 @@ constexpr float handYaw=-.33f;
 const V3 alongGrip=rotY(handYaw).x;
 constexpr float gripRun=.075f;
 
-constexpr int leadParts=18;
+constexpr int leadParts=44;
 using Drape=std::array<V3,leadParts+1>;
-// Solve for constant line length between a moving knot and a fixed grip.
-// The short fingers' section and the loose fall stay in the handler frame.
+// Three points at the hand keep the last 27 mm horizontal in the sleeve.
+// Resample the hanging span by length. Each link carries the same twist
+// and keeps its share of the length as the head moves.
 Drape reins(V3 start,V3 pinch,float lengthPaid){
     Drape p;
-    float lo=.001f,hi=.36f;
-    for(int pass=0;pass<14;pass++){
-        float sag=.5f*(lo+hi),d=0;
-        for(int i=0;i<=leadParts;i++){
-            float v=i/float(leadParts);
-            p[i]=mix(start,pinch,v)-Y*(4*sag*v*(1-v));
-            if(i)d+=length(p[i]-p[i-1]);
+    float lo=0,hi=.41f;
+    constexpr int n=96;
+    V3 q[n+1];
+    float len[n+1]={};
+    for(int pass=0;pass<16;pass++){
+        float sag=.5f*(lo+hi);
+        for(int i=0;i<=n;i++){
+            float v=i/float(n);
+            V3 end=pinch-alongGrip*.033f;
+            auto hung=[&](float u){return mix(start,end-alongGrip*.032f,u)-Y*(4*sag*u*(1-u));};
+            q[i]=hung(v);
+            if(v>.897f){
+                float u=(v-.897f)/.103f;
+                V3 a=hung(.897f),b=a+(end-alongGrip*.032f-start+Y*(4*sag*.794f))*(.103f/3);
+                V3 c=end-alongGrip*.027f;
+                q[i]=mix(mix(mix(a,b,u),mix(b,c,u),u),mix(mix(b,c,u),mix(c,end,u),u),u);
+            }
+            if(i)len[i]=len[i-1]+length(q[i]-q[i-1]);
         }
-        if(d>lengthPaid)hi=sag;else lo=sag;
+        if(len[n]+.033f>lengthPaid)hi=sag;else lo=sag;
+    }
+    int j=1;
+    for(int i=0;i<=leadParts;i++){
+        float target=(len[n]+.033f)*i/leadParts;
+        while(j<n&&len[j]<target)j++;
+        p[i]=target>=len[n]?pinch-alongGrip*(len[n]+.033f-target):
+             mix(q[j-1],q[j],(target-len[j-1])/(len[j]-len[j-1]));
     }
     return p;
 }
@@ -602,9 +838,9 @@ Mesh tether(V3 grip,V3 pinch){
     Mesh m;
     V3 f=rotY(handYaw).z;
     V3 e=grip+alongGrip*.080f;
-    cord(m,{pinch,grip,e-alongGrip*.021f,e,e+alongGrip*.043f-Y*.027f,e+alongGrip*.056f-Y*.114f,
+    cable(m,spline({pinch,grip,e-alongGrip*.021f,e,e+alongGrip*.043f-Y*.027f,e+alongGrip*.056f-Y*.114f,
         e+alongGrip*.022f-Y*.242f+f*.011f,e+alongGrip*.037f-Y*.363f+f*.031f,
-        e+alongGrip*.030f-Y*.395f+f*.047f},.008f,ROPE,WHITE,6,10);
+        e+alongGrip*.030f-Y*.395f+f*.047f},24));
     auto tip=e+alongGrip*.03f-Y*.395f+f*.047f;
     for(int i=0;i<4;i++)loop(m,tip+Y*(i*.003f),X*.0084f,Z*.0084f,.0019f,ROPE,0x966249,11);
     for(int i=0;i<9;i++){
@@ -616,10 +852,13 @@ Mesh tether(V3 grip,V3 pinch){
 Mesh piece(){
     Mesh m;
     // Unit length mapped between successive samples of the line.
-    loft(m,13,7,[](float a,float t){
-        float r=.00772f+.0005f*sinf(3*a+t*TAU);
-        return V3{r*cosf(a),r*sinf(a),t*1.16f-.08f};
-    },solid(WHITE),ROPE);
+    for(int i=0;i<3;i++){
+        loft(m,9,9,[=](float a,float t){
+            float z=t*1.15f-.075f;
+            float r=.00416f,theta=TAU*(i+z)/3.f;
+            return V3{r*cosf(a)+.00384f*cosf(theta),r*sinf(a)+.00384f*sinf(theta),z};
+        },solid(0xf5e3bd),ROPE);
+    }
     return m;
 }
 
@@ -630,7 +869,9 @@ V3 padding(float angle,float z,float depth=0){
     auto a=read(barrel,z);
     float c=cosf(angle),s=sinf(angle);
     float w=a.y*(1-.095f*c+.008f*cosf(36*z+2*c)*bump(z,.36f));
-    return {(w+depth)*s,a.x+(a.z+depth)*c,z};
+    float imprint=(.017f*bump(z+.243f,.067f)+.020f*bump(z-.137f,.069f))*ease(.301f,.553f,c);
+    float loaded=depth-imprint;
+    return {(w+loaded)*s,a.x+(a.z+loaded)*c,z};
 }
 constexpr float yokes[]={-.243f,.137f};
 Mesh rig(){
@@ -639,7 +880,8 @@ Mesh rig(){
     Points cloth;
     for(int i=0;i<=28;i++)for(int j=0;j<=42;j++){
         float a=-1.837f+3.674f*j/42,z=mix(-.327f,.220f,i/28.f);
-        float l=.032f+.0037f*cosf(19*a+z*27)+.0029f*sinf(78*z+2*a);
+        float roll=bump(fabsf(a)-1.064f,.134f);
+        float l=.036f+.0037f*cosf(19*a+z*27)+.0029f*sinf(78*z+2*a)+.009f*roll;
         cloth.push_back(padding(a,z,l));
     }
     // first column runs to animal's left, rows to the rump
@@ -685,7 +927,7 @@ Mesh rig(){
     Points girth;
     for(int j=0;j<=34;j++){
         float a=.77f+(TAU-1.54f)*j/34;
-        girth.push_back(padding(a,.137f,.008f+.048f*ease(2.34f,1.07f,std::min(a,TAU-a))));
+        girth.push_back(padding(a,.137f,-.004f+.057f*ease(2.34f,1.07f,std::min(a,TAU-a))));
     }
     strap(m,girth,Z,.073f,.008f,0xaf9375,true);
     for(float s:{-1.f,1.f}){
@@ -790,8 +1032,8 @@ Mesh sling(){
         auto c=V3{.370f,1.253f,z};
         float s=signNZ(z+.053f),u=-.053f+s*.121f;
         Points strapPath={c-Y*.022f,{.306f,1.194f,z},{.298f,1.034f,u},
-              {.309f,.856f,u},{.337f,.795f,u},{.381f,.778f,u},{.546f,.778f,u},
-              {.626f,.789f,u},{.650f,.853f,u},{.661f,1.091f,u},{.671f,1.206f,u},
+              {.309f,.856f,u},{.337f,.805f,u},{.381f,.786f,u},{.546f,.786f,u},
+              {.626f,.798f,u},{.650f,.853f,u},{.661f,1.091f,u},{.671f,1.206f,u},
               {.648f,1.241f,u},{.606f,1.239f,u}};
         strap(m,strapPath,Z,.042f,.007f,0x915a35,true);
         V3 end=strapPath.back();
@@ -885,6 +1127,8 @@ void donkey(World& w,const std::vector<Anchor>& sites){
     if(sites.empty())return;
     PathPose d{w,{}};
     auto trunk=d.mesh(ass,body(false)),foot=d.mesh(ass,hoof(false)),crest=d.mesh(ass,mane(false));
+    MeshId parts[2][3];
+    for(int k=0;k<2;k++)for(int j=0;j<3;j++)parts[k][j]=d.mesh(ass,limb(k,false,j));
     auto head=d.mesh(ass,face(false)),ears=d.mesh(ass,ear(false)),switchEnd=d.mesh(ass,tail(false));
     auto bridleId=d.mesh(tack,bridle()),cordId=d.mesh(line,piece());
     auto saddle=d.mesh(yoke,rig()),slingId=d.mesh(pannier,sling());
@@ -900,56 +1144,96 @@ void donkey(World& w,const std::vector<Anchor>& sites){
         w.anchors.push_back({"handler",point(f,handler),a.yaw+handYaw});
         w.anchors.push_back({"handler-grip",point(f,grip),a.yaw+handYaw+PI*.5f});
         Tint fur=steps?0xbfc9db:0xfbd09e;
-        float hz=steps?.197f:.175f,phase=steps?.61f:2.92f;
-        Motion rise;
-        rise.hz=hz*2;rise.phase=2*phase+.5f;rise.amplitude=Y*.003f;
-        w.s.place(trunk,f,INHERIT,fur,rise);
+        float hz=steps?.125f:.175f,phase=steps?0.f:2.92f;
+        Walk g{false,steps};
+        auto chin=[&](float t){return g.back(t)*muzzle(t+(steps?-.462f:0));};
+        d.moving(trunk,[&](float t){return g.back(t);},480,hz,phase,fur);
         for(float side:{1.f,-1.f}){
-            for(bool front:{false,true}) {
-                V3 p{axle(front,side),steps?.002f:0.f,(front?.410f:-.486f)+stance(front,side)};
-                w.s.place(foot,f*translate(p)*rotY(.066f*side));
+            legs(d,g,hz,phase,fur,foot,side,parts);
+            for(bool front:{false,true})for(float mark:{-1.f,1.f}){
+                V3 p{axle(front,side),steps?.0035f:0.f,(front?.410f:-.486f)+stance(front,side)};
+                p.z+=steps?.169f*mark:.041f*(1+mark);
                 sole(w.s,f*translate(p)*rotY(.066f*side),steps?"potters.stair":"agora.earth");
             }
             d.moving(ears,[&](float t){
-                float v=.18f+.36f*bump(cosf(2*t+side),.36f)+.05f*sinf(t*3);
-                return muzzle(t)*translate({side*.056f,.079f,-.071f})*rotZ(-side*v)*
-                    rotX(-.81f+.13f*sinf(t+side))*rotY(side*(.47f+.55f*cosf(t+.7f*side)));
-            },72,hz,phase,fur);
+                float v=.17f+.39f*bump(cosf(2*t+side),.36f)+.09f*sinf(t*3+side);
+                return chin(t)*translate({side*.056f,.079f,-.071f})*rotZ(-side*v)*
+                    rotX(-.78f+.193f*sinf(t+side))*rotY(side*(.56f+.73f*cosf(t+.7f*side)))*
+                    scale({1,1+side*(steps?.051f:-.023f),1});
+            },480,hz,phase,fur);
             auto mirror=scale({side,1,1});
             auto load=f*mirror*translate(hamper);
-            w.s.place(wicker,load,INHERIT,side<0?0xffdec6:WHITE,rise);
-            w.s.place(packing,load,INHERIT,WHITE,rise);
-            w.s.place(slingId,f*mirror,INHERIT,WHITE,rise);
+            auto first=w.s.placementCount();
+            w.s.place(wicker,load,INHERIT,side<0?0xffdec6:WHITE);
+            w.s.place(packing,load);
+            w.s.place(slingId,f*mirror);
             if(steps)goods.place(props::Item::Jar,load*translate(Y*.007f)*rotY(.16f*side)*
-                          scale({.84f,1.04f,.86f}),"animals.jars",side>0?55:37,rise);
+                          scale({.84f,1.04f,.86f}),"animals.jars",side>0?55:37);
             else goods.place(props::Item::Sack,load*translate(Y*.007f)*rotY(1.5f)*
-                       scale({.96f,.95f,.81f}),"animals.sacks",side>0?66:72,rise);
+                       scale({.96f,side>0?1.02f:.91f,.81f}),"animals.sacks",side>0?66:72);
+            // Pivot through both lashings. The basket, sling and cargo
+            // share a pendulum arc, lagging the roll of the back.
+            for(unsigned id=first;id<w.s.placementCount();id++){
+                Affine rest=inverse(f)*inverse(w.s.placementInstance(id).inv);
+                auto inv=inverse(rest);
+                Cycle keys;
+                for(int i=0;i<480;i++){
+                    float t=TAU*i/480;
+                    float drive=steps?sinf(PI*(g.swing(t)-.752f)/1.352f):.52f*cosf(2*t-.412f);
+                    float ang=side*(.049f+side*.018f)+drive*(.074f+side*.012f);
+                    auto fall=about({side*.370f,1.247f,-.053f},rotZ(ang));
+                    keys.push_back(inv*g.back(t)*fall*rest);
+                }
+                w.s.animate(id,keys,hz,phase);
+            }
         }
-        w.s.place(saddle,f,INHERIT,WHITE,rise);
-        w.s.place(crest,f*nape,INHERIT,fur,rise);
-        d.moving(head,muzzle,72,hz,phase,fur);
+        d.moving(saddle,[&](float t){return g.back(t);},480,hz,phase);
+        d.moving(crest,[&](float t){return g.back(t)*nape;},480,hz,phase,fur);
+        d.moving(head,chin,480,hz,phase,fur);
         auto headPlacement=w.s.placementCount();
-        d.moving(bridleId,muzzle,72,hz,phase);
+        d.moving(bridleId,chin,480,hz,phase);
         d.moving(switchEnd,[&](float t){
             float arc=sinf(2*t+.72f)*(.19f+.39f*sq(sinf(t+.2f)))+.08f*sinf(5*t);
-            return translate({0,1.060f+.003f*sinf(t*2+.5f),-.648f})*
+            return g.back(t)*translate({0,1.060f,-.648f})*
                       rotZ(arc)*rotX(.22f*sq(sinf(t*2))+.043f);
-        },72,hz,phase,fur);
+        },480,hz,phase,fur);
         auto firstSegment=w.s.placementCount();
+        std::vector<Drape> curves;
+        for(int i=0;i<480;i++){
+            auto a=point(chin(TAU*i/480),leadEye);
+            curves.push_back(reins(a,pinch,steps?.608f:.762f));
+        }
         for(int i=0;i<leadParts;i++){
-            d.moving(cordId,[&](float t){
-                auto curve=reins(point(muzzle(t),leadEye),pinch,steps?.586f:.732f);
-                return align(curve[i],curve[i+1]);
-            },72,hz,phase);
+            Cycle keys;
+            for(auto& k:curves)keys.push_back(align(k[i],k[i+1]));
+            w.s.animate(w.s.place(cordId,f),keys,hz,phase);
         }
         d.place(line,tether(grip,pinch));
         surveyLead(w.s,headPlacement,firstSegment,point(f,pinch));
         if(steps){
+            d.cam("stride",{-1.546f,.367f,-.047f},{0,.331f,.003f},43);
+            d.cam("four",{-1.31f,.267f,.418f},{-.087f,.180f,.379f},28);
+            d.cam("trail",{-.785f,.201f,-1.163f},{.013f,.186f,-.446f},31);
+            d.cam("fingers",grip+V3{.338f,-.054f,.438f},grip,22);
+            d.cam("pair",{1.554f,1.069f,-2.554f},{.387f,.876f,.199f},42);
+            d.cam("follow",{.177f,1.075f,-3.067f},{.376f,.85f,.203f},41);
+            d.cam("cross",{-1.290f,.952f,2.871f},{.214f,.898f,.429f},46);
+            d.cam("clasp",grip+V3{-.096f,.163f,.394f},grip-alongGrip*.042f,23);
+            d.cam("pull",{.489f,1.37f,1.984f},{.328f,1.f,1.12f},39);
+            d.cam("heel",{.61f,.116f,-.839f},{.13f,.159f,-.51f},41);
+            d.cam("sling",{-.995f,.426f,-.243f},{-.392f,.879f,-.056f},33);
+            d.cam("tree",{-.591f,1.59f,.353f},{-.254f,1.182f,.083f},33);
+            d.cam("jars",{.489f,2.36f,-.684f},{.421f,1.097f,-.012f},32);
             d.cam("stair-face",{.05f,1.54f,-4.4f},{.28f,.82f,.14f},29);
             d.cam("stair-oblique",{1.69f,1.36f,-2.79f},{.238f,.841f,.199f},40);
             d.cam("stair-join",{.50f,.24f,-1.32f},{0,.164f,-.442f},29);
             d.cam("stair-detail",{1.37f,1.82f,-.73f},{.413f,1.073f,-.051f},39);
         } else {
+            w.view("animals-knot",{-2.932f,16.154f,57.382f},{-2.986f,16.022f,57.735f},23);
+            w.view("animals-knot-side",{-2.764f,16.01f,57.442f},{-2.981f,16.025f,57.740f},22);
+            d.cam("earing",{.631f,1.519f,1.557f},{.081f,1.391f,.911f},48);
+            d.cam("cinch",{-.561f,.434f,.571f},{-.181f,.773f,.143f},31);
+            d.cam("coronet",{-.538f,.128f,.607f},{-.116f,.107f,.368f},34);
             d.cam("donkey-face",{-3.962f,1.048f,-.184f},{0,.858f,.366f},29);
             d.cam("donkey-oblique",{-2.636f,1.17f,3.068f},{.16f,.847f,.163f},35);
             d.cam("donkey-join",{-1.0f,.227f,1.029f},{0,.248f,.435f},28);
@@ -1008,33 +1292,41 @@ void leaves(Mesh& m,V3 a,V3 b,Rng& rng){
         auto root=a+d*t+Y*(.013f*std::min(t/.62f,(1-t)/.38f));
         float theta=j*2.45f+.68f;
         V3 v=V3{cosf(theta),0,sinf(theta)},x=cross(Y,v);
-        float size=rng.range(.034f,.058f);
+        float size=rng.range(.023f,.053f),bend=rng.range(.14f,.89f),tilt=rng.range(-.34f,.67f);
         Points leaf;
-        for(int i=0;i<=5;i++){
-            float q=i*.20f;
-            for(float l:{-1.f,0.f,1.f}){
-                auto p=root+size*(q*v+Y*(.56f*q-.77f*sq(q)));
-                leaf.push_back(p+(.0006f+.0071f*sinf(PI*q))*(x*l+Y*(.22f*fabsf(l))));
+        float width=rng.range(.0036f,.0073f);
+        Knots vein;
+        for(int i=0;i<=9;i++){
+            float q=i/9.f;
+            float rotate=q*tilt;
+            V3 p=root+size*(q*v+Y*(.129f*q-bend*sq(q))+x*.24f*sinf(PI*q));
+            for(int k=-3;k<=3;k++){
+                float l=k/3.f;
+                leaf.push_back(p+(.00018f+width*powf(fmaxf(0,sinf(PI*q)),.67f))*
+                    (x*(l*cosf(rotate))+Y*(.32f*fabsf(l)+l*sinf(rotate))));
             }
+            vein.push_back({p+Y*.00036f,.0005f-.00033f*q});
         }
-        geo::sheet(m,3,6,leaf,.00064f,LEAF,fade(0xc1be54,rng.range(.43f,1.2f)));
+        geo::sheet(m,7,10,leaf,.00046f,LEAF,fade(0xbaba63,rng.range(.40f,.97f)));
+        geo::tube(m,vein,LEAF,5,0xdac17b);
     }
 }
 constexpr Label forage="animals.browse";
 Mesh sprig(){
     Mesh m;
     Rng rng(rootSeed+362);
-    leaves(m,{-.034f,-.025f,.417f},{-.221f,-.013f,.366f},rng);
-    leaves(m,{.05f,-.023f,.404f},{.164f,.031f,.448f},rng);
+    // The exposed end breaks towards the lower lip, below the nares.
+    leaves(m,{-.044f,-.026f,.430f},{-.256f,-.115f,.413f},rng);
+    cord(m,{{.013f,-.023f,.448f},{-.042f,-.024f,.431f},{-.084f,-.031f,.421f}},.0028f,LEAF,0xebcd8e);
     return m;
 }
 Mesh herbage(){
     Mesh m;
     Rng rng(rootSeed+367);
-    for(int i=0;i<17;i++){
-        float a=rng.range(0,TAU),r=rng.range(.041f,.155f);
+    for(int i=0;i<14;i++){
+        float a=rng.range(0,TAU),r=rng.range(.072f,.174f);
         V3 u{cosf(a),0,sinf(a)};
-        leaves(m,u*.018f-Y*.027f,u*r+Y*rng.range(.063f,.168f),rng);
+        leaves(m,u*.018f-Y*.027f,u*r+Y*rng.range(.048f,.113f),rng);
     }
     return m;
 }
@@ -1099,10 +1391,28 @@ Affine goatHead(float t) {
     return translate(centre)*turn*rotX(1.127f-.58f*raise+.034f*sinf(11*t))*scale({1.052f,1.089f,.685f});
 }
 
+// A long ruff crosses the shoulder crease. Its roots move half as far
+// as the jaw above them and pass under the shorter hairs on the neck.
+Mesh ruff(){
+    Mesh m;
+    Rng rng(rootSeed+338);
+    loft(m,46,30,[&](float a,float t){
+        float h=sinf(a);
+        float r=.089f+.099f*sinf(.48f+PI*.84f*t);
+        return V3{r*cosf(a)*(1-.11f*h),r*h*1.35f-.018f,-.238f+t*.512f};
+    },[&](V3 p,float,float){
+        return blend(0xcf9e61,0x956136,ease(-.17f,.22f,p.z));
+    },FUR);
+    hair(m,rng,13900,.041f,[](V3 p){return V3{.21f*signNZ(p.x),-.81f,-.47f};});
+    return m;
+}
 void goats(World& w){
     PathPose d{w,{}};
     auto bodyId=d.mesh(caprine,body(true)),foot=d.mesh(caprine,hoof(true));
     auto neckId=d.mesh(caprine,mane(true)),skull=d.mesh(caprine,face(true));
+    auto collar=d.mesh(caprine,ruff());
+    MeshId parts[2][3];
+    for(int k=0;k<2;k++)for(int j=0;j<3;j++)parts[k][j]=d.mesh(caprine,limb(k,true,j));
     auto horn=d.mesh(caprine,horns()),earId=d.mesh(caprine,ear(true));
     auto brush=d.mesh(caprine,tail(true)),beard=d.mesh(caprine,whiskers());
     auto mouthful=d.mesh(forage,sprig()),greens=d.mesh(forage,herbage());
@@ -1115,42 +1425,45 @@ void goats(World& w){
         float yaw[]={1.82f,2.037f,-1.997f};
         d.f=pasture(-221-2.24f*j,yaw[j],k[j],rubble);
         Affine f=d.f;
-        w.s.place(bodyId,f,INHERIT,c[j]);
+        Walk g{true,false};
+        auto look=[&](float t){return g.back(t)*goatHead(t);};
+        d.moving(bodyId,[&](float t){return g.back(t);},480,hz,start,c[j]);
         for(float side:{-1.f,1.f}) {
-            for(bool front:{false,true}){
-                V3 ankle{axle(front,side),0,(front?.410f:-.486f)+stance(front,side)};
-                auto bed=f*translate(ankle)*rotY(.096f*side)*scale({.87f,1,.88f});
-                bed.p.y=groundHeight(bed.p)-.002f;
-                bed.x.y=(groundHeight(bed.p+bed.x*.048f)-groundHeight(bed.p-bed.x*.048f))/.096f;
-                bed.z.y=(groundHeight(bed.p+bed.z*.064f)-groundHeight(bed.p-bed.z*.064f))/.128f;
-                w.s.place(foot,bed,INHERIT,0x90776a);
-                sole(w.s,bed,{});
-            }
+            legs(d,g,hz,start,c[j],foot,side,parts);
             d.moving(earId,[&](float t){
-                return goatHead(t)*translate({side*.085f,.046f,-.024f})*
+                return look(t)*translate({side*.085f,.046f,-.024f})*
                     rotZ(-side*(1.72f+.39f*bump(sinf(3*t+side),.41f)))*
                     rotY(side*.652f)*rotX(-.66f+.21f*cosf(t*4))*scale({1.08f,1.28f,1});
-            },128,hz,start,c[j]);
+            },240,hz,start,c[j]);
         }
-        d.moving(neckId,[](float t){return browse(t)*scale({1,1,1.304f});},128,hz,start,c[j]);
-        d.moving(skull,goatHead,128,hz,start,c[j]);
-        d.moving(horn,[&](float t){return goatHead(t)*scale({1,1-j*.13f,1-j*.13f});},128,hz,start);
+        d.moving(collar,[&](float t){
+            return g.back(t)*translate(grazePivot)*rotX(.439f-.656f*ease(.19f,.936f,cosf(t)));
+        },240,hz,start,c[j]);
+        d.moving(neckId,[&](float t){return g.back(t)*browse(t)*scale({1,1,1.304f});},240,hz,start,c[j]);
+        d.moving(skull,look,240,hz,start,c[j]);
+        d.moving(horn,[&](float t){return look(t)*scale({1,1-j*.13f,1-j*.13f});},240,hz,start);
         d.moving(beard,[&](float t){
-            return goatHead(t)*about({0,-.05f,.295f},rotX(-.89f+.4f*ease(.19f,.936f,cosf(t))+.055f*cosf(8*t))*
+            return look(t)*about({0,-.05f,.295f},rotX(-.89f+.4f*ease(.19f,.936f,cosf(t))+.055f*cosf(8*t))*
                 scale({1,1-.18f*j,1}));
-        },128,hz,start,c[j]);
-        d.moving(brush,[](float t){return translate({0,1.032f,-.656f})*
-               rotZ(.35f*sinf(t*5)*sq(cosf(2*t)))*rotX(.18f*cosf(6*t));},128,hz,start,c[j]);
-        d.moving(mouthful,[](float t){
-            return goatHead(t)*about({0,-.027f,.414f},rotY(.094f*cosf(13*t))*rotX(.15f*sinf(13*t)));
-        },128,hz,start);
+        },240,hz,start,c[j]);
+        d.moving(brush,[&](float t){return g.back(t)*translate({0,1.032f,-.656f})*
+               rotZ(.35f*sinf(t*5)*sq(cosf(2*t)))*rotX(.18f*cosf(6*t));},240,hz,start,c[j]);
+        d.moving(mouthful,[&](float t){
+            return look(t)*about({0,-.027f,.414f},rotY(.061f*cosf(13*t))*rotX(.107f*sinf(13*t)));
+        },240,hz,start);
         auto crop=point(f,point(goatHead(PI),{0,-.021f,.445f}));
         crop.y=groundHeight(crop);
         w.s.place(greens,translate(crop)*rotY(-.61f*j));
         if(j==0){
+            d.cam("nibble",{-.602f,.268f,1.043f},{-.068f,.200f,.872f},36);
+            d.cam("chew",{-.658f,1.196f,1.59f},{-.039f,1.274f,1.136f},44);
+            auto p=V3{-223.17f,18.352f,47.27f};
+            w.view("animals-lane",{-224.79f,19.537f,53.132f},p,43);
+            w.view("animals-way",{-216.62f,20.493f,52.997f},p+Z*2,46);
             d.cam("goat-face",{-3.159f,1.002f,.226f},{0,.752f,.147f},35);
             d.cam("goat-oblique",{-4.618f,2.586f,3.067f},{.113f,.71f,-2.58f},38);
-            d.cam("goat-join",{-.84f,.156f,.615f},{.002f,.13f,.424f},36);
+            d.cam("goat-join",{-.90f,.367f,.411f},{-.043f,.134f,.39f},38);
+            w.view("animals-cloven",{-221.611f,17.988f,46.310f},{-221.299f,17.789f,46.747f},34);
             d.cam("goat-detail",{-1.062f,.546f,1.456f},{0,.514f,.837f},59);
             d.cam("browse-face",{-3.452f,1.126f,.763f},{0,.897f,.196f},40);
             d.cam("browse-oblique",{-1.204f,1.061f,1.918f},{0,.568f,.97f},48);
@@ -1159,7 +1472,7 @@ void goats(World& w){
         } else if(j==1){
             d.cam("horn-face",{-2.63f,1.72f,1.32f},{0,.91f,.24f},47);
             d.cam("horn-oblique",{-1.404f,1.825f,1.56f},{0,1.421f,.991f},45);
-            d.cam("horn-join",{-.896f,1.756f,1.107f},{0,1.551f,.935f},42);
+            d.cam("horn-join",{-1.18f,1.526f,1.312f},{0,1.382f,1.001f},44);
             d.cam("horn-detail",{-.817f,1.512f,1.472f},{0,1.32f,1.02f},36);
         } else {
             d.cam("verge-face",{3.78f,2.543f,.643f},{0,.745f,.122f},31);
@@ -1176,13 +1489,16 @@ void goats(World& w){
 void feather(Mesh& m,V3 a,V3 b,float width,float arch,int pattern,float warmth) {
     V3 axis=normalize(b-a),side=normalize(cross(Y,axis)),up=cross(axis,side);
     bool primary=pattern>=3;
+    float station=length(a-b);
+    float lean=(.21f+.41f*cosf(33*a.x+9*b.z))*(primary?1.71f:1);
     auto spine=[&](float t){
-        return mix(a,b,t)+up*(arch*4*t*(1-t))-side*(.39f*width*t*t);
+        return mix(a,b,t)+up*(arch*4*t*(1-t))-side*(lean*width*t*t);
     };
-    loft(m,10,16,[&](float angle,float t) {
+    loft(m,14,19,[&](float angle,float t) {
         float u=cosf(angle),v=sinf(angle);
-        float w=width*(.068f+.932f*powf(std::max(0.f,sinf(PI*t)),primary?.39f:.29f));
-        float skew=(1-.25f*u);
+        float w=width*(.032f+.968f*powf(std::max(0.f,sinf(PI*t)),primary?.47f:.36f));
+        w*=1-.081f*sinf(37*t+33*a.x)*ease(.651f,1,t)*u;
+        float skew=(1-.17f*u+.073f*t);
         return spine(t)+side*(w*u*skew)+up*(.0013f*v-.0036f*u*u+.0018f*u)*(1.1f-.46f*t);
     },[&](V3,float angle,float t){
         float r=t-.021f*cosf(angle);
@@ -1193,19 +1509,37 @@ void feather(Mesh& m,V3 a,V3 b,float width,float arch,int pattern,float warmth) 
         if(dark)c=mirror?0xfffcfd:0x151519;
         return fade(c,warmth*(.933f+.063f*cosf(angle)));
     },PIGMENT);
-    geo::tube(m,{{a,.0012f},{spine(.24f)+Y*.0012f,.0016f},{spine(.53f)+Y*.0011f,.0012f},
-                  {spine(.82f)+Y*.0011f,.0008f},{b,0}},FUR,5,pattern>4?0x827c7a:0xecdfcc);
+    Knots shaft;
+    for(int j=0;j<=17;j++) {
+        float t=j/17.f;
+        float r=clamp(.0081f*station,.00063f,.00182f);
+        shaft.push_back({spine(t)+up*(.00122f-.00053f*t),r*(.94f-.88f*t)});
+    }
+    geo::tube(m,shaft,FUR,5,pattern>4?0x827c7a:0xecdfcc);
 }
-// A file of overlapping carpal coverts spans the changing break at
-// the wrist. Each layer follows the half angle of the outer primaries.
+// Several interleaved rows of the carpal fan turn through fractions
+// of the wrist angle. Vanes overlap above and below the wrist pad.
 constexpr V3 elbow{.057f,.024f,.032f}, wrist{.355f,.055f,.061f};
-Mesh alula(){
+Mesh alula(float part){
     Mesh m;
+    float k=part-.5f;
     for(float s:{1.f,-1.f})for(int i=-3;i<=3;i++){
-        auto root=wrist+V3{.008f*i,.015f*s,.016f};
-        auto tip=wrist+V3{.019f*i,-.041f+.011f*s,-.227f};
+        float side=float(i)/3;
+        V3 root=wrist+V3{.012f*i+.061f*k,.009f*s,.017f-.009f*sq(side)};
+        V3 tip=wrist+V3{.021f*i+.131f*k+.023f,-.037f+.006f*s-.006f*side,
+                         -.172f+.051f*(k+side*.27f)+.009f*sq(side)};
         feather(m,root,tip,.023f,.011f*s,s>0?1:0,.95f);
-        feather(m,root+Y*(s*.005f)-X*.019f,mix(root,tip,.72f)+Y*(s*.009f),.020f,.013f*s,s>0?1:0,.964f);
+        feather(m,root+Y*(s*.005f)-X*.008f,mix(root,tip,.71f)+Y*(s*.007f),
+                 .0185f,.010f*s,s>0?1:0,.95f);
+    }
+    if(part==.5f){
+        loft(m,28,21,[](float a,float t){
+            float r=sqrtf(fmaxf(0,1-sq(1.97f*(t-.5f))));
+            return wrist+V3{.094f*(2*t-1),.0148f*r*sinf(a),.004f-.051f*r*cosf(a)};
+        },solid(0xc3cada),PIGMENT);
+        for(int i=0;i<4;i++)
+            feather(m,wrist+V3{-.047f+.009f*i,.004f,.032f},
+                      wrist+V3{.066f+.009f*i,.010f,.048f-.020f*i},.014f,.012f,1,.73f);
     }
     return m;
 }
@@ -1249,20 +1583,41 @@ Mesh gullBody(){
         geo::ellipsoid(m,{k*.0142f,.051f,.246f},{.0012f,.0016f,.0051f},HAIR,12,6,0x4e3925);
         cord(m,{{k*.019f,.044f,.218f},{k*.015f,.042f,.239f},{k*.012f,.043f,.26f},
              {k*.009f,.042f,.285f},{k*.004f,.034f,.297f}},.00093f,HAIR);
-        // Tucked tarsus, ankle and three webbed toes.
-        V3 h{k*.030f,-.039f,-.091f},foot=h+V3{.006f*k,.005f,-.075f};
-        geo::tube(m,{{h+Z*.049f,.014f},{h,.007f},{h-Z*.034f,.0047f},{foot,.006f}},PIGMENT,7,0xe69424);
-        Points web;
-        for(int i=0;i<=4;i++)for(int j=-2;j<=2;j++){
-            float t=i*.25f,v=j*.5f;
-            web.push_back(foot+V3{v*(.003f+.019f*t),-.0026f*t*(j%2==0)-.006f*t,
-                          -t*(.052f-.005f*fabsf(v)-.009f*(j%2!=0))});
+    }
+    return m;
+}
+// The tarsus swings forward on approach. Open webbing rotates
+// independently at the ankle and planes against the sea before takeoff.
+constexpr V3 hock{.030f,-.039f,-.091f}, toes{.036f,-.034f,-.166f};
+Mesh footOfBird(bool leg){
+    Mesh m;
+    if(leg) {
+        auto leg=spline({hock+Z*.036f,hock,hock-Y*.0006f-Z*.019f,
+             mix(hock,toes,.52f)-X*.0007f,mix(hock,toes,.88f),toes},6);
+        Knots bone;
+        for(int j=0;j<int(leg.size());j++) {
+            float u=float(j)/(leg.size()-1);
+            float r=.0046f+.00184f*bump(u-.971f,.129f)+.0064f*ease(.37f,.015f,u);
+            bone.push_back({leg[j],r+.00017f*cosf(104*u)});
         }
-        geo::sheet(m,5,5,web,.0014f,PIGMENT,0xf3b73d);
-        for(int j=0;j<5;j+=2){
-            V3 tip=web[20+j];
-            geo::tube(m,{{foot,.0027f},{mix(foot,tip,.61f),.0026f},{tip,.0018f}},PIGMENT,6,0xd9821d);
-            geo::tube(m,{{tip,.0019f},{tip-Y*.004f-Z*.0045f,0}},HAIR,5);
+        geo::tube(m,bone,PIGMENT,14,0xe69424);
+        for(int i=11;i<27;i+=2)
+            loop(m,leg[i],X*.00466f,Y*.00466f,.00033f,PIGMENT,0xc67824,12);
+    }else{
+        V3 foot=toes;
+        Points web;
+        for(int i=0;i<=12;i++)for(int j=-8;j<=8;j++){
+            float t=i/12.f,v=j*.125f;
+            float scallop=sq(sinf(PI*v));
+            web.push_back(foot+V3{v*(.0034f+.019f*t),-.0027f*sq(cosf(PI*v))*t-.006f*t+.0016f*sinf(t*PI),
+                          -t*(.052f-.005f*fabsf(v)-.009f*scallop)});
+        }
+        geo::sheet(m,17,13,web,.0014f,PIGMENT,0xf3b73d);
+        for(int j=0;j<17;j+=8){
+            V3 tip=web[204+j];
+            geo::tube(m,{{foot,.0033f},{mix(foot,tip,.44f),.0026f},
+                       {mix(foot,tip,.71f),.00228f},{tip,.00189f}},PIGMENT,8,0xd9821d);
+            geo::tube(m,{{tip,.0019f},{tip-Y*.001f-Z*.003f,.0011f},{tip-Y*.004f-Z*.0045f,0}},HAIR,5);
         }
     }
     return m;
@@ -1282,29 +1637,46 @@ Mesh remiges(bool hand){
     Rng rng(rootSeed+645+hand);
     // A soft leading edge encloses the bones and flight muscles.
     auto front=[&](float t){
-        if(hand)return wrist+V3{-.055f+.285f*t,.001f-.034f*t,.004f-.054f*t*t};
-        return V3{.034f+.334f*t,.023f+.036f*t+.009f*sinf(t*PI),.021f+.051f*t-.014f*sinf(t*PI)};
+        if(hand)return wrist+V3{-.034f+.268f*t,.002f-.027f*t-.009f*t*t,.002f-.082f*powf(t,1.76f)};
+        return V3{.031f+.348f*t,.018f+.039f*t+.015f*sinf(t*PI),.024f+.036f*t-.031f*sinf(t*PI)};
     };
-    loft(m,20,22,[&](float a,float t){
-        float weight=hand?(.84f-.772f*t)*(.44f+.56f*ease(0,.27f,t)):1-.35f*t;
-        return front(t)+V3{0,sinf(a)*(.018f+.0066f*cosf(a))*weight,-cosf(a)*.084f*weight};
+    loft(m,24,33,[&](float a,float t){
+        float weight=hand?(.89f-.862f*t)*(.30f+.70f*ease(0,.166f,t)):1.26f-.59f*t;
+        return front(t)+V3{0,sinf(a)*(.025f+.011f*cosf(a))*weight,-cosf(a)*.068f*weight};
     },[](V3,float a,float){return sinf(a)<0?0xfff7e9:0x94a7c3;},PIGMENT);
-    int count=hand?10:15;
+    // Scapulars overlap the wing root and slide over the side of the
+    // breast. Short contour feathers close the underarm below them.
+    if(!hand)for(float s:{-1.f,1.f}){
+        for(int i=0;i<9;i++){
+            float t=i/8.f;
+            float station=.024f+.379f*t;
+            auto p=front(station)+V3{0,.009f*s,.023f+.005f*sinf(i*3.05f)};
+            V3 tip={.041f+.184f*t,.008f-.008f*t+.021f*s,-.129f-.012f*t+.009f*sinf(i*2.25f)};
+            feather(m,p,tip,.018f,.018f*s,s>0?1:0,rng.range(.88f,.99f));
+            feather(m,p+Z*.008f,mix(p,tip,.713f+.074f*cosf(6*t))+Y*.008f*s,.016f,.019f*s,s>0?1:0,.93f);
+        }
+    }
+    int count=hand?10:16;
     for(int i=0;i<count;i++){
         float t=i/float(count-1);
         V3 root=front(t),tip;
         if(hand){
-            tip={.302f+.446f*powf(t,.944f),.013f-.049f*t,-.150f+.156f*powf(t,1.54f)};
+            tip={.321f+.427f*powf(t,.86f),.01f-.057f*t,-.15f+.118f*powf(t,2.09f)};
         }else{
-            tip={.033f+.347f*t,-.007f+.017f*t,-.162f-.026f*sinf(PI*t)};
+            tip={.008f+.354f*t,-.008f+.015f*t,-.164f+.019f*t-.033f*sinf(PI*t)};
         }
-        feather(m,root,tip,hand?.0304f:.0198f,.017f,hand?i+1:1,rng.range(.89f,.982f));
+        tip.z+=rng.range(-.005f,.005f);
+        feather(m,root,tip,hand?.0324f:.0198f,.011f,hand?i+1:1,rng.range(.832f,.97f));
         for(float side:{1.f,-1.f}){
-            V3 start=root+V3{0,side*(hand?.011f:.014f),.029f};
+            V3 start=root+V3{0,side*(hand?.009f*(1-t):.023f-.011f*t),.015f};
             auto finish=mix(root,tip,rng.range(.614f,.697f))+Y*(side*.011f);
             feather(m,start,finish,hand?.024f:.020f,side*.010f,side>0?1:0,.99f);
-            V3 a=start-Y*.003f*side+Z*.002f;
-            feather(m,a,mix(a,finish,.594f)+Y*(side*.011f),hand?.021f:.019f,side*.011f,side>0?1:0,rng.range(.88f,.979f));
+            auto a=start-Y*.003f*side+Z*.009f;
+            feather(m,a,mix(a,finish,rng.range(.466f,.685f))+Y*(side*.009f),hand?.019f:.016f,
+                    side*.009f,side>0?1:0,rng.range(.80f,.957f));
+            auto small=start+Z*(.025f*(1-t))-Y*(side*.004f);
+            auto end=mix(small,finish,rng.range(.29f,.51f))+Y*(side*.008f);
+            feather(m,small,end+X*.009f,.0165f,side*.006f,side>0?1:0,rng.range(.83f,.997f));
         }
     }
     return m;
@@ -1312,11 +1684,15 @@ Mesh remiges(bool hand){
 
 struct Air {
     Affine body;
-    float stroke,drive,recovery,tail;
+    float stroke,drive,recovery,tail,brake;
+    Affine foot(float s,bool leg)const{
+        auto f=body*scale({s,1,1})*about(hock,rotX(-1.873f*brake));
+        return leg?f:f*about(toes,rotX(-1.414f*brake));
+    }
     Affine wing(float s,float part)const{
-        auto f=body*scale({s,1,1})*about(elbow,rotZ(stroke)*rotX(.061f*drive));
-        if(part)f=f*about(wrist,rotZ(part*(-.191f-.41f*drive-.156f*recovery))*
-                          rotY(part*.242f*recovery)*rotX(part*-.19f*drive));
+        auto f=body*scale({s,1,1})*about(elbow,rotZ(stroke)*rotX(.061f*drive-.088f*brake));
+        if(part)f=f*about(wrist,rotZ(part*(-.191f-.394f*drive-.156f*recovery+.08f*brake))*
+                          rotY(part*(.251f*recovery-.093f*brake))*rotX(part*(-.11f*drive-.10f*brake)));
         return f;
     }
 };
@@ -1330,13 +1706,23 @@ struct Flight{
     V3 centre() const{return outer?V3{0,25,335}:V3{-11,24,228};}
     float period() const{return outer?64.8f:50.4f;}
     float offset() const{return (i*.079f)+(outer?.121f:.208f);}
+    // The outermost gull brakes into the swell, just dips its webs
+    // south of the harbour mouth, then lifts from the same tangent.
+    float arrival(float u)const{
+        return outer&&i==4?ease(.167f,.022f,fabsf(sinf(.5f*u))*2):0;
+    }
     V3 route(float a)const{
         float u=a-offset();
+        float distance=fabsf(sinf(.5f*u))*2;
+        bool alight=outer&&i==4;
         float r=outer?82+2.81f*i:59+3.067f*i;
-        float swell=sinf(3*u+.54f*i);
+        float curve=alight?u-.907f*sinf(u)*ease(.707f,.011f,distance):u;
+        float swell=sinf(3*curve+.54f*i);
         constexpr V3 breeze{-.47f,0,-.88f};
-        return V3{(outer?-1:1)*r*sinf(u),-1.17f*i+1.489f*swell+.62f*cosf(5*u-.24f*i),
-                 (outer?1:-1)*r*(outer?.987f:.743f)*cosf(u)}+breeze*(2.45f*swell);
+        float y=-1.17f*i+1.489f*swell+.62f*cosf(5*curve-.24f*i);
+        if(alight)y=mix(.118f-centre().y,y,ease(.018f,.801f,distance));
+        return V3{(outer?-1:1)*r*sinf(curve),y,
+                 (outer?1:-1)*r*(outer?.987f:.743f)*cosf(curve)}+breeze*(2.45f*swell);
     }
     Air pose(float a)const{
         auto v=route(a+.001f)-route(a-.001f);
@@ -1347,15 +1733,19 @@ struct Flight{
         float fold=gain*ease(-.499f,.922f,cosf(beat-.59f));
         float bank=.118f+.073f*sinf(4*a+.56f*i);
         float stroke=.108f+gain*(.082f+.644f*sinf(beat)-.057f*sinf(beat*2));
-        auto frame=translate(route(a)-Y*(.016f*gain*sinf(beat-.21f)))*
-            rotY(yaw)*rotX(tilt-.028f+.024f*push)*rotZ(bank);
-        return {frame,stroke,push,fold,.047f*push+.089f*sinf(12*a-.61f)};
+        float brake=arrival(a-offset());
+        float flare=ease(.33f,.97f,brake);
+        auto frame=translate(route(a)-Y*(.016f*gain*sinf(beat-.21f)*(1-brake)))*
+            rotY(yaw)*rotX(mix(tilt-.028f+.024f*push,-.181f,brake))*rotZ(bank*(1-brake));
+        return {frame,mix(stroke,.655f+.178f*sinf(beat),flare),push*(1-brake),fold*(1-flare),
+            .047f*push+.089f*sinf(12*a-.61f)+.148f*brake,brake};
     }
 };
 void gulls(World& w){
     PathPose bird{w,{}};
     auto centre=bird.mesh(gull,gullBody()),tail=bird.mesh(gull,fan());
-    auto cover=bird.mesh(gull,alula());
+    auto pads=bird.mesh(gull,footOfBird(false)),bones=bird.mesh(gull,footOfBird(true));
+    auto inner=bird.mesh(gull,alula(.25f)),cover=bird.mesh(gull,alula(.5f)),outerRow=bird.mesh(gull,alula(.75f));
     auto arm=bird.mesh(gull,remiges(false)),hand=bird.mesh(gull,remiges(true));
     for(bool outer:{true,false})for(int i=0;i<(outer?5:4);i++){
         Flight path{outer,i};
@@ -1366,9 +1756,27 @@ void gulls(World& w){
         };
         animate(centre,[](Air a){return a.body;});
         animate(tail,[](Air a){return a.body*about({0,0,-.139f},rotX(a.tail));});
-        for(float s:{-1.f,1.f})for(float part:{0.f,.5f,1.f})
-            animate(part<.2f?arm:part>.8f?hand:cover,[&](Air a){return a.wing(s,part);});
-        if(!outer||i)continue;
+        for(float s:{-1.f,1.f}){
+            animate(bones,[&](Air a){return a.foot(s,true);});
+            animate(pads,[&](Air a){return a.foot(s,false);});
+            for(float part:{0.f,.25f,.5f,.75f,1.f}){
+                auto mesh=part==0?arm:part==1?hand:part<.4f?inner:part>.6f?outerRow:cover;
+                animate(mesh,[&](Air a){return a.wing(s,part);});
+            }
+        }
+        if(survey() && outer && i==4) {
+            float high=100.f,low=100.f;
+            for(int n=0;n<1944;n++){
+                auto a=path.pose(TAU*n/1944);
+                for(float side:{-1.f,1.f}){
+                    auto b=bird.f*a.foot(side,false);
+                    low=std::min(low,point(b,toes).y);
+                    high=std::min(high,point(bird.f*a.wing(side,1),{.748f,-.047f,-.032f}).y);
+                }
+            }
+            std::cerr<<"Outer gull lowest ankle "<<low<<" m lowest wingtip "<<high<<" m above water\n";
+        }
+        if(!outer||(i!=0&&i!=4))continue;
         auto track=[&](std::string name,V3 eye,V3 aim,float fov,float time){
             float angle=TAU*time/path.period();
             auto frame=bird.f*path.pose(angle).body;
@@ -1378,6 +1786,14 @@ void gulls(World& w){
                                            (TAU/(.002f*path.period()));
             w.s.addCamera("animals-"+name,c);
         };
+        if(i==4){
+            for(int frame:{108,124,136,146,159,189}){
+                auto name=std::to_string(frame);
+                track("water"+name,{-1.728f,.507f,1.084f},{0,.19f,0},38,frame/30.f);
+                track("touch"+name,{.487f,.022f,.236f},{.018f,-.073f,-.074f},26,frame/30.f);
+            }
+            continue;
+        }
         track("gull-face",{1.026f,.424f,1.817f},{0,0,0},30,0);
         track("gull-oblique",{-.515f,1.751f,-.412f},{0,0,0},47,0);
         track("gull-join",{-.584f,.731f,.373f},{-.313f,.041f,-.021f},42,0);
@@ -1387,7 +1803,9 @@ void gulls(World& w){
         track("plumage-join",{.157f,-.39f,-.466f},{0,-.042f,-.143f},35,0);
         track("plumage-detail",{.674f,.621f,-.263f},{.553f,.009f,-.041f},43,0);
         for(int frame:{3,6,9,12,18,23,31,44,58,72}){
-            track("wing"+std::to_string(frame),{1.213f,.604f,1.655f},{0,.114f,.024f},43,frame/30.f);
+            track("wrist"+std::to_string(frame),{.502f,.617f,.368f},{.344f,.052f,-.018f},45,frame/30.f);
+            track("axil"+std::to_string(frame),{.402f,-.671f,-.328f},{.336f,.057f,-.031f},43,frame/30.f);
+            track("wing"+std::to_string(frame),{.774f,.204f,1.821f},{0,.081f,.024f},38,frame/30.f);
         }
     }
 }
@@ -1399,7 +1817,7 @@ void build(World& w){
     for(auto& path:w.paths)if(path.tag=="farm-road"){goats(w);break;}
     gulls(w);
     if(survey())std::cerr<<"Animals unique tris "<<w.s.tris.size()-start<<" placements "<<w.s.placementCount()-placements<<'\n';
-    for(int i:{0,108,215,504,575,576,648,719,1656,1764})
+    for(int i:{0,108,215,504,540,575,576,648,719,1656,1764})
         w.s.addCamera("animals-f"+std::to_string(i),sampleFilm(i));
 }
 const WorldModule module{"animals",99,build};
