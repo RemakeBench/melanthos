@@ -128,7 +128,7 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
             // Bound the relative guide gradient at grazing incidence.
             // Otherwise the depth stop rejects both neighbouring rows,
             // turning almost horizontal reflections into long streaks.
-            float height=fabsf(dot(ray.o-h.p,h.ng));
+            float height=fabsf(ray.o.y-h.p.y);
             result.depth=1/fmaxf(.01f,hit.t)+.22f/fmaxf(.12f,height);
             result.normal=h.normal;
             result.albedo=V3(fmaxf(.06f,fresnel));
@@ -232,6 +232,7 @@ using namespace gpu;
 
 struct Renderer::Impl {
     World world{};
+    uint32_t seaPlacement=NONE;
     wood::Lookup grain{};
     Device<wood::Fitting> fittings;
     Device<uint32_t> slots;
@@ -260,6 +261,19 @@ Renderer::Renderer(const Scene& scene) : impl_(std::make_unique<Impl>()) {
     r.world.tris=r.tris.upload(scene.tris);
     r.world.smooth=r.normals.upload(scene.smooth);
     r.world.blas=r.blas.upload(scene.blas);
+    // Both the ocean volume and the calibration rectangle are horizontal,
+    // at world datum. Retain the actual proxy for bounds and identity.
+    r.world.seaInstance=r.world.seaTriangle=NONE;
+    for(const Instance& inst:scene.instances) {
+        const Node* n=&scene.blas[inst.root];
+        if(n->lo.y>0 || n->hi.y<0 || inst.mat!=INHERIT) continue;
+        while(!n->count) n=&scene.blas[n->first];
+        if(scene.tris[n->first].mat==SEA) {
+            r.seaPlacement=inst.id;
+            r.world.seaTriangle=n->first;
+            break;
+        }
+    }
     auto start=std::chrono::steady_clock::now();
     wood::Stock stock(scene);
     r.grain={r.fittings.upload(stock.fittings),r.slots.upload(stock.slots),r.pieces.upload(stock.pieces)};
@@ -274,6 +288,13 @@ Renderer::~Renderer()=default;
 
 void Renderer::update(const Scene& scene) {
     auto& r=*impl_; auto& w=r.world;
+    // Refitting preserves instance order. A full TLAS rebuild may reorder it.
+    if(r.seaPlacement!=NONE && (w.seaInstance>=scene.instances.size() ||
+                              scene.instances[w.seaInstance].id!=r.seaPlacement)) {
+        w.seaInstance=NONE;
+        for(uint32_t i=0;i<scene.instances.size();++i)
+            if(scene.instances[i].id==r.seaPlacement) { w.seaInstance=i; break; }
+    }
     w.tlas=r.tlas.upload(scene.tlas);
     w.instances=r.instances.upload(scene.instances);
     w.lamps=r.lamps.upload(scene.lamps);

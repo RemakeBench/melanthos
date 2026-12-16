@@ -1,6 +1,6 @@
 #pragma once
 
-#include "common.cuh"
+#include "swell.cuh"
 
 namespace polis::gpu {
 
@@ -74,7 +74,7 @@ DEV bool triangle(const Tri& t,Ray ray,Hit& hit) {
     return true;
 }
 
-enum Query { CLOSEST, ANY_SOLID, OPAQUE_ONLY, BEHIND_FIRE };
+enum Query { CLOSEST, ANY_SOLID, OPAQUE_ONLY, BEHIND_FIRE, UNDER_SEA };
 
 // A white emitter triangle is a gas envelope. The dark-tinted emissive
 // fissures of a coal are opaque and remain visible through this layer.
@@ -89,6 +89,7 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
     uint32_t i,end;
     while(top.leaf(world.tlas,ray.o,result.t,i,end)) {
         for(;i<end;++i) {
+            if(i==world.seaInstance) continue;
             const Instance& inst=world.instances[i];
             Ray local{point(inst.inv,ray.o-dt*inst.velocity),vector(inst.inv,ray.d)};
             // Keep the origin near the local mesh. This limits cancellation
@@ -108,7 +109,7 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
                     const Tri& t=world.tris[j];
                     if(query==BEHIND_FIRE) {
                         if(flameGas(t)) continue;
-                    } else if(query!=CLOSEST) {
+                    } else if(query==ANY_SOLID || query==OPAQUE_ONLY) {
                         Mat m=inst.mat==INHERIT?t.mat:inst.mat;
                         if(m==EMITTER || (query==OPAQUE_ONLY && (m==SEA||m==WATER))) continue;
                     }
@@ -122,12 +123,26 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
         }
         if(!top.pop(result.t)) break;
     }
+    float endY=ray.o.y+result.t*ray.d.y;
+    if(world.seaInstance!=NONE && query!=OPAQUE_ONLY && query!=UNDER_SEA &&
+       fminf(ray.o.y,endY)<=SEA_EXCURSION && fmaxf(ray.o.y,endY)>=-SEA_EXCURSION &&
+       seaCrossing(world,ray,top.invD,dt,result.t,result.u,result.v)) {
+        result.instance=world.seaInstance;
+        result.tri=world.seaTriangle;
+    }
     return result;
 }
 
 DEV Surface surface(const World& world,Ray ray,Hit hit) {
     const Instance& inst=world.instances[hit.instance];
     const Tri& tri=world.tris[hit.tri];
+    V3 p=ray.o+ray.d*hit.t;
+    float eps=6.e-5f+5.e-7f*(maxcomp(absv(ray.o))+hit.t);
+    if(hit.instance==world.seaInstance) {
+        V3 n=normalize({-hit.u,1,-hit.v});
+        if(dot(n,ray.d)>0) n=-n;
+        return {p,p,n,n,V3(1),SEA,eps,inst.id};
+    }
     V3 ng=normal(inst.inv,cross(tri.e1,tri.e2));
     if(dot(ng,ray.d)>0) ng=-ng;
     V3 n=ng;
@@ -137,8 +152,6 @@ DEV Surface surface(const World& world,Ray ray,Hit hit) {
         if(dot(n,ng)<0) n=-n;
         if(dot(n,ray.d)>=0) n=ng;
     }
-    V3 p=ray.o+ray.d*hit.t;
-    float eps=6.e-5f+5.e-7f*(maxcomp(absv(ray.o))+hit.t);
     return {p,tri.a+tri.e1*hit.u+tri.e2*hit.v,ng,n,untint(inst.tint)*untint(tri.tint),
             inst.mat==INHERIT?tri.mat:inst.mat,eps,inst.id};
 }

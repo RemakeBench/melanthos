@@ -36,34 +36,30 @@ __device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z
     float churn=0;
     #pragma unroll 1
     for(int k=0;k<3;++k) {
-        int limit=k==2?15:13;
-        float stagger=.413f-.31f*k;
-        float h=k==0?.43f:(k==1?1.035f:1.655f);
-        float reach=k==0?1.596f:(k==1?2.042f:2.565f);
-        float L=k==0?3.06f:(k==1?3.18f:3.34f);
-        float depth=.75f*h/(L-.75f);
+        OarRow row(k);
+        float h=row.h,reach=row.reach,L=row.L,stagger=row.stagger;
         // Only the nearby rows can influence this patch. Include the
         // aft drift of a release ring relative to the pin.
         int centre=__float2int_rn((x-stagger+.95f)/.858f);
         #pragma unroll 1
         for(int i=centre-3;i<=centre+4;++i) {
-            if(i<-limit || i>limit) continue;
-            float a=angle+.0017f*i+.007f*d+.029f*__sinf(3.1f*i+5.2f*k+1.33f*d);
+            if(i < -row.limit || i>row.limit) continue;
+            float a=row.angle(angle,i,k,d);
             float u=x-stagger-.858f*i;
             float s,c; __sincosf(a,&s,&c);
-            if(c>0) {
-                float plunge=.5f*c*((depth+.228f)+(depth-.228f)*c);
+            float plunge=row.plunge(c);
+            if(plunge+p.y>0) {
                 float dx=-.828f*s,dy=h+plunge,dz=sqrtf(L*L-dx*dx-dy*dy);
-                float t=h/dy;
+                float t=(h-p.y)/dy;
                 float ax=u-dx*t,az=z-reach-dz*t;
                 // Pressure lip at the actual intersection of the blade
-                // with still water, trailing back over the buried toe.
+                // with the swell, trailing back over the buried toe.
                 float f=clamp((ax*dx+az*dz)/(dx*dx+dz*dz),0,1-t);
                 ax-=f*dx; az-=f*dz;
                 float r=sqrtf(ax*ax+az*az+.0001f);
                 float q=r+breakup;
-                float front=smoothStep(0,.12f,c)*smoothStep(.241f,.052f,q);
-                float push=.53f*cosf(33*q-2.64f)*front*smoothStep(.15f,.04f,pixel);
+                float front=smoothStep(0,.042f,plunge+p.y)*smoothStep(.226f,.052f,q);
+                float push=.34f*cosf(33*q-2.64f)*front*smoothStep(.15f,.04f,pixel);
                 slope+=(forward*ax+side*az)*(push/r);
                 churn=fmaxf(churn,front*(1-.79f*f/(1-t+.001f)));
             }
@@ -87,7 +83,7 @@ __device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z
     slope+=(clump.grad*.18f+fizz.grad*.28f)*churn;
     float spray=field(p+V3(.082f,.62f,-.066f)*time,181.f,pixel).value;
     float aerated=smoothStep(.44f,.83f,fizz.value+.62f*(clump.value-.5f)+.57f*(spray-.5f));
-    foam=fmaxf(foam,saturate(churn*(.053f+.82f*aerated)));
+    foam=fmaxf(foam,saturate(churn*(.041f+.79f*aerated)*(.68f+.64f*clump.value)));
 }
 
 // Approximate the merchant waterplane from Lines::at and its actual
@@ -98,14 +94,12 @@ DEV void bowWash(V3 forward,V3 side,float width,float speed,float x,float z,floa
     float along=x/scale-9.34f;
     float u=along/9.5f;
     if(u<-.65f || u>1.08f) return;
-    float k=sq(fmaxf(u,.47f));
-    float beam=.105f+2.49f*(1-.44f*k-.56f*k*k);
-    float profile=beam+.36f*fmaxf(0,.47f*9.5f-along);
+    float flank;
+    float profile=bowProfile(u,flank);
     float q=fabsf(z)/scale-profile+.38f*eddy;
     float fade=smoothStep(-.65f,.56f,u)*smoothStep(1.08f,.963f,u);
     float cut=__expf(-sq((q-.04f)/.21f));
     float wake=__expf(-sq((q-.35f)/.78f));
-    float flank=2.49f/9.5f*(.88f+2.24f*k)*sqrtf(k);
     V3 out=normalize(forward*fmaxf(.36f,flank)+side*signNZ(z));
     float strength=smoothStep(0,1.58f,sqrtf(speed));
     float ridge=cosf(q*(9.81f/fmaxf(.86f,sq(speed)))+1.06f);
@@ -114,9 +108,9 @@ DEV void bowWash(V3 forward,V3 side,float width,float speed,float x,float z,floa
     // waterline even as the vessel loses way.
     float slow=smoothStep(.65f,.18f,speed);
     float contact=.262f*slow*cosf(19.f*(q-.142f))*__expf(-sq((q-.16f)/.326f));
-    float push=(.39f*ridge*wake+.25f*cut)*strength+contact;
+    float push=(.125f*ridge*wake+.20f*cut)*strength+.53f*contact;
     slope+=out*(push*fade*smoothStep(.34f,.08f,pixel));
-    foam=fmaxf(foam,saturate(fade*strength*(.19f*wake+cut)*(.11f+1.18f*bubbles)));
+    foam=fmaxf(foam,saturate(fade*strength*(.23f*wake+cut)*(.056f+1.02f*bubbles)));
 }
 
 __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float pixel,V3& slope,float& foam) {
@@ -126,7 +120,7 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
         V3 forward=normalize(w.velocity);
         V3 d=p-w.stern-time*w.velocity;
         float t=-dot(d,forward),u=t/fmaxf(1,w.length);
-        bool galley=fabsf(w.width-3.016f)<.01f && fabsf(w.length-27.2f)<.01f;
+        bool galley=rowing(w);
         if(t<-(galley?33.f:3.44f*w.width) || u>1) continue;
         V3 side(-forward.z,0,forward.x);
         float offset=dot(d,side);
@@ -140,6 +134,12 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
             bowWash(forward,side,w.width,length(w.velocity),-t,offset,eddy,bubbles,pixel,slope,foam);
         if(t<-1.52f) continue;
         float rolloff=field(drift,.387f,pixel).value;
+        if(galley && t<4) {
+            float reach=t+.658f;
+            float q=fabsf(offset)-2.22f-.24f*reach+.24f*eddy;
+            float lip=smoothStep(-.29f,.05f,reach)*smoothStep(4.65f,.25f,reach);
+            foam=fmaxf(foam,saturate(lip*__expf(-sq(q/.264f))*(.114f+1.37f*bubbles)));
+        }
         radius*=mix(.16f,1.f,smoothStep(-1.8f,2.19f,t));
         float edge=fabsf(offset)-radius+eddy*(1.14f+1.6f*u)+.14f*sinf(t*1.78f+offset);
         float fade=smoothStep(-1.52f,-.11f,t)*smoothStep(1,.05f,u);
@@ -147,13 +147,14 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
         float arms=__expf(-sq(edge/width))+.36f*__expf(-sq((edge+.74f+.02f*t)/width));
         float centre=__expf(-sq((offset+3.5f*eddy)/fmaxf(.16f,.19f*w.width+.077f*t)));
         float wash=arms*(.14f+rolloff)+centre*(.72f+eddy-rolloff*.55f)*(1-u);
-        foam=fmaxf(foam,saturate(fade*wash*(1.19f*bubbles-.27f)));
+        float aeration=smoothStep(.05f,1.f,length(w.velocity));
+        foam=fmaxf(foam,saturate(fade*wash*(1.19f*bubbles-.21f)*(.22f+.78f*aeration)));
         // Outgoing diverging waves, then shorter transverse crests behind
         // the stern. Their spacing increases with vessel speed.
         float k=9.81f/fmaxf(.8f,length2(w.velocity));
         float roll=__expf(-sq((edge+.63f)/1.41f))*cosf(k*(edge+.29f));
         float resolved=smoothStep(5.1f,1.65f,k*pixel);
-        slope+=(side+.345f*forward*signNZ(offset))*(signNZ(offset)*.395f*fade*roll*resolved);
+        slope+=(side+.345f*forward*signNZ(offset))*(signNZ(offset)*.234f*fade*roll*resolved);
         slope+=forward*(.239f*centre*fade*cosf(k*(t+eddy))*resolved);
     }
 }
@@ -162,8 +163,8 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
 // opposing return train follow ledges, rubble and the exposed island rims.
 DEV void swash(const World& world,const Surface& h,float dt,float pixel,float crest,
                float exposure,V3& slope,float& foam) {
-    Ray probe{h.offset(-h.ng),-h.ng};
-    Hit bed=trace(world,probe,dt,1.45f);
+    Ray probe{h.p-V3(0,h.epsilon,0),V3(0,-1,0)};
+    Hit bed=trace(world,probe,dt,1.45f,UNDER_SEA);
     if(bed.instance==NONE) return;
     Surface s=surface(world,probe,bed);
     if(s.mat!=WET_ROCK && s.mat!=CRAG && s.mat!=SCRUB && s.mat!=SAND &&
@@ -174,14 +175,17 @@ DEV void swash(const World& world,const Surface& h,float dt,float pixel,float cr
     Noise a=field(turbulent,1.87f,pixel),b=field(turbulent,5.71f,pixel);
     float shallows=smoothStep(1.44f,.09f,bed.t)*exposure;
     float surge=.5f+.5f*cosf(4.9f*bed.t+2.7f*time+2.38f*a.value+3.1f*crest);
+    surge=mix(surge,smoothStep(-.106f,.132f,p.y),.39f);
     V3 out=s.normal-h.ng*dot(h.ng,s.normal);
     float rebound=sinf(13.f*bed.t-5.74f*time+2.47f*a.value);
     slope+=(out*(.155f*rebound)+a.grad*.135f+b.grad*.102f)*shallows;
     float rim=bed.t+.52f*(a.value-.5f)+.33f*(b.value-.5f);
     float wash=smoothStep(.27f+.57f*surge,-.028f,rim);
     float edge=__expf(-sq((rim-.26f-.32f*surge)/.076f));
-    float lather=froth(p,time,pixel)*smoothStep(.14f,.61f,field(turbulent,.61f,pixel).value);
-    foam=fmaxf(foam,saturate((wash*(.36f+.93f*surge)+.62f*edge)*lather*shallows));
+    float bubbles=field(turbulent,76.f,pixel).value;
+    float lather=(.076f+froth(p,time,pixel))*smoothStep(.04f,.54f,field(turbulent,.61f,pixel).value);
+    lather*=.41f+1.29f*bubbles;
+    foam=fmaxf(foam,saturate((wash*(.44f+.91f*surge)+.72f*edge)*lather*shallows));
 }
 
 DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
@@ -189,8 +193,7 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     V3 p=h.p;
     // The two moles interrupt long-period swell. Small capillary waves
     // continue to form on the protected side of the arms.
-    float shelter=smoothStep(173,130,fabsf(p.x))*smoothStep(294,229,p.z);
-    shelter*=.61f+.39f*smoothStep(244,181,p.z);
+    float shelter=lee(p);
     float exposure=1-.621f*shelter;
     V3 wind(-.47f,0,-.88f);
     V3 q=p-wind*time;
@@ -210,9 +213,9 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     // and a narrower fetch from the mouth. Deep-water dispersion, with
     // surface tension at the short end. Integrate the unresolved power
     // into the glossy lobe across the projected footprint of this ray.
-    float grazing=rsqrtf(.028f+sq(dot(h.ng,v)));
+    float grazing=rsqrtf(.028f+sq(v.y));
     #pragma unroll 1
-    for(int i=0;i<64;++i) {
+    for(int i=12;i<64;++i) {
         float a=-2.04f+(i%3?1.19f:2.87f)*(2*unit(hash32(i+173))-1);
         float k=.215f*exp2f(.158f*(i+unit(hash32(i+343))));
         float peak=smoothStep(.3f,2.1f,k)*smoothStep(84,13,k);
@@ -230,7 +233,7 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
         float twist=dot(i%3?swirl:surge,dir)*2.34f;
         float theta=k*dot(dir,domain)-time*w+TAU*unit(hash32(i+819))+
                     (modulation+twist)*smoothStep(.06f,2.f,k);
-        amp*=energy;
+        amp*=energy*smoothStep(.8f,3.1f,k);
         float s,c; __sincosf(theta,&s,&c);
         slope+=dir*(amp*resolved*c);
         crest+=amp*resolved*s*smoothStep(34,12,k);
@@ -256,7 +259,9 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     V3 lip=n;
     if(area>0) {
         V3 small=field(q+chop.grad*.032f,4.66f,pixel).grad;
-        V3 curl=wind*(.63f+chop.value*.64f)+chop.grad*.52f+small*.57f;
+        // Short crests driven straight into the mouth curl more steeply
+        // than the oblique long waves. Group their highlights along the lip.
+        V3 curl=V3(-.132f,0,-.991f)*(.73f+chop.value*.63f)+chop.grad*.27f+small*.22f;
         lip=normalize(n-(curl-h.ng*dot(curl,h.ng)));
     }
     return {n,lip,sqrtf(.00014f+variance*.36f),foam,spread,area};
@@ -409,46 +414,35 @@ DEV V3 freshScatter(const World& world,const Sky& sky,Ray ray,float distance,flo
 }
 
 // Thin-lens approximation to caustic folds from crossed wave packets.
-// Follow the ridges separating neighbouring moving lenslets. The
-// Jacobian of the transmitted bundle modulates their intensity and the
-// footprint of the sun and the camera pixel set the minimum line width.
+// A fold is where one eigenvalue of the transmitted ray map passes
+// through zero. Let the other determine how much light it collects.
+// This gives arcs and cusps with dark gaps between successive groups.
 DEV float focusing(V3 crossing,float depth,float pixel,float time) {
-    float strength=smoothStep(8,3,depth)*smoothStep(.127f,.029f,pixel);
+    float strength=smoothStep(7.4f,3.2f,depth)*smoothStep(.127f,.029f,pixel);
     if(strength==0) return 1;
     V3 q=crossing+V3(.29f,0,.47f)*time;
-    V3 pos=crossing+V3(field(q,1.47f,pixel).value,0,field(q,1.08f,pixel).value)*.44f;
+    V3 pos=crossing+V3(field(q,1.47f,pixel).value,0,field(q,1.08f,pixel).value)*.28f;
     float xx=0,xz=0,zz=0;
     #pragma unroll
     for(int i=0;i<10;++i) {
         float a=-3.47f+.311f*i+.12f*unit(hash32(i+194));
-        float k=4.39f+8.13f*unit(hash32(i+553));
+        float k=3.96f+6.39f*unit(hash32(i+553));
         float x=cosf(a),z=sinf(a);
         float phase=k*(pos.x*x+pos.z*z)-sqrtf(9.81f*k)*time+i*1.77f;
-        float curvature=-.068f*k*__sinf(phase);
+        float curvature=-.093f*k*__sinf(phase);
         xx+=x*x*curvature;
         xz+=x*z*curvature;
         zz+=z*z*curvature;
     }
-    float gain=.33f*depth;
-    float det=(1+xx*gain)*(1+zz*gain)-sq(xz*gain);
-    float a=1.19f*pos.x+.78f*pos.z,b=1.19f*pos.z-.78f*pos.x;
-    int ix=__float2int_rd(a),iz=__float2int_rd(b);
-    float nearest=9,second=9;
-    #pragma unroll
-    for(int i=-1;i<=1;++i) for(int j=-1;j<=1;++j) {
-        uint32_t seed=hash32((ix+i)*0x2d39f523u+(iz+j)*0x9e3779b9u);
-        float phase=unit(seed)*TAU;
-        float u=ix+i+.5f+.273f*__sinf(phase+.87f*time);
-        float v=iz+j+.5f+.273f*__sinf(phase*4.91f-1.34f*time);
-        float gap=sq(a-u)+sq(b-v);
-        second=fminf(second,fmaxf(nearest,gap));
-        nearest=fminf(nearest,gap);
-    }
-    float width=.0105f+.0047f*depth+1.91f*pixel;
-    float edge=__expf(-sq((sqrtf(second)-sqrtf(nearest))/width));
-    float fold=__expf(-sq(det/.62f));
-    float caustic=(.146f+.256f*fold)*edge/width+.14f*fold;
-    return 1+strength*smoothStep(.25f,1.68f,depth)*(caustic-.423f);
+    float gain=.285f*depth;
+    float centre=1+.5f*gain*(xx+zz);
+    float separation=.5f*gain*sqrtf(sq(xx-zz)+4*sq(xz));
+    float a=fabsf(centre)-separation,b=fabsf(centre)+separation;
+    float width=.019f+.0067f*depth+4.8f*pixel;
+    float edge=__expf(-sq(a/width));
+    float halo=__expf(-sq(a/.37f));
+    float caustic=(.57f*edge/width+.31f*halo)/(.64f+.91f*b);
+    return 1+strength*smoothStep(.31f,1.68f,depth)*(caustic-.241f);
 }
 
 // Trace the submerged bed through the wavy interface. Direct transmission
@@ -456,15 +450,25 @@ DEV float focusing(V3 crossing,float depth,float pixel,float time) {
 // blue-green water-column scattering remains.
 __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Surface& h,
                                       V3 d,float dt,float footprint) {
-    constexpr V3 extinction(.262f,.163f,.119f);
+    constexpr V3 extinction(.262f,.167f,.114f);
     V3 tr=transmitWater(d,h.normal);
     Ray ray={h.offset(tr),tr};
-    Hit hit=trace(world,ray,dt,47.f);
-    V3 ambient=sky.ambient*V3(.003f,.035f,.085f)+sky.direct*V3(.00005f,.0008f,.0019f);
+    Hit hit=trace(world,ray,dt,47.f,UNDER_SEA);
+    V3 ambient=sky.ambient*V3(.003f,.035f,.085f)+sky.direct*V3(.00005f,.0008f,.0024f);
     if(hit.instance==NONE) return ambient;
     Surface s=surface(world,ray,hit);
-    Material m=evaluate(s,footprint,false,false);
+    bool rock=s.mat==WET_ROCK || s.mat==CRAG || s.mat==LIMESTONE;
+    Material m=evaluate(s,footprint,(rock || s.mat==SAND) && footprint<.042f,false);
     float dep=fmaxf(.01f,h.p.y-s.p.y);
+    if(rock) {
+        // The emergent salt/algae stain darkens the bedrock shader.
+        // Below the splash zone, pale mineral fines settle on its tops.
+        float deposit=smoothStep(.19f,.97f,s.normal.y)*smoothStep(.18f,1.63f,dep);
+        float fleck=field(s.p,11.7f,footprint).value;
+        fleck=smoothStep(.17f,.83f,fleck+.59f*(field(s.p,56.f,footprint).value-.5f));
+        V3 fines=V3(.403f,.354f,.255f)*mix(V3(1),s.tint,.44f);
+        m.color=mix(m.color,fines,deposit*(.19f+.79f*fleck));
+    }
     V3 tint=expVec(-extinction*hit.t);
     V3 volume=ambient*(V3(1)-expVec(-extinction*(2*hit.t)));
     V3 irradiance=sky.ambient*expVec(-extinction*(1.3f*dep));
@@ -515,10 +519,10 @@ DEV V3 ocean(const World& world,const Sky& sky,Surface& h,V3 v,Sampler& rng,floa
         if(w.breaking>0 && dot(w.lip,v)>0) {
             float alpha=.025f+fminf(.067f,.34f*footprint);
             V3 flash=glossy(w.lip,v,l,alpha,V3(.0204f));
-            glint=mix(glint,flash,.29f*w.breaking);
+            glint=mix(glint,flash,.49f*w.breaking);
         }
         if((maxcomp(glint)>.0004f || w.foam>0) && visible(world,h,l,dt)) {
-            rgb+=sky.direct*(limit(glint,1.67f)*(1-w.foam)+V3(w.foam*.24f*l.y));
+            rgb+=sky.direct*(limit(glint,2.91f)*(1-w.foam)+V3(w.foam*.24f*l.y));
         }
     }
     return rgb+sky.ambient*(.8f*w.foam);
