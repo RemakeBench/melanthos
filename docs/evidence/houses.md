@@ -272,3 +272,85 @@ flock build/build.lock c++ -O2 -Wall -Wextra -std=c++20 -Isrc tests/houses.cpp $
 Run `check` without arguments for the interface snapshot or with the cache filename for the drain survey. Prefix the cache filename with `--gates`, `--stores` or `--panels` for the other checks. The court and foot results use `tests/vegetation_court.cpp` and `tests/vegetation_foot.cpp`. The route and sightline checks use `tests/terrain.cpp`. The route survey predates the final toe revision. The sightline, vegetation, drain and panel checks used the later assembly.
 
 The [storage test](../../out/scratch/houses-r2/stores.txt) found no direct sky in the sampled directions from the 42 recesses. The high inspection exposure still leaves noise in the storage recess, particularly in clay, and the colour walls receive a warm reflected cast. The underside of the low wing stays dark. Some split billet ends look angular at this scale. The tiled roofs read redder and the shore has fewer trees than in the reference. View 5 shows only part of the housing beyond the theatre and 4 mostly shows the working lane. The two time samples check cloth, fire and planting contacts at those instants only.
+
+## Third assembly · LOG52 and LOG61
+
+The [clay](../../out/scratch/houses-r3/clay) and [colour](../../out/scratch/houses-r3/colour) sets each contain 28 matched sheets from one 19-module cache. R1 and R2 above retain the interior and furnishing studies. This pass covers exterior construction, the shape of the waterfront and upper town, and contacts affected by those changes. Start with `city.png` in each set, top to bottom 1, 7 and 8. Compare the corresponding originals in [assembly60](../../out/scratch/assembly60). Then use the five survey sheets with the R1 key. Each row of plots can be followed in the same order in [plots.txt](../../out/scratch/houses-r3/plots.txt). The plan class describes the layout around the court. It no longer predicts the profile of the roof.
+
+All 261 houses remain occupied. In the 53 strips there are 134 one-way roofs and 25 smaller shoulders, 68 double pitches, 98 vented wings and 54 wings draining towards a court. The 12 open shop fronts have a lower screen, thick plank counter and corbels, eight with a pinned single-pitch shelter and four open to the sky. Six wings step back about 1.03–1.44 m at 142, 161, 240, 242, 258 and 260. The freed ground provides room for loading, a seat or a tree. Three additional upper galleries open up the shaded side of the frontage. The [count sheet](../../out/scratch/houses-r3/summary.txt) locates plot cameras and lists the shared furniture and planting. No house was removed for a public precinct.
+
+### Panel guide
+
+Each four-panel PNG reads across then down. A stem such as `arcade` gives the camera prefix `houses-arcade-`. Panels 1–4 are `face`, `oblique`, `join`, `detail`. The survey sheets use suffixes a–d. The labels in the table have prefix `houses.`. The [inventory](../../out/scratch/houses-r3/houses.tsv) has 39 housing labels. [All placements by label](../../out/scratch/houses-r3/labels.tsv), [registered views](../../out/scratch/houses-r3/views.tsv) and [visible sample counts](../../out/scratch/houses-r3/final-coverage.tsv) include the rest of the scene or additional registered views outside these sheets. Sample counts use one 160 × 90 visibility pass. They indicate coverage, independent of presentation resolution.
+
+| Label or subject | Sheet and panels | Construction to inspect |
+| --- | --- | --- |
+| Plot variation | city 1–3, survey-1 to survey-5 a–d | Approach past the theatre, stacked streets, shoreline and harbour canopy overlaps |
+| Upper town | hill 1–4 | Alongside and above theatre, then inland shoulders and short returns |
+| Waterfront | shore 1–4 | West from the harbour and above the quay in 1–2, east in 3–4 |
+| gateway | ramp 1–4, bank 1–4 | Gate approaches, camber into graded rubble, traffic wear and outer toes |
+| gravel | lane 3–4, steps 3–4, ramp 2 and 4, bank 3–4 | Fines, irregular chipped stones and dust at the packing edge |
+| lane, street | lane 1–4, steps 1–4 | Through passage, stair boundary, coping and fall |
+| terrace, stair | yard 1–4 (164), barter 1–2, towers 2 | Worn path beside the riser, occupied landing and stair contact |
+| socle | bond 1–4 (117), lane 4, wing 1 | Two interlocking courses, smaller keys, inset bed and plaster bearing |
+| lime | wing 1–3, apron 1 and 3, repair 1–2 | Variable broken painted skirts, thinning plaster around openings |
+| repair | repair 1–4 (117) | Packing, laths and pin under a lifted edge over the lintel |
+| wing | vent 1–4 (120), upperwing 1–4 (137), lowwing 1–4 (117), apron 1–2 (240) | Vent peg, head drip, end pad under gable heels, three heights and pitches |
+| shutter | wing 3–4 | Opening and hinged leaf support |
+| return | slope 1–4 (244), brow 1–4 (28) | One-way roof, step at high window, bearing beam and verge |
+| cross, roof | veranda 1–3, hill 1–2 and 4, survey-3 b | Pitched upper mass and alignment of adjoining wings |
+| gallery, loft, portico | veranda 1–4 (240), brow 2 | Shade roof bearing, gallery post, restraint and floor |
+| arcade (new) | arcade 1–4 (239), barter 1–4 (162) | Framed sheltered selling bay and open counter |
+| stock, jars | apron 1–4 (240), arcade 1 and 4, barter 4, yard 4 | Working apron, sack, jar and bundle placement |
+| entry, cap | arcade 1–2, apron 1, yard 1 | Screen ends at threshold and garden wall |
+| garden | shorebed 1–4 (161), towers 1–4 (67), motion 1–4 and 7–8 | Contact of bed with low wall, adjacent shade, clearance at canopy |
+| hook and cloth contact | motion 5–6 (143) | Line ends and washing by the raised frontage |
+
+`motion.png` pairs times 0 and 1.37 s left and right. Rows use `houses-shorebed-face`, `houses-shorebed-join`, `houses-line-face`, `houses-towers-oblique`. The cloth changes shape while the bole remains planted. These samples only check those instants.
+
+### Interfaces and surveys
+
+The [20 new tree positions](../../out/scratch/houses-r3/new-trees.txt) include the two waterside clusters. Bed coverage in the first row is four of four plots from X −82 to −16 and three of six from −4 to 85. [Bed and line coordinates](../../out/scratch/houses-r3/beds-lines.txt) list 86 centres and 78 hook points, paired in path order. Of the 1,413 earlier anchor and path records, [two unlit window anchors moved](../../out/scratch/houses-r3/changes.txt). At X −65.21331 the Z coordinate changes from 130.88263 to 130.35445. At X 181.30424 it changes from 130.84064 to 130.29605. Active lamps, people, routes and all 39 housing washing lines retain their coordinates.
+
+The [bed survey](../../out/scratch/houses-r3/bed.txt) measures conservative world bounds of housing, cloth, potters and walls above each bed at time zero. Its broad-crown filter uses a free trunk radius of 0.51 m, cloth beyond 3.3 m and maximum heights under 3.50 and 5.581 m within 1.5 and 2.5 m. 78 of 86 qualify. Keep the eight existing trimmed beds on smaller crowns. All 20 new beds also meet the tighter requested heights of 3.4 and 5.58 m. The largest observed heights there were 2.940 and 5.260 m respectively. The [planted forms](../../out/scratch/houses-r3/tree-list.txt) include 16 new court olives in the [55 of 55 olive crown check](../../out/scratch/houses-r3/court.txt). The other four have a motion radius limit of 1.485 m. Their separate bed measurements follow, all in metres relative to the planting origin.
+
+| Plot | Form | Free trunk radius | Highest within 1.5 | Highest within 2.5 | Nearest cloth |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 142 | Column cypress | 1.044 | 2.873 | 2.873 | 10.254 |
+| 163 | Fig | 1.108 | 2.821 | 4.759 | 12.342 |
+| 186 | Spire cypress | 1.053 | 2.706 | 2.706 | 21.897 |
+| 228 | Column cypress | 1.322 | 2.261 | 2.876 | 12.636 |
+
+The same survey samples the centre and two offsets at ±0.33 path width every 0.334 m or less along lanes and steps. Of 46,107 upward rays, 446 encountered housing or pottery structures. None encountered them below 2.14 m. The [lane trees](../../out/scratch/houses-r3/lanes.txt) cleared 22 checks and the [root survey](../../out/scratch/houses-r3/foot.txt) found support for all 1,970 trees. The [route survey](../../out/scratch/houses-r3/routes.txt) includes potters, acropolis and houses, with 1,263 anchors, 213 paths and 1,620 segments. It found no approach, grade, stone or access conflicts in those checks.
+
+All [261 drains](../../out/scratch/houses-r3/drains.txt) retained a fall with at least 15.8 mm residual over 32,103 samples. This checks geometry only. At the [gate toes](../../out/scratch/houses-r3/gates.txt) the largest sampled changes across 22 mm were 1.23 mm west and 1.74 mm east. [44 screened recesses](../../out/scratch/houses-r3/stores.txt) were checked for direct sky. The [camera sweep](../../out/scratch/houses-r3/sight.txt) found no misses in 9,747 rays and maximum mark error 0.173 px. See also the [view survey](../../out/scratch/houses-r3/sightlines.txt), [acropolis probe](../../out/scratch/houses-r3/temple.txt) with zero intercepted rays of 3,024 and [spur time samples](../../out/scratch/houses-r3/spur.txt).
+
+### Reproduction and observations
+
+Dev build under the shared lock, then a frozen `build/houses-r3/render` and `city.bin` there. The full scene built in 143.200 s with 31,634 meshes, 57,572,382 unique triangles, 2,056,388 placements and 84 lamps. Housing alone built in 4.126 s with 3,402 meshes, 3,749,218 unique triangles and 414,642 placements. Use the R2 survey compilation above with the R3 directory. The added `--clear` option takes the cache path. Set `POLIS_HOUSES_LIST=1` on the interface snapshot for decimal centres and washing endpoints. The additional checks use tests/vegetation_{court,lanes,foot,spur}.cpp, tests/terrain.cpp, tests/sight.cpp and tests/acropolis.cpp.
+
+```sh
+h=build/houses-r3
+o=out/scratch/houses-r3
+POLIS_HOUSES_BED=1 POLIS_BOTANY=1 $h/render --cache $h/city.bin --inventory $o/labels.tsv --list-cameras $o/views.tsv
+```
+
+On the RTX A4500, use `--load` with the frozen cache and comma-separated `--shot` names. Housing seed 0x8af52109, render seed 42, preview denoise, 1/60 s shutter, time 0 except the paired frames. The first pass uses `--clay` and morning light. Colour uses the registered light, generally 1 except hill 1–2 in 7 and numbered city views in their own light. Assemble rowwise using `build/analyze sheet` at the indicated panel width.
+
+| Batch | Frame | Samples, bounces | Clay / colour EV | Panel width | Clay / colour batch seconds |
+| --- | --- | --- | --- | --- | --- |
+| city, hill, shore | 1280 × 720 | 11, 2 | −0.48 / 0 | 916 one column for city, 497 otherwise | 20.987 / 27.639 |
+| surveys | 956 × 538 | 9, 2 | −0.48 / 0 | 362 | 34.116 / 32.978 |
+| 19 construction sheets | 800 × 450 | 10, 2 | −0.31 / 0.08 | 348 | 42.903 / 33.557 |
+| closer and shadow retakes | 800 × 450 | 14, 3 | 0.21 / 0.98 | 348 | separate calls |
+| motion | 800 × 450 | 15, 2 | −0.14 / 0.41 | 383 | separate calls |
+
+Retakes replace bank 2–4, veranda 3, arcade 3–4, brow 3–4, slope 3–4, yard 4 and shorebed 3–4 in both passes. Three use explicit `--pos`, `--target` and `--vfov` in place of the registered values.
+
+| Camera | Eye | Target | Vertical field |
+| --- | --- | --- | --- |
+| houses-brow-detail | −143.17,54.977,−101.236 | −143.472,54.404,−102.291 | 37° |
+| houses-slope-detail | 70.07,10.127,127.691 | 70.967,10.305,126.875 | 47° |
+| houses-yard-detail | −23.98,3.118,130.02 | −23.11,2.412,129.01 | 47° |
+
+After the first assembly I extended the shaded gallery, changed several slopes above the theatre and lowered a return near 194 to protect an existing tree. The middle shore in 8 now has more breaks between roofs and an open upper bay above the harbour shelters. The regular street spacing is still visible in 7, especially on the uphill privacy walls in hill 2. Those long pale rear walls repeat small high shutters. The roofs read redder than the references and some crowns remain narrow. A few thin repair edges look linear, small packing stones angular, and the bank still shows an abrupt patch of soil against grass. The high-exposure views leave some grain in shaded bays. Interior furnishings, vine skin, hearths, seats and hooks retain their earlier construction.

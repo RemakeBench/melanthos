@@ -3,14 +3,25 @@
 #include "world.hpp"
 #include "vegetation_ray.hpp"
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 
 namespace {
 using namespace polis;
+std::vector<Path> surveyed;
+bool capture=false;
 void coordinate(V3 p) {
     std::printf(" %a %a %a",p.x,p.y,p.z);
 }
 const WorldModule probe{"houseprobe",72,[](World& w) {
+    if(capture) {surveyed=w.paths;return;}
+    if(std::getenv("POLIS_HOUSES_LIST")) {
+        for(auto& a:w.anchors)
+            std::printf("%s %.5f %.5f %.5f %.4f\n",a.tag.c_str(),a.p.x,a.p.y,a.p.z,a.yaw);
+        for(auto& path:w.paths) if(path.tag=="washing")
+            for(auto& p:path.points) std::printf("line %.5f %.5f %.5f\n",p.x,p.y,p.z);
+        return;
+    }
     for(const auto& a:w.anchors) {
         std::printf("anchor %s %a",a.tag.c_str(),a.yaw);
         coordinate(a.p);
@@ -22,6 +33,81 @@ const WorldModule probe{"houseprobe",72,[](World& w) {
         std::putchar('\n');
     }
 }};
+
+// Record the nearest wall to every bed once at its trunk, then at
+// 1.5 m and 2.5 m. An oriented instance box transformed to world
+// axes is conservative for a leaning member or a sloping roof.
+int clear(const char* cache) {
+    capture=true;
+    {Scene town;buildWorld(town,"houses,houseprobe");}
+    auto s=Scene::load(cache);
+    struct Site {
+        V3 p;
+        float low=0,high=0,bole=100,line=100;
+        std::string inner,outer;
+    };
+    std::vector<Site> beds;
+    for(auto& i:s.instances) if(s.label(i.id)=="houses.garden") {
+        Site q{};
+        q.p=point(inverse(i.inv),{0,.199f,0});
+        beds.push_back(q);
+    }
+    for(auto& i:s.instances) {
+        auto name=s.label(i.id);
+        if(!name.starts_with("houses.")&&!name.starts_with("cloth.")&&
+           !name.starts_with("walls.")&&!name.starts_with("potters.")) continue;
+        auto c=inverse(i.inv);
+        auto bounds=s.blas[i.root];
+        V3 p=point(c,.5f*(bounds.lo+bounds.hi));
+        V3 r=.5f*(bounds.hi-bounds.lo);
+        V3 d=maxv(c.x,-c.x)*r.x+maxv(c.y,-c.y)*r.y+maxv(c.z,-c.z)*r.z;
+        for(auto& bed:beds) {
+            V3 q=p-bed.p;
+            float top=q.y+d.y;
+            if(q.y-d.y>15) continue;
+            float dist=hypotf(std::max(0.f,std::abs(q.x)-d.x),std::max(0.f,std::abs(q.z)-d.z));
+            if(name.starts_with("cloth.")) bed.line=std::min(dist,bed.line);
+            if(top>.111f) bed.bole=std::min(dist,bed.bole);
+            if(dist<1.5f&&top>bed.low) {bed.low=top;bed.inner=name;}
+            if(dist<2.5f&&top>bed.high) {bed.high=top;bed.outer=name;}
+        }
+    }
+    int open=0,checked=0,over=0,lost=0;
+    for(auto& b:beds) {
+        bool broad=b.low<3.50f&&b.high<5.581f&&b.bole>=.51f&&b.line>3.3f;
+        open+=broad;
+        std::printf("%s %.5f %.5f %.5f trunk radius %.3f inner %.3f %s outer %.3f %s cloth %.3f\n",
+            broad?"wide":"trim",b.p.x,b.p.y,b.p.z,b.bole,b.low,b.inner.c_str(),b.high,b.outer.c_str(),b.line);
+    }
+    for(auto& path:surveyed) if(path.tag=="lane"||path.tag=="steps") {
+        for(size_t i=1;i<path.points.size();i++) {
+            auto a=path.points[i-1],z=path.points[i];
+            auto d=z-a;
+            float n=std::max(1.f,ceilf(length(d)/.334f));
+            for(int j=0;j<int(n);j++) {
+                V3 p=mix(a,z,(j+.5f)/n);
+                V3 side={d.z,0,-d.x};
+                if(length(side)<.001f) continue;
+                for(float k:{-.33f,0.f,.33f}) {
+                    V3 base=p+normalize(side)*(k*path.width);
+                    plant_test::Ray r{base+V3{0,.39f,0},{.0001f,1,.0001f}};
+                    r.cast(s,[](auto name){return name.starts_with("houses.")||name.starts_with("potters.");});
+                    ++checked;
+                    if(r.id==NONE) continue;
+                    ++over;
+                    if(r.best<1.75f) {
+                        if(lost<8) std::printf("obstacle %.3f at %.2f %.2f %.2f %s\n",
+                            r.best+.39f,base.x,base.y,base.z,std::string(s.label(r.id)).c_str());
+                        ++lost;
+                    }
+                }
+            }
+        }
+    }
+    std::printf("Wide crowns possible at %d of %zu beds. Walk samples %d, overhead housing %d, under 2.14 m %d.\n",
+               open,beds.size(),checked,over,lost);
+    return !checked||lost;
+}
 
 // The grate's local Z travels downslope in metres. Check the invert
 // against all triangles in the built city, downstream of the last bar.
@@ -105,20 +191,20 @@ int panels(const char* cache) {
     constexpr int w=160,h=90;
     for(auto [name,c]:s.cameras) {
         if(!name.starts_with("houses-") && name.size()>1) continue;
-        if(name=="houses-open-detail") {
-            c.eye={-184.89f,21.23f,89.312f};
-            c.target={-185.16f,20.34f,87.13f};
-            c.vfov=51;
+        if(name=="houses-brow-detail") {
+            c.eye={-143.17f,54.977f,-101.236f};
+            c.target={-143.472f,54.404f,-102.291f};
+            c.vfov=37;
         }
-        if(name=="houses-porch-detail") {
-            c.eye={-83.46f,25.82f,40.025f};
-            c.target={-83.73f,24.88f,37.52f};
-            c.vfov=51;
+        if(name=="houses-slope-detail") {
+            c.eye={70.07f,10.127f,127.691f};
+            c.target={70.967f,10.305f,126.875f};
+            c.vfov=47;
         }
-        if(name=="houses-line-oblique") {
-            c.eye={-162.365f,4.28f,129.31f};
-            c.target={-163.397f,4.51f,128.37f};
-            c.vfov=43;
+        if(name=="houses-yard-detail") {
+            c.eye={-23.98f,3.118f,130.02f};
+            c.target={-23.11f,2.412f,129.01f};
+            c.vfov=47;
         }
         V3 forward=normalize(c.target-c.eye);
         V3 side=normalize(cross(forward,c.up)),up=cross(side,forward);
@@ -163,10 +249,12 @@ int recesses(const char* cache) {
             posts.push_back(a);
         }
     }
+    size_t pairs=0;
     for(auto& a:posts) for(auto& b:posts) {
         V3 d=point(inverse(a),b.p);
         if(d.x<1.3f || d.x>2.62f || fabsf(d.y)>.001f || fabsf(d.z)>.001f) continue;
         V3 p=point(a,{.841f,.621f,-.5f});
+        ++pairs;
         int free=0;
         for(int j=0;j<1536;j++) {
             float angle=2.39996f*j,h=(j+.5f)/1536;
@@ -178,10 +266,11 @@ int recesses(const char* cache) {
         std::printf("%04d rays at %.5f %.5f %.5f direction %.0f %.6f span %.4f\n",
                     free,a.p.x,a.p.y,a.p.z,a.x.x,a.x.z,d.x);
     }
-    return posts.size()!=84;
+    return !pairs || pairs*2!=posts.size();
 }
 }
 int main(int argc,char** argv) {
+    if(argc==3 && std::string_view(argv[1])=="--clear") return clear(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--gates") return gates(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--stores") return recesses(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--panels") return panels(argv[2]);
