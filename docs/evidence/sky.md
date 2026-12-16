@@ -218,3 +218,165 @@ The [motion comparison](../../out/scratch/sky-r2/motion.png) uses separate still
 ### Limits of this comparison
 
 The gold horizon now gains 46 display levels of red over blue on the right, against 53 in the target. Its water still lacks a bright strip of reflected sun. The open bay remains lower in contrast than the reference. The backlit sail in view 4 is warmer and much brighter than the previous blue shadow but still darker than the target. The temple is too light overall, and the high sky in 3 is darker than in the reference. The berth sky measures 35.72% saturation against 35.53% in the target. The quay and jar patches remain more saturated at 33.69% and 61.79% against 12.69% and 38.25%. Recheck those surfaces, the town shadows and reflected lamp light as the scene fills in.
+
+## Round 3 · lighting across the full city
+
+The [clay inspection](../../out/scratch/sky-r3/clay.png) and [colour sheet](../../out/scratch/sky-r3/day.png) use the same eight cameras, read across in pairs. Compare [views 1–4](../../out/scratch/sky-r3/day-pairs-a.png) and [views 5–8](../../out/scratch/sky-r3/day-pairs-b.png) with the corresponding references on the left. I used the effects cache `build/effects-r1/city2.bin` on the development RTX A4500, with [19 modules](../../out/scratch/effects-r1/build.log), [labels](../../out/scratch/effects-r1/labels.tsv), lights, smoke and moving actors. The probe below takes the current lens definitions from the director's source, so lens edits work independently of the scene cache. [Clay camera log](../../out/scratch/sky-r3/clay.log) and [colour camera log](../../out/scratch/sky-r3/day.log) record the inputs. These are 1440 × 810, 6 samples for clay at −0.8 EV, then 14 in colour at 0 EV. Both use three indirect bounces. The final comparison used one frozen executable including the geometric wave work then in progress.
+
+### Panel map and source state
+
+The final lighting, grade and secondary-sea code are in `0635dfb`. Each study uses the same 19-module effects cache at time zero except the individual camera-clock samples. All use the default denoiser, seed 42, three bounces, centred 1/60 s shutter, 0 EV in colour and −0.8 EV in clay except the explicit meter trial. File stems below are under `out/scratch/sky-r3`. Camera logs have the same stem as their source panel. Crops and paired sheets inherit the render settings of the source.
+
+| Panel stems | Width × height, samples | Lighting and camera | Water |
+| --- | --- | --- | --- |
+| neutral, initial | 1024 × 576, 4 clay then 1088 × 612, 9 colour | Round 2 sky with effects from `b0253b2`, first registration | Round 2 flat surface with optical waves |
+| se, east, meter and their zooms | 1088 × 612, 9 | Southeast trials before the framing changes to 1 and 7 | Round 2 optical waves |
+| east-cut | 880 × 495, 9 | Earlier edit positions | Round 2 optical waves |
+| bank, flat, refl, hull, prow, time0, time1 | 1088 × 612, 9 | Updated margins on 1 and 7, denser dusk cloud. Reflected bounce enabled for refl and time0 | Round 2 optical waves |
+| high, high-zoom, high-pairs, slope | 1088 × 612, 9 or 1328 × 747, 6 clay for terrain | Higher sun, before the two EV trims | First round 3 geometric swell with bow and stern ridges |
+| mask, maskcompare, shift, ev | 1328 × 747, 6 clay for mask. 1088 × 612, 9 for shift | Terrain attenuation trial and separate exposure trims | Geometric swell during blade-contact changes. The exposure comparison also spans water builds |
+| ridge, ridge-zoom, ridge-pairs, ridge-cut | 1088 × 612, 9 or 880 × 495, 9 at the cuts | Inland haze trial | Round 3 push with geometric blade lips |
+| clay, clay-cut, day, day-pairs-a, day-pairs-b, cuts, cuts-zoom, native and all native crops | 1440 × 810 stills or 1024 × 576 edit samples, 6 clay and 14 colour. 3840 × 2160 native, 16 colour | Final lighting `0635dfb`, registered lenses, time and pose as logged | Round 3 push with geometric blade lips, before subsequent shortwave curl, filament and shoal-light changes |
+
+The final five sets use `build/sky-r3/locked`, linked at 05:56:26 Pacific on 16 December. The source commit records the lighting work independently of the concurrent wave experiments. Use the sea artist's later comparison for the subsequent wave changes.
+
+### Lighting studies
+
+- [Inspection](../../out/scratch/sky-r3/neutral.png) and [first colour](../../out/scratch/sky-r3/initial.png) showed the lane deep in shade and the crag tinted blue. [Turning the sun south](../../out/scratch/sky-r3/se.png) gave the cliff and lane more light but left the sky above the clothesline pale. [Lowering the sun](../../out/scratch/sky-r3/east.png) and [metering the shade](../../out/scratch/sky-r3/meter.png) restored some blue. The [higher sun](../../out/scratch/sky-r3/high.png) kept the stronger shadow across the workshop and brought the market pavement up in value. In the [exposure pair](../../out/scratch/sky-r3/ev.png) the second column tests −0.16 EV at the marble court and +0.06 EV at the quay. The final [ridge study](../../out/scratch/sky-r3/ridge-pairs.png) separates the near houses from more humid air in the hills. I then extended the same optical length adjustment to the unresolved sea to soften the distant dark band in view 5.
+- Views 1–6 use a single normalised sun direction (0.712, 0.945, 0.342), about 50° above the horizon, with common direct and diffuse radiance. The [grade](../../src/gpu/grade.cuh) uses the two meter trims above and opens the shaded range by up to 0.25 EV for the market and 1.18 EV for the workshop. The additional exposure falls to half its value at metered linear luma 0.384, then tapers towards zero on sunlit surfaces. All six share the same toe and shoulder. Clay remains a neutral morning inspection.
+- Golden hour now uses direction (−0.325, 0.285, 0.95) with a narrower forward scattering peak. Blue hour has no direct sun. The warm horizon, wider southwest return from high cloud, cooler medium over the hills and reflected lamps are separate contributors. In the [cloud and air model](../../src/gpu/sky.cuh) the lower deck has a sharper base and a more broken edge with a finer erosion octave. The twilight layer is denser and 142 m thick. Both primary rays and sea reflections see a varying boundary layer with the same drift.
+- A [terrain trial](../../out/scratch/sky-r3/maskcompare.png) attenuated direct sun using the projected geometric normal divided by the smooth cosine and a cubic easing function. This exposed extra facets in the lower panel, especially on the right side. I retained the upper panel's shader and the full geometric shadow test. Some triangle edges remain at grazing light. [Four views before](../../out/scratch/sky-r3/slope.png) and [after](../../out/scratch/sky-r3/mask.png) use 1328 × 747 clay with six samples.
+
+### Secondary reflection test
+
+A secondary path that reaches the sea now mixes underwater scatter and reflected sky using the geometric wave normal and dielectric Fresnel weight. The primary path still handles sun, foam and fine waves. The [hull](../../out/scratch/sky-r3/hull.png) and [bow](../../out/scratch/sky-r3/prow.png) compare the constant subsurface return with the added sky. Against [the earlier response](../../out/scratch/sky-r3/flat.txt), [the change](../../out/scratch/sky-r3/refl.txt) adds 0.63, 0.08, 0.60, 0.31 and 0.65 display luma to views 1, 5, 6, 7 and 8. At 1088 × 612, nine samples and three bounces, summed GPU frame time for those five views went from [4.758 s](../../out/scratch/sky-r3/time1-time.log) to [4.770 s](../../out/scratch/sky-r3/time0-time.log) on a repeat. This comparison preceded geometric waves. It measures the cost of the bounce alone on that build.
+
+### Frame and surface readings
+
+Mean and median luma are display values on 0–255. Saturation is mean HSV S in percent. Reports for the [earlier assembly](../../out/scratch/sky-r3/initial.txt) and [final lighting study](../../out/scratch/sky-r3/day.txt) include the histograms. The earlier renders use 1088 × 612 at nine samples, 0 EV and slightly different framing in 1 and 7. The comparison also includes changes in wave geometry. Each final colour frame reports 0.000% of pixels with all channels at least 252.
+
+| View | Reference luma | Earlier luma | Current luma ± sd | Median ref / current | Saturation ref / current |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 100.28 | 91.25 | 99.20 ± 43.14 | 91 / 86 | 40.60 / 40.71 |
+| 2 | 134.91 | 142.14 | 136.75 ± 50.08 | 148 / 151 | 42.85 / 39.28 |
+| 3 | 119.44 | 97.25 | 117.75 ± 56.71 | 118 / 122 | 43.84 / 41.39 |
+| 4 | 119.07 | 83.25 | 122.56 ± 60.77 | 117 / 120 | 36.25 / 44.87 |
+| 5 | 134.93 | 129.33 | 139.49 ± 54.15 | 144 / 159 | 30.86 / 33.81 |
+| 6 | 128.78 | 128.05 | 127.01 ± 59.70 | 140 / 142 | 33.16 / 38.53 |
+| 7 | 112.00 | 102.66 | 109.80 ± 63.26 | 104 / 94 | 40.11 / 27.88 |
+| 8 | 73.60 | 65.98 | 77.21 ± 33.99 | 67 / 69 | 31.69 / 36.30 |
+
+The table below gives approximate subject matches in mean RGB, rounded. Reference boxes are at 1672 × 941. Render boxes use 1088 × 612 coordinates. For 1440 × 810 multiply each component by 1440/1088 and round to the nearest integer. Each box lists left, top, width, height. See the full [reference](../../out/scratch/sky-r3/refcrop.txt), [earlier](../../out/scratch/sky-r3/initialcrop.txt) and [current](../../out/scratch/sky-r3/daycrop.txt) reports.
+
+| Area | Ref box | Render box | Ref RGB | Earlier RGB | Current RGB |
+| --- | --- | --- | --- | --- | --- |
+| 1 crag | 1190 105 224 143 | 803 65 133 81 | 116/105/94 | 68/81/101 | 99/93/101 |
+| 1 town | 544 209 491 163 | 349 174 327 120 | 123/110/100 | 122/105/111 | 136/106/95 |
+| 2 sky | 430 24 288 110 | 283 20 166 84 | 111/160/227 | 123/172/226 | 106/156/218 |
+| 2 flank | 274 436 213 172 | 236 228 194 185 | 124/85/65 | 149/117/110 | 165/125/109 |
+| 3 sky | 920 10 102 77 | 314 36 204 114 | 120/170/240 | 99/144/209 | 120/160/218 |
+| 3 cliff | 1033 148 197 133 | 624 127 148 116 | 149/132/114 | 59/61/72 | 96/83/81 |
+| 4 sail | 1220 362 68 41 | 777 193 36 39 | 197/180/169 | 123/115/126 | 166/160/167 |
+| 4 jars | 11 545 178 191 | 27 454 169 104 | 148/109/89 | 80/53/46 | 148/107/79 |
+| 4 shop | 179 223 109 198 | 29 167 123 188 | 36/26/17 | 16/13/17 | 37/18/13 |
+| 5 stands | 152 418 235 188 | 103 358 192 125 | 190/162/141 | 149/128/116 | 176/150/125 |
+| 6 hull | 200 513 217 144 | 216 331 145 116 | 67/57/52 | 59/44/44 | 50/43/48 |
+| 6 quay | 1048 545 131 85 | 698 328 112 61 | 185/171/163 | 163/141/135 | 172/151/139 |
+| 7 water | 601 141 287 88 | 419 100 274 70 | 132/137/153 | 118/138/164 | 160/158/171 |
+| 7 wall | 672 584 248 119 | 329 410 179 90 | 96/77/60 | 123/89/65 | 104/77/63 |
+| 8 waterfront | 456 397 483 132 | 205 214 473 109 | 75/64/65 | 49/49/65 | 78/69/75 |
+| 8 sky | 612 28 237 112 | 465 28 176 84 | 104/121/177 | 109/122/174 | 109/122/173 |
+| 8 bow | 33 738 165 93 | 42 480 134 91 | 43/32/31 | 23/23/30 | 38/30/31 |
+
+Areas differ in geometry and coverage. More sun strikes the temple flank than in the reference, and more shadow falls on the cliff behind the market. The underside of the hull remains dark. A larger fraction of the golden hour view is pale water, reducing the whole frame's saturation. The red and ochre surfaces of the lane remain stronger than the reference. I kept a common sun direction across these morning views.
+
+### Lighting at the cuts
+
+Read the [clay sheet](../../out/scratch/sky-r3/clay-cut.png) and [colour sheet](../../out/scratch/sky-r3/cuts.png) across four at a time. The [camera log](../../out/scratch/sky-r3/cuts.log) identifies all 22 individual stills sampled from the tracks at 1024 × 576. The [frame readings](../../out/scratch/sky-r3/cuts.txt) show no three-channel highlight clipping at the reported precision. Keep the external exposure at zero for these tracks.
+
+| Samples | Light | Inspection |
+| --- | --- | --- |
+| 0, 215 | 9 dawn | Warmer eastern ridges and gold transmission through the merchant sail |
+| 216, 310, 431 | 6 morning | Cool berth shadows, rowers on the water, sunlit cargo |
+| 432, 503, 504, 575 | 4 morning | Interior jar lip, handles, plank and orange wall, then a blue sky above the laundry |
+| 576, 648, 719, 864, 1042, 1295 | 10 high noon | Cloth shadow, bright square, seats, marble steps and bronze bowl |
+| 1296, 1583 | 7 gold | Raking light on walls and glints on the right |
+| 1584, 1655, 1656, 1728, 1799 | 8 twilight | Backlit rigging, peach low clouds and reflected lamps below the ridge |
+
+[Closer views of two edits](../../out/scratch/sky-r3/cuts-zoom.png) show 431 to 432 above and 1655 to 1656 below. Mean luma drops from 117.67 to 91.14 at the potter's shop and remains 91.33 by 503. The mast silhouetted against open sky at 1655 measures 152.86 across the frame. The cut down to the water measures 77.64, then holds within 0.3 luma to 1799.
+
+### 4K light checks
+
+These [eight frames](../../out/scratch/sky-r3/native.png) used 3840 × 2160, 16 samples per pixel, three bounces and 0 EV. The [camera log](../../out/scratch/sky-r3/native.log), [frame measurements](../../out/scratch/sky-r3/native.txt), [crop measurements](../../out/scratch/sky-r3/nativecrop.txt) and [timings](../../out/scratch/sky-r3/native-time.log) refer to the frozen build with SHA-256 `91ab2b8ac2f5dffe8a8de9731a5e53f4810fd4ef94194600c07511b5e41a93bd`. The GPU was shared, so times include scheduling variability. Each full frame and crop reports 0.000% at the three-channel highlight threshold. Each row links to native, unscaled pixels.
+
+| View | Crop | Left, top, width, height | Whole frame luma | GPU frame seconds |
+| --- | --- | --- | --- | --- |
+| 1 | [Morning land layers](../../out/scratch/sky-r3/native-ridge.png) | 792 0 1380 384 | 98.41 | 26.646 |
+| 2 | [Gable shade and paint](../../out/scratch/sky-r3/native-gable.png) | 1686 12 1314 612 | 136.13 | 16.422 |
+| 3 | [Two cloud levels and crag](../../out/scratch/sky-r3/native-cloud.png) | 1032 12 1536 744 | 117.12 | 23.050 |
+| 4 | [Both sails and smoke](../../out/scratch/sky-r3/native-sails.png) | 2260 456 1030 504 | 121.88 | 19.389 |
+| 5 | [Island against the horizon](../../out/scratch/sky-r3/native-island.png) | 2060 24 1380 446 | 138.99 | 21.911 |
+| 6 | [Hull seams and waterline](../../out/scratch/sky-r3/native-hull.png) | 104 910 1420 910 | 126.67 | 10.281 |
+| 7 | [Sun glints and leaves](../../out/scratch/sky-r3/native-gold.png) | 2300 144 1480 894 | 109.06 | 33.777 |
+| 8 | [Cloud bank over the ridge](../../out/scratch/sky-r3/native-sky.png) and [lamps along the quay](../../out/scratch/sky-r3/native-quay.png) | 286 0 1460 670 and 1520 716 1310 644 | 76.90 | 28.717 |
+
+[Smaller boxes](../../out/scratch/sky-r3/extras.txt) exclude the surrounding water from the sail readings. At native resolution the closer sail in 4 measures RGB 187/162/152 at 2813 712 70 80, the farther sail 184/165/170 at 2723 567 48 36. The reference sail reads 197/180/169. The right glints in 7 reach 229/209/176 at 3458 810 125 140. In the 1024 × 576 sample at 432, the small rim area 475 239 52 9 spans luma 106–160 between the 5th and 75th percentiles. In the native hull crop, the angular teal marks just above the waterline come from the algae geometry in [ships.cpp](../../src/world/ships.cpp).
+
+### Reproducing camera tests
+
+This C++20 probe takes one output row per still from standard input. It loads the city once and does a full scene time update for each isolated film sample. The last input column selects an optional lighting override. Zero keeps the registered preset. The renderer uses the default seed 42, denoiser and film shutter. A camera log records the preset before clay forces morning light.
+
+```cpp
+#include "render.hpp"
+#include "image.hpp"
+#include "cameras.hpp"
+#include <iostream>
+#include <iomanip>
+using namespace polis;
+int main(int argc,char** argv) {
+    Scene city=Scene::load(argv[1]), shots;
+    addCameras(shots);
+    city.update(0,FILM_SHUTTER);
+    Renderer renderer(city);
+    std::string path,name;
+    RenderOptions o;
+    o.bounces=3;
+    int light;
+    while(std::cin>>path>>name>>o.w>>o.spp>>o.clay>>o.exposure>>light) {
+        o.h=o.w*9/16;
+        bool moving=name.starts_with("f");
+        int frame=moving?std::stoi(name.substr(1)):0;
+        float t=float(frame)/FILM_FPS;
+        if(city.time!=t) {
+            city.update(t,FILM_SHUTTER);
+            renderer.update(city);
+        }
+        const Camera* c=shots.findCamera(name);
+        if(!c) c=city.findCamera(name);
+        if(!moving && !c) return 1;
+        Camera v=moving?sampleFilm(frame):*c;
+        if(light) v.lighting=light;
+        std::cout<<std::setprecision(9)<<path<<" "<<name<<" "<<t<<" "<<o.w<<" "<<o.spp<<" "<<o.clay<<" "<<o.exposure<<" "<<v.lighting<<" ";
+        for(auto p:{v.eye,v.target,v.velocity,v.targetVelocity}) std::cout<<p.x<<","<<p.y<<","<<p.z<<" ";
+        std::cout<<v.vfov<<" "<<v.focus<<" "<<v.aperture<<std::endl;
+        writePNG(path,Image{o.w,o.h,renderer.render(v,o)});
+    }
+}
+```
+
+Save it as `build/sky-r3/check.cpp` on the development pod. Run the following with `ops/remote` in one slot. The examples give one numbered light study, the first clay camera and the two sides of the jar edit.
+
+```sh
+flock build/build.lock cmake --build build -j10
+flock build/build.lock g++ -O2 -std=c++20 -Isrc build/sky-r3/check.cpp build/libpipeline.a build/libscene.a build/libimages.a -L/usr/local/cuda/lib64 -lcudart -o build/sky-r3/locked
+mkdir -p build/sky-r3/recheck
+build/sky-r3/locked build/effects-r1/city2.bin <<"EOF"
+build/sky-r3/recheck/clay1.png 1 1440 6 1 -0.8 0
+build/sky-r3/recheck/day1.png 1 1440 14 0 0 0
+build/sky-r3/recheck/f431.png f431 1024 14 0 0 0
+build/sky-r3/recheck/f432.png f432 1024 14 0 0 0
+EOF
+./build/analyze stats build/sky-r3/recheck/*.png
+```
+
+Use names 1 to 8 or a single frame number prefixed with `f` as shown. For native checks use width 3840 and 16 samples. The final lens logs include eye, target, both velocities, vertical angle of view, focus distance and aperture. Newer changes to geometry, wave simulation or lens paths can change the measurements.
