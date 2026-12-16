@@ -58,4 +58,4 @@ The [two preferred projections](../out/scratch/coord-tide-r1/guide.png) preserve
 | 1 | (9,54,509) | (−19.5,−12,0) | 27.4° |
 | 6 | (137.7,3.17,168.8) | (113,1.84,174.32) | 39.9° |
 
-The stair sail starts farther south at Z 221.6 and advances about 19 m over the minute. Keep its upper edge visible through the street. See the [quay survey](evidence/harbour.md) for the other points of contact.
+The stair sail starts farther south at Z 218.2 and advances about 19 m over the minute. Keep its upper edge visible through the street. See the [quay survey](evidence/harbour.md) and [clearance checks](../out/scratch/ships-r1/clearance.txt) for contacts. The second yard study in [clay](../out/scratch/ships-r1/midway-clay.png) and [colour](../out/scratch/ships-r1/midway-colour.png) restores the cropped afterpost from (138,3.17,168.9) toward (113,1.84,175.6) with 40.5° vertical field. Test that position with the stevedores.
