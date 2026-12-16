@@ -124,6 +124,12 @@ The [site plan](../refs/README.md) gives full profiles, counts and tolerances. A
 - **Harbour.** Quay X = −150…150, Z = 136…150, Y = 1.5. Give the bank of sheds X = −145…−84, Z = 99…150. Cut the apron and ground to the parallel channels in the [slipway study](../refs/sea.md#camera-and-slipway-study). Use the Tier 1 mole centrelines and 9 m widths. Return cargo decking west from the east mole over X = 112…141, Z = 164…170 at quay height. Keep shot 6 clear at X = 136…140, Z = 168.7…169.8. Place a jar rack near (132.5,168.4), tie post at (133,169.6) and 18–20 m merchant hull centred (120,176), furled yard near Y = 8. Keep seabed and supporting piles clear of keel, steering gear and motion throughout the berth. Check hull clearance in section.
 - **Bay.** At time zero place the inbound merchant at (−32,350), heading (0.30,−0.954), sail 15–18 m wide on a 15–17 m mast. Start the eastbound trireme at (−86,210) moving 1.2 m/s. Clear the sightline near X = −72…−61, Z = 242…245. Frame shot 8 from (55,3.35,244) with edge boats near (41,236) and (58,229). Leave the water open towards (−0.42,−0.91).
 
+### Gates and street approaches
+
+Keep house projections at least 6.25 m inside the land wall centre lines, measured normal to each segment. The tower and stair envelopes fit inside this setback. At Z = 48 the west portal centre is X = −201.134 and the east X = 197.536. Both centres cross the ground at Y = 17.50. Preserve at least a 3.2 m wide passage at ground level for six metres either side along X. Carry the lanes onward to the neighbourhoods inside the walls. The farm road continues west.
+
+At X = −10, Z = 136 the harbour gate roof spans X = −16…−4 and Z = 133.7…138.3. The open leaves turn south onto the level quay. Keep Z through 140 clear of furniture there. The wall builder supplies the gate and flanking supports. Houses carries the walking surface up the 9 m market approach from the edge of the quay to the south lip of the square, joining the two without another surface on top. Check the rise through the gate against the sectors swept by the doors.
+
 ### Waterfront handoffs
 
 All horizontal walking surfaces finish at Y = 1.50 m. A `bollard` point marks the **lead off the turns**, at Y = 1.91 m. The harbour includes the turns on a 155 mm radius post. The vessel builder starts each mooring line at that point.
