@@ -260,7 +260,7 @@ See the [assembly inventory](../../out/scratch/terrain-r6/combined.tsv) and [ass
 | `combined` | 1, 3, 4, 5, 7, 8 | Inhabited slopes, awnings, potters’ lane, occupied theatre, hillside pine and evening view |
 | `checks` | `terrain-shoulder-detail`, `terrain-homes-detail`, `terrain-polis-detail`, `terrain-works-join` | Temple above the parapet, plot 175, seating above the theatre cut, steps through the potters’ bank |
 | `planting` | `vegetation-column-face`, `vegetation-column-oblique`, `terrain-margin-join`, `terrain-margin-detail` | Compare with `margin` in the same order. The straight excavations on the right of panels 1–2 lie under the residential plots behind the curtain wall. |
-| `farming` | `terrain-terraces-face`, `terrain-terraces-join`, `terrain-road-oblique`, `terrain-road-detail` | Planted fields, crop clearance above the coping, road with the verge planted, near wheel groove |
+| `farming` | `terrain-terraces-face`, `terrain-terraces-detail`, `terrain-road-oblique`, `terrain-road-detail` | Planted fields, near wall and packing, road with the verge planted, near wheel groove |
 | `return` | `terrain-return-face`, `terrain-return-oblique`, `terrain-return-join`, `terrain-return-detail` | Oblique and high angles into the packing partially hidden by the rock in `key` 3 |
 | `bowl` | `terrain-film-1296` | Individual still at 43.2 s. Check the north cypresses against the lit seating at the cut. |
 
