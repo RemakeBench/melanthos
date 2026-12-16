@@ -1681,3 +1681,22 @@ Prioritise **7, 5 and 1**. Evaluate lower cover near the hillside camera against
 | Motion of drainage | drain 1–3, stroke and blades 306–359 | 3 | 3 | Water clings and breaks into drops which diminish by 1.03 s. Parallel lines of large beads with little sign of impact. |
 
 Prioritise **oar wash, drainage and galley bow**. Make the lip depend more visibly on the actual motion and depth of each blade. Let nearby disturbances overlap and fade. Vary the points of breakup on a thinning sheet and add a local response to impact. Vary crest width and height on both flanks and release flecks from the high edge. The judge saw a broader trail of finer foam in 1, calmer moorings in 6. The six close samples and six phases cannot verify continuity.
+
+## 63 · The loaded bench and the way ashore
+
+**Minimum 3/5 in clay and final.** A new judge scored all twenty [clay sheets](../out/scratch/galleys-r3/clay/) before opening [colour](../out/scratch/galleys-r3/colour/), the two target boards and all eight originals. See [poses and bearings](evidence/galleys.md#round-3-panel-key), [sampled clearances](../out/scratch/galleys-r3/contacts.txt) and 4be0f4a. Prefix galleys. Read across then down. Water displacement reviewed in 62.
+
+| Label or contact | Sheets | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| rowers | rowers 1–4, seat 3–4, lap 1–3 | 3 | 3 | Sashes, pinned tunics and headbands distinguish roles. Angular hips, rounded shoulders, stiff lap. |
+| banks and seat | seat 1–3, rowers 2–3 | 4 | 4 | Staggered framing carries pegged boards with tied cushions under hips. |
+| oars and hand | grip 1–4, lap 4, seat 2 | 4 | 4 | Fingers wrap tapered grips. Thole and loop retain oar. Wrist pinched at full reach. |
+| Dry footboards | boards 1–6, sole | 3 | 3 | Deck dry and sandals behind stop. Two strips with uncertain fastening and sole contact. |
+| Port steering and hull | rudder, bearing, lever | 4 | 4 | Pegged cheeks, leather sleeve and rope over braced bearing. Tiller secured at post, near hand free. |
+| hauled | enter, isolated 1–2, film | 4 | 4 | Three planked hulls on slopes in alternate sheds. Growth, wear and raised strakes. |
+| shores | isolated 3–6, props, lining | 4 | 4 | Keyed feet with cheek pivots, lined heads against bilge. Repeated wear. |
+| Keel and way | keel 1–4, bedding 1–2 | 3 | 3 | Transverse sleepers below rails and blocks. Keys visible. Main bearing in deep shadow. |
+| Drive | drive, film 288,306 | 4 | 4 | Shoulders go back as elbows flex, hands draw in. Limited individual variation. |
+| Extraction and return | lift, catch, film 324,342 | 4 | 4 | Blades lift. Hands extend and rise to catch. Timing uniform. |
+
+Prioritise **rowers, foot brace and keel bearing**. Compress cloth at waist, hip and thigh, soften the sharp lower edge. Reveal the rubbed shoulder and peg at the stop with the sole planted, from beside the foot. Light the end profile of the bearing and show how the liner sits on the way separately from the keys. The contact test found wood under tallow at 358 of 385 keel probes in way 0, 376 in way 2 and 367 in way 4. This measurement does not resolve the visual ambiguity. Wood and rope have fewer local variations than 6, drape less weight than 3–5. Neither operation of the port tiller nor continuity between poses is established.
