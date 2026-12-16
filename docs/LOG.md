@@ -1664,3 +1664,20 @@ Prioritise **spur cuts, stair contact and headland beds**. Carry fractures into 
 Prioritise **7, 5 and 1**. Evaluate lower cover near the hillside camera against the clear sightline to the stage in 57. Blend the rear of the seats into the hill. Temper haze, open courts among the roofs and plant larger crowns. Vary the seating joints, noses and tread wear, distinguish the performers' groups and ground the stage. Break up the submerged toes of both moles, make incoming ship and shore teams more prominent. The judge flagged the date of the extensive stone seating and raised stage for review. Motion and concealed joints were outside scope.
 
 [48 samples](../out/scratch/cost/native-colour.png) and [80 samples](../out/scratch/cost/native-dense.png) both show speckle behind the cork at 431, soft bowl at 1295 and fine aliasing on roofs and tier noses at 108 and 1296. Repeated lime marks persist at 1764. The [denser pictures](../out/scratch/cost/dense.png) look similar at display scale. Check those details again after changes to optics and architecture.
+
+## 62 · Turning water and recovery
+
+**Minimum 3/5 in clay and final.** A fresh judge read all eight [neutral sheets](../out/scratch/sea-r5/clay/) before [colour](../out/scratch/sea-r5/colour/), the [paired comparison](../out/scratch/sea-r5/ref.png), both target sheets and all eight originals. See [camera and time key](evidence/sea.md#round-5--the-bow-wave-and-the-recovery-stroke) for the two builds leading to 069860c. These are the water contacts on moving craft. The rowing action and the vessels have separate reviews. Rows count down and letters indicate left and right.
+
+| Water interaction | Sheet | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| Galley bow | bow 1R–4 | 3 | 3 | Rising V below eyes with changing foam. Broad, level crest around stem. |
+| Galley wake | stern 1L,2 | 4 | 4 | Curved rolls meet between blades and spread astern. Distant arcs repeat. |
+| Port steering | stern 1R,3–4 | 3 | 3 | Hollow behind blade, curling foam. Little change of shape. |
+| Stair bow | stair 1L,2 | 3 | 3 | Water runs up planks. Nearly straight ridge at both times. |
+| Stair stern | stair 1R,3–4 | 4 | 4 | Rolls meet behind post and split at steering blades. Reflections change with immersion. |
+| Offing bow | offing 1–3 | 4 | 4 | Wave rises and falls along the stem and fans out on both sides. Long white threads. |
+| Oar wash | stroke, blades 1–3, film 1–3 | 3 | 3 | Blade pushes up water, leaves churn through recovery, then re-enters. Similar mounds at 288 and 359. |
+| Motion of drainage | drain 1–3, stroke and blades 306–359 | 3 | 3 | Water clings and breaks into drops which diminish by 1.03 s. Parallel lines of large beads with little sign of impact. |
+
+Prioritise **oar wash, drainage and galley bow**. Make the lip depend more visibly on the actual motion and depth of each blade. Let nearby disturbances overlap and fade. Vary the points of breakup on a thinning sheet and add a local response to impact. Vary crest width and height on both flanks and release flecks from the high edge. The judge saw a broader trail of finer foam in 1, calmer moorings in 6. The six close samples and six phases cannot verify continuity.
