@@ -1966,3 +1966,18 @@ Prioritise **soil, oats and mastic**. Extend litter and mixed gravel through sha
 | 3, 8 | context B–C | 4 each | 3 each | Switchbacks repeat in the daylight view and merge into the crag in evening light. |
 
 Prioritise **cliff contact, drainage and upper supports**. Cut ledge beds, reduce packing size and seat the courses visibly. Show the complete run with a weathered lip and a runoff mark. Vary corbel projection with the ledge and bond into the returns. References 2 and 4–7 show more local edge wear and joint deposits. Hidden joints, water in motion and continuous pedestrian traversal remain unverified. The [survey of the lens and route](HANDOVER.md#from-the-upper-bank-to-the-doorway) covers clearance separately.
+
+## 75 · Seating and runoff
+
+**Minimum 3/5 clay and 3/5 final.** A fresh judge inspected ten [clay sheets](../out/scratch/theatre-r4/clay/) before their [colour counterparts](../out/scratch/theatre-r4/colour/), both overview sheets and references 1–8. Direct comparisons 1, 5 and 7. Source `af0201b`. Prefix `theatre.`. [Evidence and timing](evidence/theatre.md#round-4--the-grade-and-the-runnel).
+
+| Label | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| benches | seats, treads 2A–C, feet 1A, 5 | 4 | 3 | Worn jointed stone with projecting noses and foot space at the lower row. Sandals rest at the right height. Colour shows rectangles of differing tones inside single stones. |
+| aisles | treads 1A–D | 4 | 4 | Two steps for each rise meet cut ends and bridges over the channel. Wavy edges, no climber. |
+| revetment | cut, bearing, treads 2D, 7 | 3 | 3 | Coped wall on staggered courses carries the top walk. The bank stands proud of the hill. Fin-like roots, apparent void at a projecting corner. |
+| orchestra | floor, feet 1B and 2A–B, silt 2C–D | 4 | 4 | Compressed tracks, grit, runoff and a few deep pits. Planted feet alternate with plausible shadows at 720, 784 and 856. |
+| drain | silt, 5 | 3 | 3 | Annular bed, slab bridges, open throat and gravel fan. Long bright strips and square ends meet soil abruptly, fall unclear. |
+| Use in motion | motion 1A–4C | 3 | 3 | Leader gestures, performers answer and lift legs across seven samples 720–863. Two groups still distinct in 864 and 936. Stable position on 1296 and 1314. The bronze hand and bowl at 1295 give no shared detail for comparing poses. |
+
+Prioritise **revetment, benches and drain**. Tie the flank to the adjoining ground with soil and exposed rock, taper visible roots and seat the corner. Remove the patchwork while keeping real joints and local wear from traffic. Break the bright edges and recess the outlet into a graded swale. Motion samples cannot verify every foot contact, smoothness or flow. See also the [separate alignment test](HANDOVER.md#from-the-upper-bank-to-the-doorway) for the match in outline from 1295 to 1296.
