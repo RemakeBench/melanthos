@@ -930,3 +930,36 @@ Prioritise **gesture at the market cut, room for the performers and the view ove
 | ships.crates | landing C–D | 3 | 3 | Case bears on deck near tied goods. Restraint and load unclear. |
 
 Prioritise **pin heads and knots, light through peel and cases in use**. Make the head shape irregular and remove the line cut across it. Round the bore and carry all three strands into each stopper. Show translucency in the lifting layers and minute pores and wear on red skins. Put lids and loads into some cases ashore. Secure a packed one to the ship.
+
+## 34 · Ridges, coasts and bearing surfaces
+
+**Minimum 3/5 in clay and colour.** An independent judge identified the land in 30 [clay sheets](../out/scratch/terrain-r5/clay/) and recorded the scores before looking at the 30 [matching colour sheets](../out/scratch/terrain-r5/colour/), both target overviews and all eight originals. The [survey](../out/scratch/terrain-r5/clearance.txt) and [panel map](evidence/terrain.md) accompany revision `f038522`. All 22 [land labels](../out/scratch/terrain-r5/labels.tsv) and two interfaces appeared. Prefix `terrain.`. For the water itself see round 31.
+
+| Land or contact | Panels | Clay | Final | Observations |
+| --- | --- | ---: | ---: | --- |
+| ridges | ridges, gulch | 4 | 4 | Divides fall into branching gullies. The valley bottoms pinch. |
+| hills | hills, slopes 1–2, combined 7 | 4 | 4 | Groves, terraces and road follow different grades. Clear descent to the harbour. |
+| polis | places 1,3–5,7–8, combined 3–5 | 3 | 3 | Theatre hollow and benched grades support the town. Uniform cuts and little wear on the exposed market floor. |
+| spur | spur 1–3, ascent, slopes 4 | 4 | 4 | Level sanctuary on a massive cliff with cut approach. Square shoulders. |
+| seabed | dry-seabed, dry-shoal 1–3, seabed | 4 | 4 | Ripples in sloping sediment, foundations for the quay stones. Some parallelism. |
+| headlands | cape, places 6, combined 6 | 3 | 3 | Enclosing cape behind the ship. Broad smooth mottled western slope with isolated outcrops. |
+| west-island | west 1–3 | 3 | 3 | Asymmetric rise over ledges. Steep face lacks erosion. |
+| east-island | east 1–3, combined 4,5,7 | 4 | 4 | Distinct paired peaks, fluted slopes and saddle legible above the narrow coast. |
+| spur.beds | shoulder, bearing, combined 1,3,8 | 4 | 3 | Deep breaks beside the ascent. Stacks of rounded shafts recur on the lit face. |
+| spur.talus | fan, shards 3 | 4 | 4 | Graded blocks and smaller fragments settle into soil at the foot. |
+| headlands.beds | headlands, bluff, shelf 1, lip 4 | 3 | 3 | Undercut ledges reach the shallows. Repeated soft rims and straight cracks at regular intervals. |
+| west-island.beds | west 3–4, shelf 2, lip 3 | 3 | 3 | Broken skirts below the water. Rounded piles lean against a smooth bank. |
+| east-island.beds | east 3–4, shelf 3, lip 1–2 | 3 | 3 | Boulders and thin pale shelves. Wafer edges and sharp changes into earth. |
+| seabed.rubble | dry-seabed 3–4, dry-shoal, shoal 3–4 | 4 | 4 | Large stones at quay toe grade into partly buried bands visible underwater. |
+| ridges.beds | ridges, gulch 1–3 | 4 | 4 | Broken scarps above gullies. Abrupt ends on some slopes. |
+| hills.lenses | hills 2–4, slopes 1–2, checks 4 | 4 | 4 | Layered outcrops emerge from the crest and the road cut. |
+| hills.shale | drift 2–4, shards 4 | 3 | 3 | Flat fragments below the overlook. Smooth plates sit flush on steep soil. |
+| terraces.wall | terraces, checks 3 | 4 | 4 | Thick worn blocks in staggered courses retain the fields. Regular course heights. |
+| terraces.pinning | key | 3 | 3 | Small stone infill. Triangular openings and matching wedges repeat. |
+| terraces.coping | caps, terraces 3 | 4 | 4 | Irregular projections protect the wall top. Some ends rounded off. |
+| terraces.talus | key 4, terraces 3–4 | 3 | 3 | Scattered chips collect below the wall in sparse groups. Missing fines. |
+| road.gravel | road 2–4, shards 1–2, checks 4 | 3 | 3 | Pebbles mark the wheel ruts. Even spacing in smooth soil. |
+| Building contact | bearing, checks 1–2, slopes 3–4, timing | 4 | 4 | Stair and court seated, theatre follows the bank. Local rock intrusions at stair returns. |
+| Land and water | headlands 3–4, shelf, lip, slopes 3 | 3 | 3 | Wet toes and shoaling beach. Thin shelves and smooth earth entering water abruptly. |
+
+Priority work on **the west cape, spur beds and fieldstone pinning**. Carry connected ribs of rock and smaller branching gullies across the slope behind the mast in 6. Cut larger angular faces and inclined joints beside the ascent and allow soil to gather between them in 1, 3 and 8. Fit different shims to irregular joints, with contact on both sides. View 7 reads well down the scrub to the theatre and port. Hidden footings, buried joints, the deep offshore bed and exact material boundaries remain uncertain. Test the worn earth of the market with the agora surface in place.
