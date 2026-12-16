@@ -1839,3 +1839,34 @@ Prioritise **deer, procession and libation**. Widen bearing on the sill with a c
 | tower | bend, crag, entries 1–2 | 4 | 3 | Dressed corners and return to walk over stepped rubble. Large triangular faces at foot. |
 
 Prioritise **east threshold, tower footing and deck**. Trim across the falling grade to reduce the step at closure. The two east leaves clear by 110.9 mm and 111.2 mm at the closest sampled points in their sweeps. The stile bottoms differ by 170.2 mm. Retain the aligned bolt. Break planes in crag 2 and 4 with packing stones and road dirt. Vary pins, wear and grain around the hatch. The wall follows the ridge as in 7 with less prominent towers. In 1 and 8 the gates are distant. Static endpoints cannot demonstrate continuous clearance or hidden anchorage. Check hatch closure and intermediate wind separately.
+
+## 69 · Street fronts and rear elevations
+
+**Minimum 3/5 in clay and final.** A fresh blind judge saw all 28 [clay sheets](../out/scratch/houses-r3/clay/) before [colour](../out/scratch/houses-r3/colour/), both target sheets and all eight original references. See [assembly and survey key](evidence/houses.md#third-assembly--log52-and-log61) at 9cf5724. Prefix houses. F, O, J, D denote face, oblique, join and detail in reading order.
+
+| Subject | Sheet and panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| gravel | bank J/D, lane D, steps D | 4 | 4 | Several chip sizes collect against paving and bank. White grit bright. |
+| gateway | ramp, bank F/O | 3 | 3 | Rising path feeds paving between kerbs. Straight dirt seam and scalloped end over green ground. |
+| terrace | yard, barter O | 4 | 4 | Bonded courses carry gallery, rail opens at stair into store. |
+| socle | bond, lane J/D | 3 | 3 | Staggered stone base to rendered wall. Soft bulges, thin open joints and voids. |
+| lime | wing J, lowwing F, brow J/D, vent F | 3 | 3 | Render wraps stone base. Straight panel seams, evenly scattered blotches. |
+| repair | repair, wing F | 3 | 3 | Laths bared over lintel. Pinched triangular ridges instead of a readable patch edge. |
+| wing | wing, upperwing, vent J/D | 4 | 4 | Room on court, door, shutter and vent. Battens, hinges, pegs and sill. |
+| garden | towers, shorebed | 4 | 4 | Ring of stones banks soil around roots away from stairs and porch. Angular rim. |
+| arcade | arcade, shore D | 4 | 4 | Sales opening under tiled hood with sill, posts and braces. Clean edges. |
+| roof | hill D, upperwing O, veranda O/J | 4 | 4 | Overlapping curved clay on projecting supports. Regular courses. |
+| return | brow, lowwing J/D, slope J/D | 3 | 3 | Timbers close gable and lean-to against wall. Square ends, slots and abrupt joins. |
+| cap | hill D, yard F, shorebed O, motion 3 | 3 | 3 | Jointed projecting coping protects wall. Long uniform edges. |
+| Step access | steps, yard F–J | 4 | 4 | Clear landing and raised edge stones. Regular beside 4. |
+| Lane access | lane, steps J | 4 | 4 | Recessed channel beside flag route between door and stair. |
+| External contacts | bank D, ramp J, lowwing J, slope D, bond J | 3 | 3 | Terrain boundaries, shadow slits, deep gap beneath door. |
+| Trade and domestic use | apron, barter, arcade F, veranda | 4 | 4 | Fruit, counter access, freight and circulation. Plain board splice brackets. |
+| Plot variety | survey 1–5, hill O/J, shore | 3 | 3 | Additions and varied court widths. Rear house, wing and court still repeat. |
+| City 1 | city 1 | 4 | 4 | Climbing town, fewer garden breaks than 1. |
+| City 7 | city 2 | 4 | 3 | Long blank backs and clean ridges near theatre repeat. |
+| City 8 | city 3 | 4 | 4 | Harbour plots and stairs, lamps less distinct than in 8. |
+| Tree contacts | motion 1,2,4 | 4 | 4 | Bed clear of walls and posts at 0 and 1.37 s. |
+| Washing contacts | motion 3 | 3 | 3 | Left attachment and hem motion clear above goods. Far fastening indistinct. |
+
+Prioritise **repair and lime, gateway and bank, plot variety**. Form flakes and remnants with a rough backing. Merge seams and concentrate erosion around sills, splash zones and edges. Embed toe stones and carry wear through the pavement transition. Vary rear ridge length, height and court enclosures near the theatre and shore inside fixed parcels. Coping, roof returns and approaches seen indirectly. Hidden fixings, all route clearances and continuous motion between samples remain unverified visually.
