@@ -14,6 +14,8 @@ add_library(images STATIC src/image.cpp)
 target_include_directories(images PUBLIC src)
 add_executable(analyze src/analysis.cpp)
 target_link_libraries(analyze PRIVATE images)
+add_executable(score src/score/main.cpp src/score/cut.cpp src/score/instruments.cpp
+                     src/score/mix.cpp src/score/measure.cpp)
 
 file(GLOB WORLD_MODULES CONFIGURE_DEPENDS src/world/*.cpp)
 add_executable(render src/main.cpp src/calibration.cpp src/world.cpp src/render.cu ${WORLD_MODULES})
