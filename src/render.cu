@@ -37,7 +37,12 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
         bool primary=depth==0 && !reflected;
         V3& radiance=depth==0?result.direct:result.indirect;
         if(hit.instance==NONE) {
-            radiance+=throughput*environment(sky,ray,primary);
+            V3 background=environment(sky,ray,primary);
+            if(primary && !clay && world.plumeCount) {
+                Medium p=smoke(world,sky,ray,INF);
+                background=background*p.tr+p.inscatter;
+            }
+            radiance+=throughput*background;
             break;
         }
         Surface h=surface(world,ray,hit);
@@ -59,6 +64,11 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
             }
             V3 direction;
             float fresnel;
+            if(hit.t>2000 && h.mat==SEA) {
+                float horizon=smoothStep(2000,3960,hit.t);
+                result.direct=mix(result.direct,skyColor(sky,ray.d),horizon);
+                throughput*=1-horizon;
+            }
             result.direct+=throughput*ocean(world,sky,h,-ray.d,rng,dt,footprint,direction,fresnel);
             throughput*=fresnel;
             ray={h.offset(direction),direction};

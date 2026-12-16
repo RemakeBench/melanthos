@@ -11,31 +11,36 @@ struct Waves {
 
 DEV Waves waves(const World& world,const Surface& h,float footprint,float time) {
     bool sea=h.mat==SEA;
-    float exposure=sea?.66f+.34f*smoothStep(192,314,h.p.z):.29f;
+    float exposure=sea?.71f+.29f*smoothStep(192,314,h.p.z):.29f;
     V3 p=h.p;
-    // Deep-water dispersion relation omega^2 = gk. Each octave spreads
-    // three directional components around the prevailing northwesterly.
+    // Deep-water dispersion relation omega^2 = gk. Wind gusts and crossed
+    // trains of swell split the wavefronts; short ripples ride on them.
     V3 slope;
     float variance=0;
-    float swell=noise(p*.071f+V3(-.08f,0,-.04f)*time);
-    float strength=.51f+.95f*swell;
-    p+=V3(1.8f*swell,0,2.2f*swell);
-    for(int i=0;i<21;++i) {
-        float a=.81f+1.08f*(unit(hash32(i+4))*2-1);
-        float k=.61f*exp2f(float(i)*.377f);
-        float amplitude=exposure*(.032f-.0005f*i);
+    V3 wind=V3(-.74f,0,-.56f)*time;
+    float swell=noise((p+wind)*.071f);
+    float strength=.61f+.88f*swell;
+    V3 warp=V3(swell,0,noise((p+wind)*.095f+V3(2.3f)))-V3(.5f,0,.5f);
+    warp+=V3(noise((p+wind)*.54f),0,noise((p+wind)*.38f+V3(8.45f)))*.42f;
+    V3 crest=V3();
+    for(int i=0;i<36;++i) {
+        float a=.83f+1.45f*(unit(hash32(i+12))*2-1);
+        float k=.51f*exp2f(float(i)*.231f);
+        float amplitude=exposure*(.044f-.00068f*i);
         V3 dir(cosf(a),0,sinf(a));
         float resolved=smoothStep(7.f,1.1f,k*footprint);
-        float theta=k*dot(dir,p)-time*sqrtf(9.81f*k)+i*4.67f;
-        slope+=dir*(amplitude*resolved*cosf(theta));
+        float theta=k*dot(dir,p+warp*fminf(3.4f,4.f/sqrtf(k)))-time*sqrtf(9.81f*k)+i*4.67f;
+        float s,c; __sincosf(theta,&s,&c);
+        slope+=dir*(amplitude*resolved*c);
+        crest+=dir*(amplitude*resolved*s);
         variance+=sq(amplitude)*(.5f*(1-sq(resolved)));
     }
-    slope*=strength;
+    slope*=strength*clamp(1+dot(crest,V3(.72f,0,.68f)),.67f,1.46f);
     float foam=0;
     for(int i=0;sea && i<world.wakeCount;++i) {
         Wake w=world.wakes[i];
         V3 forward=normalize(w.velocity);
-        V3 d=p-w.stern-time*w.velocity;
+        V3 d=h.p-w.stern-time*w.velocity;
         float t=-dot(d,forward),u=t/fmaxf(1,w.length);
         if(t<0 || u>1) continue;
         V3 side(-forward.z,0,forward.x);
@@ -69,7 +74,7 @@ __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Su
     V3 tr=transmitWater(d,h.normal);
     Ray ray={h.offset(tr),tr};
     Hit hit=trace(world,ray,dt,47.f);
-    V3 ambient=sky.ambient*V3(.12f,.217f,.247f)+sky.direct*V3(.00058f,.0031f,.0056f);
+    V3 ambient=sky.ambient*V3(.033f,.101f,.236f)+sky.direct*V3(.00028f,.0019f,.0043f);
     if(hit.instance==NONE) return ambient;
     Surface s=surface(world,ray,hit);
     Material m=evaluate(s,footprint,false,false);

@@ -31,7 +31,8 @@ constexpr auto usage = R"(POLIS • render a still or a batch
   --w W --h H                 Specify either for 16:9, both for arbitrary aspect
   --spp N --bounces N         Override quality defaults in any argument order
   --time T --shutter S        Absolute seconds and full centred exposure (0, 1/60)
-  --seed N --clay --no-denoise --exposure EV --lighting 1..8
+  --seed N --clay --no-denoise --exposure EV
+  --lighting 1..10            1–6 morning, 7 golden hour, 8 dusk, 9 dawn, 10 noon
   --pos X,Y,Z --target X,Y,Z --vfov DEG --focus M --aperture M (lens radius)
   --out FILE.png|DIR          Default out/scratch/shotNAME.png. Use DIR for batches.
   --compare [REF.png]         Write *.compare.png, reference left. Default refs/refN.png.
@@ -188,7 +189,7 @@ Camera selectCamera(const Scene& s,const std::string& name,const Request& r) {
     if (r.focus) c.focus=*r.focus;
     if (r.radius) c.aperture=*r.radius;
     if (r.lighting) c.lighting=*r.lighting;
-    if (!(c.vfov>0 && c.vfov<180) || c.focus<0 || c.aperture<0 || c.lighting<1 || c.lighting>8)
+    if (!(c.vfov>0 && c.vfov<180) || c.focus<0 || c.aperture<0 || c.lighting<1 || c.lighting>10)
         throw std::invalid_argument("invalid lens or lighting");
     if (length2(c.target-c.eye)<1e-10f) throw std::invalid_argument("eye coincides with target");
     if (length2(cross(c.target-c.eye,c.up))<1e-10f)

@@ -16,12 +16,16 @@ struct Sky {
 };
 
 HD Sky skyPreset(int id,const V3* table,float time) {
+    if(id==10) return {normalize(V3(.27f,.91f,.315f)),{4.34f,4.13f,3.95f},
+                       {.175f,.25f,.368f},{.35f,.55f,.93f},id,table,time};
+    if(id==9) return {normalize(V3(.97f,.133f,.21f)),{2.54f,1.24f,.48f},
+                      {.195f,.162f,.20f},{.67f,.48f,.40f},id,table,time};
     if(id==8) return {normalize(V3(-.84f,-.061f,-.55f)),V3(),
                       {.054f,.062f,.114f},{.105f,.128f,.242f},id,table,time};
     if(id==7) return {normalize(V3(-.96f,.205f,.16f)),{3.10f,1.64f,.69f},
                       {.18f,.192f,.245f},{.55f,.51f,.56f},id,table,time};
     return {normalize(V3(.73f,.90f,.59f)),{4.18f,3.76f,3.15f},
-            {.155f,.214f,.303f},{.36f,.55f,.88f},id,table,time};
+            {.18f,.247f,.345f},{.38f,.58f,.95f},id,table,time};
 }
 
 // Spherical exponential atmosphere. Midpoint integration of the
@@ -70,12 +74,13 @@ __global__ void prepareSky(Sky sky,V3* table) {
         // atmosphere while the eastern sky falls into Earth's shadow.
         float west=powf(saturate(dot(d,sun)),6);
         float band=__expf(-elev*8);
-        value=V3(.022f,.053f,.157f)+V3(.091f,.090f,.11f)*band+
-              (V3(.160f,.039f,.021f)+V3(.66f,.255f,.06f)*band)*west*__expf(-elev*5);
+        value=V3(.035f,.05f,.131f)+V3(.097f,.091f,.112f)*band+
+              (V3(.177f,.041f,.021f)+V3(.66f,.255f,.06f)*band)*west*__expf(-elev*5);
     } else {
         value=scattering(d,sun);
-        value*=sky.preset==7 ? V3(1.21f,1.02f,.9f) : V3(1.54f,1.54f,1.61f);
-        value+=sky.preset==7 ? V3(.075f,.055f,.054f):V3(.045f,.079f,.14f);
+        bool low=sky.preset==7 || sky.preset==9;
+        value*=low ? V3(1.31f,1.15f,1.16f) : V3(1.74f,2.06f,2.64f);
+        value+=low ? V3(.083f,.069f,.086f):V3(.057f,.101f,.218f);
     }
     table[x+y*SKY_W]=value;
 }
@@ -94,19 +99,19 @@ DEV V3 environment(const Sky& sky,Ray ray,bool detailed) {
     V3 rgb=skyColor(sky,d);
     if(d.y<0) {
         // A distant seaward horizon beyond the finite terrain mesh.
-        float below=smoothStep(0,.075f,-d.y);
+        float below=smoothStep(.034f,.15f,-d.y);
         return mix(rgb,sky.ambient*V3(.18f,.33f,.44f),below);
     }
     if(!detailed) return rgb;
     if(sky.preset!=8 && dot(d,sky.sun)>.9999892f)
         return sky.direct*14500;
     if(d.y>.009f) {
-        V3 p=(ray.o+d*((2200-ray.o.y)/(d.y+.04f)))*.00065f;
-        p.x-=sky.time*.004f; p.y=11.3f; p.z*=1.7f;
-        float clouds=fractal(p,6);
-        float mask=smoothStep(sky.preset==8?.534f:.63f,.75f,clouds);
+        V3 p=(ray.o+d*((2200-ray.o.y)/(d.y+.21f)))*.00111f;
+        p.x-=sky.time*.006f; p.y=d.y*7.4f+10.5f;
+        float clouds=fractal(p,7);
+        float mask=smoothStep(sky.preset==8?.522f:.58f,.75f,clouds);
         mask*=smoothStep(.012f,.105f,d.y);
-        V3 light=sky.direct*(.42f-.29f*clouds)+sky.ambient;
+        V3 light=sky.direct*(.47f-.28f*clouds)+sky.ambient*1.19f;
         if(sky.preset==8) light+=V3(.145f,.053f,.018f)*sq(saturate(dot(sky.sun,d)));
         rgb=mix(rgb,light,.83f*mask);
     }
