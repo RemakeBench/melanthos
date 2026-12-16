@@ -1554,3 +1554,14 @@ Prioritise **lane, sacred and planting**. Vary taper, lean and the height and br
 | Last turn and gateway landing | rock G–H, crossing A–F | 4 | 3 | Courses support upper landing. Parapet masks lateral entry and connection to last tread. |
 
 Prioritise **rock bearing, gateway entry and projecting corners**. Cut seats into the outcrop, pull rock away from the inner curb and expose the supporting steps. Show the route from final rise through the gateway from ground level in one view, including the end of the parapet. Vary the corners and concentrate wear at joints, drain mouths and step centres. The stair is steeper and more exposed than 1, 3 and 8, the altar less finely weathered than 2. The judge saw one pedestrian change position at the window. Continuous access, hidden bearings and motion between samples remain open.
+
+## 57 · The two still cameras over the theatre
+
+**Minimum 4/5 clay and final for camera composition.** A fresh judge saw the [neutral pair](../out/scratch/director-r4/paired-clay.png) and [neutral details](../out/scratch/director-r4/details-clay.png) first. The [colour pair](../out/scratch/director-r4/paired-colour.png), [details](../out/scratch/director-r4/details-colour.png), two matched comparisons, both overview targets and eight originals followed. See [camera study](evidence/director.md), poses 9f99b2e. These scores cover perspective and framing. The assets, lighting and finish of the assembled views still have separate requirements.
+
+| Still | Clay | Final | Composition |
+| --- | ---: | ---: | --- |
+| [5 Before the chorus](../out/scratch/director-r4/compare-5.png) | 4 | 4 | Seating wraps the performance area. Clear route to steps and sheltered stage. Both groups legible with an overlap below the stairs. |
+| [7 Last sun](../out/scratch/director-r4/compare-7.png) | 4 | 4 | Theatre, roofs, port and sea follow in depth. The wall separates wooded slope from city. The nearest tower remains small. |
+
+The three concerns are **tower scale, extent of the left arc and overlap of two actors**. The judge estimates a tower occupying about 15% of image height against 30% in 7 and a stage starting at 38% of image width against 47% in 5. Going lower trades the view of the stage for a larger tower. Preserve the clear stage and right eave while reviewing the tower face in new light. Separate the performers without closing the gap between the two groups. The judge could not establish exact lenses or alternatives from these pictures. The [comparison of camera samples](../out/scratch/director-r4/identity.txt) verifies that the film path did not change.
