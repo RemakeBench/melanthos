@@ -354,3 +354,78 @@ Retakes replace bank 2–4, veranda 3, arcade 3–4, brow 3–4, slope 3–4, ya
 | houses-yard-detail | −23.98,3.118,130.02 | −23.11,2.412,129.01 | 47° |
 
 After the first assembly I extended the shaded gallery, changed several slopes above the theatre and lowered a return near 194 to protect an existing tree. The middle shore in 8 now has more breaks between roofs and an open upper bay above the harbour shelters. The regular street spacing is still visible in 7, especially on the uphill privacy walls in hill 2. Those long pale rear walls repeat small high shutters. The roofs read redder than the references and some crowns remain narrow. A few thin repair edges look linear, small packing stones angular, and the bank still shows an abrupt patch of soil against grass. The high-exposure views leave some grain in shaded bays. Interior furnishings, vine skin, hearths, seats and hooks retain their earlier construction.
+
+## Fourth assembly · Furnishings, working joints and hillside roofs
+
+This pass addresses the domestic interiors and moving contacts in LOG52 and the upper profiles and washing in LOG69. The [clay](../../out/scratch/houses-r4/clay) and [colour](../../out/scratch/houses-r4/colour) sheets use identical framing. R3 above still covers the street, gates, exterior stonework, shop fronts and the remaining labels. Compare [reference and assembly 85, shot 7](../../out/scratch/assembly85/pair-7.png), [views around the theatre](../../out/scratch/union85/colour-b.png), and the [R3 upper row](../../out/scratch/houses-r3/colour/hill.png) with the new city panels.
+
+The 261 occupied plots retain every R3 anchor and path. On dev the cached R3 survey executable and the rebuilt survey produced identical full-precision snapshots with 1,433 records. This includes all 39 washing lines. The raised rooms received a fitted ventilating band on six houses, slotted on the uphill side with the new wall plate carried by short piers. Several roofs over the theatre now terminate at a higher room or fall the other way. There are 71 stepped double pitches, 27 smaller sloping shoulders and 134 one-way roofs in the [count sheet](../../out/scratch/houses-r4/summary.txt). Several high shutters open over the uphill lane. The extra openings stay unlit. The assembly still uses the original window lamp anchors. The plaster runoff below projecting sills and eaves is separate geometry.
+
+### Construction sheets
+
+Read rows from left to right. The camera prefix here is `houses-`. F, O, J, D stand for `face`, `oblique`, `join` and `detail`. [Isolated cameras](../../out/scratch/houses-r4/houses-views.tsv), [inventory](../../out/scratch/houses-r4/houses.tsv) and [160 × 90 pinhole hits for registered cameras](../../out/scratch/houses-r4/coverage.tsv) include the rest of the module. One camera override is listed under settings. The coverage count for that camera is for its original position.
+
+| Label | Sheet and panels | Cameras | What to inspect |
+| --- | --- | --- | --- |
+| houses.inner | screen 1–4, 5–8, inside 3–4 | screen F–D, brace F–D, upperroom F/J | Free end on a stone foot, housed toe, rail and pinned knee, rear diagonal, storage aisle, door swing |
+| houses.stock | screen 5–6 | brace F/O | Standing room behind screen at the stored bundle |
+| houses.meal | table 1–6, inside 1–2 | food F/O, meal F–D, room F/D | Table service, crushed pulses, olives and torn bread seated inside the bowl |
+| houses.bench | table 1–5 | food F/O, meal F/O/J | Pegged working top and level foot ring |
+| houses.figs | table 1–3 | food F/O, meal F | Woven basket beside prepared food |
+| houses.jars | table 1–4, shade 5–8 | food F/O, meal F/O, seat F–D | Pot purchase on timber and stone |
+| houses.couch | bedding 1–8, inside 3 | couch F–D, web F–D, upperroom F | Stuffed ticking, depression and piping, sag of crossed bands, turns and pins underneath |
+| houses.loft | inside 3–4, landing 1–6 | upperroom F/J, floor F/O, purchase F–D | Threshold, joist ends over outside beam, pegs aligned to the joist line |
+| houses.gallery | landing 1–5 | floor F/O, purchase F/O/J | Supports below the elevated sleeping room |
+| houses.trellis | vine 1–5 | vine F–D, leaves F | Posts and tied frame under the crop |
+| houses.vine | vine 1–8 | vine F–D, leaves F/O, bunch J, leaves D | Trained cane, individual curved leaves, lobes and veins |
+| houses.fruit | vine 7 | bunch J | Stem under the new canopy |
+| houses.shade | shade 1–4 | shelter F–D | Two knees under tiled door hood, wedged bearer and locking pins |
+| houses.entry | shade 1 | shelter F | Access under the shelter |
+| houses.seat | shade 5–8 | seat F–D | Worn leading edge and supported flat for vessels |
+| houses.hearth | fuel 1–6 | hearth F/D, fuel F–D | Ash under crossed kindling, skids, stacked splits with bark, end grain and broken faces |
+| houses.shutter | ridge 1–8 | private F–D, raisedback F–D | Open uphill windows on plots 29 and 19, the extended sill and its two supports |
+| houses.lime | ridge 2–8 | private O/J/D, raisedback F–D | Local runoff and uneven upper coat at the openings |
+| houses.return | ridge 5–6 | raisedback F/O | Ventilated top course, plate under the raised roof and lower side room |
+
+### Camera and test record
+
+Build on dev with the shared lock. For the furnishings use the frozen `build/houses-r4/render-r4`, `--only houses`, `--cache build/houses-r4/final.bin`, `--inventory`, `--list-cameras` and `POLIS_HOUSES_BED=1`. Build took 5.478 s for 3,550 meshes, 4,813,394 unique triangles and 424,680 placements. Floor fastenings use one reusable strip per joist. Use the survey build in R2 substituting the R4 directory. The [recess check](../../out/scratch/houses-r4/stores.txt) found no direct sky in the sampled directions in the 44 screen bays.
+
+The nine isolated sheets use 624 × 351 px, time 0, shutter 1/60 s, seed 42, preview denoise, light 1 and the unchanged town seed 0x8af52109. [GPU batch times](../../out/scratch/houses-r4/times.txt) include the separate reverse and foot views. Clay was inspected before colour. Exposure and sample pairs below are clay then colour. Use `build/analyze sheet` with two columns.
+
+| Sheet | Samples | Indirect | EV | Panel width |
+| --- | --- | --- | --- | --- |
+| screen 1–4, 8 | 90 / 114 | 4 | +4.63 / +5.34 | 252 |
+| screen 5–6 | 116 | 5 | +7.39 / +8.50 | 252 |
+| screen 7 | 96 | 5 | +5.15 / +6.00 | 252 |
+| bedding | 100 / 122 | 4 | +6.67 / +7.52 | 258 |
+| inside | 80 / 101 | 4 | +5.11 / +5.96 | 247 |
+| landing | 11 | 3 | +0.19 / +0.30 | 254 |
+| table | 13 / 17 | 3 | +0.15 / +1.15 | 258 |
+| shade | 12 / 13 | 3 | +0.06 / +0.32 | 255 |
+| vine | 15 | 3 | +0.84 / +1.35 | 250 |
+| fuel | 14 | 3 | +0.07 / +0.19 | 253 |
+| ridge | 12 | 2 | −0.14 / +0.36 | 255 |
+
+Screen panel 7 replaces `houses-brace-join` in both passes with eye −83.025,18.654,41.451, target −82.576,18.170,41.051 and vertical field 37°. The first view from behind hit the wall of the jar. The revised angle is on the aisle side of the post. Light reflected off plaster leaves appreciable red grain behind the partition, particularly in panels 5–6. The foot, board ends, knee and outside fastener read more clearly in panels 3, 4, 7 and 8. Pilot renders also led to rounding the bread and reducing sawlike peaks on billet ends. The draped hem and the leading stone edge still have some visible facets.
+
+### Full city and moving contacts
+
+For the shared R6 planting assembly on dev use `build/vegetation-r6/orbit` and `build/vegetation-r6/scene.bin`. All 19 modules built together in 144.737 s with 33,841 meshes, 71,454,625 unique triangles, 2,272,166 placements and 87 lamps. The [assembled inventory](../../out/scratch/vegetation-r6/labels.tsv) and [cameras](../../out/scratch/vegetation-r6/views.tsv) match the isolated records for all housing labels and cameras. The numbered and film views use their registered light in colour. Morning lighting applies throughout clay. The remaining colour views use their registered lighting, including dusk at the oil lamp.
+
+| Label or subject | Sheet and panels | Cameras | Contact |
+| --- | --- | --- | --- |
+| houses.roof, houses.cross, houses.return | city 1–4 | 7, terrain-film-1296, houses-hill-oblique, houses-hill-face | Front row at 7, moving camera above the theatre, rear windows and ridges from two nearer angles |
+| houses.hook | fastening 1–6 | houses-line-face, houses-line-detail, cloth-washer-near, cloth-washer-far, cloth-washer-cross, cloth-washer-lock | Line under load, near eye and post, far plate on masonry, rope through eye, turns and tied end |
+| houses.garden | courts 1–4 | houses-garden F–D | Root flare, hoed earth, shoots and twigs against the stone rim |
+| houses.hearth | courts 5–8 | effects-hearth F–D | Flame and coals with the ring and split wood at plot 120 |
+| Household handling | carry 1–4 | life-house-face, life-house-join, life-house-clear, life-house-detail | Two-hand lift of a provision basket, stance and handle. The food on the serving table is a separate setting. |
+| houses.shutter and lamp | carry 5–6 | effects-window-join, effects-window-detail | Lit oil lamp seated on the inner window sill |
+
+`motion.png` repeats each camera at 0 and 0.73 s across one row. From top to bottom use `houses-line-face`, `cloth-chiton-tie`, `cloth-washer-cross`, `effects-hearth-detail`, `life-house-detail`, `effects-window-detail`. The eye stays fixed as the sheet pulls against it. The near tie and eye views are different lines. The last three rows isolate the cooking fire, the carrying hand and the wick. The life, effects and cloth geometry belong to their respective modules. No people, practical lights or laundry paths were added to housing.
+
+`city.png` uses one column of 434 px panels from 960 × 540, 10 samples, two indirect bounces, 43.2 s and EV −0.33 / 0. The other assembled studies above use 672 × 378, 15 samples, three indirect bounces and EV +0.19 / +0.47. At time 0 the widths are 250 px for fastening, 249 for courts and 245 for carry. Motion uses 218 px across both times. The [batch timings](../../out/scratch/houses-r4/assembly-times.txt) list city, time zero and 0.73 s in that order for clay, then colour. Keep seed, shutter and denoiser as for the interiors. The carrier raises the basket out of the closest frame at 0.73 s. [Two earlier samples](../../out/scratch/houses-r4/colour/lift.png) show the hand at 0 and 0.21 s from `life-house-detail` in the second row, below `cloth-chiton-join` at the same instants. These use 608 × 342 at 15 samples, three bounces, EV +0.03 / +0.19, panel width 220 and [separate calls](../../out/scratch/houses-r4/lift-times.txt).
+
+The assembled [lamp survey](../../out/scratch/houses-r4/lamps.txt), using the new `--lamps` mode, tests each actual window saucer at its centre and twelve points on a ring of radius 49 mm in its own frame. All 221 samples on 17 sills reached housing at the expected level within 0.01 mm. The [bed and clearance check](../../out/scratch/houses-r4/bed.txt) found 78 of 86 beds clear for broad crowns using the R3 filter, and 446 overhead intersections in 46,107 samples of the lane and stair clearance, none below 2.14 m. The [drain survey](../../out/scratch/houses-r4/drains.txt) recorded minimum residual fall 15.8 mm for 261 grates. The shared planting surveys report [62 of 62 court crowns](../../out/scratch/vegetation-r6/vegetation_court.txt), [lane clearance](../../out/scratch/vegetation-r6/vegetation_lanes.txt), [2,020 supported trees](../../out/scratch/vegetation-r6/vegetation_foot.txt), [9,747 sightline checks without a miss](../../out/scratch/vegetation-r6/sight_check.txt) and [no acropolis hits in 3,024 rays](../../out/scratch/vegetation-r6/acropolis_check.txt).
+
+In the assembled views the sloping upper extensions, the ventilating band and the different washes interrupt the previously continuous rear profile. The row remains unusually straight near the theatre. The roofs still read redder and the harbour quieter than in reference 7. The far eye now shows the returning strand and binding in profile. The eye, the seized loop and the tie remain nearly stationary between the samples, with movement more apparent in the hanging cloth. Cooking smoke obscures some of the coals in colour. Cross-check against the unlit fuel sheet. The timed frames sample contacts only at those instants.
