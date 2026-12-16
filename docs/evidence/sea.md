@@ -544,3 +544,75 @@ The increase across the nine views was 3.2%. The most expensive change was the c
 In the first side pair the foam crosses the ledge at left and recedes, exposing its face. In the third row a crest curls past the lower corner of the foreground stone. In the three-time cape row of the wash sheet the wet pocket below the large rock opens to the right. The stationary rail ends distort differently at each instant. The moving dark line across the berth rubble is much narrower than the shade under the hull. Small light fragments remain on the sunlit sand and disappear under the hull. The previous bright loops were especially visible over the sand at this angle.
 
 Compare the left panels of the original [approach](../../out/scratch/assembly60/pair-1.png), [berth](../../out/scratch/assembly60/pair-6.png) and [dusk](../../out/scratch/assembly60/pair-8.png) pairs with the new sky and near sheets. The distinction between the deep foreground and the lighter entrance is clearer. The target still has a stronger concentration of glints on the right and a broader, whiter stern trail. At dusk the lamp marks stay visible through the shorter ripples, though the middle of the foreground is softer and less sharply patterned than the target. The steering blade still has a hard edge from the berth angle. These stills sample specific wave phases. They cannot establish uninterrupted foam or glint motion between samples.
+
+## Round 7 · Harbour contacts and reflections
+
+### Inspection key
+
+The water is `terrain.sea` throughout. The following are its contacts, optical effects and uses. Read across then down, all [clay sheets](../../out/scratch/sea-r7/clay/) before their [colour pairs](../../out/scratch/sea-r7/colour/). The [inventory](../../out/scratch/harbour-r4/labels.tsv) and [camera table](../../out/scratch/harbour-r4/views.tsv) are the full harbour round 4 assembly. The clay water is opaque. In colour the bottom, reflections and the portion of the steering sweep under the surface become visible.
+
+| Subjects | Panels and cameras | Images |
+| --- | --- | --- |
+| `harbour.steps`, `harbour.armour`, `harbour.moles` | Repeat the previous water sheet. Columns are `harbour-steps-shore`, `harbour-armour-wash`, `harbour-armour-foot`. Rows at 0 and 1.47 s. Compare the third column with [the previous assembly](../../out/scratch/harbour-r4/colour/water.png) | [Clay](../../out/scratch/sea-r7/clay/arm.png) · [Colour](../../out/scratch/sea-r7/colour/arm.png) |
+| `harbour.slip`, `harbour.quay`, `terrain.seabed.rubble` | Fixed pairs at 0 and 1.47 s. Rows are `harbour-slip-detail` at the waterline, `harbour-slip-sleeper` from above the flooded rails, then `terrain-seabed-join` against the blocks | [Clay](../../out/scratch/sea-r7/clay/slip.png) · [Colour](../../out/scratch/sea-r7/colour/slip.png) |
+| `ships.berth`, `ships.rudders`, `harbour.berth` | View 6 and `terrain-shoal-face`, then `ships-scarf-face` at the blade and `ships-wear-join` under the planks. Lower rows at 0 and 1.47 s | [Clay](../../out/scratch/sea-r7/clay/berth.png) · [Colour](../../out/scratch/sea-r7/colour/berth.png) |
+| `ships.rudders` on the stationary merchant | A fixed eye close to the waterline at .26 and .93 s. Compare the paint stripe above and below the change of medium | [Clay](../../out/scratch/sea-r7/clay/blade.png) · [Colour](../../out/scratch/sea-r7/colour/blade.png) |
+| Hull image and quay light | `ships-wear-oblique` at the berth, then along the strakes in its shadow. The blue stripe of `ships.west` in the sun, then `harbour.quay` beneath its lamps. The three custom eyes are below | [Clay](../../out/scratch/sea-r7/clay/mirror.png) · [Colour](../../out/scratch/sea-r7/colour/mirror.png) |
+| `ships.west`, `ships.east`, `ships.work`, `ships.fishing` and the four moving traders | Prefix `ships-`. Row 1 quarter-west, quarter-east, work-face. Row 2 fishing-face, quay11-face and quay14-face. Row 3 quay12-face, quay13-face and quarter-stair. Row 4 quarter-inbound, quarter-roads, quarter-offing. The last four are `ships.stair`, `ships.inbound`, `ships.roads`, `ships.offing` with their `ships.rudders` | [Clay](../../out/scratch/sea-r7/clay/fleet.png) · [Colour](../../out/scratch/sea-r7/colour/fleet.png) |
+| `ships.left`, `ships.right` and `ships.net` beside the landing | Above at 0 s in morning light with `ships-left-oblique`, `ships-right-oblique`. Below at 58.8 s in evening light with the two low custom eyes | [Clay](../../out/scratch/sea-r7/clay/tenders.png) · [Colour](../../out/scratch/sea-r7/colour/tenders.png) |
+| Sky image, daylight glitter, low sun and lamp paths | Rows 1–2 show numbered views 1, 5, 7, 8. Row 3 uses `effects-town-water` at 0 and 1.47 s | [Clay](../../out/scratch/sea-r7/clay/path.png) · [Colour](../../out/scratch/sea-r7/colour/path.png) |
+| Foreground and horizon detail at native resolution | Row 1 views 1 and 5. Row 2 views 6 and 7. Row 3 two distances along the lamp paths in view 8 | [Clay](../../out/scratch/sea-r7/clay/native.png) · [Colour](../../out/scratch/sea-r7/colour/native.png) |
+| `ships.rudders` at the native waterline | View 6 immediately below the binding in native row 2. The stripe bends under the water and small eddies mark the contact | [Clay](../../out/scratch/sea-r7/clay/immersion.png) · [Colour](../../out/scratch/sea-r7/colour/immersion.png) |
+
+### Test conditions
+
+The frozen renderer is `build/sea-r7/locked` with SHA-256 prefix `d2f7dc7f032bb45c`. The shared cache `build/harbour-r4/city.bin` has 67,665,394 unique triangles, 2,263,252 placements and 87 lamps. Geometry seed `0x57a7e005`, ray seed 42, two indirect bounces, centred 1/60 s shutter. Full frames use 976 × 549 sources at 7 samples and −.68 EV in clay, 14 samples and 0 EV in colour. Time is 0 unless specified.
+
+For the custom eyes set `--aperture 0` with the following world coordinates.
+
+```
+sheet      panel    --shot  --pos                 --target             --vfov  --time
+blade      1–2      6       130.31,.316,174.29    129.725,.018,174.87  39      .26 .93
+mirror     2        6       130.56,.34,171.86     126.4,.12,174.72     25      0
+mirror     3        1       -29,1.14,167          -38,.41,155.8        22      0
+mirror     4        8       29,1.13,182           26,.67,150           15      58.8
+tenders    3        8       49.27,.88,229         43,.29,233.65        27      58.8
+tenders    4        8       50.1,.76,233          55,.26,230.22        27      58.8
+```
+
+The [clay](../../out/scratch/sea-r7/clay/native.log) and [colour](../../out/scratch/sea-r7/colour/native.log) native tests use 3840 × 2160 at 5 and 10 samples respectively. The six crops on Native are 320 × 145. Read top left coordinates in order as (2923,1590), (1230,368), (642,1653), (3387,418), (1425,1279), (2219,1708). Immersion is 250 × 187 at (627,1803) on frame 6.
+
+### What changed
+
+The one-time shelf survey now includes a separate harbour grid at 21.875 cm spacing, using static masonry, rock, sand and the submerged runners. Two returning wave trains follow its local gradients. They add actual displaced relief over shallow rails and beside landing stones. The bed probe gates the aerated front at each opening in the armour. Wind and local turbulence tear the front, while slower flecks persist behind the pressure peak. The third column of Arm shows the front breaking at the dark recess either side of the individual stones.
+
+Short horizontal rays near the moorings test the actual rolling hulls at ray time. Their distance to timber drives small local returns, a narrow meniscus and an intermittent edge of bubbles. The static survey excludes their planking. The model uses opposing probes across the rows of boats. Their restricted reach and direction can miss a nearly tangent stem. The vertical bed probe still acts on submerged timbers, including those outside the moorings.
+
+The surface slopes now include oppositely facing short crests under the prevailing wind. A shallow return face can glint while the longer crest still faces the incoming light. I reduced the angular spread in the lee and the correction that lifted low mirror rays away from the shore. The reflected rays retain more of the colour of the nearby hulls. At blue hour the apparent width of the lamp highlight diminishes with distance from the flame. The extended tail tapers along the ripples. On the floor the strongest light concentrates at narrow folds, with a lower halo around them. Light scattered just below immersed timber softens the transition across the blade. This is an approximation to small entrained bubbles.
+
+### Comparison on the development card
+
+The [previous build](../../out/scratch/sea-r7/bench-render.log) and [water revision](../../out/scratch/sea-r7/bench-locked.log) ran at .85 s on the same cache, 1248 × 702, 8 samples and two bounces. The RTX A4500 showed no other compute processes before, between or after the two runs. Values are trace seconds.
+
+| View | Harbour round 4 | Water round 7 |
+| --- | ---: | ---: |
+| 1 | 1.141 | 1.185 |
+| 5 | .753 | .752 |
+| 6 | .566 | .581 |
+| 7 | 1.722 | 1.718 |
+| 8 | 1.126 | 1.155 |
+| harbour-armour-foot | .526 | .532 |
+| ships-scarf-face | .515 | .540 |
+| harbour-slip-sleeper | .704 | .721 |
+| galleys-hull-wake | .510 | .550 |
+| Total | 7.563 | 7.734 |
+
+The five numbered frames together rose from 5.308 to 5.391 seconds. The close wake was the largest relative increase at 7.8%. The nine shots together rose by 2.3%. Both versions used 168 registers and 1256 bytes of stack per thread in the primary kernel. The survey grew from 13.5 to 18 MiB with the additional basin detail, plus the same amount temporarily. Startup survey time in this test rose from .020 to .023 s.
+
+### Reading the results
+
+The five full 4K sources took 26.432 seconds in clay and 76.846 seconds in colour including loading and output. These passes shared the card. In the six native [sample boxes](../../out/scratch/sea-r7/native-stats.txt), the 99th-percentile display luma rises from 116 in the approach to 164 behind the theatre and 218 on the golden water. None of the six had a pixel with all three channels at or above 252. This only measures the chosen boxes.
+
+Compare the left panels of the [approach](../../out/scratch/assembly85/pair-1.png), [theatre](../../out/scratch/assembly85/pair-5.png), [berth](../../out/scratch/assembly85/pair-6.png), [sunset](../../out/scratch/assembly85/pair-7.png) and [dusk](../../out/scratch/assembly85/pair-8.png) pairs. The entrance highlights cluster to the right, and small daylight glints now show behind the stage. The theatre target has a wider glittering patch. Through the berth water the light shifts across the gravel and breaks around the hull shadow. In the wide view the blade still looks sharp. The closer pair and Immersion resolve the change of direction of its stripe. Berth row 3 sees only a sliver of water beneath the strake. The wider angles in Mirror show how the hull interrupts the bright reflected sky.
+
+The lamp strokes are strongest near the quay and taper towards the eye. More grain is visible along their margins at 10 samples. In the two low tender views the coloured paint survives above the water while the reflection below the planking is dark and broken. The target has stronger vertical images of the dark hulls between the lamps. The matched pairs show discrete changes of level, foam and lighting. Travel between those instants is unverified.
