@@ -1822,3 +1822,20 @@ Prioritise **buyer, deckhand and spectator**. Bring the thumb across and fingert
 | west.shore | 7.6–8, 8.6–8 | 3 | 3 | Recline on hips and forearms. Repeated east anatomy, long arms and vague waves. |
 
 Prioritise **deer, procession and libation**. Widen bearing on the sill with a carved supporting motif. Articulate haunches, hocks and cloven hooves, raise the advancing hoof clear and blend neck and shoulder into the bull. At 1295 distinguish finger pads and nails, blend palm and fingers and limit surface mottling without disturbing the contact. Reference 2 has darker metal, finer folds and more localized wear. The other originals provide overall context. Internal dowels and reverse bearings remain hidden. The city reverse at 1296 gives no close evidence for sculpture.
+
+## 68 · Open and closed leaves
+
+**Minimum 3/5 in clay and final. The staff support, west and quay gates score 4.** A fresh judge saw all fifteen [clay sheets](../out/scratch/walls-r2/clay/) before [colour](../out/scratch/walls-r2/colour/), the two target boards and all eight originals. See [fitting details](evidence/walls.md#second-inspection--fittings-under-load), 30822b4, and [sweep samples](../out/scratch/walls-r2/survey.txt). Prefix walls. Panels read across rows.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| eyes | iron 1–2, shoe 1–4 | 4 | 4 | Braced metal arms and plates on individual stones with backing pins. Crowded fasteners. |
+| Staff and wind | staff, wind | 4 | 4 | Staff through eyes, retained beyond by collars and pins. Loops stay attached while hem swings between zero and 1.2 s. |
+| deck | deck 1–6 | 4 | 3 | Boards spanning joists at framed ladder opening with hinged cover. Peg heads and board edges regular, grain soft at hatch. |
+| leaves | entries, latch, braces | 4 | 3 | Upright planks, rails, diagonals and pulls. Timber bar through metal guides. East threshold stands out. |
+| West | west, closed 1–2, braces 1–2 | 4 | 4 | Both pivots stand on plated pads, leaves clear road. Bolt and rails align when shut. |
+| East | east, closed 3–4, braces 3–4 | 3 | 3 | Unequal pivot beds. Open route and aligned bar, step and daylight below one closed leaf. |
+| Quay | entries 3, quay, latch, closed 5–6 | 4 | 4 | Bearings on paving, leaves clear steps. Bolt withdraws when open and spans when shut. |
+| tower | bend, crag, entries 1–2 | 4 | 3 | Dressed corners and return to walk over stepped rubble. Large triangular faces at foot. |
+
+Prioritise **east threshold, tower footing and deck**. Trim across the falling grade to reduce the step at closure. The two east leaves clear by 110.9 mm and 111.2 mm at the closest sampled points in their sweeps. The stile bottoms differ by 170.2 mm. Retain the aligned bolt. Break planes in crag 2 and 4 with packing stones and road dirt. Vary pins, wear and grain around the hatch. The wall follows the ridge as in 7 with less prominent towers. In 1 and 8 the gates are distant. Static endpoints cannot demonstrate continuous clearance or hidden anchorage. Check hatch closure and intermediate wind separately.
