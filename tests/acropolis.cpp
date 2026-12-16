@@ -57,6 +57,41 @@ int channel(const Scene& s) {
     return bad;
 }
 
+// Survey the five outside return drains from the end of the rising
+// flight to the outlet. Keep the origin below the stone lintel.
+int drain(const Scene& s){
+    constexpr V3 axis[]={{0,.205f,.48f},{.75f,.193f,.48f},{1.67f,.178f,.48f},
+        {2.34f,.167f,.48f},{2.628f,.159f,.768f},{2.628f,.136f,1.73f},
+        {2.628f,.115f,2.81f},{2.628f,.099f,3.75f},{2.628f,.079f,4.87f},
+        {2.628f,.059f,5.83f},{2.628f,.047f,6.57f},{2.325f,.041f,6.873f},
+        {1.738f,.028f,6.873f},{1.47f,.024f,7.141f},{1.47f,.017f,7.49f},
+        {1.47f,-.12f,9.08f},{1.47f,-.177f,9.226f}};
+    int samples=0,bad=0;
+    for(int i=0;i<5;i++){
+        float sign=i%2?-1:1;
+        V3 origin{48+6.5f*sign,49+7.f*i,-27-4.f*i};
+        for(int j=1;j<int(std::size(axis));j++){
+            V3 a=axis[j-1],b=axis[j];
+            int n=int(ceilf(length(b-a)/.036f));
+            for(int k=0;k<n;k++){
+                V3 p=origin+mix(a,b,(k+.5f)/n)*V3{sign,1,1};
+                plant_test::Ray ray{p+V3{0,.156f,0},{1.e-6f,-1,1.e-6f}};
+                ray.cast(s,[](auto label){return label.starts_with("acropolis.") ||
+                                                 label.starts_with("terrain.");});
+                ++samples;
+                if(fabsf(.156f-ray.best)>.021f){
+                    if(bad<8)std::printf("Outlet %d at %.3f %.3f %.3f difference %.4f m\n",
+                            i+1,p.x,p.y,p.z,.156f-ray.best);
+                    ++bad;
+                }
+            }
+        }
+    }
+    std::printf("%d checks along five return gutters, %d outside +/- 21 mm of surveyed fall\n",
+            samples,bad);
+    return bad;
+}
+
 // Follow the level turn pads and then the strip between shafts and
 // parapet. Allow the compacted bedding 33 mm below worn flag joints.
 int returns(const Scene& s){
@@ -187,6 +222,7 @@ int main(int argc,char** argv)try{
     s.update(0,FILM_SHUTTER);
     int failed=lane(s);
     failed+=channel(s);
+    failed+=drain(s);
     failed+=returns(s);
     failed+=gateway(s);
     return failed+market(s)>0;

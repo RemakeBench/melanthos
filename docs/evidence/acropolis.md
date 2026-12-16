@@ -263,3 +263,41 @@ The first test measures acropolis geometry. The next two include both acropolis 
 On the [shared camera test](../../out/scratch/union74/director.log), the closest surface to the lens across 1008–1151 is `acropolis.turns` at frame 1084. Clearance after allowing for aperture and relative shutter travel is 1.3091 m.
 
 The [comparative views](../../out/scratch/acropolis-r4/colour/threshold.png) A–B keep the frame 1068 eye at (48,85.5741,−38.6667). The top of the nearby guard drops about 11 pixels at the displayed 584 px width. More shaded paving appears inside the doorway. The guard remains soft and conspicuous below the entry. The turn is clearest at [return F](../../out/scratch/acropolis-r4/colour/return.png) and [gate A–D](../../out/scratch/acropolis-r4/colour/gate.png). The closest corner remains sharply cut. A moving figure crosses the lower left edge in arrive E, and the shade at the base of the bank remains deep in the morning view of revisit D.
+
+# Foundation seats and runoff · Round 5
+
+## What changed
+
+At the approach the lower flights have 32 half-metre seats along either side. Each seat steps up with the grade. A course of headers rests on the dressed shelf, then shorter stretchers and a projecting cap. Broken scales gather against its toe. Terrain Round 9 lowers the outside bank and keeps loose material away from both cheeks. The foot of the roughened face extends below the queried ground.
+
+Above the porch the groove for the inner curb now cuts further back into the overhanging rock. Each tread pair has a visible backing and cap. On the outside flank of every turn, upright joints follow steps in the exposed bed. The number and width of these steps vary with the outcrop. The high eastern corner has its own diagonal foundation. Three rises in the native rock carry double courses and long through stones beneath a series of deep projecting headers. These leave the view from the market to the temple open. The six landings, gateway, upper guard and temple retain the previous levels.
+
+The high edge of each return collects the runoff from the flight above. Paired checks continue along the outside wall and turn back towards a low lintelled opening. The first end above the porch uses a short slotted catch basin. At the five other feet the open channel descends through the parapet between the projecting jaws of a trough. Three outriggers support the spout. The carved end narrows to a projecting groove, with a broken mineral crust on the underside and residue on the supporting courses. The same profile appears on the lower straight stair. The season is dry.
+
+## Sheet key
+
+Read [clay](../../out/scratch/acropolis-r5/clay/) before [colour](../../out/scratch/acropolis-r5/colour/). Read panels across, then down. Except for 3 and 8, camera names take the prefix `acropolis-`. The [inventory](../../out/scratch/acropolis-r5/labels.tsv) and [camera poses](../../out/scratch/acropolis-r5/views.tsv) cover the shared assembly. The [isolated inventory](../../out/scratch/acropolis-r5/isolated.tsv) covers views with the surrounding terrain removed. Prior evidence applies to unchanged assemblies.
+
+| Sheet | Panels | Label and contact | Camera names in order |
+| --- | --- | --- | --- |
+| foot | A–D | acropolis.approach in use, toe, west elevation and return | approach-oblique, footing, bed-face, bed-oblique |
+| foot | E–H | acropolis.approach against the paired cut, close packing and stepped seats | bed-join, rim-day, bank-day, beds-day |
+| rock | A–D | acropolis.turns, inside capstones and backing with the rock overhead | seats, crevice, seam, rake |
+| lower | A–D | acropolis.stair, outlet on the straight climb, seats and lintel | water-face, water-oblique, water-join, water-detail |
+| drain | A–D | acropolis.turns, channel on the 63 m landing, fall to the outlet and through its opening | run-face, run-oblique, run-join, run-detail |
+| drain | E–H | acropolis.turns, entry at the stair, discharge, lip and supporting courses | inlet, throat, lip, underside |
+| exposed | A–F | acropolis.turns, six outer seats in isolation with the bare ground removed | abut-0 through abut-5 |
+| seats | A–D | acropolis.turns, eastern splay, diagonal shelf and low angle | splay, stitch, diagonal, ties |
+| scope | A–D | acropolis.turns and acropolis.stair against the crag, oblique and market opening | 3, 8, turns-oblique, market |
+| porch | A–C | acropolis.turns, exposed ledges of two west supports and first catch basin | heel-1, heel-3, inlet with override |
+| flanks | A–I | acropolis.turns, six outer contacts with terrain, splay, spout and dusk study | abut-0 through abut-5, saddle, gully, 8 with override |
+
+## Reproduction and findings
+
+On dev the frozen executable is `build/acropolis-r5/render`. The shared `--cache build/acropolis-r5/city.bin` took 117.309 s for 33,537 meshes, 63,605,504 unique triangles, 2,163,170 instances and 87 lamps. Terrain Round 9 cut the apron to grade minus 0.90 m, easing at the ends, and reserved 0.78 m outside the upper cheeks for the ledges. The isolated `--only acropolis --cache build/acropolis-r5/stair.bin` took 1.827 s for 881 meshes, 1,645,304 triangles and 61,526 placements. Counts of 3,554 approach, 7,012 stair and 20,439 turns placements agree in both builds. The quarry seed is 0x504f525441, the bench seed 63291 plus index, the lower ledges 216562 plus sign and the drains 916641 plus index.
+
+On the RTX A4500 use `--load` with the relevant cache and comma-separated `--shot` names at `--quality preview --bounces 3`, seed 42, denoised, time zero and 1/60 s shutter. Isolated exposures for exposed and porch use 928 × 522, clay 8 spp at −0.31 EV then colour 13 spp at 0 EV. Porch C uses `--pos 39.686,43.461,-20.261 --target 38.94,42.1,-21.587 --vfov 53`. The 44 assembled angles at 992 × 558 took 23.314 s clay at 7 spp and −0.42 EV then 44.563 s colour at 12 spp and 0 EV. Flanks I adds `--target 48,63,-29 --vfov 10.8 --focus 274` to 8 at the same settings, 5.686 and 6.179 s. Sheet panel widths are foot 448, rock 462, lower 440, drain 472, exposed 436, seats 466, scope 540, porch 412 and flanks 352 pixels.
+
+The first drainage probe found a 22 mm dip near the lip. After recutting the outlet, [the assembled survey](../../out/scratch/acropolis-r5/access.txt) passed all 1,715 gutter samples within 21 mm across five turns, 720 channel samples within 23 mm, 1,680 tread samples within 14 mm and 1,293 landing and gateway probes within −40 to +14 mm. All 18 gateway rays at frames 1063–1068 and 3,024 market rays over frames 576–719 to elevations 90–95 m cleared. Reproduce with `c++ -std=c++20 -O2 -Wall -Wextra -Isrc tests/acropolis.cpp build/libscene.a -o build/acropolis-r5/check` then run the check on the city cache. These are sampled geometric checks. They omit flow simulation and continuous pedestrian motion.
+
+Foot F shows the bottom step entering the bank and drain D shows daylight through the wall. The west rock partly hides two ledges in flanks D and F, so compare the matching isolated panels. Some exposed cut faces remain angular. At the scale of 3 and especially at dusk in 8, the large steps read together and small packing stones disappear.
