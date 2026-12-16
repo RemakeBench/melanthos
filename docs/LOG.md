@@ -1233,3 +1233,24 @@ Prioritise **performance, orchestra and benches**. Vary the right group’s step
 | potters.amphora | city6 C–D | 3 | 3 | Rolled lips and hollow mouths. Pointed vessels stand in shallow rings with little lateral support. |
 
 Prioritise **the shed view, potter’s jars and lifted oars**. Add a low oblique in light reaching the shore pads and keel blocks. Show the far pivot as clearly as the near one. Bed or lean the open vessels, vary their curves and firing. Break the film with beads and falling drops at extraction. Carry this into the next water test. The frames leave continuity between poses, concealed joints and submerged supports uncertain. Reference 6 gives the most direct comparison of hull and quay, 3 and 4 show more variation between shops, and 1 and 8 show the bay.
+
+## 46 · Tree pockets, shale and the field wall return
+
+**Minimum 2/5 clay and final at the return.** A fresh judge saw all 21 [clay sheets](../out/scratch/terrain-r6/clay/) before the [21 colour sheets](../out/scratch/terrain-r6/colour/), both target sheets and all eight originals. [Panel guide](evidence/terrain.md#round-6--cut-banks-fieldstone-and-wheel-tracks) and [combined inventory](../out/scratch/terrain-r6/combined.tsv). Construction `c1f8ed9`. Scores give clay / final, with a separate pair for the fit to adjacent work. Prefix `terrain.`
+
+| Subject | Panels | Form | Contact | Reading |
+| --- | --- | ---: | ---: | --- |
+| polis | polis, cuts, banks, works | 3 / 3 | 4 / 4 | Stepped residential grades, theatre cut, ramps and shore. Straight slots and sheer exposed cuts in bare soil. Occupied plots cover most. |
+| hills.shale | drift 2–4, flake, shards 4 | 3 / 3 | 3 / 3 | Tilted beds projecting above loose plates. Thick round lips and facets below. |
+| terraces.pinning | key 1–3, shims, terraces 4, return | 3 / 3 | 2 / 2 | Single and double chocks at corners. Dark gaps, repeated notches and sharp planar wedges intruding among stacked stones at end. |
+| terraces.talus | key 4, toe, margin 2–4, terraces 3–4 | 3 / 3 | 3 / 3 | Fragments against first course. Clean earth between clumps and overly soft outlines of pale slabs. |
+| road.gravel | road, shards 1–2, rut, farming 4 | 3 / 3 | 3 / 3 | Bending wheel grooves with chips, larger stones at edges. Isolated patches on smooth dirt. |
+| hills | margin, road 1–3, drift 1, planting 1–2 | 4 / 4 | 4 / 4 | Winding cart road and level growing strips on undulating ground. Outcrops taper into slope. |
+| terraces.wall | terraces, shims, planting 3–4 | 4 / 4 | 3 / 3 | Staggered courses retaining beds. Buried foot. Abrupt junction with outcrop and repetitive bedding. |
+| terraces.coping | caps, terraces 2–3 | 3 / 3 | 3 / 3 | Projecting slabs. Pinched grooves and repeated rounded edges. |
+| Occupied city | combined, checks, bowl | 4 / 4 | 4 / 4 | Stone fan on fill, steps into planted banks and lane between foundations. Square and performance earth still too clean. |
+| Occupied fields | farming 1–3, planting | 4 / 4 | 4 / 4 | Rows on retained benches and scrub in margin. Close fit at wall ends assessed separately. |
+
+Prioritise **return, coping and exposed cuts**. Bed the terminal course against stepped ground, remove the thin intrusions and fit chocks against irregular faces with support above and below. Shorten edge losses, vary fractures and change projection. Roughen the exposed corners at cuts 2–3 and works 1–2 and carry debris further across the ground. Keep occupied beds and routes. The hillside scale holds against 1, 7 and 8. Finer damage and soil in masonry joints are clearer in 2, 4 and 6. The judge could not verify hidden foundations, cores or buried contacts.
+
+All five [integration tests](../out/scratch/union46/ctest.log) passed. The [root check](../out/scratch/terrain-r6/roots.txt) put the largest rise over a trunk centre at 16.1 mm on the revised ground. [All 3,591 rays](../out/scratch/union46/sight.log) across the matched curve reached the theatre revetment first on the revised assembly.
