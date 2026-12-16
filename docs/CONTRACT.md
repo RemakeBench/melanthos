@@ -113,9 +113,22 @@ The [site plan](../refs/README.md) gives full profiles, counts and tolerances. A
 - **Harbour.** Quay X = −150…150, Z = 136…150, Y = 1.5. Give the bank of sheds X = −145…−84, Z = 99…150. Cut the apron and ground to the parallel channels in the [slipway study](../refs/sea.md#camera-and-slipway-study). Use the Tier 1 mole centrelines and 9 m widths. Return cargo decking west from the east mole over X = 112…141, Z = 164…170 at quay height. Keep shot 6 clear at X = 136…140, Z = 168.7…169.8. Place a jar rack near (132.5,168.4), tie post at (133,169.6) and 18–20 m merchant hull centred (120,176), furled yard near Y = 8. Keep seabed and supporting piles clear of keel, steering gear and motion throughout the berth. Check hull clearance in section.
 - **Bay.** At time zero place the inbound merchant at (−32,350), heading (0.30,−0.954), sail 15–18 m wide on a 15–17 m mast. Start the eastbound trireme at (−86,210) moving 1.2 m/s. Clear the sightline near X = −72…−61, Z = 242…245. Frame shot 8 from (55,3.35,244) with edge boats near (41,236) and (58,229). Leave the water open towards (−0.42,−0.91).
 
+### Waterfront handoffs
+
+All horizontal walking surfaces finish at Y = 1.50 m. A `bollard` point marks the **lead off the turns**, at Y = 1.91 m. The harbour includes the turns on a 155 mm radius post. The vessel builder starts each mooring line at that point.
+
+| Use | Plan positions or working clearance |
+| --- | --- |
+| Cargo ship | Leads at (133,169.785) and (112.65,169.785). Keep the plank landing inside X = 122.7…125.5, Z = 167…170. Pilings stop by Z = 169.96. The quay lane runs along Z = 167.4 behind the landing. |
+| Quay craft | Leads on Z = 149.785 at X = −76, −64, −46, −35, −18, −5, 14, 26, 41, 52, 72, 83, 95, 106, 121 and 134. Leave open water between groups. |
+| Dusk boats | Left pair X = 45 and 50, right pair X = 59 and 67. Each lies on Z = 226 + (145 − X) × 24/102 − 4.29. Protect the moving lens and the opening between the spars. |
+| Quay lamps | Bases at Z = 149, X = −58, −24, 0, 32, 35, 58, 91 and 127. Deck light at (114,169). Test post, rope and hull shadows on the water. |
+
+For slip index i = 0…5, local s = 3.1 + 6.2 i. Start at (−130,150), step s metres along (cos 15°,−sin 15°) then t horizontal metres along (sin 15°,cos 15°). The timberway is at Y = 0.05 − 0.085 t for −41 ≤ t ≤ 15. Leave the stop at −40.5 clear. Each bay has 5.64 m clear width. The middle run is 0.50 m wide with 5.90 m headroom. The two 0.34 m side runs lie 1.95 m either side of it, with at least 5.45 m headroom. Unstep the mast and ship long gear before hauling under the roof. Verify actual hull clearance and bearing from below.
+
 ## Build, render and inspect
 
-Edit locally. Run all compilation, rendering and image processing through `ops/remote` on the pod. Every call syncs the project and retrieves `out/`. Renamed or deleted source files can leave stale copies on the pod. Check your own files there after a rename. Coordinate the shared build with the same lock. Use the first command on a fresh pod or to refresh configuration after additions, then the second for routine builds.
+Edit locally. Run all compilation, rendering and image processing through `ops/remote` on the pod. Every call syncs the project and retrieves `out/`. Renamed or deleted source files can leave stale copies on the pod. Check your own files there after a rename. Coordinate the shared build with the same lock. File descriptor 9 holds the GPU slot throughout a slotted call. Leave it open. Use the first command on a fresh pod or to refresh configuration after additions, then the second for routine builds.
 
 ```sh
 ops/remote --noslot 'mkdir -p build && flock build/build.lock cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release'
