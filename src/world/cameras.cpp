@@ -20,6 +20,10 @@ Camera lens(V3 eye,V3 target,float mm,float fNumber,float focus,int lighting) {
     return view;
 }
 
+float focal(float verticalDegrees) {
+    return 10.125f/std::tan(radians(verticalDegrees)*.5f);
+}
+
 struct Track {
     V3 a,b,c,d; // cubic Bezier, world metres
 
@@ -43,40 +47,46 @@ struct Move {
     float mm,fNumber,focus;
     int lighting;
     Track eye,aim;
+    // When focus is zero, pull with the subject. Offset in metres along the
+    // optical axis places the focal plane through the lip rather than the
+    // centre of the group. The lens never zooms during a shot.
+    float focusOffset=0;
 };
+
+constexpr V3 moleEye{54.1f,3.50f,242.3f},moleAim{11,6.35f,145};
 
 // The Last Crossing. The edit lives in beats. The last two keys of a shot
 // never participate in interpolation with a different shot.
 constexpr Move edit[]={
     // 1–3. The ship takes us from dark water into the light on the crag.
-    {12,41,5.6f,160,9,
-        {{-9,20,469},{-8,21,464},{-4,26,455},{-1,28.5f,447}},
-        drift({-12,14,184},{-12,7,159})},
+    {12,32,5.6f,160,9,
+        {{-13,45.5f,464},{-6,47,459},{6,51,456},{15,53,454}},
+        drift({-57,-30,0},{-40,-36,0},.85f,.9f)},
     // 4–6. Taut rope, a bank of oars, the handles of jars in their rack.
-    {16,29,5.6f,10,1,
-        drift({139,3.35f,169.1f},{136.7f,3.04f,169.1f},.9f,1),
-        drift({120,3,176},{120,2,176})},
-    {20,53,5.6f,33,1,
-        drift({-61,7,245},{-72,6.5f,242},1,1),
-        drift({-74.48f,1.4f,210},{-71.6f,1.4f,210},1,1)},
-    {24,50,2.8f,4.75f,1,
+    {16,27,5.6f,10,6,
+        drift({139.2f,3.35f,169.1f},{137,3.04f,168.9f},.9f,1),
+        drift({115,1.9f,175.3f},{115,3,175.6f})},
+    {20,48,5.6f,33,6,
+        drift({-61,7.8f,245},{-71,6.5f,242},1,1),
+        drift({-76,1.1f,210},{-73,1.15f,210},1,1)},
+    {24,116.9f,6.55f,0,6,
         drift({137.7f,2.75f,169.65f},{136.8f,2.53f,169.65f},1,.5f),
-        hold({132.5f,2.25f,168.4f})},
+        drift({132.34f,2.21f,168.33f},{132.51f,2.13f,168.37f},.8f,0),.15f},
     // 7–10. Match clay lips. Let the empty stair disclose a loaded donkey,
     // then leave the edge of the awning and enter the crowd's rhythm.
-    {28,45,3.2f,3.75f,1,
-        drift({101.1f,23.5f,7},{101.35f,23.45f,7.18f},.5f,1),
-        hold({103.7f,22.4f,9.9f})},
-    {32,32,8,7,1,
+    {28,100.55f,7.15f,0,4,
+        drift({101.1f,23.5f,7},{101.57f,23.43f,7.25f},.35f,.9f),
+        drift({103.588f,22.405f,9.995f},{103.66f,22.35f,10.38f},.1f,1),-.205f},
+    {32,32,8,7,4,
         drift({101.2f,23.65f,7},{101.95f,23.18f,8.6f},.35f,1),
         drift({110,18,39},{105,19.1f,35})},
     {40,22,8,7,10,
-        {{-10,16.65f,81.5f},{-10,16.65f,79},{-9.8f,16.74f,74},{-10.2f,16.74f,70}},
-        drift({-7,24,31.5f},{-14,17.3f,26},.25f,.45f)},
+        {{-10,16.65f,81.5f},{-10,16.85f,79},{-9.8f,17.45f,74},{-10.2f,17.1f,70}},
+        {{-7,24,31.5f},{-8,25,30},{-10,18,26},{-10.4f,16.4f,26}}},
     // 11–14. The dance and its audience of rooftops. One silent beat
     // with a stationary lens before the rising phrase.
     {48,54,5.6f,28,10,
-        {{-140,44,-68},{-143,45,-67},{-147,46.5f,-65},{-149,47.5f,-62}},
+        {{-135,45.5f,-70},{-139,46.3f,-69},{-142,47,-68},{-145,47.5f,-66}},
         hold({-127,35.3f,-45})},
     {55,25,8,44,10,
         drift({-147,50.6f,-81},{-155,68,-87},.9f,0),
@@ -91,25 +101,25 @@ constexpr Move edit[]={
         {{48,86.2f,-42},{48,86.2f,-48.666667f},{48,86.2f,-55.333333f},{48,86.8f,-62}},
         {{48,86.2f,-65},{48,86.2f,-67.333333f},{52,88,-75},{67,91,-84}}},
     // 17–18. Paint, then a bronze hand with a bowl. Cut on the rim.
-    {70,38,8,42,10,
-        drift({126,87.4f,-54},{121.8f,88.5f,-54.5f},.55f,.9f),
-        drift({98,91,-77},{95,92,-81})},
-    {72,75,3.5f,7,10,
-        drift({106.6f,86.05f,-71.4f},{106.1f,86.1f,-71.3f},1,.3f),
-        hold({101,86.1f,-76})},
+    {70,35,6.3f,0,10,
+        {{123,88.1f,-57},{120,88,-61.5f},{113.54f,86.25f,-68.18f},{113.1f,86.05f,-68.8f}},
+        {{96,90.4f,-80},{98,90.5f,-81},{100.21f,85.92f,-75.9f},{100.5f,85.63f,-75.3f}}},
+    {72,180,5.625f,0,10,
+        drift({103.69f,85.948f,-74.14f},{103.46f,85.94f,-74.30f},1.25f,.05f),
+        hold({100.98f,86.125f,-75.963f}),.009f},
     // 19–22. Reverse at frame 1296. The curved line is now the port.
-    {88,24,8,180,7,
-        {{-105,134,-160},{-124,139,-175},{-161,145,-184},{-175,143,-185}},
-        drift({-20,38,60},{-32,50,98},.9f,.45f)},
+    {88,24,11.5f,100,7,
+        {{-105,134,-160},{-141,140,-181},{-207,148,-181},{-233,147,-163}},
+        drift({-20,44,60},{-58,34,88},.9f,.45f)},
     // 23–25. The same linen is now gathered along the yard. The last
     // two beats keep the camera still while the reflections continue.
-    {92,48,4,18,8,
+    {92,40,4,18,8,
         drift({138,3.05f,169.5f},{137.1f,3.25f,169.5f}),
-        hold({120,8,176})},
-    {98,23,8,55,8,
-        drift({54.8f,3.35f,242.8f},{55,3.35f,244},1,0),
-        drift({8,9,145},{9,10,145},1,0)},
-    {100,23,8,55,8,hold({55,3.35f,244}),hold({9,10,145})}
+        drift({120,8.4f,175.45f},{120,8.64f,175.1f})},
+    {98,27.08f,8,55,8,
+        drift({54.24f,3.42f,241},moleEye,1,0),
+        drift({10,5.3f,145},moleAim,1,0)},
+    {100,27.08f,8,55,8,hold(moleEye),hold(moleAim)}
 };
 
 static_assert([]{
@@ -133,7 +143,8 @@ Camera sampleFilm(int frame) {
             V3 velocity,targetVelocity;
             V3 eye=move.eye.sample(u,duration,velocity);
             V3 aim=move.aim.sample(u,duration,targetVelocity);
-            Camera c=lens(eye,aim,move.mm,move.fNumber,move.focus,move.lighting);
+            float focus=move.focus>0 ? move.focus : length(aim-eye)+move.focusOffset;
+            Camera c=lens(eye,aim,move.mm,move.fNumber,focus,move.lighting);
             c.velocity=velocity;
             c.targetVelocity=targetVelocity;
             return c;
@@ -145,14 +156,14 @@ Camera sampleFilm(int frame) {
 
 void addCameras(Scene& scene) {
     const Camera views[]={
-        lens({0,36,507},{-17,-7,-3},45,8,230,1),
-        lens({126,87.4f,-54},{98,91,-77},38,8,42,2),
+        lens({12,46,466},{-42,-20,0},focal(33.25f),8,180,1),
+        lens({123,88.1f,-57},{96,90.4f,-80},focal(32.2f),8,39,2),
         lens({-10,16.65f,81.5f},{-7,24,31.5f},22,11,5,3),
         lens({101.2f,23.65f,7},{110,18,39},32,11,6,4),
-        lens({-147,50.6f,-81},{-117,37,-46},24,8,18,5),
-        lens({138,3.1f,169},{113,2,177},27,8,10,6),
-        lens({-264,125,-170},{-172,22,68},23,11,100,7),
-        lens({55,3.35f,244},{9,10,145},23,8,55,8)
+        lens({-141,48,-75.5f},{-121,35.5f,-41},focal(41.5f),8,18,5),
+        lens({138,3.17f,168.9f},{113,1.84f,175.6f},focal(40.5f),8,10,6),
+        lens({-262,126.5f,-166},{-139,30,68},focal(53),11,100,7),
+        lens(moleEye,moleAim,focal(41),8,55,8)
     };
     int index=1;
     for(const auto& view:views) scene.addCamera(std::to_string(index++),view);
