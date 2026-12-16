@@ -57,6 +57,7 @@ public:
     std::vector<Instance> instances;
     std::vector<Lamp> lamps;
     std::vector<Plume> plumes;
+    std::vector<Wake> wakes;
     std::vector<NamedCamera> cameras;
     float time=0, shutter=0;
 

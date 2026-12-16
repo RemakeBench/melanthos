@@ -178,5 +178,9 @@ struct Plume {
     V3 drift; float radius=0.18f; // total wind displacement at the top, base radius m
     float density=0.2f, phase=0;
 };
+struct Wake {
+    V3 stern; float width; // stern centre at time zero and full beam, metres
+    V3 velocity; float length; // vessel velocity m/s and visible wake length m
+};
 
 } // namespace polis

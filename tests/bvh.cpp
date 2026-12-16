@@ -177,6 +177,8 @@ void check() {
     s.addCamera("test",Camera{});
     s.lamps.push_back({{1,2,3},.15f,{.2f,.3f,.4f}});
     s.plumes.push_back({{1,2,3},4,{2,0,0},.1f});
+    s.wakes.push_back({{4,0,-1},2.5f,{1,0,-.25f},10});
+    s.wakes.push_back({{-7,0,9},3.5f,{-.5f,0,2},22});
     s.build(0,.12f);
     checkRays(s,sources,meshes);
     s.update(2.1f,.1f);
@@ -196,7 +198,8 @@ void check() {
     require(identical(s.tris,loaded.tris) && identical(s.smooth,loaded.smooth) &&
             identical(s.blas,loaded.blas) && identical(s.tlas,loaded.tlas) &&
             identical(s.instances,loaded.instances) && identical(s.lamps,loaded.lamps) &&
-            identical(s.plumes,loaded.plumes),"cache data mismatch");
+            identical(s.plumes,loaded.plumes) && identical(s.wakes,loaded.wakes),
+            "cache data mismatch");
     loaded.update(-.5f,.03f);
     checkRays(loaded,sources,meshes);
     loaded.update(2.1f,.1f);

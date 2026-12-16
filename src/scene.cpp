@@ -335,7 +335,7 @@ namespace {
 // Private cache on the render host. Use the native POD layout directly for
 // large arrays. Bump the version on any incompatible semantic or field change.
 constexpr uint64_t CACHE_MAGIC=0x53494c4f50485642ull;
-constexpr uint32_t CACHE_VERSION=1;
+constexpr uint32_t CACHE_VERSION=2;
 
 struct Writer {
     std::ofstream out;
@@ -407,6 +407,7 @@ void Scene::save(const std::filesystem::path& file) const {
         w.array(instances);
         w.array(lamps);
         w.array(plumes);
+        w.array(wakes);
         w.array(meshes_);
         w.array(placements_);
         w.array(motions_);
@@ -441,6 +442,7 @@ Scene Scene::load(const std::filesystem::path& file) {
     r.array(s.instances);
     r.array(s.lamps);
     r.array(s.plumes);
+    r.array(s.wakes);
     r.array(s.meshes_);
     r.array(s.placements_);
     r.array(s.motions_);
