@@ -113,3 +113,58 @@ The rising grade previously crossed the paving at the elbow of the sacred way. T
 ### Reproduction
 
 The release build on the development pod produced the terrain in 19.349 s with 8,801,727 unique triangles and 318,196 instances. The ordinary, dry and combined caches are `build/terrain-r3/final.bin`, `section.bin` and `combined.bin` respectively. Use `--quality preview --spp 12` for both passes, adding `--clay --exposure -0.66` for the first pass only. Each source camera is 1280 × 720 with two indirect bounces, sampling seed 42, time 0 s and a centred 1/60 s shutter. The terrain seed remains 0x48c2cb56. Assemble four panels at 560 pixels each with `build/analyze sheet`. Use three columns for `extra` at 600 pixels each and for the two numbered sheets at 560 pixels each.
+
+## Round 4 · the south recess, working streets and exposed rock
+
+Open the [clay sheets](../../out/scratch/terrain-r4/clay/) before the [matched colour sheets](../../out/scratch/terrain-r4/colour/). The [inventory](../../out/scratch/terrain-r4/labels.tsv) includes all 23 terrain labels. The first inspection table of uses and the Round 3 sheet names still apply, with additions and one panel change listed below. The [bare cameras](../../out/scratch/terrain-r4/views.tsv) and [assembled cameras](../../out/scratch/terrain-r4/combined-views.tsv) give the actual poses. Compare the numbered frames with [targets 1, 3, 5 and 7](../../out/scratch/terrain-r4/targets-a.png) and [targets 2, 4, 6 and 8](../../out/scratch/terrain-r4/targets-b.png).
+
+### Site and slope inspections
+
+The repeated four-panel order for each `terrain-<name>` is `face`, `oblique`, `join`, `detail`. All labels in the following table carry the prefix `terrain.`.
+
+| Subject | Frames to inspect | Visible change |
+| --- | --- | --- |
+| `ridges`, `ridges.beds` | `ridges`, `gulch` | The channels fork uphill while their banks widen towards the plain. Slab ends step down from the divides. Inspect the drainage beneath the exposed bedding in the last two views. |
+| `hills`, `hills.lenses`, `hills.shale` | `hills`, `shards` 4, `drift` | Angled splinters extend beyond the tilted outcrops. The last three drift views follow overlapping flakes down the olive slope. The first shows their position above the city at sunset. |
+| `terraces.wall`, `terraces.coping`, `terraces.pinning`, `terraces.talus`, `road.gravel` | `terraces`, `key`, `road`, `shards` 1–2 | Inspect worn banks under the caps, the toe of the wall and the transition from wheel grooves to open land. |
+| `headlands`, `headlands.beds`, `west-island`, `west-island.beds`, `east-island`, `east-island.beds` | `headlands`, `bluff`, `west`, `east`, `shelf` | The fractured lips at the cape and the two islands have high and low beds, skew joints and irregular undercuts at water level. |
+| `seabed`, `seabed.rubble`, `sea` | `seabed`, `dry`, `shoal`, `dry-shoal`, `sea`, `shelf` 4 | Streaks of ochre stone and shell fragments lie between the darker rocks in the eastern berth. [Dry inventory](../../out/scratch/terrain-r4/dry.tsv) and both dry sheets use `POLIS_DRY_BED=1` to remove only the water. Sea shading is a separate pass of work. |
+| `polis` | `polis`, `cuts`, `extra` 1–2, `works-bed` | The `terrain-works` quartet follows both sides of the ship sheds, then the landing south of the potters’ steps. The bare sections show the rut, drainage and loose grit between reserved building pads. |
+| `spur`, `spur.beds`, `spur.talus` | `spur`, `extra` 3, `shards` 3, `shoulder-bed` | The `terrain-shoulder` quartet follows tilted blocks below the east return, the corner and the market sightline. The slot for the returns of the stair is bare until the acropolis module fills it. |
+
+The [assembled inventory](../../out/scratch/terrain-r4/combined.tsv) covers `--only terrain,walls,acropolis,temple,sculpture,theatre,agora,harbour,houses,potters,cloth,vegetation,understory`. The set excludes people, vessels, market stalls and effects. Numbered contexts `context` and `combined` show shots 1, 3 and 5 above 6, 7 and 8. The first provides bare foundations and the second shows the built city. For the remaining assemblies use these camera orders.
+
+| Assembled sheets | Reading left to right |
+| --- | --- |
+| `homes` | `terrain-homes` quartet. Follow the space between the stair, crag and upper courtyard. The final camera repeats the washing-line view of plot 175. |
+| `works`, `shoulder` | Same cameras as `works-bed` and `shoulder-bed`. Check the shed walls, potters’ stair and east curtain. `terrain-shoulder-detail` looks towards the temple from the eye of shot 3 at a 9.1° vertical angle of view. |
+| `ascent` | `terrain-ascent` quartet, two rows. The view from the lower stair leads to the side of the returning flights. The lower pair shows the rock at the east corner and the joint beneath the temple parapet. |
+| `court`, `circuit`, `access`, `front` | Use the Round 3 camera order. The final two `front` panels now use `houses-ramp-face` and `houses-ramp-oblique` to show the gate bearings. |
+| `crops` | `terrain-drift-face`, `terrain-terraces-face`, `terrain-road-oblique`, `terrain-hills-face`. Check the terraces and the gate road within the planting. |
+
+### Survey and reproduction
+
+The south court and rock share `summitRecess` at Z −69.25 m, 6.25 m farther inland. The occupied strip at Z −71 m retains a bed at Y 83.88 m. The [survey](../../tests/terrain.cpp) checks the recessed strip and the lower elbow every 0.125 m and the outer court supports every 0.25 m. It intersects actual triangles along the segment from (−10, 16.65, 81.5) to (85, 90, −80). It also checks headroom at the published stair points. The [results](../../out/scratch/terrain-r4/clearance.txt) include the actual highest rock vertex. A rotated mesh’s bounding box can extend above this vertex.
+
+Rock placement now projects the bounds of each irregular mesh into world space before reserving clearance for houses and routes. The survey tests those bounds against the 53 housing strips, published footprints, anchors, path widths, washing lines and stair reservation. It checks that the bare grade does not rise through the specified seats. These are static geometric checks of the terrain, court, dwellings and potteries. The camera inside plot 175 also shows the actual hanging cloth at time zero. It does not test the sweep of moving laundry.
+
+Run the survey on the development pod from the project root.
+
+```sh
+ops/remote --noslot '
+set -e
+mkdir -p build/terrain-r4
+flock build/build.lock cmake --build build -j10
+d=build/CMakeFiles/render.dir/src
+flock build/build.lock c++ -O2 -Wall -Wextra -std=c++20 -Isrc tests/terrain.cpp \
+  $d/world.cpp.o $d/calibration.cpp.o \
+  $d/world/{terrain,houses,potters,acropolis,props,architecture,geom}.cpp.o \
+  build/libpipeline.a build/libscene.a -o build/terrain-r4/test
+POLIS_HOUSES_BED=1 ./build/terrain-r4/test 2>build/terrain-r4/town.txt
+grep -E "Houses |^plot 175" build/terrain-r4/town.txt
+'
+```
+
+The terrain build took 21.933 s for 9,813,231 unique triangles and 344,863 placements. The ordinary, dry and assembled caches are `build/terrain-r4/final.bin`, `section.bin` and `town.bin`. Each source view is 1280 × 720 with `--quality preview --spp 12`, two indirect bounces, terrain seed 0x48c2cb56, sampling seed 42, time 0 s and a centred 1/60 s shutter. Clay uses `--clay --exposure -0.70`. Colour uses the camera lighting at zero exposure compensation. Assemble sheets as in Round 3 except `ascent`, two columns at 1008 pixels each, and `bluff`, a single full-size view.
+
+The assembled terrain entries match the bare inventory exactly. The dry inventory differs by one water placement. For the external review, look closely at the narrow strip of prepared ground under the parapet in `ascent` 4, broken shadows in the steepest channels in `gulch` 4 and the bright line pattern over the dark ballast in `shoal` 3–4.
