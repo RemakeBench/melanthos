@@ -1254,3 +1254,19 @@ Prioritise **the shed view, potter’s jars and lifted oars**. Add a low oblique
 Prioritise **return, coping and exposed cuts**. Bed the terminal course against stepped ground, remove the thin intrusions and fit chocks against irregular faces with support above and below. Shorten edge losses, vary fractures and change projection. Roughen the exposed corners at cuts 2–3 and works 1–2 and carry debris further across the ground. Keep occupied beds and routes. The hillside scale holds against 1, 7 and 8. Finer damage and soil in masonry joints are clearer in 2, 4 and 6. The judge could not verify hidden foundations, cores or buried contacts.
 
 All five [integration tests](../out/scratch/union46/ctest.log) passed. The [root check](../out/scratch/terrain-r6/roots.txt) put the largest rise over a trunk centre at 16.1 mm on the revised ground. [All 3,591 rays](../out/scratch/union46/sight.log) across the matched curve reached the theatre revetment first on the revised assembly.
+
+## 47 · Wheel marks and the lane bed
+
+**Minimum 2/5 clay and final.** A fresh reviewer assessed all nine [clay sheets](../out/scratch/groundshade-r2/clay/) before the [nine colour sheets](../out/scratch/groundshade-r2/colour/), the right panel against the left of each [matched sample](../out/scratch/groundshade-r2/checks/match.png), overview A and B and all eight originals. Outside and joins 1A–B were controls. Revision `c62ebe0` on the earlier civic and workshop geometry. See the [view and measurement guide](evidence/groundshade.md#round-2--travelled-earth). Use rows 1–3 and columns A and B.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| agora.earth | square, feet 1A, joins 3B, cut and native 2A–B | 4 | 3 | Twin grooves, hoof-like impressions and grit under pedestrians. Even bright flecks and soft mottling obscure relief. |
+| potters.stair | lane, feet 1B, cut and native 1A–B | 2 | 2 | Lane for porters and laden animals. Flat bed cuts through thin isolated slabs. |
+| potters.grit | lane 2A–B | 3 | 3 | Chips by walls and broken paving. Blocks and pointed fragments perched on surface. |
+| potters.crossing | joins 2B | 3 | 3 | Landing and two risers. Little wear or sediment at straight base. |
+| potters.yard | joins 3A | 2 | 2 | Dark flat earth at walls and stairs. No visible settling or buildup. |
+| theatre.orchestra | stage, sweep 1A–2A, feet 2A–B, cut and native 3A–B | 3 | 3 | Impressions along circular route and shadows at sandals. Regular footprints around an unusually smooth interior. |
+| theatre.drain | joins 2A, sweep 2B | 4 | 4 | Recessed channel, bridging slabs, plant and rubble at lip. Crisp edges and angular grit. |
+
+Prioritise **stair, yard and grit**. Form a worn path between stones, bank soil around them, press scattered fragments into the tread and deposit fines in the joints. Show the raised and worn earth against the stair flank from low down. The samples at 540/575, 648/719 and 720/792 retain the same features in each pair. They leave sliding and footprint formation between frames uncertain. Only the theatre crops show sandals close. Targets 3–5 show stronger small shadows and irregular scuffing. Mean brightness in the measured lane patch still exceeds its target by 48 levels.
