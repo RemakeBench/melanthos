@@ -257,3 +257,32 @@ Geometry `24bc55b`. [Clay](../out/scratch/props-r3/clay/), [colour](../out/scrat
 | sack, bale | linen 1–4, finish 3–4 | 4 | 4 | Gathered sack and stitched parcel under frayed binding. Angular folds remain. |
 
 Rebuild **onion skins, crates and figs** first. Overlap and curl fine torn papery layers. Vary board widths, wear the rope holes and seat pins by hand. Add ribs, bloom, scars and pressure marks to the fruit. Recheck the open leaves, shutters and long timber spans in colour for worn highlights and coherent fibres.
+
+## 09 · Working waterfront
+
+**Minimum 2/5.** A new blind judge inspected all 27 [clay sheets](../out/scratch/harbour-r1/clay/) and the [berth clay](../out/scratch/ships-r1/midway-clay.png) before the [colour set](../out/scratch/harbour-r1/colour/), [berth colour](../out/scratch/ships-r1/midway-colour.png), two target sheets and eight full references. All 18 [labels](../out/scratch/harbour-r1/labels.tsv) appeared. Prefix `harbour.`, geometry `4850f14`, [camera key](evidence/harbour.md). Panels count across, then down. Vessels, land, water and activity are separate.
+
+| Label | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| quay | quay 2, 4 | 3 | 3 | Staggered retaining wall carries loading apron. Upper band too continuous, regular paving with little loss. |
+| steps | steps 1–2 | 4 | 4 | Paired steps between capped cheeks, wet courses entering water. |
+| moles | moles 2–4, turns 1 | 3 | 3 | Mitred paving, wash walls and markers protect the basin. Unworn courses, turned finials. |
+| armour | armour 3–4 | 2 | 2 | Rock apron against wall. Pinched faceted masses merge without credible fractures or packing. |
+| slip | dry 1–2, slip 3–4 | 3 | 3 | Cleats on transverse sleepers hold the rails. Little abrasion, haulage hard to read. |
+| shed | shed 1, 3–4 | 4 | 4 | Six bays on coursed piers with stepped capitals. Little visible at rear. |
+| roof | roof 1–4 | 4 | 4 | Overlapping covers, ridge ends, ventilated gables and trusses. Saturated and very regular. |
+| piles | dry 3–4, piles 2, 4 | 4 | 3 | Caps and diagonal braces secured with pegs. Repeated shell clusters on identical shafts. |
+| berth | berth 2–4 | 3 | 3 | Thick flagstones on planks over the framing. Unclear edge restraint. |
+| bollard | bollard 3–4, contact 1 | 3 | 3 | Cross pin, foot blocks, mooring turns. Grooves radiate from the centre in a star. |
+| coil | coil 1–4 | 4 | 3 | Twisted tail wound flat. Regular bands, hard strand transitions and even spacing. |
+| awning | awning, wind | 3 | 3 | Uprights on feet with bracing and lashed spars. Cylindrical posts and repeated scallops. |
+| net | net 2–4 | 3 | 2 | Weighted mesh drapes over inflated striped hoops. Unsupported spans. |
+| mending | mending 1–4 | 4 | 4 | Weighted seine hung between tied uprights for drying. Uniform floats. |
+| freight | freight 3–4, poses2 1 | 4 | 4 | Secured stoppers on pointed jars in woven sleeves. Clean handles. |
+| baskets | baskets 2–4 | 4 | 4 | Stakes, woven floor, bound rims and grips. Some heavy corners. |
+| crates | crates 1–4 | 3 | 3 | Braced boards with pegs and carrying ropes. Regular cuts and fastener spacing suggest modern work. |
+| bales | bales 2–4 | 4 | 4 | Compression under crossed cords, seams, knots and loose tails. |
+| Cloth motion | wind 1–4 | 3 | 3 | Fringe shifts while loops hold to spar. Main folds stay rigid. |
+| Contact | contact, berth study | 4 | 4 | Catenary and turns, boarding plank bears on flags. Still samples leave movement and footings below the bed unverified. |
+
+Rebuild **armour, net and bollard** first. Seat individual fractured rock over packed rubble. Lay real cordage in compressed irregular coils and drape the weighted mesh onto the turns and pavement. Fit the pin and hitch into a post with directional checks, polished contact and a grounded tail. Return quay and deck edges, slip gear, pile variation and wind to the port builder. The shared kit supplies the cases.
