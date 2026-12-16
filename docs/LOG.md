@@ -2088,3 +2088,18 @@ The [depth test](../out/scratch/terrain-r8/roots.txt) puts the earlier 231.5 mm 
 Prioritise **harbour mouth, shelf wash and light over gravel**. Vary depth on either side of the channel. Cross less regular waves at the tips of the arms. Steepen the crest over rock and trap flecks of backwash in recesses. Bring out the intersections of light and local shadow on the submerged stone. References 2 and 3 offer little direct water evidence. Wash and light use 0, 0.94 and 1.83 seconds. Across and through use 0 and 1.42. Continuous travel and the mechanism behind the relief could not be inferred from the views.
 
 The 12 triangles in the inventory bound the water volume. [Intersection and displacement](../src/gpu/swell.cuh) use the surface at ray time. A separate sounding pass takes 20 ms and retains 13.5 MiB. On a quiet A4500 the [previous renderer](../out/scratch/sea-r6/bench-night.log) traced nine views in 7.706 s and the [revised renderer](../out/scratch/sea-r6/bench-locked.log) took 7.955 s at 1248 × 702, eight samples and two indirect bounces. The dedicated 4K probe needs to cover the wake where the cost increase is greatest.
+
+## 80 · From channel to spout
+
+**Minimum 3/5 clay and final.** A fresh blind judge inspected all nine [clay sheets](../out/scratch/acropolis-r5/clay/) before [colour](../out/scratch/acropolis-r5/colour/), both target boards and all eight originals. See the [key](evidence/acropolis.md) for the isolated supports and their occupied counterparts. Source `cb2d1f5`, shared with the early terrain R9 assembly. Prefix `acropolis.`.
+
+| Subject | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| approach | foot A–H | 3 | 3 | Broad pedestrian stair with sloped edge and stepped masonry under it. Sparse packing and repeated stacks that look like disconnected piers. |
+| stair | lower A–D, foot A | 4 | 4 | Framed opening in the stair wall leaves a clear path under the lintel onto a projecting chute. Sediment in the bed. |
+| turns, inside | rock A–D | 3 | 3 | Low wall with stepped coping. Rock cuts across courses in A–B. Ends and beds repeat in C–D. |
+| turns, drainage | drain A–H, flanks H | 4 | 4 | Gutter follows the perimeter through a parapet to a corbelled spout with drips and sediment. Pristine long sides. |
+| turns, supports | exposed A–F, flanks A–G, seats A–D, porch A–C | 3 | 3 | Substantial masonry on six stepped seats. Vertical joints and diagonal bands make the cliff look tiled. Packing faint. D and F partly covered in place. |
+| Visibility | scope A–D, flanks I | 4 | 3 | Clear in close views. Narrow tower silhouette in square and harbour. Lower flight and pedestrians difficult to see. |
+
+Prioritise **bearing rock, approach bonding and inner coping**. Fracture across the seams with visible wedges in local voids. Carry longer blocks across adjacent stacks under the inclined course. Cut back the rock near the cap ends and shape each stone to fit it. References 1, 3 and 8 have stronger separation from the cliff. The others show more varied joints and local wear. The judge could not verify the fall, buried contacts or traversal. The [assembled check](../out/scratch/acropolis-r5/access.txt) found the intended section within 21 mm at all 1,715 samples from the five returns to the discharge lips.
