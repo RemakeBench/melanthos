@@ -892,3 +892,21 @@ Prioritise **shade in the square, directional light over the bay and variation t
 | Motion | stroke, drive | 3 | 3 | Drive, lift and return visible over 9.6–11.4 s. Patches vanish early and return under raised blades. |
 
 Prioritise the **stair boat stem, offing bow and galley steering blades**. Connect a low lift at the slower stem to each shoulder. Break the faster merchant's foam with unequal crests under it. Let pressure and vorticity follow the two steering blades independently. Rebuild the shallow light field with directional occlusion, a wider spread of intensities and a smaller scale on the bottom. Use the longer sea crossed by shorter waves and low glancing light in targets 1, 4 and 5. Compare the vertical colour in the water to target 8.
+
+## 32 · The bronze bowl and the open theatre
+
+**Minimum 3/5. Still 7 and the reverse each reach 4/5. The bowl match reaches 5/5.** A new judge saw six clay sheets before their six colour pairs, the registered hillside comparison, both target sheets and all eight original references. See [timing and native panels](evidence/director.md), [hill](../out/scratch/director-r3/compare-7.png) and [four edits](../out/scratch/director-r3/cuts-colour.png). Camera `2198d38`, trees `d569ce0`. The judge reported that the supplied panel count put frame 1007 on the second sheet. I verified the published boards. It ends the 18-panel Square, with 15 panels on Bowl starting at 1260. The exact edit pairs also appear on Cuts. Motion between the displayed samples remains outside this visual review.
+
+| Composition | Clay | Final | Visible reading |
+| --- | ---: | ---: | --- |
+| Still 7 | 4 | 4 | Tower and receding wall take the eye past the roofs to the port. Near edge obscures the acting space. Hill and Tower. |
+| 575 → 576 | 4 | 4 | Sunlight, pack animal and jars carry across from lane to square. Square 1–2. |
+| Move 7 | 4 | 4 | Stall and cart open to the stoa and climb. Trading is more distant and the summit smaller than in target 3. Square 2–6. |
+| 719 → 720 | 3 | 3 | Group and circle at similar positions but the leader's hand crosses another face. Little answering movement in the square. Cuts and Edge row 1. |
+| Move 8 | 3 | 3 | Two rehearsal groups perform against curving tiers. Initial overlap and little room around the pair at left near the end. Square 7–14. |
+| 863 → 864 | 4 | 4 | Reverse to stage, seating and water. The groups change sides but keep their pattern. Cuts row 2. |
+| 1295 → 1296 | 5 | 5 | Palm supports the bronze. The revetment carries a bowl of sunlit seats. Centre, width and curvature match with a subtle change of angle. Cuts row 3 and Edge row 2. |
+| Move 13 | 4 | 4 | The retreat discloses town, port and island in turn. Base of theatre near lower edge midway through. Bowl rows 2–4. |
+| 1583 → 1584 | 4 | 4 | The distant sails lead to the bundled sail and mast against twilight. Which hull carries it is unclear. Cuts row 4. |
+
+Prioritise **gesture at the market cut, room for the performers and the view over the theatre**. Put the crossing party in place. Stagger the chorus members at the back so the raised arm stays in silhouette. Shift the left pair in from the edge or ease the track while protecting the clearance at the tiles. Check the stage from a slightly higher eye on the slope if it still holds the near tower. The [full test](../out/scratch/director-r3/director.txt) covers all eight stills and every shutter centre. At the downbeat and six subsequent samples [all 3,591 sightlines](../out/scratch/director-r3/sight.txt) hit the rim.
