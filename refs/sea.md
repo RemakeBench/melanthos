@@ -16,7 +16,13 @@ Middle distance dense rising town clearly readable, about 400 metres wide, hundr
 
 ## 6 · Unloading
 
-[The merchantman](ref6.png) sits left of the cargo quay. The rope and gangplank lead into the picture from the right. The awnings shade the goods while the uphill town stays out of frame. Notice how the ship's shadow changes the visibility of the bottom. The western sheds appear almost head-on here. From the eastern quay in the site plan their gables will be more oblique. Keep the slipways facing south.
+[The merchantman](ref6.png) sits left of the cargo quay. The rope and gangplank lead into the picture from the right. The awnings shade the goods while the uphill town stays out of frame. Notice how the ship's shadow changes the visibility of the bottom. The western sheds appear almost head-on here. From the eastern quay in the site plan their gables will be smaller and more oblique.
+
+### Camera and slipway study
+
+One option uses a short cargo berth returning west from the east mole. Set its decking at quay height over X = 112…141, Z = 164…170. Stand near the elbow at (138, 3.1, 169), aiming 20° south of west with a 28 mm full-frame lens. A merchant hull alongside at Z ≈ 176 leaves room for a gangplank and a view over the water between the ship and the right edge of frame. Keep cargo piles and high awnings clear of that sightline.
+
+Within the western shed reservation, turn the parallel slips 15° east of due south. Start the front of the bank at (−130,150) and step east by (5.99,−1.60) per 6.2 m bay. Six bays end near (−94.1,140.4). Run the sheds 42 m inland along (−0.259,−0.966). The rear corners then fall near (−140.9,109.4) and (−105,99.8). Recess the apron around these channels and extend each ramp 15 m seaward along (+0.259,+0.966), reaching Z ≈ 155…164.5. Seen from the camera, the two ends of the gable row are about 24° and 27° right of centre, inside a 33° half field. Prioritize the dark openings and bright gable edges at this distance.
 
 ### Prompt
 
