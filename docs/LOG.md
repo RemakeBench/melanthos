@@ -2200,3 +2200,18 @@ Prioritise **cistern, grit and crossing**. Seat the pole and clarify the relatio
 | harbour.slip | Ways 1–6 Bed 1–6 Shed 1–6 Bearing 1–4 Ends 3–4 | 3 | 3 | Tracks carried on transverse sleepers for hauling. Peg heads visible. Smooth rail across base of props obscures lateral restraint. |
 
 Prioritise **rowers, keel and slip**. Blend the moving shoulder under the strap and draw folds diagonally from waist to thigh, flattening beneath the pelvis. Cut a lit section with both packing faces in contact. Make the side thrust restraint obvious with seat, stop or through fastener and vary the wear at its edges. The 324 crop reads as a coordinated stroke with similar postures. The grip leaves the detail view at 1.8 s. No claim of continuous contact. The [bearing counts](../out/scratch/galleys-r4/city.txt) agree through the same dressing in all three builds. The images still leave the load path unclear.
+
+## 86 · Tide marks and shell pockets
+
+**Minimum 3/5 clay and final.** A fresh judge scored all 36 [neutral panels](../out/scratch/harbour-r4/clay/) before [colour](../out/scratch/harbour-r4/colour/). Both overviews and all eight originals inspected. See [camera key](evidence/harbour.md#round-4--landing-parapet-and-seaward-toe) for `28f868d` and `10765da`. The first inspection revealed missing triangles between the corners of the shell recesses. The correction spans the edge between the fans. The assembled sheets use the repair.
+
+| Label | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| harbour.steps | S1–6 D1–2 | 4 | 4 | Split treads between stepped, capped cheeks on courses. Clear tide stain and worn noses, a few regular grooves and pits. |
+| harbour.moles | M1–6 P1–3 | 4 | 3 | Paired arms with paved paths, parapets, markers, raised returns and packing surround a navigable mouth. Regular white scuffs and cap gaps. |
+| harbour.armour | A1–6 | 3 | 3 | Large stones with small wedges at seaward foot. Broad facets, isolated chips and angular shell cups. |
+| Passage | P1–6 | 3 | 3 | Entrance clear in plan and low view, mouth at 5 and basin beyond at 6. Repeated side blocks at inner landing and pristine paving grid. |
+| Dry contacts | D1–6 | 3 | 3 | Steps extend below tide, ending abruptly at square return in D3. Flat, sharply ending rock layers in D4. Parts of foot outside frame. |
+| Water contacts | W1–6 | 3 | 3 | Water advances over steps and exposes rocks differently at 0 and 1.47 s. Thin continuous foam stripe crosses gaps in W3 and W6. |
+
+Prioritise **armour, moles and landing**. Shape faces and bury chips in the crevices, vary shell cups, interlock the corners and vary caps and pale wear at the exposed edges. See silhouettes in 1 and 7. Bond the landing into the stair base and vary local wear and profile against 5 and 6. No evidence here of a complete wave cycle, fully buried foundations or a ship crossing the entire entrance.
