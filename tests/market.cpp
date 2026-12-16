@@ -17,6 +17,11 @@ struct Bounds {
     V3 low{1.e6f},high{-1.e6f};
     void add(V3 p){ low=minv(low,p);high=maxv(high,p); }
 };
+struct Produce {
+    int loads=0,count=0,lastCount=0;
+    bool empty=false;
+    float beyond=-1,low=1;
+};
 template<class Visit>
 void triangles(const Scene& scene,uint32_t root,Visit& visit) {
     auto& n=scene.blas[root];
@@ -44,7 +49,44 @@ struct Measurement {
     float outerLeft=-1.e6f,outerRight=1.e6f,hand=1.e6f;
     Bounds cart,red,blue;
     V3 tread[2]{V3(1.e6f),V3(1.e6f)};
-    int hits=0;
+    int hits=0,lowerHits=0;
+    V3 feet[2]{V3(1.e6f),V3(1.e6f)};
+    float diagonal=1e6f,crossing=1e6f;
+    std::map<std::string,Produce> produce;
+    void baskets(const Scene& scene){
+        // Kit emits the wicker before its load. Work in basket space,
+        // accounting for both the placement scale and the fruit pose.
+        std::map<std::string,Affine> basket;
+        std::map<std::string,uint32_t> root;
+        for(uint32_t id=0;id<scene.placementCount();id++){
+            auto name=std::string(scene.label(id));
+            if(name!="market.onions"&&name!="market.figs"&&name!="market.pomegranates")continue;
+            auto i=scene.placementInstance(id);
+            auto& d=produce[name];
+            if(!root.contains(name))root[name]=i.root;
+            if(root[name]==i.root){
+                if(d.loads&&d.lastCount==d.count)d.empty=true;
+                d.lastCount=d.count;
+                basket[name]=i.inv;
+                d.loads++;
+                continue;
+            }
+            auto rel=basket[name]*inverse(i.inv);
+            auto check=[&](V3 p){
+                d.low=std::min(d.low,p.y);
+                if(p.y>.230f)return;
+                float y=saturate((p.y-.010f)/.21f);
+                float outer=.166f+.067f*sinf(1.46f*y)+.019f;
+                d.beyond=std::max(d.beyond,sqrtf(p.x*p.x+p.z*p.z)-outer);
+            };
+            auto visit=[&](const Tri& t){
+                auto a=point(rel,t.a);
+                check(a);check(a+vector(rel,t.e1));check(a+vector(rel,t.e2));
+            };
+            triangles(scene,i.root,visit);
+            ++d.count;
+        }
+    }
     std::map<std::string,Bounds> pieces;
     void inspect(const Scene& scene,const Instance& inst,bool initial){
         auto label=std::string(scene.label(inst.id));
@@ -53,14 +95,25 @@ struct Measurement {
         bool isWheel=label=="market.wheels";
         auto corner=[&](V3 p){
             bounds.add(p);
+            // Distances in plan to the diagonal and the two passing
+            // groups. The entrance lane has its own strict X limits.
+            V3 q{p.x+10,0,p.z-69},v{40,0,-27};
+            float ds=length2(q-v*saturate(dot(q,v)/length2(v)));
+            if(ds<diagonal)diagonal=ds;
+            V3 passage{clamp(p.x,-19.6f,-.98f),p.y,clamp(p.z,62.f,68.3f)};
+            crossing=std::min(crossing,length2(p-passage));
             if(p.z>69){
                 if(p.x<-10)outerLeft=std::max(p.x,outerLeft);
                 else outerRight=std::min(p.x,outerRight);
                 if(label=="market.madder")red.add(p);
                 if(label=="market.stripe")blue.add(p);
-                if(p.z<75.82f)cart.add(p);
+                if(p.z<75.82f&&p.x>-10)cart.add(p);
                 int side=p.z>74.094f;
                 if(isWheel&&p.y<tread[side].y)tread[side]=p;
+                if(label=="market.shafts"){
+                    int leg=p.z>74.564f;
+                    if(p.y<feet[leg].y)feet[leg]=p;
+                }
             }
         };
         auto inspectTri=[&](const Tri& t){
@@ -69,6 +122,8 @@ struct Measurement {
             float d=1;
             V3 eye{-10,16.65f,81.5f};
             if(ray(eye,V3{85,95,-80}-eye,a,b,c,d))++hits;
+            d=1;
+            if(ray(eye,V3{85,90,-80}-eye,a,b,c,d))++lowerHits;
         };
         triangles(scene,inst.root,inspectTri);
         // Conservative clearance boxes above the ten working tables.
@@ -102,10 +157,15 @@ int main(int argc,char** argv){
     if(argc!=2){std::fprintf(stderr,"usage: market_check scene.bin\n");return 2;}
     Scene scene=Scene::load(argv[1]);
     Measurement result;
-    scene.update(0,FILM_SHUTTER);
+    scene.time=0;
+    scene.shutter=FILM_SHUTTER;
+    result.baskets(scene);
     std::vector<Affine> previous(scene.instances.size());
+    std::vector<uint32_t> market;
     std::map<std::string,std::set<uint32_t>> moved;
-    for(auto& i:scene.instances)if(scene.label(i.id).starts_with("market.")){
+    for(uint32_t id=0;id<scene.placementCount();id++)if(scene.label(id).starts_with("market.")){
+        auto i=scene.placementInstance(id);
+        market.push_back(id);
         result.inspect(scene,i,true);
         previous[i.id]=i.inv;
     }
@@ -113,10 +173,12 @@ int main(int argc,char** argv){
     // t=0. A rigid or sampled mesh can change only via its transform.
     // Retest every changed instance irrespective of shape, label or size.
     for(int k=576;k<=719;k++){
-        scene.update(k/float(FILM_FPS),FILM_SHUTTER);
-        for(const auto& i:scene.instances){
+        // placementInstance evaluates the current time without
+        // rebuilding the unrelated TLAS of a whole city cache.
+        scene.time=k/float(FILM_FPS);
+        for(auto id:market){
+            auto i=scene.placementInstance(id);
             auto label=scene.label(i.id);
-            if(!label.starts_with("market."))continue;
             auto& p=previous[i.id];
             auto& n=i.inv;
             if(length2(p.p-n.p)+length2(p.x-n.x)+length2(p.y-n.y)+length2(p.z-n.z)>0){
@@ -142,20 +204,37 @@ int main(int argc,char** argv){
     for(const auto& [name,ids]:moved)
         std::printf("Moving %s placements %zu\n",name.c_str(),ids.size());
     auto& c=r.cart;
-    std::printf("Passage X %.6f ... %.6f, frieze ray hits %d\n",r.outerLeft,r.outerRight,r.hits);
+    std::printf("Passage X %.6f ... %.6f, ray hits to (85,95,-80) %d, (85,90,-80) %d\n",
+                r.outerLeft,r.outerRight,r.hits,r.lowerHits);
     std::printf("Madder X %.6f ... %.6f, stripe X %.6f ... %.6f\n",
                 r.red.low.x,r.red.high.x,r.blue.low.x,r.blue.high.x);
     std::printf("Cart X %.6f ... %.6f, Z %.6f ... %.6f\n",c.low.x,c.high.x,c.low.z,c.high.z);
     std::printf("Minimum clearance to exchange %.6f m excluding counter 0.240 m below\n",r.hand);
-    bool ok=moved["market.madder"].size()==1&&moved["market.stripe"].size()==1&&
-            moved["market.shades"].size()==10&&r.outerLeft<=-11.5f&&r.outerRight>=-8.5f&&
-            r.hits==0&&r.hand>.12f&&r.hand<1e6f&&
+    std::printf("Closest vertex to diagonal %.6f m, to group reserve %.6f m\n",
+                sqrtf(r.diagonal),sqrtf(r.crossing));
+    bool ok=moved["market.madder"].size()==1&&moved["market.stripe"].size()==8&&
+            moved["market.shades"].size()==80&&r.outerLeft<=-11.5f&&r.outerRight>=-8.5f&&
+            r.hits==0&&r.lowerHits==0&&r.hand>.12f&&r.hand<1e6f&&r.diagonal>=2.25f&&r.crossing>.16f&&
             r.red.low.x>=-14&&r.red.high.x<=-11.5f&&r.blue.low.x>=-7.4f&&r.blue.high.x<=-5&&
             c.low.x<c.high.x&&c.low.x>=-8.5f&&c.high.x<=-3&&c.low.z>=70&&c.high.z<=76;
     for(auto p:r.tread){
         float gap=r.ground(scene,p);
         std::printf("Tyre at %.6f %.6f %.6f relative to soil %.6f m\n",p.x,p.y,p.z,gap);
         if(gap>.002f||gap<-.011f)ok=false;
+    }
+    for(auto p:r.feet){
+        float gap=r.ground(scene,p);
+        std::printf("Stand foot at %.6f %.6f %.6f relative to soil %.6f m\n",p.x,p.y,p.z,gap);
+        if(gap>.002f||gap<-.016f)ok=false;
+    }
+    // Require every group of loaded baskets, and an actual crop in
+    // each. Empty transport baskets have their own inventory label.
+    const std::map<std::string,int> expected{{"market.figs",5},{"market.onions",8},{"market.pomegranates",10}};
+    for(auto& [label,n]:expected){
+        const auto& d=r.produce[label];
+        std::printf("%s baskets %d fruit %d lowest %.6f m max beyond outer weave %.6f m\n",
+                    label.c_str(),d.loads,d.count,d.low,d.beyond);
+        if(d.loads!=n||d.empty||d.count==d.lastCount||d.low<0||d.beyond>0)ok=false;
     }
     return ok?0:1;
 }

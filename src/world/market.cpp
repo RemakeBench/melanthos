@@ -98,15 +98,32 @@ Mesh timber(int variant){
         i%=n;
         int e=j>4;
         float k=cut[e][i]+.022f*(i==chipped&&e);
-        float s=j==0||j==8?.83f:j==1||j==7?.987f:1;
+        float s=j==0||j==8?.83f:j==1||j==7?.954f:1;
         float y=j<2?(j?1.12f*k:k*.29f):j>6?1-(j==7?1.12f*k:k*.29f):float(j-1)/6;
-        V3 v=profile[i]*(s+.012f*sinf(13*y+i*.2f+variant));
+        float loss=.088f*expf(-sq((y-.23f-.16f*variant)*14))*(i==chipped||i==(chipped+1)%8);
+        V3 v=profile[i]*(s+.016f*sinf(13*y+i*.2f+variant)-loss);
         v.y=y;return v;
     };
     for(int i=0;i<n;i++){
         for(int j=0;j<8;j++){
-            Tint t=(j==0||j==7||i%2)?0xfbdcd2:0xc5bbb4;
-            m.quad(skin(i,j),skin(i,j+1),skin(i+1,j+1),skin(i+1,j),WOOD,t);
+            bool dry=(j==0||j==7||i%2);
+            Tint t=dry?0xd8e0e2:0xc2c4cf;
+            m.quad(skin(i,j),skin(i,j+1),skin(i+1,j+1),skin(i+1,j),WOOD,
+                   tone(t,g.range(.79f,1.04f)));
+            if(!dry)for(int k=0;k<11;k++){
+                // Flaking along the grain and shallow dents where the
+                // harder latewood remains after the softer grain wore.
+                float u=g.range(.025f,.925f),w=g.range(.005f,.038f);
+                float y=g.range(.009f,.68f),dy=g.range(.036f,.303f);
+                auto pos=[&](float x,float t){
+                    V3 a=skin(i,j),b=skin(i,j+1),c=skin(i+1,j+1),d=skin(i+1,j);
+                    return a+(c-a)*fminf(x,t)+(t>x?(b-a)*(t-x):(d-a)*(x-t))+
+                           normalize(profile[i]+profile[(i+1)%8])*.000084f;
+                };
+                auto p=pos(u,y),q=pos(u+w*.55f,y+dy*1.3f);
+                auto a=pos(u-.003f,y+dy*.49f),b=pos(u+w,y+dy*.42f);
+                m.quad(p,a,q,b,g.chance(.3f)?DARK_WOOD:WOOD,g.chance(.56f)?0xf1eeee:0x837575);
+            }
         }
         m.tri({0,.001f,0},skin(i,0),skin(i+1,0),WOOD,0xa39b93);
         m.tri({0,.999f,0},skin(i+1,8),skin(i,8),WOOD,0x9d8778);
@@ -183,9 +200,11 @@ struct Market {
     Scene& s;
     props::Kit kit;
     Rng g;
-    MeshId sticks[4],boards[4],bind,crossTie,edgeTie,footing,runner,scaleKit,bread;
+    MeshId sticks[4],boards[4],bind,crossTie,edgeTie,footing[3],runner,scaleKit,bread[3];
+    MeshId glazed[2],bundle,fruit[5],measuresKit;
     MeshId roofSkin[6]{NONE,NONE,NONE,NONE,NONE,NONE};
     MeshId valance[6],edge[6];
+    vector<MeshId> strips[6];
     explicit Market(World& a):w(a),s(a.s),kit(a.s),g(Seed){}
     void stock();
     uint32_t place(Name name,MeshId m,Affine f,Tint t=WHITE){
@@ -200,10 +219,14 @@ struct Market {
         place(tag,boards[g.index(4)],f*frame(a,b-a,up)*scale({10*width,length(b-a),10*height}),c);
     }
     void item(Affine f,Item what,V3 p,float size=1,float yaw=0,int batch=-1);
+    void household(Affine f,V3 p,float size,float yaw,int style) {
+        place("market.amphorae",glazed[style],f*translate(p)*rotY(yaw)*scale(size));
+    }
     void linenRunner(Affine f,Tint c,float phase);
     void tent(Affine f,int station);
     void counter(Affine f,float half,float height,float depth=.72f);
     void offer(Affine f,int station);
+    void yard();
     void gate(Affine f,int station);
     void carriage(Affine f);
     void views(Affine left,Affine right,Affine stall,Affine wagon);
@@ -253,11 +276,12 @@ struct Loom {
     int s;
     float half,zback,zfront,h,rise,pitch,drop;
     Tint cloth,edging;
+    float shift() const {return s==0?.852f:0.f;}
     float top(float x,float v) const {return h+x*rise+pitch*(1-v);}
     V3 rail(float x,float v) const {return {x,top(x,v),mix(zback,zfront,v)};}
     Affine hinge() const {
         V3 u=normalize({1,rise,0});
-        return {u,cross(Z,u),Z,rail(0,1)+Y*.057f+Z*.084f};
+        return {u,cross(Z,u),Z,rail(shift(),1)+Y*.064f+Z*.083f};
     }
     Tint paint(float u,float v) const {
         float d=fabsf(u*(s==1?7:5)-roundf(u*(s==1?7:5)));
@@ -270,7 +294,7 @@ struct Loom {
         return sq(sinf(PI*6*u))*(.034f+.023f*sinf(18*u+33*s)+.008f*cosf(41*u));
     }
     V3 fold(float u,float v) const {
-        float x=(2*u-1)*half;
+        float x=(2*u-1)*half+shift();
         float bow=4*v*(1-v);
         float tension=.25f+.055f*sinf(4*s+u*12)+.021f*sinf(17*u+s);
         float wave=.039f*sinf(54*u+s+3*v)+.013f*sinf(141*u-5*v+2*s)+.006f*cosf(46*v+60*u);
@@ -288,25 +312,28 @@ struct Loom {
         float gather=expf(-sq((u-.547f)*19))+.8f*expf(-sq((u-.135f)*28))+.63f*expf(-sq((u-.9f)*22));
         float curve=.073f*sinf(PI*u)+.065f*sinf(TAU*u*2.87f+s)+.017f*sinf(52*u+3*s);
         float height=drop+curve-gather*.094f+.009f*cosf(116*u)+(s==0?.094f*sinf(9*u+.26f):0.f);
+        if(s==1)height+=.122f*sinf(8*u+.41f)+.026f*sinf(61*u+1)+.009f*cosf(220*u);
+        if(s>=2)height+=.084f*cosf(5*u+s)+.047f*sinf(21*u+2*s);
         float tuck=.031f*sinf(44*u+s+2.4f*v)+.014f*sinf(78*u-3*v+s)+.004f*sinf(179*u+5*v);
         float bend=.047f*sinf(PI*v)+.045f*v*v*sinf(11*u+s)-.016f*v;
+        if(s==1)bend+=v*(.054f*cosf(18*u-1.5f*v)+.022f*cosf(38*u+4*v));
         float wear=s==0?(.126f*expf(-sq((u-.71f)*76))+.054f*expf(-sq((u-.884f)*126))
             +.058f*expf(-sq((u-.621f)*85))+.013f*sinf(364*u)+.011f*cosf(519*u)):0;
         return {x+v*.018f*sinf(24*u+s),-height*v-slackEdge(u)*(1-v)+wear*v*v,
                 bend+v*tuck*(1+gather)};
     }
     Mesh topCloth() const;
-    Mesh hanging() const;
+    Mesh hanging(float lo=0,float hi=1) const;
     Mesh endFold() const;
 };
 
 constexpr Loom looms[]{
-    {0,2.22f,-1.025f,.959f,3.416f,.466f,.008f,.405f,madder,0x541114},
-    {1,1.706f,-.981f,.907f,3.20f,0,.115f,.371f,linen,woad},
+    {0,3.072f,-1.025f,.917f,3.388f,.612f,.201f,.555f,madder,0x541114},
+    {1,1.706f,-.981f,.789f,3.20f,0,.115f,.354f,linen,woad},
     {2,2.29f,-1.26f,1.33f,2.76f,.027f,.29f,.234f,0xf2d9af,0x893924},
-    {3,2.19f,-1.31f,1.42f,2.98f,-.054f,.16f,.28f,0xd2b88b,0x385750},
-    {4,2.23f,-1.23f,1.37f,2.86f,-.022f,.22f,.243f,0xb45429,0xd3a875},
-    {5,2.12f,-1.27f,1.29f,2.675f,.033f,.24f,.267f,0xf8e3c9,0xac926a}
+    {3,2.53f,-1.31f,1.77f,3.135f,-.11f,.32f,.436f,0xd2b88b,0x385750},
+    {4,2.26f,-1.23f,1.37f,2.86f,.12f,-.22f,.276f,0xb45429,0xd3a875},
+    {5,2.12f,-1.27f,1.29f,2.585f,.033f,.51f,.241f,0xf8e3c9,0xac926a}
 };
 
 Mesh Loom::topCloth() const{
@@ -333,12 +360,19 @@ Mesh Loom::topCloth() const{
         for(int i=0;i<=nx;i++)cord.push_back({fold(i/float(nx),side),side?.014f:.0065f});
         geo::tube(m,cord,FABRIC,7,tone(cloth,.68f));
     }
+    if(s){
+        // Double back over the stitched header. Adjacent moving
+        // panels overlap this bound edge at every phase.
+        textile(m,nx,5,[&](float u,float v){
+            return point(hinge(),skirt(u,0)+V3{0,-.047f*v,.004f+.019f*v});
+        },[&](float u,float){return tone(paint(u,1),.77f);},.004f);
+    }
     return m;
 }
 
-Mesh Loom::hanging() const{
+Mesh Loom::hanging(float lo,float hi) const{
     Mesh m;
-    Rng g(Seed+482+s);
+    Rng g(Seed+482+s+int(237*lo));
     if(!s){
         // A coarse sun screen. Flattened bundles alternate above
         // and below one another. The open cells go all the way through.
@@ -351,7 +385,8 @@ Mesh Loom::hanging() const{
                 float high=(((i+j)%2)^warp)?1.f:-1.f;
                 V3 p=skirt(u,v);
                 p+=V3{.00055f*sinf(34*i+29*v),.0006f*cosf(73*j+24*u),.00229f*high};
-                line.push_back({p,g.range(.00191f,.00286f)*(warp?1.04f:1.f)});
+                float open=expf(-sq((u-.723f)*12)-sq((v-.496f+.102f*sinf(33*u))*4));
+                line.push_back({p,g.range(.00213f,.0033f)*(warp?1.04f:1.f)*(1-.63f*open)});
             }
             Tint c=tone(cloth,g.range(.57f,1.21f));
             geo::tube(m,line,SAIL,6,c);
@@ -366,17 +401,31 @@ Mesh Loom::hanging() const{
                 fray(m,g,skirt(u,1),normalize({.19f,-1.f,-.15f}),l,.00213f,cloth,tear?4:1);
         }
     }else{
-        int nx=s==1?196:112;
-        textile(m,nx,14,[&](float u,float v){return skirt(u,v);},
-            [&](float u,float v){return tone(paint(u,1),v>.895f?.795f:1.f);});
+        int nx=s==1?36:26;
+        auto flap=[&](float u,float v){
+            float phase=lo*47+s;
+            float corner=powf(fabsf(2*u-1),6);
+            V3 p=skirt(mix(lo,hi,u),v);
+            p.x+=v*v*corner*(.5f-u)*(.012f+.011f*cosf(phase));
+            p.y+=v*v*(.039f*corner*(1+.78f*cosf(phase+u*3))+.007f*cosf(23*u+phase));
+            p.z+=v*corner*.022f*sinf(phase+u+v*4);
+            return p;
+        };
+        textile(m,nx,19,flap,
+            [&](float u,float v){return tone(paint(mix(lo,hi,u),1),v>.896f?.74f:1.f);},.003f);
         vector<Knot> hem;
         for(int i=0;i<=nx;i++){
             float u=i/float(nx);
-            hem.push_back({skirt(u,1),.0028f});
-            if(g.chance(.84f))fray(m,g,hem.back().p,normalize({.1f,-1,.05f}),
-                   g.range(.011f,.065f),.00147f,paint(u,1),2);
+            hem.push_back({flap(u,1),.0028f});
+            if(g.chance(.81f))fray(m,g,hem.back().p,normalize({.1f,-1,.05f}),
+                   g.range(.018f,.064f)*(1+.89f*sinf(67*lo+6*u)),.00152f,paint(mix(lo,hi,u),1),2);
         }
         geo::tube(m,hem,FABRIC,6,tone(cloth,.84f));
+        for(float end:{0.f,1.f}){
+            vector<Knot> seam;
+            for(int j=0;j<=19;j++)seam.push_back({flap(end,j/19.f),.0036f});
+            geo::tube(m,seam,FABRIC,6,tone(paint(mix(lo,hi,end),1),.71f));
+        }
     }
     return m;
 }
@@ -416,15 +465,18 @@ void Market::tent(Affine f,int station){
     const Loom& loom=looms[id];
     if(station==1)f=f*at(.548f,0,0);
     Name name=station==0?canopy:station==1?stripe:shade;
-    Tint dye=station<2?WHITE:tone(WHITE,g.range(.76f,1));
+    constexpr Tint dyes[]{WHITE,WHITE,0xebb691,0x85bdac,0xcc9e6b,0xf0854c,0xcdb09e,
+                         0xe4b68e,0xebdece,0x819da3,0xdcc6a9,0x9eb4c8};
+    Tint dye=dyes[station];
     float half=loom.half;
+    float move=loom.shift();
     auto rail=[&](float x,float v){return loom.rail(x,v);};
     Mesh nails;
     for(int side:{0,1}){
-        pole(f,rail(-half-.093f,side),rail(half+.092f,side),.050f);
+        pole(f,rail(-half+move+.033f,side),rail(half+move-.032f,side),.050f);
         // Steps down into a shallow packed socket at the base.
         for(float sign:{-1.f,1.f}){
-            float x=(half-.22f)*sign;
+            float x=(half-.22f)*sign+move;
             bool inlet=side&&station==0&&sign>0;
             if(inlet)x=1.157f;
             if(station==1&&sign<0)x=-.566f;
@@ -434,12 +486,12 @@ void Market::tent(Affine f,int station){
             if(forward)p.z+=.194f;
             V3 foot=p-Y*p.y;
             pole(f,foot-Y*.106f,p+Y*(forward?.108f:.045f),.061f);
-            place(polework,footing,f*translate(foot)*rotY(g.range(-1,2)),tone(WHITE,g.range(.72f,1)));
+            place(polework,footing[g.index(3)],f*translate(foot)*rotY(g.range(-1,2)),tone(WHITE,g.range(.72f,1)));
             if(!inlet)place(lash,bind,f*translate(p)*rotZ(atanf(loom.rise))*rotY(forward?PI:0));
             // Keep the long corner of each entrance stall in the air
             // on a triangulated outrigger so no post cuts across the view.
             float dir=((side&&station==0)||(station==1&&sign<0))?sign:-sign;
-            float reach=inlet?.916f:station==1&&sign<0?.982f:.56f;
+            float reach=inlet?2.53f:station==1&&sign<0?.982f:.56f;
             if(!(side&&station<2&&sign*x>1.f)){
                 V3 lower=p-Y*(inlet?.456f:forward?1.605f:.48f*reach+.154f)+Z*(forward?-.071f:.082f);
                 V3 upper=rail(x+dir*reach,side)-Y*.028f;
@@ -449,13 +501,19 @@ void Market::tent(Affine f,int station){
                 peg(nails,upper,Z,.127f);
                 if(inlet){
                     pole(f,p-Y*.56f,rail(x,1)-Y*.407f,.038f);
+                    V3 lower=p-Y*.14f+Z*.041f;
+                    V3 end=rail(half+move-.109f,side)-Y*.081f-Z*.097f;
+                    pole(f,lower,end,.045f);
+                    place(lash,crossTie,f*translate(p-Y*.139f));
+                    place(lash,crossTie,f*translate(end)*rotX(PI*.5f));
+                    peg(nails,end,Z,.139f,.013f);
                     place(lash,crossTie,f*translate(p-Y*.535f));
                     place(lash,bind,f*translate(rail(x,1)-Z*.093f)*rotZ(atanf(loom.rise)));
                 }
             }
         }
         for(int j=0;j<=6;j++){
-            float x=half*(2*j/6.f-1);
+            float x=(half-.081f)*(2*j/6.f-1)+move;
             V3 p=rail(x,side);
             place(lash,edgeTie,f*translate(p)*rotZ(-PI*.5f+atanf(loom.rise)));
             geo::tube(nails,{{p-Z*.053f,.0065f},{p+Y*.053f-Z*.048f,.007f},
@@ -464,7 +522,7 @@ void Market::tent(Affine f,int station){
         }
     }
     for(float u:{-1.f,1.f}){
-        float x=u*(half-.112f);
+        float x=u*(half-.112f)+move;
         pole(f,rail(x,0)-Y*.081f-Z*.063f,rail(x,1)-Y*.081f+Z*.061f,.038f);
         for(int j:{0,1}){
             V3 p=rail(x,j)-Y*.035f;
@@ -475,14 +533,28 @@ void Market::tent(Affine f,int station){
     add(lash,std::move(nails),f);
     if(roofSkin[id]==NONE){
         roofSkin[id]=s.addMesh(name,loom.topCloth());
-        valance[id]=s.addMesh(name,loom.hanging());
+        if(!station)valance[id]=s.addMesh(name,loom.hanging());
+        else{
+            // Unequal loom widths. The adjoining pieces share the
+            // bound header but can lift and twist separately below it.
+            constexpr float joins[]={0,.116f,.271f,.378f,.503f,.692f,.809f,.935f,1};
+            for(int i=0;i<8;i++)
+                strips[id].push_back(s.addMesh(name,loom.hanging(joins[i],joins[i+1])));
+        }
         edge[id]=s.addMesh(name,loom.endFold());
     }
     place(name,roofSkin[id],f,dye);
     place(name,edge[id],f,dye);
     float direction=dot(f.z,{-.47f,0,-.88f});
-    auto loose=place(name,valance[id],f*loom.hinge()*rotX(-.102f*direction),dye);
-    wind(s,loose,station*1.79f+.63f,.44f+.037f*(station%4),station==0?.181f:station==1?.231f:.203f);
+    if(!station){
+        auto loose=place(name,valance[id],f*loom.hinge()*rotX(-.102f*direction),dye);
+        wind(s,loose,.63f,.44f,.181f);
+    }
+    for(int i=0;i<int(strips[id].size());i++){
+        auto loose=place(name,strips[id][i],f*loom.hinge()*rotX(-.175f*direction),dye);
+        wind(s,loose,station*1.79f+.63f+.83f*i,.465f+.024f*(station%4),
+             (station==1?.342f:.262f)+.063f*cosf(2*i+station));
+    }
     if(station==0){
         // A sloping screen gathered to the centre upright with a
         // breast-high cord. The free return trails into the stall.
@@ -499,11 +571,14 @@ void Market::tent(Affine f,int station){
         Mesh panel;
         auto fall=[&](float u,float v){
             V3 p=mix(a,b,.341f+.659f*u);
-            float crease=.035f*sinf(48*u+2*v)+.015f*sinf(86*u-2*v);
-            float curving=1-.914f*sinf(PI*.542f*v);
-            p.x+=-.017f+(.018f+crease)*(.7f+.29f*v)-.055f*v;
-            p.z=mix(p.z,.26f,1-curving)+.018f*sinf(22*u-3*v)*v;
-            p.y-=v*(1.946f-.102f*u+.041f*cosf(13*u));
+            float waisted=expf(-sq((v-.865f)*8));
+            float bend=1.8f*sinf(6*u+5*v)*v+4.3f*v+1.7f*sinf(4*v);
+            float crease=.059f*sinf(33*u+bend)+.028f*sinf(71*u-3*v)+.018f*sinf(19*u-6*v);
+            float gather=saturate(1.37f*v);
+            float curving=1-.89f*gather*gather*(3-2*gather);
+            p.x+=-.011f+(.009f+crease)*(1-.55f*waisted)-.032f*v-.073f*sinf(5*v+u*2)*sinf(PI*v);
+            p.z=mix(p.z,.26f,1-curving)+.032f*sinf(24*u-9*v)*v;
+            p.y=mix(p.y,1.391f+.072f*cosf(8*u),v)-.146f*sinf(PI*u)*sinf(PI*v);
             return p;
         };
         textile(panel,88,36,fall,[&](float u,float v){return tone(madder,.82f+.12f*sinf(36*u+v));});
@@ -521,6 +596,13 @@ void Market::tent(Affine f,int station){
                 points.push_back({1.136f+.104f*cosf(t),h+.014f*sinf(2*t),.286f+.177f*sinf(t)});
             }
             laid(panel,points,.009f);
+        }
+        V3 nip{1.225f,1.647f,.378f};
+        serve(panel,nip,Z,.022f,.0072f,3);
+        for(float d:{-1.f,1.f}){
+            V3 end=nip+V3{.025f,-.183f-.032f*d,.043f*d};
+            laid(panel,{nip-Z*.026f,nip+X*.023f,nip+X*.039f-Y*.058f,end},.0083f);
+            fray(panel,g,end,normalize({-.13f,-1,.26f*d}),.091f,.0019f,0xc29f79,19);
         }
         add(lash,std::move(panel),f);
     }
@@ -647,84 +729,320 @@ Mesh balance(){
     return m;
 }
 
+// Cast loaf-shaped weights with a flat seat and worn shoulders. A
+// punched badge with shell, flippers and nose marks the top. The
+// deeper notches opposite distinguish the pieces by touch.
 Mesh measures(){
     Mesh m;
     for(int j=0;j<5;j++){
-        V3 p=j==0?V3{.3049f,.1885f,.029f}:V3{.14f+(j-1)*.073f,0,.266f};
-        float r=.034f-.0048f*j;
-        // Graduated ring weights with struck bars denoting the unit.
-        geo::lathe(m,p,{{0,r*.93f},{.07f*r,r},{.58f*r,.972f*r},{.72f*r,.79f*r},
-            {.78f*r,.57f*r},{.8f*r,.35f*r},{.68f*r,.29f*r},{r*.04f,r*.30f},{0,r*.34f}},BRONZE,20,0xb3a193);
-        for(int k=0;k<5-j;k++){
-            float theta=(k-2)*.42f;
-            V3 d=rotY(theta).z;
-            geo::post(m,p+d*(r*.455f)+Y*(r*.797f),p+d*(r*.724f)+Y*(r*.754f),
-                      r*.034f,r*.027f,BRONZE,7,.0002f,0x987a54);
+        V3 p=j==0?V3{.3049f,.1885f,.029f}:V3{.135f+(j-1)*.077f,0,.253f+.018f*cosf(j)};
+        float r=.044f-.0057f*j;
+        auto at=translate(p)*rotY(.48f*sinf(j*7))*scale(r);
+        Mesh lump;
+        auto skin=[&](int i,int k) {
+            constexpr float radius[]{.801f,.881f,.935f,.985f,1,.986f,.963f,.907f,.841f,.785f,.74f,.68f};
+            constexpr float h[]{0,.008f,.046f,.113f,.31f,.47f,.698f,.817f,.891f,.915f,.921f,.925f};
+            float a=TAU*i/72;
+            auto shoulder=[](float x){return copysignf(powf(fabsf(x),.54f),x);};
+            float wear=.014f*sinf(5*a+j)+.009f*cosf(13*a+k*.83f);
+            float nick=0;
+            for(int n=0;n<5-j;n++)nick+=.092f*expf(-sq((i-14-2*n)*1.7f)-sq((k-8)*.57f));
+            float width=radius[k]+wear-nick;
+            return V3{shoulder(cosf(a))*width,(h[k]+.15f*wear*(k>0)-.37f*nick)*.88f,
+                      shoulder(sinf(a))*.79f*width};
+        };
+        for(int i=0;i<72;i++){
+            lump.tri({},skin(i,0),skin(i+1,0),BRONZE,0x786869);
+            for(int k=0;k<11;k++){
+                V3 a=skin(i,k),b=skin(i,k+1),c=skin(i+1,k+1),d=skin(i+1,k);
+                auto norm=[&](int x,int z){
+                    return normalize(cross(skin(x,std::min(z+1,11))-skin(x,std::max(z-1,0)),skin(x+1,z)-skin(x-1,z)));
+                };
+                auto na=norm(i,k),nb=norm(i,k+1),nc=norm(i+1,k+1),nd=norm(i+1,k);
+                Tint t=k==7||k==8?0xfbe196:k<3?0x776d65:0xcdb48f;
+                lump.smooth(a,b,c,na,nb,nc,BRONZE,t);
+                lump.smooth(a,c,d,na,nc,nd,BRONZE,t);
+            }
+            lump.tri(Y*.819f,skin(i+1,11),skin(i,11),BRONZE,0x9d9280);
         }
+        V3 centre{0,.817f,-.053f};
+        ring(lump,centre,Y,.425f,.018f,BRONZE,0x574b46);
+        for(float s:{-1.f,1.f})for(float t:{-1.f,1.f})
+            geo::tube(lump,{{centre+V3{.141f*s,0,.126f*t},.034f},
+                 {centre+V3{.263f*s,0,.19f*t},.069f},{centre+V3{.304f*s,0,.229f*t},.029f}},BRONZE,10,0xdeb873);
+        geo::ellipsoid(lump,centre,{.212f,.063f,.294f},BRONZE,24,10,0xffdd99);
+        geo::ellipsoid(lump,centre-Z*.322f,{.065f,.043f,.074f},BRONZE,14,8,0xffdd99);
+        for(float x:{-.155f,0.f,.155f})
+            geo::tube(lump,{{centre+V3{-.18f,.02f,x},.012f},{centre+V3{0,.066f,x},.018f},
+                            {centre+V3{.18f,.02f,x},.011f}},BRONZE,8,0x674b34);
+        geo::append(m,lump,at);
     }
     return m;
 }
 
-Mesh olives(){
+// A pitted pole and an uneven pointed blossom scar. The shorter
+// ridges run into the pinching around the hollow left by the stem.
+Mesh cured(int style){
     Mesh m;
+    constexpr int n=64,rows=30;
+    float phase=2.27f*style;
+    auto sample=[&](int i,int j){
+        float a=TAU*i/n,b=(j-.5f*rows)*PI/rows;
+        float t=sinf(b),h=cosf(b);
+        float pinch=sq(sinf(5*a+phase+2*t+.55f*cosf(4*a+3*t)));
+        float ridge=.086f*pinch*pinch*expf(-sq((t-.18f*sinf(a*3))/.91f));
+        float r=.0112f*h*(1-.074f*t+.036f*cosf(3*a+phase)-ridge+.024f*cosf(a*9-4*t+style));
+        float pit=.0033f*expf(-sq(h/.219f))*(t>0);
+        float y=.0159f*t-pit+.00065f*cosf(a*2+phase)*h*h;
+        return V3{r*cosf(a)+.0019f*t*t,y,r*sinf(a)*.932f};
+    };
+    auto norm=[&](int i,int j){
+        if(j<=0||j>=rows)return j?Y:-Y;
+        return normalize(cross(sample(i,j+1)-sample(i,j-1),sample(i+1,j)-sample(i-1,j)));
+    };
+    Tint skin[]{0x120e1a,0x536f21,0x26213d,0x253009,0x262238};
+    for(int i=0;i<n;i++)for(int j=0;j<rows;j++){
+        auto a=sample(i,j),b=sample(i,j+1),c=sample(i+1,j+1),d=sample(i+1,j);
+        auto na=norm(i,j),nb=norm(i,j+1),nc=norm(i+1,j+1),nd=norm(i+1,j);
+        Tint t=j==rows-1?0x2f251a:tone(skin[style],.92f+.16f*cosf(.49f*i+.67f*j+phase));
+        if(j<rows-1)m.smooth(a,b,c,na,nb,nc,RIND,t);
+        if(j)m.smooth(a,c,d,na,nc,nd,RIND,t);
+    }
+    if(style==3||style==2){
+        V3 p=sample(0,rows);
+        geo::tube(m,{{p,.00121f},{p+Y*.0032f,.00093f},{p+V3{.0023f,.0074f,0},.00076f},
+                     {p+V3{.0039f,.0091f,0},.00063f}},WOOD,9,0x796d36);
+    }
+    return m;
+}
+
+void oliveHeap(Market& market,Affine f){
+    // Set each olive in the gaps between the previous ones, starting
+    // against the rising bowl of the bronze scale.
     Rng g(Seed+709);
-    V3 base{-.3049f,.201f,.029f};
-    for(int layer=0;layer<3;layer++){
-        int limit=3-layer;
-        for(int r=0;r<=limit;r++){
-            float d=r*.024f;
-            int n=std::max(1,int(5.71f*r));
-            for(int i=0;i<n;i++){
-                float angle=(i+.33f*layer+g.range(-.111f,.108f))*TAU/n;
-                V3 p=base+rotY(angle).z*d+Y*(.015f+.021f*layer+.011f*sq(d/.075f));
-                auto f=translate(p)*rotY(angle+g.range(-.9f,.9f))*rotX(g.range(-.87f,.86f));
-                Mesh one;
-                geo::ellipsoid(one,{},{.0119f,.0111f,.0141f},CERAMIC,11,7,
-                        g.chance(.37f)?0x44481e:0x1b0f21);
-                geo::post(one,Z*.0133f,Z*.0151f,.0017f,.0013f,DARK_WOOD,6,.0002f);
-                geo::append(m,one,f);
+    struct Seat {V3 p;float r;};
+    vector<Seat> stack;
+    for(int i=0;i<72;i++){
+        float factor=g.range(.85f,1.044f),r=.0122f*factor,score=1;
+        V3 best{};
+        float tilt=g.range(.66f,2.1f);
+        for(int trial=0;trial<38;trial++){
+            float d=.086f*sqrtf(g.unit());
+            V3 p=rotY(g.range(0,TAU)).z*d;
+            p.y=.003f+(.0106f+.003f*sq(cosf(tilt)))*factor+.015f*sq(d/.086f);
+            for(auto seat:stack){
+                float h=sq(r+seat.r)-sq(p.x-seat.p.x)-sq(p.z-seat.p.z);
+                if(h>0)p.y=fmaxf(p.y,seat.p.y+sqrtf(h));
+            }
+            float cost=p.y+.018f*sq(d/.086f);
+            if(cost<score){score=cost;best=p;}
+        }
+        stack.push_back({best,r});
+        auto pose=translate(best+V3{-.3049f,.20093f,.029f})*rotY(g.range(0,TAU))*rotZ(tilt)*rotY(g.range(0,TAU));
+        market.place("market.olives",market.fruit[g.index(5)],f*pose*scale(factor));
+    }
+}
+
+// Flatten a risen loaf on the stone. The two slashes re-open with
+// raised lips and a broken inner surface. Colour comes from how much
+// the crumb opens or the crust catches at the edge of the oven.
+Mesh loaf(int batch){
+    Mesh m;
+    Rng g(Seed+609+batch);
+    constexpr int n=144,rows=72;
+    float shift=1.71f*batch;
+    struct Crust {V3 p;float split,brown;};
+    auto skin=[&](int i,int j){
+        float a=TAU*i/n,t=j/float(rows),v=1-t;
+        float radius= .121f*(1-.136f*expf(-sq(16*t)))*cosf(t*PI*.5f);
+        float r=radius*(1+.033f*sinf(a*5+shift)+.026f*cosf(3*a)+.013f*cosf(9*a+shift));
+        float x=r*cosf(a)*(batch==2?1.247f:1);
+        float z=r*sinf(a)*(.916f-.134f*batch);
+        float h=(batch==2?.061f:.070f+.008f*batch)*powf(sinf(t*PI*.5f),.74f);
+        float rough=.54f*sinf(263*x+84*z+shift)+.31f*sinf(413*z-137*x)+.19f*cosf(623*x-517*z);
+        float dent=.0013f*rough+.002f*sinf(93*x+shift)*sinf(74*z-3*x);
+        float gap=0,ear=0;
+        for(float s:{-1.f,0.f,1.f}){
+            if(!s&&batch<2)continue;
+            float slash=z-.17f*x+s*(.024f-.007f*cosf(18*x+shift))+.0022f*rough;
+            if(batch==1&&s<0)slash=x+.22f*z+.0022f*rough;
+            if(batch==2)slash=x-.58f*z+.062f*s+.0023f*rough;
+            float length=batch==2?saturate((.061f-fabsf(z))*43):
+                         saturate((.087f+.011f*s*x-.004f*batch-fabsf(x))*30);
+            float q=slash/(.0066f+.0022f*cosf(46*x+s+shift));
+            gap+=length*expf(-sq(q));
+            ear+=length*expf(-sq((q-1.21f*(s?s:1.f))/.53f));
+        }
+        float brown=saturate(1.08f-2.35f*t+.087f*rough+.125f*sinf(61*x-71*z));
+        h+=saturate(8*t)*(.0054f*ear-.014f*gap+dent-.005f*v*sq(sinf(32*x+21*z+shift)));
+        if(j==0)h=0;
+        return Crust{{x,h,z},gap,brown};
+    };
+    auto norm=[&](int i,int j){
+        if(j==rows)return Y;
+        return normalize(cross(skin(i,j+1).p-skin(i,std::max(0,j-1)).p,skin(i+1,j).p-skin(i-1,j).p));
+    };
+    Mesh sesame;
+    geo::lathe(sesame,{},{{-.00265f,.00018f},{-.00237f,.00059f},{-.0015f,.00087f},
+               {-.00061f,.001f},{.0006f,.00084f},{.00164f,.00053f},{.0025f,.000081f}},DRY_CLAY,10);
+    for(int i=0;i<n;i++){
+        m.tri({},skin(i,0).p,skin(i+1,0).p,OCHRE,0x77371b);
+        for(int j=0;j<rows;j++){
+            auto a=skin(i,j),b=skin(i,j+1),c=skin(i+1,j+1),d=skin(i+1,j);
+            float gap=(a.split+b.split+c.split+d.split)*.25f;
+            float brown=(a.brown+b.brown+c.brown+d.brown)*.25f;
+            V3 color=mix(untint(0xe89f56),untint(0x793a13),brown);
+            color=mix(color,untint(0xffeda5),gap);
+            auto na=norm(i,j),nb=norm(i,j+1),nc=norm(i+1,j+1),nd=norm(i+1,j);
+            Tint t=tint(color*g.range(.91f,1.043f));
+            if(j<rows-1)m.smooth(a.p,b.p,c.p,na,nb,nc,OCHRE,t);
+            m.smooth(a.p,c.p,d.p,na,nc,nd,OCHRE,t);
+            V3 seed=(a.p+b.p+c.p+d.p)*.25f;
+            V3 up=normalize(na+nb+nc+nd);
+            if(j>14&&j<65&&gap<.23f&&g.chance(batch==2?.004f:batch==1?.016f:.026f)){
+                V3 axis=normalize(cross(up,rotY(g.range(0,TAU)).z));
+                geo::append(m,sesame,frame(seed+up*.00042f,axis,up)*scale({1,g.range(.81f,1.011f),.72f}),
+                            INHERIT,tone(0xffe6ba,g.range(.78f,1.06f)));
+            }else if(gap>.56f&&g.chance(.22f)){
+                float r=g.range(.00052f,.00168f);
+                geo::ellipsoid(m,seed,{r,r*.83f,r*.61f},OCHRE,7,5,0xffefbe);
             }
         }
     }
     return m;
 }
-
-// Rustic round loaf. A split along each scoring line pushes the
-// crust apart, exposing a lighter, rough band of crumb inside.
-Mesh loaf(){
+// Footed table amphorae, kept apart from the pointed stoppered
+// transport jars. A rolled rim seats the flange under the lid. The
+// broad pot has a lower shoulder and a much shorter neck.
+Mesh domestic(int style){
     Mesh m;
-    Rng g(Seed+609);
-    constexpr int n=128;
-    auto section=[](int i,int j) {
-        float a=TAU*i/n,t=j/22.f;
-        float r=(.093f+.033f*sinf(t*PI))*(1+.031f*cosf(a*3)+.025f*sinf(a*5+2));
-        float h=.084f*sinf(.5f*PI*t);
-        if(t>.39f)r*=1-sq((t-.39f)/.61f);
-        if(j==22)return V3{0,.084f,0};
-        float cut=r*(sinf(a)*.924f+.185f*cosf(a));
-        float notch=expf(-sq((cut-.024f)/.008f))+expf(-sq((cut+.028f)/.009f));
-        h-=.011f*notch*saturate((t-.42f)*5)*sinf(t*PI)+.004f*t*(1+sinf(a*6))*r/.12f;
-        return V3{r*cosf(a),h,r*sinf(a)};
-    };
-    auto norm=[&](int i,int j){
-        if(j==22)return Y;
-        V3 tangent=section(i+1,j)-section(i-1,j);
-        return normalize(cross(section(i,j+1)-section(i,std::max(0,j-1)),tangent));
-    };
-    for(int i=0;i<n;i++){
-        m.tri({},section(i,0),section(i+1,0),OCHRE,0x692d16);
-        for(int j=0;j<22;j++){
-            V3 a=section(i,j),b=section(i,j+1),c=section(i+1,j+1),d=section(i+1,j);
-            float slit=fabsf(fabsf(a.z*.924f+.185f*a.x)-.026f);
-            Tint t=slit<.006f&&j>10?0xffe9ba:j<8?0x983819:0xe69442;
-            auto na=norm(i,j),nb=norm(i,j+1),nc=norm(i+1,j+1),nd=norm(i+1,j);
-            t=tone(t,g.range(.78f,1.04f));
-            if(j<21)m.smooth(a,b,c,na,nb,nc,OCHRE,t);
-            m.smooth(a,c,d,na,nc,nd,OCHRE,t);
-            if(j>=11&&j<19&&g.chance(.19f))
-                geo::ellipsoid(m,(a+b+c+d)*.25f,{.0025f,.0017f,.0012f},DRY_CLAY,5,3,0xffeece);
+    constexpr int n=192;
+    constexpr geo::Ring outer[]={{.001f,.072f},{0,.092f},{.004f,.098f},{.014f,.098f},
+        {.021f,.091f},{.023f,.078f},{.031f,.072f},{.044f,.074f},{.064f,.087f},
+        {.103f,.117f},{.162f,.149f},{.209f,.171f},{.267f,.185f},{.312f,.189f},
+        {.335f,.187f},{.373f,.175f},{.402f,.157f},{.425f,.132f},{.441f,.106f},
+        {.454f,.078f},{.462f,.072f},{.466f,.074f},{.469f,.074f},{.473f,.069f},
+        {.491f,.065f},{.528f,.064f},{.558f,.066f},{.565f,.071f},{.568f,.082f},
+        {.571f,.088f},{.579f,.093f},{.590f,.093f},{.594f,.089f},{.595f,.084f},
+        {.595f,.073f},{.592f,.067f},{.586f,.064f}};
+    auto profile=[&](int k){
+        auto [y,r]=outer[k];
+        if(style){
+            r*=1.03f+.29f*saturate((y-.382f)/.112f);
+            y=.808f*y-.047f*saturate((y-.469f)/.097f);
         }
+        return geo::Ring{y,r};
+    };
+    auto surface=[&](int j,float fraction,bool inside=false){
+        int k=std::min(int(fraction),int(std::size(outer))-2);
+        float t=fraction-k,a=TAU*j/n;
+        auto [y0,r0]=profile(k);
+        auto [y1,r1]=profile(k+1);
+        float y=mix(y0,y1,t);
+        float r=mix(r0,r1,t)+.00052f*sinf(6*a+4*y)+.00054f*cosf(240*y);
+        if(inside)r-=.0095f;
+        y+=.00128f*cosf(3*a+3.8f*y)*saturate(5*y);
+        return V3{r*cosf(a)+.0023f*sinf(13*y),y,r*sinf(a)*(.997f+.007f*sinf(22*y))};
+    };
+    // Sweep narrow slip bands into the shoulders and a chain of
+    // dark ivy leaves around the middle. Wheel chatter cuts the
+    // band at the high spots of the pot.
+    Tint black=style?0x271d1f:0x181621,clay=style?0xe5a26d:0xb27865;
+    Rng r(Seed+4938+style);
+    vector<float> rings;
+    for(int j=0;j<36;j++){
+        int steps=j>=9&&j<=18?5:1;
+        for(int k=0;k<steps;k++)rings.push_back(j+k/float(steps));
     }
+    rings.push_back(36);
+    for(int i=0;i<n;i++){
+        float a=TAU*(i+.5f)/n;
+        m.tri({},surface(i,0),surface(i+1,0),TERRACOTTA,0x996347);
+        auto norm=[&](int i,float k){
+            float d=int(k)==k?.025f:.05f;
+            return normalize(cross(surface(i,fminf(k+d,36))-surface(i,fmaxf(k-d,0)),
+                                   surface(i+1,k)-surface(i-1,k)));
+        };
+        for(size_t j=1;j<rings.size();j++){
+            float lo=rings[j-1],hi=rings[j],q=.5f*(lo+hi);
+            bool band=q<6||(q>8&&q<9.3f)||(q>9.52f&&q<9.84f)||
+                      (q>11.41f&&q<11.79f)||(q>12&&q<12.35f)||(q>15&&q<15.36f)||
+                      (q>15.61f&&q<15.99f)||(q>18.31f&&q<19.9f)||(q>20&&q<24)||q>27;
+            float theta=a*(style?14:18),vine=13.46f+.35f*sinf(theta);
+            if(q>=12.35f&&q<=15){
+                float side=cosf(theta)>0?1:-1;
+                float u=sinf(theta),v=q-vine;
+                band=fabsf(v)<.126f||sq((v*side-.59f)/.54f)+sq((u-.31f*v)/.78f)<1.f;
+            }
+            if(!style&&(q>24&&q<27))band=cosf(22*a)>.01f;
+            float patch=.46f*sinf(a*3+q*.18f)+.28f*cosf(a*7-q*.37f+style)+.19f*cosf(2*a-q*.64f);
+            bool worn=band&&r.chance(.004f+.09f*sq(saturate(2*patch))+.093f*(q>31));
+            Tint t=tone(worn?0xb98c6d:band?black:clay,(.878f+.27f*patch)*r.range(.918f,1.047f));
+            auto a0=surface(i,lo),b=surface(i,hi),c=surface(i+1,hi),d=surface(i+1,lo);
+            auto na=norm(i,lo),nb=norm(i,hi),nc=norm(i+1,hi),nd=norm(i+1,lo);
+            m.smooth(a0,b,c,na,nb,nc,CERAMIC,t);
+            m.smooth(a0,c,d,na,nc,nd,CERAMIC,t);
+        }
+        auto interior=[&](int i,int j){return j==27?surface(i,36):surface(i,j,true);};
+        for(int k=27;k>7;k--)
+            m.quad(interior(i,k),interior(i,k-1),interior(i+1,k-1),interior(i+1,k),TERRACOTTA,0x76533a);
+        m.tri(Y*profile(7).height,interior(i+1,7),interior(i,7),TERRACOTTA,0x815237);
+    }
+    for(float s:{-1.f,1.f}){
+        V3 root{s*profile(16).radius,.5f*(profile(16).height+profile(17).height),0};
+        V3 neck{s*profile(26).radius,profile(26).height,0};
+        vector<Knot> handle;
+        for(int i=0;i<=24;i++){
+            float u=i/24.f;
+            V3 p=mix(root,neck,u);
+            p.x+=s*(.074f*sinf(PI*u)+.021f*sq(sinf(PI*u))*(2*u-1));
+            p.y+=.027f*sinf(PI*u)*(2*u-1);
+            handle.push_back({p,.014f+.011f*powf(fabsf(2*u-1),4)});
+        }
+        geo::tube(m,handle,CERAMIC,20,black);
+        for(auto p:{root,neck})geo::ellipsoid(m,p,{.019f,.026f,.025f},CERAMIC,20,12,tone(black,1.46f));
+    }
+    float height=profile(34).height;
+    Mesh lid;
+    geo::lathe(lid,{},{{-.013f,.054f},{-.013f,.061f},{0,.063f},{.001f,.084f},{.004f,.09f},
+            {.009f,.091f},{.016f,.083f},{.026f,.061f},{.036f,.033f},{.04f,.014f},
+            {.048f,.011f},{.052f,.014f},{.055f,.022f},{.062f,.023f},{.067f,.019f},
+            {.068f,.009f}},CERAMIC,72,style?black:clay);
+    ring(lid,Y*.008f,Y,.09f,.0028f,CERAMIC,style?clay:black);
+    ring(lid,Y*.025f,Y,.061f,.0036f,CERAMIC,style?clay:black);
+    geo::append(m,lid,at(0,height,0)*scale({style?1.318f:1,1,style?1.318f:1}));
+    return m;
+}
+
+Mesh folded(){
+    Mesh m;
+    Rng r(Seed+441);
+    // An accordion of cloth, eight layers and seven continuous
+    // turns. Fuller edges, with the centre crushed under the load.
+    auto pleat=[](float u,float v){
+        float l=v*8;
+        int k=std::min(7,int(l));
+        float t=l-k,s=k%2?-1.f:1.f;
+        float z=.176f*(2*t-1)*s;
+        float y=.005f+.01f*k;
+        if(t>.948f&&k<7){
+            float a=(t-.948f)*PI/.104f;
+            z=s*(.157696f+.008f*sinf(a));
+            y+=.005f*(1-cosf(a));
+        }else if(t<.052f&&k>0){
+            float a=(.052f-t)*PI/.104f;
+            z=-s*(.157696f+.008f*sinf(a));
+            y-=.005f*(1-cosf(a));
+        }
+        return V3{.379f*(u-.5f)+.004f*cosf(12*v+7*u),
+                  y+.0018f*cosf(19*u+11*z)+.001f*cosf(43*u+52*z),
+                  z+.005f*cosf(8*u+9*v)+.0023f*sinf(33*u-2*z)};
+    };
+    textile(m,28,128,pleat,[](float u,float v){
+        float x=fabsf(u-.5f);
+        return tone(x>.37f&&x<.426f?0x784d39:linen,.885f+.105f*cosf(28*v));
+    },.0043f,FABRIC);
+    for(int i=0;i<=30;i++)fray(m,r,pleat(i/30.f,1),normalize({.02f,-.43f,-1}),.029f,.0012f,linen,2);
     return m;
 }
 
@@ -739,18 +1057,46 @@ void Market::stock(){
     crossTie=s.addMesh(lash,std::move(m));
     m={};serve(m,{},Y,.055f,.008f,2);
     edgeTie=s.addMesh(lash,std::move(m));
-    m={};
-    for(int i=0;i<6;i++){
-        Affine f=rotY(TAU*i/6)*at(0,.009f,.094f);
-        Mesh chip;
-        geo::ashlar(chip,{},{.08f,g.range(.054f,.118f),.063f},g.chance(.7f)?LIMESTONE:CRAG,
-                    g.next(),.014f,0xb69e89);
-        geo::append(m,chip,f*rotX(g.range(-.16f,.36f))*rotZ(g.range(-.21f,.22f)));
+    for(auto& socket:footing){
+        m={};
+        // Wedges driven down on the lee side, banked in with earth
+        // and a few half-buried chips, exposed on the traffic side.
+        for(float x:{-.05f,.051f}){
+            V3 q{x,.005f,.055f};
+            geo::beam(m,q-Y*.049f,q+Y*g.range(.069f,.119f)+Z*.02f,.042f,.031f,WOOD,.006f,0x95816d);
+        }
+        for(int i=0;i<14;i++){
+            float a=i<4?1.05f+i*1.24f:g.range(0,TAU);
+            float r=i<4?g.range(.042f,.075f):g.range(.007f,.024f);
+            V3 q=rotY(a).z*(i<4?.068f+.73f*r:g.range(.108f,.173f));
+            int n=15;
+            auto skin=[&](int j,int k){
+                float t=TAU*(j%n)/n;
+                float taper=1-.035f*k*k;
+                float high=.63f+.2f*cosf(3*t+i);
+                float y=k==0?-.38f:k==1?.18f:k==2?.75f*high:k==3?high:.892f+.071f*sinf(t+i);
+                return q+r*V3{cosf(t)*(1+.13f*sinf(4*t+i))*taper,
+                         y,sinf(t)*(.72f+.1f*cosf(5*t+2*i))*taper};
+            };
+            for(int j=0;j<n;j++){
+                Tint dust=tone(0xad9373,g.range(.69f,.89f));
+                for(int k=0;k<4;k++)m.quad(skin(j,k),skin(j,k+1),skin(j+1,k+1),skin(j+1,k),CRAG,dust);
+                m.tri(q+Y*(.965f*r),skin(j+1,4),skin(j,4),CRAG,dust);
+                m.tri(q-Y*(.39f*r),skin(j,0),skin(j+1,0),CRAG,dust);
+            }
+        }
+        socket=s.addMesh(polework,std::move(m));
     }
-    footing=s.addMesh(polework,std::move(m));
     runner=s.addMesh(cloth,runnerMesh());
     scaleKit=s.addMesh(weighing,balance());
-    bread=s.addMesh("market.bread",loaf());
+    for(int i=0;i<5;i++)fruit[i]=s.addMesh("market.olives",cured(i));
+    measuresKit=s.addMesh(scales,measures());
+    for(int i=0;i<2;i++){
+        bread[i]=s.addMesh("market.bread",loaf(i));
+        glazed[i]=s.addMesh("market.amphorae",domestic(i));
+    }
+    bread[2]=s.addMesh("market.bread",loaf(2));
+    bundle=s.addMesh(cloth,folded());
 }
 
 void Market::item(Affine f,Item what,V3 p,float size,float yaw,int batch){
@@ -759,7 +1105,7 @@ void Market::item(Affine f,Item what,V3 p,float size,float yaw,int batch){
         case Item::Figs:label="market.figs";break;
         case Item::Onions:label="market.onions";break;
         case Item::Pomegranates:label="market.pomegranates";break;
-        case Item::Crate:label="market.crates";break;
+        case Item::Crate:case Item::SlungCrate:label="market.crates";break;
         case Item::Hydria:label="market.hydria";break;
         case Item::Jug:label="market.jugs";break;
         case Item::Jar:label="market.jars";break;
@@ -770,7 +1116,18 @@ void Market::item(Affine f,Item what,V3 p,float size,float yaw,int batch){
         case Item::Sack:label="market.sacks";break;
         default:return;
     }
-    kit.place(what,f*translate(p)*rotY(yaw)*scale(size),label,batch<0?g.next():uint32_t(batch));
+    uint32_t seed=batch<0?g.next():uint32_t(batch);
+    auto pose=f*translate(p)*rotY(yaw)*scale(size);
+    if(what==Item::Crate||what==Item::SlungCrate){
+        bool deep=what==Item::SlungCrate||bool(seed&4);
+        if(deep)what=Item::SlungCrate;
+        constexpr Tint colors[]{0xc28459,0x7591a4,0xfdd29c,0x8e4232,0xb3a884,0xdddac1};
+        for(int i=0;i<5+(seed%2?1:0);i++){
+            place(cloth,bundle,pose*at(.009f*sinf(i+seed%3),.051f+.080f*i,.004f*cosf(5*i))*
+                         rotY(PI*(i%2)+.029f*cosf(3*i)),colors[(i+seed%6)%6]);
+        }
+    }
+    kit.place(what,pose,label,seed);
 }
 
 void Market::gate(Affine f,int station){
@@ -790,7 +1147,7 @@ void Market::gate(Affine f,int station){
         item(f,Hydria,{.898f,1.113f,-.105f},1.605f,-.37f,1);
         item(f,Jug,{.267f,1.113f,.006f},1.362f,-.791f,0);
         item(f,Jug,{1.386f,1.113f,.067f},1.076f,.806f,1);
-        item(f,Jar,{1.82f,1.113f,-.037f},1.41f,-.84f,0);
+        household(f,{1.82f,1.113f,-.037f},1.292f,-.64f,0);
         item(f,Jug,{1.421f,1.113f,-.316f},1.164f,-.453f,1);
         item(f,Jar,{-.333f,1.113f,-.212f},1.287f,.364f,1);
         item(f,Sack,{-.932f,1.113f,-.161f},1.038f,.152f);
@@ -798,17 +1155,28 @@ void Market::gate(Affine f,int station){
         item(f,Basket,{-1.33f,.836f,.69f},1.16f,-.07f);
         item(f,Freight,{-1.696f,0,-.315f},.939f,.65f);
         item(f,Freight,{1.742f,0,-.853f},.908f,.16f);
+        auto returns=f*at(2.658f,0,.322f);
+        counter(returns,.463f,.873f,1.416f);
+        household(returns,{-.086f,.873f,.676f},1.057f,.61f,1);
+        item(returns,Jug,{-.219f,.873f,.344f},.882f,-.361f);
+        item(returns,Jug,{.093f,.873f,.347f},1.08f,.045f);
+        item(returns,Bowl,{.267f,.873f,.627f},.849f,-.247f);
+        for(int k=0;k<3;k++)
+            place(cloth,bundle,returns*at(.096f,.873f+.08f*k,-.101f)*rotY(.143f*k),
+                  k==1?0x953426:0xe0bd84);
+        item(returns,Jar,{-.098f,.873f,-.477f},.925f,-.411f);
+        item(f,SlungCrate,{2.685f,0,-.674f},.951f,.224f,3);
     }else{
         auto shelf=f*at(.39f,0,0);
         counter(shelf*at(.802f,0,1.764f),1.251f,.521f,.806f);
         counter(f*at(-.74f,0,.351f),1.307f,.897f,.694f);
         counter(f*at(1.276f,0,.352f),.647f,.777f,.649f);
-        item(shelf,Freight,{-.105f,.521f,1.663f},1.19f,.403f,1);
-        item(shelf,Freight,{.51f,.521f,1.665f},1.14f,1.004f,1);
+        household(shelf,{-.105f,.521f,1.663f},1.385f,.403f,0);
+        household(shelf,{.51f,.521f,1.665f},1.091f,.775f,1);
         item(shelf,Jar,{.168f,.521f,1.998f},.883f,.28f);
         item(shelf,Jug,{.77f,.521f,2.004f},1.114f,-.785f);
         item(shelf,Freight,{1.206f,.521f,1.762f},1.26f,.527f,1);
-        item(shelf,Freight,{1.77f,.521f,1.722f},.963f,.198f,0);
+        household(shelf,{1.77f,.521f,1.722f},1.132f,.198f,0);
         item(f,Freight,{-1.703f,.897f,.365f},1.093f,-.871f);
         item(f,Freight,{-1.084f,.897f,.341f},1.262f,.227f);
         item(f,Hydria,{-.405f,.897f,.344f},1.22f,-.038f,1);
@@ -816,7 +1184,7 @@ void Market::gate(Affine f,int station){
         item(f,Jug,{.871f,.777f,.377f},1.31f,.42f);
         item(f,Jug,{1.35f,.777f,.35f},1.15f,-.427f);
         item(f,Jug,{1.702f,.777f,.354f},1.22f,-.976f);
-        item(f,Crate,{.752f,0,-.557f},1,-.027f);
+        item(f,SlungCrate,{.752f,0,-.557f},1,-.027f,19);
         item(f,Bale,{1.545f,0,-.398f},1.07f,.086f);
         item(f,Sack,{-1.143f,0,-.437f},1.143f,-.2f);
     }
@@ -846,13 +1214,33 @@ void Market::offer(Affine f,int station){
     if(j==0||j==4||j==7){
         auto a=f*at(x,h,.802f);
         place(weighing,scaleKit,a);
-        add(scales,measures(),a);
-        add("market.olives",olives(),a);
+        place(scales,measuresKit,a);
+        oliveHeap(*this,a);
     }else if(j==2||j==6||j==9){
-        for(int k=-1;k<=1;k++)for(int z:{-1,1}){
-            auto a=f*at(x+.29f*k,h,.84f+.143f*z)*rotY(g.range(0,TAU))*scale(g.range(.88f,1.04f));
-            place("market.bread",bread,a,tone(WHITE,g.range(.78f,1)));
+        struct Place {float offset,z,angle,size;int shape;};
+        constexpr Place order[]{
+            {-.347f,.69f,.32f,.96f,2},{.039f,.683f,-1.24f,.944f,1},
+            {.299f,.76f,.811f,.841f,0},{-.327f,.973f,2.023f,.816f,1},
+            {-.007f,1.006f,-.513f,1.117f,0},{.338f,1.041f,-.241f,.928f,2}
+        };
+        Rng crumbs(Seed+375+j);
+        int k=0;
+        Mesh sweep;
+        for(auto [offset,z,angle,size,shape]:order){
+            if((k++ + j)%7==0&&j!=6)continue;
+            auto a=f*at(x+offset*side,h,z)*rotY(angle*side+crumbs.range(-.098f,.115f))*
+                   scale(size*crumbs.range(.94f,1.02f));
+            place("market.bread",bread[shape],a,tone(WHITE,crumbs.range(.67f,1)));
+            for(int i=0;i<41;i++){
+                // Leave scattered grains and crumbs around the heel.
+                float r=crumbs.range(.00053f,.00283f),t=crumbs.range(0,TAU);
+                V3 p{x+side*offset+.128f*cosf(t),h+r*.93f,z+.103f*sinf(t)};
+                V3 q=p+Z*crumbs.range(-.048f,.048f);
+                geo::ellipsoid(sweep,q,{r*1.26f,r,r*.84f},i%3?OCHRE:DRY_CLAY,6,4,
+                               i%3?0xe69c4e:0xfac787);
+            }
         }
+        add("market.bread",std::move(sweep),f);
     }else{
         linenRunner(f*at(x,h,1.205f),j==8?0x75a0ad:linen,j);
         product(left[j],x,h+.009f);
@@ -885,8 +1273,99 @@ void Market::offer(Affine f,int station){
     item(f,stores[j],{.986f*side,0,-.74f+back},.98f,.15f);
     item(f,j%2?Sack:Freight,{-.909f*side,0,-.66f-back},1.085f,.152f*j);
     if(j%3==1)item(f,j==1?Basket:Figs,{-1.568f*side,0,-.52f},1,.068f);
+    // A second row toward the stoa. Set the stock on different
+    // levels, rack a few stacks of wool in the shade.
+    auto backTable=f*at(.063f,0,-1.783f)*rotY(.047f*cosf(j));
+    float level=j%3==1?.731f:j%3==2?.996f:.604f;
+    counter(backTable,1.67f,level,.651f);
+    if(j==3||j==1||j==5||j==8){
+        linenRunner(backTable*at(-.812f,level,.325f),j%2?0xb78c5a:0x598292,j);
+        item(backTable,j%2?Onions:Pomegranates,{-.812f,level+.01f,0},1.188f,.208f);
+        item(backTable,j==5?SlungCrate:Crate,{.687f,level,-.023f},.974f,.053f);
+        item(backTable,Bale,{1.346f,level,-.022f},.901f,-.031f);
+        item(backTable,Sack,{-1.408f,level,-.041f},1.077f,.211f);
+        item(backTable,Jug,{-.169f,level,.11f},1.31f,-.73f);
+    }else{
+        for(int k=0;k<5;k++){
+            float x=(k-2)*.638f;
+            float angle=.659f*cosf(2*k+2.1f*j);
+            if((k+j)%3)household(backTable,{x,level,0},1.179f+.102f*sinf(11*j+k),angle,(k+j)%2);
+            else item(backTable,j==6?Basket:Freight,{x,level,.026f},1.107f,angle);
+        }
+    }
+    if(j==0||j==1||j==4||j==7||j==8){
+        // A dropped end used as a windbreak. Two long tails are
+        // gathered back to the pole, the centre hangs under its weight.
+        auto loom=looms[j==0?2:j==1||j==4||j==8?3:2];
+        Mesh m;
+        float end=j==8||j==1?-1.f:1.f;
+        auto corner=[&](float u,float v){
+            float b=4*u*(1-u);
+            auto p=loom.rail(end*(loom.half-.112f),u)-Y*.08f;
+            float crease=.041f*sinf(26*u+4*v+j)+.017f*sinf(59*u-6*v)+.008f*cosf(107*u+4*v);
+            p.y-=v*(.911f+.418f*b+.113f*cosf(9*u+j)+.022f*sinf(31*u-j));
+            p.x+=end*v*(.073f*sinf(PI*v)+crease-.108f+.133f*b);
+            p.z+=v*(.155f*cosf(PI*u)-.101f*b+.017f*sinf(43*u+v));
+            return p;
+        };
+        textile(m,70,26,corner,[&](float u,float v){
+            float a=fabsf(v-.854f);
+            return tone(a<.032f||v>.956f?loom.edging:loom.cloth,.74f+.127f*cosf(9*u+j));
+        });
+        for(int k=0;k<=70;k++)fray(m,g,corner(k/70.f,1),-Y,g.range(.023f,.081f),.002f,loom.edging,2);
+        for(int k=0;k<7;k++)
+            place(lash,edgeTie,f*translate(corner((k+.38f)/7.f,0))*rotX(PI*.5f)*scale({.81f,1,.81f}));
+        add(shade,std::move(m),f);
+    }
 }
 
+// Small unroofed displays alongside the three existing groups on
+// the perimeter. Leave the path of the greeting party and the
+// diagonal to the sacred way clear. No new people are published.
+void Market::yard(){
+    using enum Item;
+    struct Return {float x,z,yaw,width,h;};
+    constexpr Return tables[]{
+        {-26.88f,51.29f,-1.011f,1.338f,.703f},
+        {-18.09f,37.69f,-.671f,1.76f,.86f},
+        {9.539f,50.979f,-.881f,1.28f,.648f},
+        {-21.52f,31.81f,.225f,1.164f,.811f},
+        {-.3f,31.84f,-.226f,1.558f,.566f},
+        {-40.86f,47.129f,1.144f,.966f,.656f}
+    };
+    int i=0;
+    for(auto [x,z,yaw,width,h]:tables){
+        auto f=at(x,15,z)*rotY(yaw);
+        counter(f,width,h,.793f);
+        float left=.441f-width,right=width-.365f;
+        if(i==1||i==3||i==5){
+            item(f,i==3?Crate:SlungCrate,{left,h,-.012f},.948f,-.089f);
+            item(f,Bale,{right,h,.129f},1.057f,.061f);
+            for(int j=0;j<=2;j++)
+                place(cloth,bundle,f*at(right,h+.325f+.08f*j,.136f)*rotY(.148f*j),
+                       j==1?0x792623:0xd8b98f);
+            if(i==1){
+                item(f,Freight,{.716f,h,-.072f},1.154f,.147f);
+                item(f,Freight,{.044f,h,-.033f},1.248f,-.23f);
+                item(f,Jug,{-.435f,h,.183f},1.08f,-.821f);
+                item(f,Jar,{-.686f,h,-.136f},1.281f,-.754f);
+            }else if(i==3)item(f,Sack,{.028f,h,.024f},1.117f,.213f);
+        }else{
+            linenRunner(f*at(left,h,.397f),i==2?0x809270:i==4?0xa53724:0xd9c482,i);
+            item(f,i==2?Figs:i==4?Onions:Pomegranates,{left,h+.009f,0},1.253f,.083f);
+            household(f,{right,h,-.084f},1.393f,.618f,i==0);
+            item(f,i==4?Freight:Hydria,{.243f,h,-.063f},1.214f,-.092f);
+            item(f,Jug,{-.331f,h,.125f},1.179f,-.327f);
+            item(f,Bowl,{-.404f,h,-.223f},1.044f,.067f);
+        }
+        if(i<5){
+            item(f,Sack,{width+.317f,0,-.132f},1.28f,.25f*i);
+            item(f,i==2?Onions:Basket,{width+.367f,0,.503f},1.071f,-.146f);
+            if(i%2==0)item(f,Bale,{-width-.352f,0,-.04f},1.016f,-.286f);
+        }
+        ++i;
+    }
+}
 
 // One felloe carries two tenoned spokes. The iron shoe laps the
 // join to the next one. +Z is outward on both wheels.
@@ -989,6 +1468,52 @@ Mesh chock(){
     return m;
 }
 
+// Intersect a plane normal to X with the packed articles and turn
+// a stretched rope across their upper convex envelope. This follows
+// the shoulder of each load even if the underlying kit changes.
+vector<V3> restraint(const Scene& s,Affine f,uint32_t first,float x){
+    vector<V3> points{{x,1.353f,-.588f},{x,1.353f,.588f}};
+    for(uint32_t id=first;id<s.placementCount();id++){
+        auto item=s.placementInstance(id);
+        auto rel=inverse(f)*inverse(item.inv);
+        auto visit=[&](auto&& visit,uint32_t node)->void{
+            const auto& leaf=s.blas[node];
+            if(!leaf.count){visit(visit,leaf.first);visit(visit,leaf.first+1);return;}
+            for(uint32_t i=0;i<leaf.count;i++){
+                auto& tri=s.tris[leaf.first+i];
+                V3 a=point(rel,tri.a),b=a+polis::vector(rel,tri.e1),c=a+polis::vector(rel,tri.e2);
+                auto cut=[&](V3 a,V3 b){
+                    if((a.x<x)==(b.x<x))return;
+                    V3 p=mix(a,b,(x-a.x)/(b.x-a.x));
+                    if(fabsf(p.z)<.588f&&p.y>1.343f)points.push_back(p+Y*.0092f);
+                };
+                cut(a,b);cut(b,c);cut(c,a);
+            }
+        };
+        visit(visit,item.root);
+    }
+    std::sort(points.begin(),points.end(),[](V3 a,V3 b){return a.z==b.z?a.y<b.y:a.z<b.z;});
+    vector<V3> hull;
+    for(V3 p:points){
+        while(hull.size()>1){
+            V3 u=hull.back()-hull[hull.size()-2],v=p-hull.back();
+            if(u.y*v.z-u.z*v.y>0)break;
+            hull.pop_back();
+        }
+        hull.push_back(p);
+    }
+    if(hull.size()<3)throw std::runtime_error("market rope misses its load");
+    vector<V3> line{{x,1.257f,-.624f},{x,1.322f,-.61f}};
+    for(size_t i=1;i<hull.size();i++){
+        int count=int(ceilf(length(hull[i]-hull[i-1])/.007f));
+        for(int k=0;k<count;k++)line.push_back(mix(hull[i-1],hull[i],float(k)/count));
+    }
+    line.push_back(hull.back());
+    line.push_back({x,1.322f,.61f});
+    line.push_back({x,1.257f,.624f});
+    return line;
+}
+
 void Market::carriage(Affine f){
     const V3 centre{0,.625f,0};
     Mesh pins;
@@ -1076,27 +1601,53 @@ void Market::carriage(Affine f){
             serve(handle,Y*j,Y,rad,.005f,3,0xc09272);
         }
         add(traces,std::move(handle),f*b);
-        V3 p=start+normalize(end-start)*.71f;
-        peg(fittings,p,Z*side,.133f,.012f,BRONZE);
-        ring(fittings,p+Z*(side*.082f),X,.028f,.006f);
+        V3 p=start+normalize(end-start)*.915f;
         V3 bolt={1.075f,.75f,side*.393f};
         peg(fittings,bolt,side*Z,.246f,.014f,IRON);
-        // A drop leg supports the tongue while the cart is parked.
-        V3 foot{1.583f,.012f,.29f*side};
-        board(traces,f,foot,p-X*.095f,.061f,.068f,0x907969);
-        board(traces,f,foot+Y*.28f,start+X*.164f,.041f,.04f,0xad906d);
-        peg(fittings,p-X*.095f,side*Z,.14f,.011f,IRON);
-        peg(fittings,foot+Y*.28f,side*Z,.083f,.011f);
-        board(traces,f,foot-X*.127f,foot+X*.127f,.101f,.048f);
+        // Drop the independent stand by drawing the ring-ended pin
+        // out of each fork. The shaft then lifts clear of the jaws.
+        V3 foot{1.756f,.019f,.436f*side};
+        V3 heel=p-Y*.094f;
+        board(traces,f,foot,heel,.094f,.101f,0xb5a194);
+        board(traces,f,foot-X*.167f,foot+X*.167f,.139f,.051f,0xb6a38a);
+        board(traces,f,heel-X*.108f,heel+X*.108f,.177f,.079f,0xc4ac81);
+        V3 lock=p+Y*.082f;
+        for(float j:{-1.f,1.f}){
+            V3 root=heel+Z*(j*.078f);
+            board(traces,f,root-Y*.035f,lock+Y*.044f+Z*(j*.078f),.044f,.098f,0xb0987a,X);
+            peg(fittings,root,side*Z,.057f,.011f,IRON);
+        }
+        peg(fittings,lock,Z*side,.251f,.013f,IRON);
+        V3 head=lock+Z*(side*.123f);
+        ring(fittings,head-Y*.033f,Z,.036f,.0064f,BRONZE,0xf4c781);
+        V3 stop=lock-Z*(side*.114f);
+        geo::post(fittings,stop-Y*.034f,stop+Y*.046f,.005f,.009f,WOOD,10,.0015f);
+        geo::rope(fittings,head-Y*.069f,heel+side*Z*.103f,.004f,.116f,ROPE,20,7);
+        serve(fittings,heel-Y*.086f,Y,.066f,.0067f,2);
+        peg(fittings,foot+Y*.023f,Y,.069f,.012f);
+        for(float j:{-1.f,1.f}){
+            auto root=foot+X*(.125f*j)+Y*.018f;
+            auto knee=foot+Y*.243f-Z*(.027f*side);
+            board(traces,f,root,knee,.041f,.038f,0x937b60);
+            peg(fittings,root,side*Z,.116f,.007f);
+            peg(fittings,knee,side*Z,.11f,.0092f);
+        }
+        peg(fittings,{1.75f,.316f,.41f*side},X,.127f,.012f,WOOD);
     }
+    board(traces,f,{1.75f,.316f,-.473f},{1.75f,.316f,.473f},.074f,.085f,0xbb9277);
+    board(traces,f,{1.738f,.699f,-.417f},{1.738f,.699f,.417f},.068f,.062f,0xc8a58a);
     add(traces,std::move(fittings),f);
     using enum Item;
+    uint32_t first=s.placementCount();
     item(f,Freight,{-.71f,.867f,.247f},1.034f,.526f);
     item(f,Freight,{-.708f,.867f,-.256f},1.082f,.46f);
     item(f,Sack,{-.136f,.867f,-.312f},1.096f,.37f);
     item(f,Sack,{.458f,.867f,-.26f},1.257f,-.883f);
     item(f,Bale,{-.086f,.867f,.251f},1.216f,.019f);
     item(f,Bale,{.652f,.867f,.271f},1.119f,-.067f);
+    for(int i=0;i<3;i++)
+        place(cloth,bundle,f*at(-.116f,1.238f+.08f*i,.258f)*rotY(.066f*cosf(i)),
+              i==0?0x85372a:i==1?0xac8d65:0x765339);
     // Cord and a tucked cloth above the topmost bale.
     Mesh line;
     auto tucked=[](float u,float v){
@@ -1106,7 +1657,7 @@ void Market::carriage(Affine f){
         float rear=saturate(v/.442f);
         float wrinkle=.011f*cosf(28*u+5*v)+.007f*sinf(54*u-3*v)+.0041f*sinf(71*u+v);
         float z=.153f+.416f*rear+.038f*sinf(turn*PI*.5f)+.067f*drop+wrinkle*drop;
-        float y=1.212f+.14f*sq(rear)+.84f*wrinkle*(1-rear)
+        float y=1.209f+.143f*sq(rear)+.84f*wrinkle*(1-rear)
               -.041f*(1-cosf(turn*.5f*PI))-(.286f+.024f*cosf(12*u+2))*drop;
         return V3{x+.009f*drop*cosf(u*12),y,z};
     };
@@ -1115,13 +1666,45 @@ void Market::carriage(Affine f){
         return tone(d>.4f&&d<.46f?0x712c1b:linen,.977f-.09f*v);
     },.003f,FABRIC);
     for(int j=0;j<=80;j++)fray(line,g,tucked(j/80.f,1),-Y,g.range(.011f,.082f),.0016f,linen,3);
-    for(float x:{-.42f,.374f}){
-        float height=x>0?1.543f:1.351f;
-        geo::tube(line,{{{x,1.23f,-.608f},.008f},{{x,1.354f,-.546f},.008f},
-                       {{x,height,-.316f},.008f},{{x,height-.037f,-.126f},.008f},
-                       {{x,1.36f,.535f},.008f},{{x,1.349f,.586f},.008f},
-                       {{x,1.241f,.617f},.008f}},ROPE,8);
-        for(float side:{-1.f,1.f})serve(line,{x,1.25f,.617f*side},Y,.046f,.007f,2);
+    add(load,std::move(line),f);
+    line={};
+    for(float x:{-.214f,-.064f,.504f}){
+        laid(line,restraint(s,f,first,x),.0109f,0xe0caa4);
+        for(float side:{-1.f,1.f}){
+            V3 eye{x,1.259f,.619f*side};
+            peg(line,eye,side*Z,.184f,.012f,IRON);
+            ring(line,eye,Y,.03f,.006f,IRON);
+            serve(line,eye+side*Z*.009f,Y,.016f,.0055f,3);
+            auto tip=eye+side*Z*.034f-Y*.114f+X*.013f;
+            laid(line,{eye,eye+Z*(.031f*side),eye+Z*(.044f*side)-Y*.05f,tip},.0061f);
+            fray(line,g,tip,-Y,.068f,.00183f,0xbf9d70,9);
+        }
+    }
+    // The two stoppers are free. Snub below the lug roots to keep
+    // the toes seated in their packing when the cart goes over ruts.
+    for(float side:{-1.f,1.f}){
+        float size=side>0?1.034f:1.082f;
+        V3 neck{side>0?-.71f:-.708f,.867f+.635f*size,side>0?.247f:-.256f};
+        serve(line,neck,Y,.065f*size,.0077f,2);
+        V3 stake{-1.021f,1.317f,.619f*side};
+        serve(line,stake,Y,.047f,.009f,2);
+        // Bring both lines through the open side between the lugs.
+        // Change direction over the shoulder before dropping to wood.
+        for(float sign:{-1.f,1.f}){
+            V3 toward=rotY(side>0?.526f:.46f).z*side;
+            V3 anchor=sign<0?stake+X*.046f:V3{-.418f,1.318f,.623f*side};
+            V3 a=neck+normalize(toward+X*(sign*.46f))*(.067f*size);
+            V3 b=neck+normalize(toward+X*(sign*.35f))*(.111f*size)-Y*.019f;
+            V3 c=mix(b,anchor,.29f)+Y*.018f;
+            vector<V3> linePath;
+            for(auto pair:{std::pair{a,b},std::pair{b,c},std::pair{c,anchor}}){
+                int n=int(ceilf(length(pair.second-pair.first)/.009f));
+                for(int k=0;k<n;k++)linePath.push_back(mix(pair.first,pair.second,float(k)/n));
+            }
+            linePath.push_back(anchor);
+            laid(line,linePath,.009f);
+        }
+        serve(line,{-.418f,1.318f,.618f*side},Y,.047f,.008f,3);
     }
     add(load,std::move(line),f);
 }
@@ -1140,25 +1723,25 @@ void Market::views(Affine left,Affine right,Affine stall,Affine wagon){
          {{-16.2f,21,85.3f},{-10,15.91f,76.74f},43},
          {{-10,16.62f,73.4f},{-10,16.7f,79},42},
          {{-10.06f,17.86f,80.02f},{-8.76f,18.16f,77.4f},46});
-    show("madder",left,{{.05f,2.518f,4.27f},{0,2.26f,.544f},73},
-        {{3.788f,5.97f,3.823f},{.36f,2.355f,.187f},55},
-        {{.328f,2.853f,1.756f},{.836f,3.591f,1.026f},48},
-        {{1.239f,3.495f,1.496f},{1.452f,3.697f,1.06f},33});
+    show("madder",left,{{.357f,3.002f,4.083f},{.709f,2.984f,.417f},84},
+        {{5.117f,7.51f,4.08f},{.653f,2.872f,.163f},59},
+        {{1.474f,3.417f,2.37f},{1.792f,4.004f,1.028f},43},
+        {{2.244f,4.252f,1.56f},{2.166f,4.41f,1.014f},35});
     show("stripes",right,{{.547f,1.78f,4.15f},{.547f,1.72f,.65f},59},
         {{-3.537f,4.596f,3.351f},{.257f,1.821f,.165f},47},
         {{-.417f,2.335f,1.731f},{-.042f,3.103f,.974f},46},
         {{-.724f,2.775f,1.791f},{-.832f,2.955f,.996f},41});
-    show("curtain",left,{{3.192f,2.514f,.22f},{1.109f,2.502f,-.199f},58},
-        {{-.774f,1.939f,.75f},{1.138f,2.517f,-.157f},59},
+    show("curtain",left,{{3.862f,2.814f,.22f},{1.109f,2.592f,-.199f},53},
+        {{-1.211f,2.116f,.72f},{1.138f,2.683f,-.157f},58},
         {{1.778f,1.733f,.819f},{1.097f,1.65f,.349f},44},
         {{1.428f,1.744f,.027f},{1.107f,1.662f,.19f},30});
-    show("lash",left,{{1.808f,2.512f,1.31f},{1.18f,3.31f,.477f},45},
-        {{.17f,3.015f,.838f},{1.155f,3.462f,.398f},38},
-        {{1.535f,3.377f,.635f},{1.134f,3.474f,.395f},44},
-        {{1.286f,3.003f,.672f},{1.144f,3.011f,.418f},36});
+    show("lash",left,{{1.808f,2.904f,1.31f},{1.18f,3.531f,.477f},45},
+        {{.23f,3.051f,.982f},{1.155f,3.618f,.398f},38},
+        {{1.535f,3.435f,.748f},{1.134f,3.693f,.395f},44},
+        {{1.286f,3.193f,.672f},{1.144f,3.214f,.418f},36});
     show("trestle",left,{{.802f,.551f,3.41f},{.781f,.556f,.859f},47},
         {{2.967f,1.431f,1.764f},{1.223f,.566f,.792f},42},
-        {{2.594f,.428f,.853f},{1.98f,.333f,.827f},40},
+         {{2.231f,.482f,1.584f},{1.98f,.333f,.931f},37},
         {{2.338f,.977f,1.376f},{2.006f,.894f,1.116f},38});
     show("fruit",left,{{.59f,1.618f,2.934f},{.61f,1.046f,.815f},42},
         {{-1.184f,1.735f,2.051f},{.632f,1.102f,.893f},39},
@@ -1220,7 +1803,7 @@ void Market::views(Affine left,Affine right,Affine stall,Affine wagon){
     show("cargo",wagon,{{.192f,2.741f,1.926f},{0,1.322f,0},39},
         {{-.967f,2.221f,-1.932f},{-.214f,1.266f,0},39},
         {{.783f,1.631f,1.076f},{.449f,1.276f,.482f},34},
-        {{-.8f,2.038f,.712f},{-.726f,1.588f,.232f},32});
+         {{-.593f,1.836f,.805f},{-.701f,1.487f,.271f},33});
     show("axle",wagon,{{-.985f,.249f,-.094f},{.003f,.464f,0},47},
         {{-.891f,.236f,.148f},{0,.629f,.469f},38},
         {{-.462f,.414f,.252f},{-.03f,.599f,.472f},37},
@@ -1229,6 +1812,34 @@ void Market::views(Affine left,Affine right,Affine stall,Affine wagon){
         {{-2.878f,1.953f,3.081f},{-.462f,.819f,1.04f},42},
         {{1.632f,.465f,2.784f},{1.473f,.124f,1.776f},37},
         {{1.352f,.642f,2.849f},{1.492f,.221f,2.133f},37});
+    show("fork",wagon,{{2.369f,.717f,-1.7f},{1.75f,.485f,0},37},
+         {{2.754f,1.297f,1.28f},{1.75f,.493f,.134f},36},
+         {{2.19f,1.108f,.772f},{1.736f,.888f,.389f},38},
+         {{1.921f,.891f,.753f},{1.752f,.897f,.459f},33});
+    show("restraint",wagon,{{.188f,2.174f,1.701f},{-.144f,1.287f,.114f},32},
+         {{.728f,2.129f,-.966f},{.282f,1.37f,-.21f},37},
+         {{-.447f,1.759f,.651f},{-.102f,1.463f,.318f},35},
+         {{-.476f,1.508f,.894f},{-.217f,1.261f,.636f},34});
+    show("jars",left,{{3.995f,2.119f,2.733f},{1.989f,1.162f,.409f},34},
+         {{2.787f,1.556f,2.511f},{2.322f,1.228f,.976f},35},
+         {{3.58f,1.273f,1.038f},{2.738f,.937f,.944f},30},
+         {{2.317f,2.046f,.495f},{1.826f,1.70f,.051f},31});
+    show("folds",right,{{.417f,1.17f,-1.742f},{.734f,.328f,-.496f},38},
+         {{1.472f,.789f,-1.421f},{.791f,.32f,-.534f},39},
+         {{.067f,.383f,-.872f},{.448f,.275f,-.546f},37},
+         {{.833f,.764f,-1.097f},{.737f,.497f,-.694f},29});
+    show("yard",{},{{-21.5f,17.25f,58.753f},{-24,15.71f,48},35},
+         {{-21.75f,17.841f,41.79f},{-18.351f,15.662f,37.28f},37},
+         {{4.11f,17.074f,54.43f},{9.56f,15.447f,51.43f},31},
+         {{-22.576f,17.806f,34.83f},{-21.399f,15.935f,31.765f},36});
+    show("end",{},{{-37.715f,16.75f,47.22f},{-41,16.461f,47},47},
+         {{-25.817f,21.17f,28},{-18.116f,16.48f,33},35},
+         {{1.598f,18.39f,34.23f},{-.23f,15.796f,31.78f},37},
+         {{-29.16f,17.373f,34.544f},{-31.58f,17.447f,32.306f},41});
+    show("pits",b,{{-.366f,.412f,.269f},{-.312f,.227f,.04f},39},
+         {{-.119f,.33f,.219f},{-.308f,.221f,.035f},31},
+         {{-.466f,.273f,-.042f},{-.345f,.228f,.018f},25},
+         {{-.241f,.339f,.096f},{-.304f,.259f,.045f},35});
     for(int frame:{576,594,612,648,684,719})
         s.addCamera("market-film-"+std::to_string(frame),sampleFilm(frame));
 }
@@ -1249,6 +1860,7 @@ void buildMarket(World& w){
     }
     auto wagon=at(-6.51f,15,74.094f)*rotY(-.271f);
     market.carriage(wagon);
+    if(sites.size()==12)market.yard();
     if(sites.size()>=3)market.views(local(0),local(1),local(2),wagon);
 }
 const WorldModule module{"market",80,buildMarket};
