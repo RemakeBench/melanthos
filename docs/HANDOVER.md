@@ -173,3 +173,34 @@ Use the **upper pair** in the [aligned clay](../out/scratch/coord-aligned/clay.p
 The probes used the later fourteen-module cache with 1,320,168 placements. Time = frame / 30, centred 1/60 s, seed 42, lighting 10 then 7, three indirect bounces. The first studies are 1120 × 630 at five samples in clay and 20 in colour. The aligned trials are 1408 × 792 at eight and 32 respectively. Clay compensation is −0.65 EV. The upper pair uses zero camera velocity. Repeat with the moving lens and focus. Use enough samples or a smaller stop on the hand to control noise in the defocused columns.
 
 Before the close-up, use the [moving olive study](../out/scratch/vegetation-r1/colour/summit.png) to keep the three upright shoots off the frieze as the view turns past the painted gable. At frame 1296 the camera looks from above the city. The olive branch in the upper right of still 7 is over 150 m west of this eye. Preserve the match to the bowl on this cut. The framing branch belongs in the hillside still.
+
+### CUDA 12.8 and a dedicated GPU
+
+The [build log](../out/scratch/timing/build.log) records the first 16-module check on a dedicated GeForce RTX 4090. All three CTest suites passed. The scene built in 42.517 s after compilation with `-DCMAKE_CUDA_ARCHITECTURES=89`. Query the GPU on each pod. Three RTX 5090 attempts on ALL failed to expose a connection in the six minutes allowed for each. The scripts removed those rentals. A 4090 on SECURE started on the first attempt at $0.89/h and was terminated after retrieval. Stock and prices change.
+
+The [inventory](../out/scratch/timing/labels.tsv) has 23,904 meshes, 31,140,893 unique triangles, 1,325,480 placements, 279 people outside the oar banks and no lamps. This trial includes the trees, first pack animals and first crowd pass. Understory, drying linen, banners, smoke and lights were absent. The early revision of the figures lacked the last grip and cloth corrections. These are individual camera and performance checks. See the [cameras](../out/scratch/timing/views.tsv), [results](../out/scratch/timing/results.log) and [colour measurements](../out/scratch/timing/stats.txt).
+
+Read across and then down through [clay A](../out/scratch/timing/clay-a.png) and [B](../out/scratch/timing/clay-b.png) at 1280 × 720, eight samples and −0.7 EV. [Colour A](../out/scratch/timing/colour-a.png) and [B](../out/scratch/timing/colour-b.png) come from 3840 × 2160 frames at 32 samples and default exposure. Both use three indirect bounces, seed 42, denoising, the stated frame / 30 and centred 1/60 s exposure. The time includes output and excludes cache reload and scene upload, which should be shared across all frames of a run.
+
+| Panel | Frame | Trial lens or subject | Seconds | Frames represented |
+| --- | ---: | --- | ---: | ---: |
+| A1 | 108 | Dawn, animals-f108 | 8.182 | 216 |
+| A2 | 252 | Preferred berth still | 4.211 | 72 |
+| A3 | 306 | Release, [detail](../out/scratch/timing/oars.png) | 7.275 | 72 |
+| A4 | 431 | Matched stopper | 5.719 | 72 |
+| A5 | 432 | Matched bare jar | 4.107 | 72 |
+| A6 | 540 | [Lane](../out/scratch/timing/lane.png) | 4.421 | 72 |
+| A7 | 648 | Market pan | 5.657 | 144 |
+| A8 | 792 | [Chorus](../out/scratch/timing/chorus.png) | 6.010 | 144 |
+| B1 | 936 | Rising above the steps | 6.953 | 144 |
+| B2 | 1068 | Approach to gate lintel | 3.928 | 144 |
+| B3 | 1206 | Painted gable | 6.681 | 108 |
+| B4 | 1295 | Aligned macro | 5.155 | 36 |
+| B5 | 1296 | Aligned reverse | 5.363 | 144 |
+| B6 | 1512 | Late reverse | 5.504 | 144 |
+| B7 | 1620 | Yard, eye (137.6,3.15,169.5), aim (120,8,176), 23.82°, focus 18 m and 6 mm lens radius | 1.463 | 72 |
+| B8 | 1764 | [Final harbour](../out/scratch/timing/dusk.png) | 4.662 | 144 |
+
+The frame count weighting gives 10,115.64 seconds, or 2.81 GPU-hours and $2.50 for the current rendering work. Exclude rental startup, motion updates between frames, quality changes and the encoder from this early comparison. Repeat with all modules and the sequence renderer. Plan to divide ranges by measured duration. Allow time to change providers if a GPU fails to start.
+
+The shoulder of the vessel overlaps the left arm in A1. Lift the dawn eye to see more open water behind it. The jar shapes hold through A4–5, but not the brightness. In A7 the parapets consume most of the temple view. Keep a little more height in the moving angle, carry people through the empty centre and group the walkers towards the chorus cut. Check the leading edge of the furled yard at B7, the sunset shadows behind the other ship at B8 and the colour of light on the columns at B3.
