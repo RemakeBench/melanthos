@@ -207,7 +207,7 @@ The shoulder of the vessel overlaps the left arm in A1. Lift the dawn eye to see
 
 ### Eighteen assembled modules
 
-This check brings the actors, their props, the two donkeys, the verge, crops and washing into the same world as the architecture. Fire, lighting fixtures and smoke are still pending. The [inventory](../out/scratch/coord-city-b/labels.tsv) comes from the same `build/cloth-r1/scene.bin` as the [cloth inspections](../out/scratch/cloth-r1/). There are 25,017 meshes, 34,082,966 unique triangles and 1,561,815 instances. Use the dev snapshot `build/coord-city-b/render`. The [camera file](../out/scratch/coord-city-b/views.tsv) lists the registered poses. The eight stills here use the overrides in the thirteen-module check with the preferred 7. Original poses for 3, 4 and 8.
+This check brings the actors, their props, the two donkeys, the verge, crops and washing into the same world as the architecture. Fire, lighting fixtures and smoke are still pending. The [inventory](../out/scratch/coord-city-b/labels.tsv) comes from the first `build/cloth-r1/scene.bin`, since retired. There were 25,017 meshes, 34,082,966 unique triangles and 1,561,815 instances. This precedes the ring, hem and plot 175 corrections. The snapshot `build/coord-city-b/render` also predates the effects changes. The [camera file](../out/scratch/coord-city-b/views.tsv) lists the registered poses. The eight stills here use the overrides in the thirteen-module check with the preferred 7. Original poses for 3, 4 and 8.
 
 Compare [clay A](../out/scratch/coord-city-b/clay-a.png), [clay B](../out/scratch/coord-city-b/clay-b.png), [colour A](../out/scratch/coord-city-b/colour-a.png) and [colour B](../out/scratch/coord-city-b/colour-b.png). Read across and down, odds then evens. All 1792 × 1008, seed 42, time zero, 1/60 s, three indirect bounces, six samples in clay at −0.85 EV, 20 in colour at 0 EV. [Measurements](../out/scratch/coord-city-b/stats.txt) give display luma in 8-bit units. The reference is first in each comparison and pair of numbers. [Timings](../out/scratch/coord-city-b/test.log) are from a shared RTX A4500.
 
@@ -239,3 +239,25 @@ Compare [market](../out/scratch/coord-bounce/light-3.png) and [lane](../out/scra
 | 6 | Noon | 7 | +1.45 | 160 / 189 | 136 / 131 |
 
 The extra four bounces buy less than a quarter of a display level in either mean. Stay at three. The last two exposures bring out the handler and the weight of the load. The sunlit road is too bright and the interior still lacks reflected light. Use an earlier sun, a gentler toe on the shaded lime and a longer shoulder for the far street and awnings. Meter for the different light levels in the lane and square. Hold the same meter setting on the jar and wider angle within each location, using the same sun for morning in the whole town. Set any changes between locations at the cuts. Check the two jar rims again at frames 431 and 432.
+
+### First look through the edit
+
+The [film driver](evidence/film.md) sampled the first, middle and last frame of each of the 15 shots against the [revised cloth assembly](../out/scratch/cloth-r1/labels.tsv), including corrections to the attachments and a [cleared court](../out/scratch/cloth-r1/verify.png). That cache, `build/cloth-r1/revision.bin`, has 24,935 meshes, 34,200,878 unique triangles, 1,554,908 instances and no lamps or smoke. These probes use the original camera paths, before the two close lens changes. Use 1024 × 576, centred 1/60 s exposure, seed 42, three indirect bounces, six samples at −0.75 EV in clay and 16 samples at 0 EV in colour. Read each row in time order. See the [clay timing](../out/scratch/coord-cuts/clay.log), [colour timing](../out/scratch/coord-cuts/colour.log) and [statistics](../out/scratch/coord-cuts/stats.txt). Recheck the two cut points at full resolution as individual frames.
+
+| Sheet and row | Frames | Mean luma | Direction |
+| --- | --- | --- | --- |
+| [1 clay](../out/scratch/coord-cuts/clay-1.png) · [colour](../out/scratch/coord-cuts/colour-1.png), 1 | 0, 108, 215 | 121, 115, 109 | The yard cuts the quay throughout the move. Bring the eye up and around the stern. Keep some sea visible behind the sail. |
+| 1.2 | 216, 252, 287 | 134, 130, 125 | Tilt up before losing the right side of the yard. Keep the weight of the porter and the change of direction. |
+| 1.3 | 288, 324, 359 | 75, 74, 72 | The banks are suddenly dark. Show the faces of the oar blades moving through white water against a brighter background. Keep the shed mouths at left. |
+| 1.4 | 360, 396, 431 | 124, 124, 123 | Align the stopper using the closer lens in the rim study. Enter close enough for the change to take only 72 frames. |
+| 1.5 | 432, 468, 503 | 48, 48, 48 | Very large exposure step. Aim at the bare lip. Slide past it to disclose the craft and the street. |
+| [2 clay](../out/scratch/coord-cuts/clay-2.png) · [colour](../out/scratch/coord-cuts/colour-2.png), 1 | 504, 540, 575 | 83, 88, 92 | Keep the animal and cloth separated. Allow a little movement of the olive over this slice of sky. |
+| 2.2 | 576, 648, 719 | 111, 142, 145 | Hold the high view a little longer. Find the crossing figures earlier and carry one group to the chorus downbeat. |
+| 2.3 | 720, 792, 863 | 132, 136, 142 | Bring up the feet and hands through staggered gestures and clear the overlap in the far group. |
+| 2.4 | 864, 936, 1007 | 153, 133, 125 | The aisle slopes down right. Follow the change in direction into the switchbacks. |
+| 2.5 | 1008, 1080, 1151 | 119, 120, 132 | Gateway passage works. Keep the pillars moving against the distant colonnade. |
+| [3 clay](../out/scratch/coord-cuts/clay-3.png) · [colour](../out/scratch/coord-cuts/colour-3.png), 1 | 1152, 1206, 1259 | 123, 118, 110 | Move further into the court to get out from behind the three stems. Reveal the bronze and hold it long enough to find its hand. |
+| 3.2 | 1260, 1278, 1295 | 141, 143, 146 | Use the 180 mm end of the aligned study. Let the bowl fill the middle half of the picture. |
+| 3.3 | 1296, 1440, 1583 | 119, 127, 132 | Match the bowl, then give the harbour time to open. Try a greater change in angle over four bars. |
+| 3.4 | 1584, 1620, 1655 | 125, 125, 124 | Vivid sky behind a held curve of linen. Protect its right end to the cut. |
+| 3.5 | 1656, 1728, 1799 | 69, 69, 69 | Let the lights replace the highlights in the sky. Leave the sea moving under the camera hold. |
