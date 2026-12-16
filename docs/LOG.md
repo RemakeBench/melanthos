@@ -2186,3 +2186,17 @@ Prioritise **revetment, aisles and soil at the outlet**. Expose different beddin
 | drain | water 5–8 | 4 | 3 | Spout feeds clay sections laid on stone to rubble end. Limited wetness or visible flow downstream. |
 
 Prioritise **cistern, grit and crossing**. Seat the pole and clarify the relationship between outlet and water level. Trace dampness through the last joint. Bed fines and chips in shallow depressions crossing the walked centre. Vary crowns and stagger joints, bury edges against the steps. The cut at 431–432 reads as a match on vessels. The lane and laundry remain clear at 504 and 575. A hoof moves while the handler stays planted. Continuous sliding and cloth response remain unknown. Separate studies cover people, animals, freight and concealed parts.
+
+## 85 · Footrests and loaded ways
+
+**Minimum 3/5 clay and final.** Fresh judge. Nine matched sheets, all [clay](../out/scratch/galleys-r4/clay/) before [colour](../out/scratch/galleys-r4/colour/), both overviews and all original references. References 3 and 6 best show cloth tension and weathering of wood. [Panel key](evidence/galleys.md#round-4-panel-key) for `9560252`.
+
+| Label | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| galleys.rowers | Men 1–8 Drape 1–4 Film 1–2 | 3 | 3 | Weight bears on tied pad. Arms draw in and extend across 0, .6, 1.2 and 1.8 s. Pointed shoulder at .6 and overlapping inflated waist folds. |
+| galleys.banks | Stop 1–6 Ends 1–2 | 4 | 4 | Soles on board against a shaped, padded stop with visible pegs. Leather smooth and straps uniform. |
+| galleys.hauled | Ways 2–4 Bed 2–6 Shed 1–3 Bearing 1–4 Ends 3–4 | 3 | 3 | Packing on chamfered pegged blocks under keel. Shadow obscures a narrow and apparently offset bearing. |
+| galleys.shores | Ways 5–6 Bed 1 Shed 4–6 | 4 | 4 | Angled supports with broad pads pivot between cheeks on cross-pinned axles. Split fibres and edge damage help, pivots clean. |
+| harbour.slip | Ways 1–6 Bed 1–6 Shed 1–6 Bearing 1–4 Ends 3–4 | 3 | 3 | Tracks carried on transverse sleepers for hauling. Peg heads visible. Smooth rail across base of props obscures lateral restraint. |
+
+Prioritise **rowers, keel and slip**. Blend the moving shoulder under the strap and draw folds diagonally from waist to thigh, flattening beneath the pelvis. Cut a lit section with both packing faces in contact. Make the side thrust restraint obvious with seat, stop or through fastener and vary the wear at its edges. The 324 crop reads as a coordinated stroke with similar postures. The grip leaves the detail view at 1.8 s. No claim of continuous contact. The [bearing counts](../out/scratch/galleys-r4/city.txt) agree through the same dressing in all three builds. The images still leave the load path unclear.
