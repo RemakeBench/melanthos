@@ -239,3 +239,93 @@ The [side-by-side comparison](../../out/scratch/galleys-r2/comparison.png) place
 In drive, follow the man in the light tunic and blue sash as his shoulders move back. The man to his right carries his elbow and chin lower on the return. The seats and foot braces stay fixed in the ship. In contact panel 4 the tiller enters the bindings continuously and the right fingers wrap its reduced section. The current sea intrudes above the inner boards at 1.8 s, shown in sole. The current marine wear also places some blue-green staining too high along the central passage and the painted rail. The X-grain mesh has local X directed down, so a wear calculation using height in the timber frame should reverse that component here. Both observations have been passed to the coordinator for the respective shader work.
 
 On the shared development RTX A4500, the full-city native colour test at frame 324 traced in 16.948 s and took 17.329 s with readback and PNG. The corresponding clay test took 8.228 s with readback and PNG. The shuttered film panels and the fixed-phase samples leave continuous motion between those instants for the next assembled rehearsal.
+
+## Round 3 · the catch, the port quarter and the loaded ways
+
+I retained the [blade clock](#blade-contact-lower-to-upper), both steering axes, the two crew anchors and all three way transforms. The unchanged sail, active strakes, steering grip on the starboard quarter, bench frames and oars have their detailed panels in rounds 1 and 2. The added work is confined to the seated figures, the port assembly and the hauled vessels and their removable kit.
+
+- The lap hangs over each thigh and sags down the middle. A 3.8 mm return, a turned rim and a sewn line follow the changing length of the open front edge. The formerly closed end concealed a 22 mm gap below the sitter. The seat now carries the flattened return at 1.5 mm above the bench datum on a cushion whose crown reaches 2–6 mm. See the bench-height view below.
+- Each tier on each side draws from a separate shuffle of 32 heads, without replacement in that tier. Jaw, nose, cheek, brow, eyelid, ear and mouth profiles vary along with the cut and tie of the hair. Centre of gaze, rock, shoulder reach, the timing of the turn, elbow lead, muscle volume and hand spacing vary separately. A garment or head can recur on another tier or across the hull.
+- The shoulder advances as the reach approaches its limit. The elbow folds outward at the finish and the heel of the hand turns with the approaching forearm. The fingers keep their station on the grip as the shaft feathers. The whole upper body pivots above the loaded hips. The lap and the planted feet remain with the seat.
+- At the port pivot a replaceable leather liner follows the inner face of each jaw. Grease marks collect on the turning sleeve between the edge seizings. A short, tensioned keeper runs off the wrapping on the idle lever to the horn aft. The starboard grip stays in the helmsman's hand.
+- The dry hull has worn lines on the side of its shoe where the ends of the removable blocks meet it. The tapered cheeks fit the shoe and leave the centre bearing on the half-metre timber. They have a compressed liner with grease at the edges. At each lateral shore the leather between saddle and strake meets the actual plane of the fifth plank, thickens at its free edges and carries small irregular beads of grease. The base remains flat on the side run at 1.95 m off centre.
+
+### Checks between poses
+
+At every one of the 72 keys, the arm ends must coincide with elbow and wrist, and each hand station with the loom, to within 0.01 mm. A trial between keys exposed a pole reversal in the folded elbow. The corrected elbow plane travels with the reach. The forearm uses the same plane so it cannot twist around a near-parallel shaft. The build also checks the half-step through every interval, including the one crossing the seam. For each fixed-length lever the maximum departure from its straight chord at the midpoint of a circular arc is half the chord length times the tangent of one quarter the angle. The joint centre moves linearly between keys. The wrist bound sums both contributions there. The measured maxima over 24,480 arm intervals were 0.543 mm at the elbow, 0.458 mm at the wrist and 0.232 mm at the centre of the grip. The retained checks reject more than 0.75, 0.75 and 0.31 mm respectively. This checks centre positions. The sheets show finger surfaces and fabric clearance at selected times.
+
+### Bearing in the sheds
+
+A line of shadow under a cheek in keel panel 4 warranted a check against the surface triangles of the harbour timbers. Their upper faces include shallow cuts and three deeper irregular checks running lengthwise. The shoe and blocks are dressed to the nominal plane. The trial found a small clearance on the hand-worked surfaces. I added tallow under the shoe, lateral feet and keyed blocks at compressed thicknesses of 3.5, 2.9 and 1.7 mm. Each lies directly on the underside of its load. The deep checks remain partly open.
+
+The [contact log](../../out/scratch/galleys-r3/contacts.txt) records the perpendicular distance from the underside of the wood to the actual running face in millimetres. Set `POLIS_GALLEYS_AUDIT=1` on an uncached build of the world for this check. The probe intersects the individual `harbour.slip` triangles in vessel coordinates. It samples 11 stations 72 mm apart at each of the seven pairs of shores, plus five offsets across the shoe and the width of each foot. It also samples three offsets on each keyed block. A count indicates how many of these sites lie within the thickness of the dressing. The other sites are over deeper scores. These are point samples, so the counts do not give a percentage of surface area in contact.
+
+| Slip | Shoe, part 0 | Side feet, part 1 | Blocks, part 2 |
+| --- | --- | --- | --- |
+| 0 | 0.439–8.548 mm, 358/385 | 0.048–10.373 mm, 677/770 | 0.037–2.587 mm, 125/132 |
+| 2 | 0.422–11.743 mm, 376/385 | 0.061–11.412 mm, 709/770 | 0.078–2.727 mm, 117/132 |
+| 4 | 0.544–9.392 mm, 367/385 | 0.012–10.477 mm, 728/770 | 0.054–2.494 mm, 129/132 |
+
+### Round 3 panel key
+
+All panels read left to right in rows of two. Use the [clay sheets](../../out/scratch/galleys-r3/clay/) before the [colour sheets](../../out/scratch/galleys-r3/colour/). The [camera list](../../out/scratch/galleys-r3/views.tsv), [assembled inventory](../../out/scratch/galleys-r3/labels.tsv) and [isolated inventory](../../out/scratch/galleys-r3/isolated.tsv) are for this revision. The inventory is at time zero. Views 1 and 6 are the context throughout.
+
+| Inventory label | Panel numbers and contact |
+| --- | --- |
+| `galleys.rowers` | Rowers 1–4, seat 1–4, lap 1–4 and grip 1–4. Follow the same upper bank groups across catch and drive 1–8, then the low row in boards 1, 3 and 5. |
+| `galleys.steering` | Rudder 1–4 to bearing 1–4 to lever 1–4. Follow the port blade up to the idle lever. |
+| `galleys.hauled` | Enter 1–4, isolated 1–4, props 1–4, keel 1–4, bedding 1–2 and lining 1–2. |
+| `galleys.shores` | Isolated 1–6, props 1–4, lining 1–4, keel 2–4 and bedding 1–2. |
+| `galleys.hull` | Rudder 1–4, bearing 1–2, lever 3–4, boards 2, 4 and 6, sole. |
+| `galleys.banks` | Seat 1–4, rowers 1–3, lap 4, boards 1–6, sole and film 1–4. |
+| `galleys.oars` | Grip 1–4, lap 4, all panels of catch, drive, lift and film. |
+| `galleys.rig` | The lower stays, mast and tackle in film 1–4, blocks in the right column of catch and drive. The full sail and attachments are unchanged from round 2. |
+| Water and motion | Boards 1–6, sole, rudder 1–2, lift 1–4 and film 1–4. Water geometry and shading belong to the [water owner](sea.md). |
+
+| Matched sheets | Cameras in order | What to inspect |
+| --- | --- | --- |
+| [town clay](../../out/scratch/galleys-r3/clay/town.png) · [colour](../../out/scratch/galleys-r3/colour/town.png) | 1, 6 | All assemblies in context at zero. Look behind the west mole in 1. The merchant alongside the landing hides the distant slips in 6. |
+| [enter clay](../../out/scratch/galleys-r3/clay/enter.png) · [colour](../../out/scratch/galleys-r3/colour/enter.png) | harbour-slip-angle, harbour-slip-enter, galleys-channel-east, galleys-channel-west | Six bays and three loaded slipways. Follow the outer skids to the bows in bays 4 and 0. |
+| [isolated clay](../../out/scratch/galleys-r3/clay/isolated.png) · [colour](../../out/scratch/galleys-r3/colour/isolated.png) | galleys-side-west, galleys-side-east, galleys-shores-oblique, galleys-shores-seat, galleys-shores-bolt, galleys-shores-foot | The two outside hulls with the sheds and rails removed for inspection. Peg ends, faces, wedges and fitted pads. |
+| [props clay](../../out/scratch/galleys-r3/clay/props.png) · [colour](../../out/scratch/galleys-r3/colour/props.png) | galleys-shores-face, galleys-shores-oblique, galleys-heel-east, galleys-heel-west | Looking aft along the starboard rail of bay 4, then the forward struts from port in bay 4 and starboard in bay 0. |
+| [keel clay](../../out/scratch/galleys-r3/clay/keel.png) · [colour](../../out/scratch/galleys-r3/colour/keel.png) | galleys-keel-fall, galleys-keel-pair, galleys-keel-block, galleys-keel-key | Run of the wearing shoe. Lateral and keel support together. Loaded block and rails from either side. |
+| [bedding clay](../../out/scratch/galleys-r3/clay/bedding.png) · [colour](../../out/scratch/galleys-r3/colour/bedding.png) | galleys-keel-edge, galleys-keel-scarf | Close along the transverse ledge of the central runner at bay 0. |
+| [lining clay](../../out/scratch/galleys-r3/clay/lining.png) · [colour](../../out/scratch/galleys-r3/colour/lining.png) | galleys-pad-east, galleys-pad-west, galleys-shores-foot, galleys-shores-bolt | Opposite pads on two different hulls. Peg through base and retaining key through the horizontal bolt. |
+| [rudder clay](../../out/scratch/galleys-r3/clay/rudder.png) · [colour](../../out/scratch/galleys-r3/colour/rudder.png) | galleys-port-face, galleys-port-oblique, galleys-port-span, galleys-port-path | Whole immersed steering oar, brace, pivot and lever from outboard and abeam. |
+| [bearing clay](../../out/scratch/galleys-r3/clay/bearing.png) · [colour](../../out/scratch/galleys-r3/colour/bearing.png) | galleys-port-low, galleys-port-join, galleys-port-flank, galleys-port-lining | Lower support under the jaws, inclined shaft, horn, compression and lubrication. |
+| [lever clay](../../out/scratch/galleys-r3/clay/lever.png) · [colour](../../out/scratch/galleys-r3/colour/lever.png) | galleys-port-detail, galleys-port-head, galleys-port-tail, galleys-port-horn | Port through-key and mortise, sweep of tiller, keeper and terminal wraps. |
+| [rowers clay](../../out/scratch/galleys-r3/clay/rowers.png) · [colour](../../out/scratch/galleys-r3/colour/rowers.png) | galleys-rowers-face, galleys-rowers-oblique, galleys-rowers-join, galleys-rowers-detail | Assembled benches from both ends, belt and hand contact. |
+| [seat clay](../../out/scratch/galleys-r3/clay/seat.png) · [colour](../../out/scratch/galleys-r3/colour/seat.png) | galleys-rowers-oblique, galleys-rowers-join, galleys-rowers-seat, galleys-rowers-sash | Upper bank, seat over cushion and folded return beneath moving sash. |
+| [catch clay](../../out/scratch/galleys-r3/clay/catch.png) · [colour](../../out/scratch/galleys-r3/colour/catch.png) | galleys-reach-4, galleys-backs-4, galleys-reach-5, galleys-backs-5, galleys-reach-6, galleys-backs-6, galleys-reach-7, galleys-backs-7 | Each row tracks two groups from 1.2 to 2.1 s in .3 s steps. The third row is the catch. |
+| [drive clay](../../out/scratch/galleys-r3/clay/drive.png) · [colour](../../out/scratch/galleys-r3/colour/drive.png) | galleys-reach-0, galleys-backs-0, galleys-reach-1, galleys-backs-1, galleys-reach-2, galleys-backs-2, galleys-reach-3, galleys-backs-3 | Same seats after the loop. Rows at 0, .3, .6 and .9 s. The third row is the finish. |
+| [grip clay](../../out/scratch/galleys-r3/clay/grip.png) · [colour](../../out/scratch/galleys-r3/colour/grip.png) | galleys-hands-0, galleys-hands-2, galleys-hands-4, galleys-hands-6 | Fixed hand stations at 0, .6, 1.2 and 1.8 s. Watch the changing wrist to forearm angle. |
+| [lap clay](../../out/scratch/galleys-r3/clay/lap.png) · [colour](../../out/scratch/galleys-r3/colour/lap.png) | galleys-knees-2, galleys-knees-4, galleys-knees-6, galleys-thumb-2 | Open hem over the thighs at .6, 1.2 and 1.8 s. Opposing thumbs on the handle at .6 s. |
+| [boards clay](../../out/scratch/galleys-r3/clay/boards.png) · [colour](../../out/scratch/galleys-r3/colour/boards.png) | galleys-bottom-6, galleys-feet-6 | Both cameras in each row at 1.7, 1.8 and 1.9 s. Advance of the ship relative to the still camera, braces and dry boards. |
+| [sole clay](../../out/scratch/galleys-r3/clay/sole.png) · [colour](../../out/scratch/galleys-r3/colour/sole.png) | galleys-feet-6 | Centre row right from boards. Crop at (170,302), 1088 × 418 at 1.8 s. |
+| [lift clay](../../out/scratch/galleys-r3/clay/lift.png) · [colour](../../out/scratch/galleys-r3/colour/lift.png) | galleys-oars-cycle, galleys-blades-3 | Same two cameras at .85 then .92 s. Liquid release and separation from the surfaces. |
+| [film clay](../../out/scratch/galleys-r3/clay/film.png) · [colour](../../out/scratch/galleys-r3/colour/film.png) | galleys-film-288, galleys-film-306, galleys-film-324, galleys-film-342 | Registered film poses at 9.6, 10.2, 10.8 and 11.4 s as the vessel passes the sheds. |
+
+### Round 3 capture settings
+
+A locked build on the development pod produced the frozen executable `build/galleys-r3/frozen`, SHA-256 `558dc25db993318f4c89c9ea53a0651758947b5853f27b84118a174c9067b4d5`. The geometry seed is `0xacedcc31` and the render seed is 42. The isolated selection used `--only galleys` directly and contains 126 meshes, 1,538,862 triangles and 3,564 placements. The full build in `build/galleys-r3/city.bin` includes 31,187 meshes, 54,483,950 triangles, 2,052,400 placements and 84 lamps. Only the three vessels in the sheds take the new shoe dressing. The moving vessel has no additional underwater geometry.
+
+Use the exact camera names above, time zero except for the listed phases, zero shutter except for film at 1/60 s, default optics and light, and denoising on. Generate clay with `--clay` and colour with the same view and time. The sheets use `analyze sheet` with two columns of 576 × 324 panels. Sole retains native pixels. Unless overridden in the table, frames use 1088 × 612, 2 indirect bounces, 9 samples per pixel and −0.62 EV in clay, 14 samples and +0.10 EV in colour.
+
+| Sheets | Selection | Changes in clay / colour |
+| --- | --- | --- |
+| Catch, drive, grip, lap and seat | Isolated | Defaults |
+| Isolated | Isolated | Panel 1 at +0.44 / +1.24 EV, 2 at defaults, 3–6 at +1.44 / +2.99 EV |
+| Town, rudder, bearing, lever, rowers | Full city | Defaults except colour at +1.08 EV for rudder 1–3, bearing 1, 2 and 4, lever 1 and rowers 4 |
+| Enter | Full city | Panel 1 at defaults, 2–4 at 13 samples, +0.86 / +2.80 EV |
+| Props, keel, bedding and lining | Full city | 3 indirect bounces, 24 samples, +3.22 / +5.12 EV. For props 4, keel 3 and bedding 1–2 use 38 samples at +6.88 EV in colour. Lining panel 2 uses 32 samples at +4.83 / +6.76 EV |
+| Boards and sole | Full city | 1280 × 720, 13 samples, +1.01 / +2.15 EV |
+| Lift | Full city | 12 samples |
+| Film | Full city | 1536 × 864, 1/60 s |
+
+### Observations from the assembled views
+
+The earlier incursion across the foot brace is absent in boards at 1.7, 1.8 and 1.9 s. The same crop as in round 2 shows continuous grain, fitting shadows and light on the boards. The raised edge of the stretcher hides the toes. On the lift, the streams visible in clay at .85 s separate into drops by .92 s. In colour the reflected light on the blades is stronger than the small transparent drops against the wash. The [water study in clay](../../out/scratch/sea-r5/clay/drain.png) and [colour](../../out/scratch/sea-r5/colour/drain.png) has tighter coverage.
+
+The first colour trial exposed skin through a fold below the thigh. The revised lap now follows the envelope of the bent leg and the seam stays visible at all three sampled positions. Each tier shares the oar rhythm. In the left column of catch, the man in blue reaches with the near shoulder while his neighbours carry their elbows at different heights. At the finish the man at the right has his head tilted back and the near hand curled farther round the shaft. The repeated motion is still periodic over 2.4 seconds.
+
+The dark side of the hull in [reference 6](../../refs/ref6.png) shows a lit rim at the pivot. The port lever and jaw in this assembly catch direct light at their top edges. The idle lever is tied off on this side, with the active steering hand on the far rail. The low eye in enter follows the approach from the west basin. Bright columns at the edges of the frame lose some highlight detail in the exposures for the shadowed hull. In the ship interiors and under the ways these are inspection exposures. The numbered and moving views retain the normal balance. The three vessels in the sheds and the working ship remain farther west than the group visible in [reference 1](../../refs/ref1.png).

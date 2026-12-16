@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -909,8 +911,56 @@ void Yard::steeringGear() {
     }
     fitting(steering,std::move(tiller),Z,true,false);
     Mesh keeper;
-    tie(keeper,grip,cleat(-1,1)+Y*.024f,.011f,.048f);
-    bind(keeper,grip,Z,.03f,.009f,4);
+    // Only the idle port tiller carries a keeper. Lead it clear of the
+    // lever and take a second turn around the horn, with a tucked end.
+    V3 horn=cleat(-1,1),tail=horn+V3{.076f,-.055f,.023f};
+    bind(keeper,grip,Z,.032f,.009f,4,0xd4b78a);
+    V3 end=grip+V3{-.025f,-.022f,.031f};
+    tie(keeper,end,tail,.011f,.016f,0xcab688);
+    bind(keeper,horn-Y*.078f,Y,.081f,.011f,2,0xd5b484);
+    tube(keeper,{{tail,.011f},{horn+V3{.061f,-.063f,-.046f},.011f},
+        {horn+V3{-.045f,-.047f,-.074f},.011f},{horn+V3{-.106f,.046f,-.037f},.011f},
+        {horn+V3{-.113f,.102f,-.03f},.011f},{horn+V3{-.096f,.124f,.011f},.011f},
+        {horn+V3{-.101f,.092f,.044f},.011f},{horn+V3{-.087f,.045f,.057f},.011f},
+        {horn+V3{.019f,-.042f,.097f},.011f},{horn+V3{.087f,-.073f,.018f},.011f},
+        {horn+V3{.096f,-.064f,-.079f},.011f},{horn+V3{.159f,-.168f,-.119f},.011f},
+        {horn+V3{.222f,-.251f,-.112f},.011f},{horn+V3{.296f,-.263f,-.085f},.009f}},
+        ROPE,9,0xdcc09b);
+    bind(keeper,mix(end,tail,.066f)-Y*.004f,tail-end,.012f,.003f,6,0x8b624a);
+    // Replaceable waxed rawhide shoes lining the port jaws. The shaft
+    // compresses the high points, squeezing grease up to the eased ends.
+    Rng grease(seed+801);
+    for(float sideSign:{-1.f,1.f}) {
+        V3 c=seat+Z*(.112f*sideSign);
+        bend(keeper,-.109f,.148f,26,[&](float x) {
+            float curve=.01f*sq((x+.009f)/.11f);
+            V3 mid=c+X*x;
+            V3 hi=mid+Y*(.079f+.012f*sinf(19*x)),lo=mid-Y*.069f;
+            V3 inner=Z*(-sideSign*(.012f-curve)),outer=Z*(sideSign*.011f);
+            if(sideSign>0)return cutCorners(lo+outer,hi+outer,hi+inner,lo+inner,.005f);
+            return cutCorners(lo+inner,hi+inner,hi+outer,lo+outer,.005f);
+        },LEATHER,0x875937,.004f);
+        for(float dx:{-.089f,.108f}) {
+            V3 at=c+X*dx+Y*(.079f+.012f*sinf(19*dx));
+            peg(keeper,at,Y,.006f,BRONZE,0x8c7457);
+        }
+        Mesh glaze;
+        for(int k=0;k<33;k++) {
+            float phi=(sideSign>0?0:PI)+grease.range(-1.19f,1.14f);
+            float start=grease.range(-.128f,.08f),len=grease.range(.029f,.083f);
+            std::vector<Knot> mark;
+            for(int i=0;i<=12;i++) {
+                float t=i/12.f;
+                float u=phi+(.024f*sinf(9*t+k)+.12f*t);
+                float h=start+t*len;
+                float wt=sinf(PI*t);
+                mark.push_back({Y*(land+h)+ring(u)*(.096f+.002f*sq(h/.128f)),
+                                .0006f+wt*grease.range(.0007f,.0034f)});
+            }
+            tube(glaze,mark,LEATHER,6,k%4==1?0xe8be79:0x593924);
+        }
+        append(keeper,glaze,f);
+    }
     place(stock(steering,std::move(keeper)),steering,port,WHITE,false);
 }
 
@@ -1174,7 +1224,7 @@ void Yard::rigging() {
 // small, drifting set of folds as the cloth bunches around a belt or knee.
 struct Form {float y,x,depth,width,pleat=0;};
 void contour(Mesh& m,std::initializer_list<Form> section,Mat mat,Tint c,
-             int slices=16,float phase=0,Affine f={}) {
+             int slices=16,float phase=0,Affine f={},int muscle=0) {
     int count=int(section.size());
     std::vector<V3> p(slices*count),n(slices*count);
     auto atIndex=[&](int i,int j){return std::clamp(i,0,count-1)*slices+(j+slices)%slices;};
@@ -1183,6 +1233,26 @@ void contour(Mesh& m,std::initializer_list<Form> section,Mat mat,Tint c,
         float a=TAU*j/slices;
         float fold=1+r.pleat*(.62f*sinf(8*a+phase+2.66f*r.y)+.47f*cosf(11*a-2*phase-1.76f*r.y)
                             +.31f*sinf(5*a+6*r.y));
+        // Deltoid over triceps. The two heads of the biceps come
+        // together above the crook. A raised line follows the radius
+        // from outside the elbow and winds along to the wrist.
+        if(muscle) {
+            auto belly=[&](float center,float run,float angle,float width){
+                return expf(-sq((r.y-center)/run)-sq(sinf(.5f*(a-angle))/width));
+            };
+            if(muscle==1)
+                fold+=.123f*belly(.047f,.057f,1.53f,.54f)
+                    +.145f*belly(.164f,.066f,-.37f,.27f)
+                    +.115f*belly(.169f,.053f,.52f,.28f)
+                    +.149f*belly(.138f,.087f,2.58f,.38f)
+                    -.072f*belly(.119f,.053f,1.46f,.26f);
+            else
+                fold+=.143f*belly(.087f,.082f,1.57f-5*r.y,.31f)
+                    +.131f*belly(.093f,.071f,-1.74f-4*r.y,.36f)
+                    +.056f*belly(.216f,.057f,.66f,.17f)
+                    +.048f*belly(.223f,.075f,2.37f,.15f)
+                    +.124f*belly(.264f,.016f,-1.59f,.27f);
+        }
         p[atIndex(i,j)]=point(f,{r.x+cosf(a)*r.depth*fold,
                            r.y+r.pleat*.062f*sinf(6*a+phase),sinf(a)*r.width*fold});
     }
@@ -1206,8 +1276,10 @@ Mesh lowerBody(Tint fabric,Tint trim,float fold,bool lower) {
         V3 hip={0,.106f,.091f*s},knee={-.374f,.121f,.109f*s};
         V3 ankle={lower?-.72f:-.506f,lower?-.093f:-.305f,.126f*s};
         contour(m,{{0,0,.068f,.069f},{.076f,0,.081f,.07f},{.206f,0,.069f,.061f},
-                   {.319f,0,.061f,.057f},{.384f,.003f,.062f,.056f},{.414f,0,.042f,.039f}},
-                SKIN,WHITE,14,0,along(hip,knee-hip));
+                   {.319f,0,.061f,.057f},{.363f,0,.062f,.056f},{.382f,.002f,.062f,.055f},
+                   {.397f,.003f,.057f,.049f},{.413f,.003f,.048f,.042f},
+                   {.425f,.002f,.032f,.03f},{.432f,.001f,.016f,.013f}},
+                SKIN,WHITE,20,0,along(hip,knee-hip));
         contour(m,{{-.044f,.006f,.039f,.034f},{-.013f,.002f,.056f,.052f},
                    {.044f,.002f,.056f,.047f},{.103f,.012f,.058f,.049f},
                    {.161f,.019f,.062f,.052f},{.232f,.016f,.048f,.044f},
@@ -1227,52 +1299,108 @@ Mesh lowerBody(Tint fabric,Tint trim,float fold,bool lower) {
                  LEATHER,6,0x9a6c52);
         bind(m,foot+V3{.061f,.091f,0},Y,.037f,.006f,2,0x9a6c52,LEATHER);
     }
-    Affine a=along({-.331f,.12f,0},X);
-    contour(m,{{.022f,-.003f,.119f,.211f,.065f},{.063f,-.009f,.126f,.207f,.07f},
-               {.165f,-.011f,.136f,.21f,.067f},{.262f,-.01f,.134f,.203f,.064f},
-               {.347f,-.01f,.129f,.201f,.054f},{.414f,-.023f,.101f,.146f,.075f},
-               {.444f,-.026f,.065f,.096f,.041f}},
-            FABRIC,fabric,36,fold,a);
-    contour(m,{{.016f,-.003f,.119f,.212f,.065f},{.024f,-.004f,.124f,.214f,.067f},
-               {.043f,-.007f,.126f,.212f,.07f}},FABRIC,trim,36,fold,a);
+    // The two thighs lift a single hanging panel. Across the top the
+    // loom gathers sag between them. Below, the underside returns across
+    // both legs into the seat. The rolled edge remains open to the knees.
+    constexpr int around=60,run=15;
+    std::vector<V3> lap;
+    std::vector<Knot> rim,stitch;
+    float hang=.305f+.037f*cosf(2.81f*fold+.33f);
+    for(int i=0;i<=run;i++)for(int j=0;j<=around;j++) {
+        float t=i/float(run),a=TAU*(j%around)/around;
+        float u=cosf(a),v=sinf(a),edge=eased((t-.72f)/.28f);
+        float f=fold+2.f*a-2.9f*t;
+        float bunch=sinf(9*a+fold-3.2f*t)+.5f*sinf(16*a-2*fold+4*t)
+                    +.44f*cosf(6*a-3*fold+5*t)+.32f*sinf(7*a+21*t);
+        float ripple=.0046f*bunch+.004f*sinf(19*t+2.f*a+fold);
+        float sag=.048f*expf(-sq(v/.318f))+.008f;
+        float up=.108f+.009f*cosf(2*fold)-sag;
+        float dz=.188f+.014f*sq(u)+.004f*sinf(8*t+fold)+.74f*ripple;
+        float dy=(u>0?up:.087f)+ripple;
+        float soften=.022f*edge*(.53f*sinf(4*a+fold)+.36f*cosf(9*a+fold)
+                     +.33f*sinf(15*a-2*fold)+.21f*cosf(11*a+fold));
+        V3 p={mix(-.019f,-hang,t)+soften+.018f*sinf(fold+1)*v*t+.024f*t*sq(v),
+              .118f+u*dy+.014f*(1-t)+.006f*v*cosf(fold)+.005f*cosf(f+2.2f*t)*sq(v),
+              v*dz};
+        p.y+=u>0?.018f*sq(1-t):0;
+        // Clear the full thigh even under a deep inward fold. Blend
+        // from the free drape to the envelope pushed out by each leg.
+        float centre=.106f-.04f*p.x;
+        float thigh=.086f+.03f*p.x;
+        float offset=fabsf(p.z)-(.091f-.048f*p.x);
+        float outer=sqrtf(std::max(0.f,sq(thigh)-sq(offset)));
+        float side=u>0?1.f:-1.f;
+        float span=side*(p.y-centre);
+        p.y=centre+side*.5f*(span+outer+sqrtf(sq(span-outer)+sq(.008f)));
+        lap.push_back(p);
+        if(i==run)rim.push_back({p,.0043f+.00082f*cosf(7*a+fold)});
+        if(i==run-1)stitch.push_back({p+V3{0,u,v}*.002f,.0028f});
+    }
+    sheet(m,around+1,run+1,lap,.0038f,FABRIC,fabric);
+    tube(m,rim,FABRIC,7,shade(fabric,.83f));
+    tube(m,stitch,FABRIC,6,trim);
     // Folds pool over the cushion. The return goes under the moving
     // sash on either side of the hip pivot, including at full reach.
-    contour(m,{{.026f,-.013f,.11f,.155f,.061f},{.054f,-.005f,.127f,.185f,.055f},
+    // A compressed return bears on the cushion. The sheet's sampled
+    // top runs from +2 to +6 mm at the centre of the seat.
+    contour(m,{{.0015f,-.006f,.072f,.106f},{.006f,-.007f,.091f,.131f,.011f},
+               {.019f,-.013f,.111f,.155f,.044f},{.054f,-.005f,.127f,.185f,.055f},
                {.12f,-.008f,.145f,.195f,.058f},{.166f,-.008f,.147f,.192f,.082f},
                {.203f,-.007f,.135f,.181f,.092f},{.242f,-.024f,.107f,.133f,.091f},
                {.257f,-.021f,.093f,.124f,.053f}},FABRIC,fabric,36,fold);
     return m;
 }
 void head(Mesh& m,Rng& g,int k,float q) {
-    // The raised eyebrow, cheek, mouth and receding jaw are separate
-    // landmarks. A lock sits in front of the ear under the band.
-    contour(m,{{.692f,-.067f,.037f,.05f},{.707f,-.043f,.065f,.066f},{.748f,-.032f,.083f,.079f},
-               {.79f,-.02f,.096f,.085f},{.839f,-.014f,.097f,.088f},{.88f,-.009f,.095f,.087f},
+    // Vary the jaw taper and projection, angle of the nose, cheeks,
+    // mouth and outer canthi. Keep the sockets sunk into the brow.
+    float jaw=g.range(.046f,.066f),chin=g.range(-.014f,.012f),j=g.range(-.01f,.01f);
+    float brow=g.range(-.006f,.005f),arch=g.range(-.007f,.006f);
+    float nostril=g.range(-.01f,.007f),flare=g.range(.009f,.016f);
+    float mouth=g.range(.018f,.026f),lip=g.range(-.004f,.002f);
+    contour(m,{{.683f+j,-.075f+chin,.023f,.034f},
+               {.691f+j,-.069f+chin,.039f,jaw*.88f},
+               {.709f+.51f*j,-.044f+chin*.43f,.065f,jaw+.011f},
+               {.728f,-.039f,.073f,.071f},{.747f,-.032f,.08f,.074f},
+               {.767f,-.03f,.082f,.08f},{.78f,-.022f,.094f,.085f},
+               {.797f,-.02f,.089f,.084f},{.808f,-.019f,.092f,.084f},
+               {.821f,-.017f,.102f,.086f},{.836f,-.014f,.101f,.087f},
+               {.858f,-.01f,.097f,.087f},{.88f,-.009f,.095f,.087f},
                {.92f,-.01f,.086f,.079f},{.941f,-.012f,.074f,.068f},
                {.956f,-.013f,.061f,.059f},{.968f,-.012f,.044f,.043f},
                {.974f,-.012f,.023f,.023f},{.976f,-.012f,.011f,.011f}},
-            SKIN,0xfdf3ec,29);
-    contour(m,{{.752f,-.119f,.012f,.015f},{.765f,-.125f,.019f,.016f},
-               {.797f,-.114f,.013f,.011f},{.826f,-.107f,.005f,.008f}},SKIN,WHITE,9);
+            SKIN,0xfdf3ec,34);
+    contour(m,{{.756f+brow,-.113f,.01f,flare},{.762f+brow,-.123f,.015f,flare+.002f},
+               {.77f+brow,-.125f,.019f+nostril,flare},{.78f,-.12f,.016f+nostril*.7f,.011f},
+               {.803f,-.114f,.012f,.01f},{.825f,-.11f,.009f,.01f}},SKIN,WHITE,14);
     for(float s:{-1.f,1.f}) {
-        V3 ear={.001f,.784f,s*.082f};
-        ellipsoid(m,ear,{.02f,.033f,.012f},SKIN,9,6,0xe69778);
-        tube(m,{{ear+V3{.006f,-.015f,s*.012f},.005f},
-                {ear+V3{.01f,.011f,s*.011f},.006f},
-                {ear+V3{-.009f,.014f,s*.008f},.005f}},SKIN,6,0xffd3b6);
-        tube(m,{{{-.109f,.821f,.017f*s},.006f},{{-.106f,.825f,.037f*s},.007f},
-                {{-.091f,.818f,.058f*s},.003f}},HAIR,6,0xbf9d80);
-        tube(m,{{{-.111f,.798f,.019f*s},.002f},{{-.107f,.799f,.035f*s},.004f},
-                {{-.098f,.797f,.052f*s},.002f}},HAIR,6);
+        V3 ear={.001f,.784f+arch,s*.082f};
+        ellipsoid(m,ear,{.019f,.029f-brow,.011f},SKIN,11,8,0xc98467);
+        tube(m,{{ear+V3{-.003f,-.02f,s*.009f},.006f},
+                {ear+V3{.01f,-.009f,s*.01f},.005f},
+                {ear+V3{.016f,.014f,s*.01f},.006f},
+                {ear+V3{.006f,.025f,s*.009f},.006f},
+                {ear+V3{-.009f,.024f,s*.008f},.005f},
+                {ear+V3{-.014f,.008f,s*.008f},.005f}},SKIN,8,0xffd3b6);
+        ellipsoid(m,{-.119f,.766f+brow,s*flare},{.011f,.008f,.0073f},SKIN,9,6,0xeeb593);
+        ellipsoid(m,{-.103f,.797f,.033f*s},{.005f,.0044f,.013f},SKIN,10,6,0x86544a);
+        ellipsoid(m,{-.109f,.797f,.033f*s},{.0026f,.0036f,.0047f},HAIR,8,5);
+        tube(m,{{{-.116f,.818f,.011f*s},.003f},{{-.114f,.82f,.024f*s},.005f},
+                {{-.106f,.821f+arch,.04f*s},.0055f},{{-.098f,.821f+arch,.051f*s},.004f},
+                {{-.087f,.812f+arch,.061f*s},.0017f}},HAIR,7,0xbf9d80);
+        tube(m,{{{-.11f,.797f,.018f*s},.0014f},{{-.108f,.801f,.031f*s},.0022f},
+                {{-.103f,.8f,.041f*s},.0017f},{{-.092f,.797f,.052f*s},.001f}},HAIR,6);
     }
-    tube(m,{{{-.107f,.732f,-.02f},.002f},{{-.113f,.73f,0},.005f},
-            {{-.108f,.734f,.021f},.002f}},SKIN,7,0xb05d45);
+    tube(m,{{{-.107f,.733f+lip,-mouth},.002f},{{-.112f,.735f,-.008f},.0036f},
+            {{-.113f,.734f,0},.003f},{{-.112f,.735f,.008f},.0037f},
+            {{-.107f,.733f+lip,mouth},.002f}},SKIN,7,0xba634e);
+    tube(m,{{{-.108f,.732f+lip,-mouth},.0015f},{{-.113f,.729f,0},.004f},
+            {{-.108f,.732f+lip,mouth},.0015f}},SKIN,7,0xe68e73);
     constexpr Tint hairColours[]={0xb26735,0xfec69b,0x8b6857,0x926355,0xd2bdac,
                                   0x604841,0xc87e41,0x716b63};
     Tint hair=hairColours[k%8];
     bool thinning=k%7==3,shortCrop=k%5==2||k%5==0,bunched=k%5==1;
     bool curly=k%4==0||k%4==2;
-    float drop=shortCrop?.028f:bunched?.054f:g.range(.108f,.175f);
+    float drop=shortCrop?.028f:bunched?.054f:g.range(.097f,.15f);
     if(!thinning)
         contour(m,{{.753f,.052f,.031f,.044f,.041f},{.806f,.043f,.052f,.067f,.069f},
                    {.86f,-.006f,.104f,.094f,.039f},{.908f,-.009f,.105f,.093f,.036f},
@@ -1283,12 +1411,12 @@ void head(Mesh& m,Rng& g,int k,float q) {
     for(int j=0;j<locks;j++) {
         float a=TAU*(j+.3f*g.unit())/locks;
         if(thinning&&cosf(a)<-.51f)continue;
-        float b=a+g.range(.05f,.31f);
-        float r=(shortCrop?.67f:1.f)*g.range(.008f,.015f),s=cosf(a);
+        float b=a+g.range(-.035f,.23f);
+        float r=(shortCrop?.55f:1.f)*g.range(.008f,.015f),s=cosf(a);
         float h=eased((s+.68f)*.95f);
         V3 crown={-.018f+.023f*sinf(q),.956f+(shortCrop?0:.009f),.036f*cosf(q)};
-        V3 heel=V3{-.005f,.875f-h*drop,0}+ring(b)*.098f;
-        heel.y+=g.range(-.027f,.013f);
+        V3 heel=V3{-.005f,.879f-h*drop,0}+ring(b)*g.range(.088f,.102f);
+        heel.y+=g.range(-.026f,.027f)+.013f*sinf(2*a+q);
         if(thinning) { heel.y-=.034f*h;r*=.81f; }
         std::vector<Knot> wisp;
         float wiggle=g.range(.005f,.016f);
@@ -1297,8 +1425,8 @@ void head(Mesh& m,Rng& g,int k,float q) {
             float t=float(l)/pieces;
             if(thinning)t=.52f+.48f*t;
             if(shortCrop)t=.12f+.88f*t;
-            V3 p=bez(crown+ring(a)*.028f,crown+ring(a+.37f)*.125f,
-                     heel+Y*(shortCrop?.041f:.089f)+ring(b+.21f)*.016f,heel,t);
+            V3 p=bez(crown+ring(a)*.028f,crown+ring(a+.37f)*(shortCrop?.093f:.121f),
+                     heel+Y*(shortCrop?.041f:.089f)+ring(b+.21f)*.015f,heel,t);
             float w=wiggle*(.59f+t)*(curly?1:.52f);
             float turn=t*(curly?16.9f:9.f)+a*3.33f;
             p+=V3{cosf(turn),.6f*sinf(turn),sinf(turn)}*w;
@@ -1319,7 +1447,13 @@ void head(Mesh& m,Rng& g,int k,float q) {
         }
         bind(m,{.111f,.887f,0},X+Y*.5f,.039f,.005f,2,0xd69973,FABRIC);
     }
-    if(k%3&&k%5!=3) {
+    if((k%3&&k%5!=3)||k%9==3) {
+        for(float s:{-1.f,1.f})for(int i=0;i<6;i++){
+            float f=i*.0019f;
+            tube(m,{{{-.117f,.752f-f,.006f*s},.003f},{{-.12f,.751f-f,.018f*s},.004f},
+                    {{-.111f,.742f-f,.032f*s},.004f},
+                    {{-.104f,.722f-f,.037f*s},.0014f}},HAIR,6,shade(hair,g.range(.44f,.95f)));
+        }
         contour(m,{{k%2?.65f:.676f,-.069f,.031f,.03f,.13f},{.682f,-.052f,.061f,.056f,.055f},
                    {.711f,-.046f,.069f,.072f,.079f},{.737f,-.026f,.08f,.077f,.071f}},
                 HAIR,hair,24,q);
@@ -1421,7 +1555,7 @@ Mesh upperArm() {
                {.273f,-.008f,.039f,.037f},{.292f,-.006f,.041f,.041f},
                {.304f,-.003f,.039f,.039f},{.311f,-.002f,.035f,.036f},
                {.327f,-.002f,.025f,.027f},{.334f,-.004f,.011f,.012f}},
-            SKIN,0xfff8f3,32);
+            SKIN,0xfff8f3,36,0,{},1);
     return m;
 }
 Mesh forearm() {
@@ -1433,8 +1567,9 @@ Mesh forearm() {
                {.154f,.004f,.037f,.035f},{.195f,.002f,.029f,.029f},
                {.227f,.001f,.024f,.027f},{.246f,-.001f,.023f,.029f},
                {.261f,-.002f,.024f,.033f},{.274f,-.001f,.022f,.034f},
-               {.29f,0,.022f,.032f},{.306f,.002f,.019f,.026f},
-               {.321f,.003f,.015f,.019f}},SKIN,WHITE,26);
+               {.286f,0,.022f,.034f},{.299f,.002f,.022f,.032f},
+               {.31f,.002f,.021f,.029f},{.32f,.002f,.019f,.026f},
+               {.33f,.003f,.015f,.02f},{.339f,.003f,.006f,.009f}},SKIN,WHITE,32,0,{},2);
     return m;
 }
 // Each fingertip returns under the shaft. Widen and flatten the
@@ -1484,6 +1619,11 @@ Mesh fingers(float s) {
                {-.01f,.051f,.033f,.026f},{.011f,.051f,.03f,.026f},
                {.026f,.046f,.024f,.025f},{.038f,.041f,.018f,.022f},
                {.042f,.036f,.011f,.014f}},SKIN,WHITE,24);
+    // The heel of the hand narrows into the radial and ulnar styloids.
+    contour(m,{{0,0,.021f,.032f},{.013f,-.001f,.025f,.037f},
+               {.027f,-.001f,.023f,.034f},{.041f,-.002f,.022f,.031f},
+               {.049f,-.001f,.019f,.028f},{.055f,-.001f,.013f,.019f},
+               {.059f,0,.006f,.008f}},SKIN,0xfff6e9,26,0,along(X*.044f,X,Y));
     for(int i=0;i<4;i++)digit(m,i,s);
     // The thumb opposes the first two fingers. Its root rounds over
     // the inside of the wrist, tapering back to touch the wood.
@@ -1493,6 +1633,7 @@ Mesh fingers(float s) {
             {{.005f,-s*.053f,.033f},.0115f},{{-.001f,-s*.055f,.032f},.011f},
             {{-.009f,-s*.054f,.03f},.009f},{{-.012f,-s*.053f,.028f},.006f}},
             SKIN,14,0xffeddf);
+    ellipsoid(m,{-.009f,-s*.061f,.032f},{.006f,.0024f,.005f},SKIN,10,6,0xfff5e9);
     return m;
 }
 
@@ -1571,73 +1712,114 @@ Stroke stroke(Tier t,float a,const Pull& man={}) {
     k.toe=p+d*t.outer;
     // Fore-and-aft lean follows the blade. Shoulder roll and the
     // phase of the pull differ between men on the same thranite bench.
-    float draw=sinf(a+man.lead),turn=sinf(2*a+man.wind);
-    float lean=man.rake-man.reach*draw+.044f*s*c+.025f*turn;
-    float rock=man.rock+.035f*sinf(a-man.wind);
-    float twist=man.twist+.068f*draw-.052f*c;
-    float neck=.55f*man.nod+.039f*cosf(a+man.lead);
+    float draw=sinf(a+man.lead+.116f*sinf(2*a+man.wind));
+    float turn=sinf(2*a+man.wind),catching=eased((-s-.33f)*1.56f);
+    float finish=eased((s-.14f)*1.14f);
+    float lean=man.rake-man.reach*draw+.063f*s*c+.039f*turn;
+    float rock=man.rock+.064f*sinf(a-man.wind)-.038f*draw;
+    float twist=man.twist+.076f*draw-.058f*c+.241f*catching;
+    float neck=.42f*man.nod+.064f*cosf(a+man.lead);
     V3 hips=Y*.157f;
     auto torso=[&] {return translate(hips)*rotZ(lean)*rotX(rock)*rotY(twist)*
-                     scale({.66f+.34f*man.build,man.stature+.009f*c,man.width})*translate(-hips);};
-    float humerus=.303f*man.strength,forearm=.317f*man.strength;
-    // A shorter arm or an earlier recovery requires reaching forward
-    // a little sooner. Keep a slight bend even on the longer reach.
+                     scale({.66f+.34f*man.build,man.stature+.012f*c,man.width})*translate(-hips);};
+    float humerus=.302f*man.strength,forearm=.306f*man.strength;
+    auto shoulderAt=[&](float sideSign) {
+        float lead=man.lead*sideSign;
+        return point(torso(),{-.002f-.032f*catching+.017f*finish+.046f*lead,
+                     .59f+.012f*c+.009f*turn*sideSign,.179f*sideSign});
+    };
+    Affine knuckles[2];
+    constexpr float wrist=.083f;
     for(int i=0;i<2;i++) {
         float sideSign=2*i-1;
         float grip=-t.lever+man.grip*sideSign+man.slide;
-        float roll=man.roll+.13f*c+sideSign*.12f*draw-.056f*turn;
-        k.hand[i]=Affine{x,d,cross(x,d),p+d*grip}*rotY(roll);
+        knuckles[i]=Affine{x,d,cross(x,d),p+d*grip};
+        float roll=man.roll+.23f*c+sideSign*.104f*draw-.068f*turn+.305f*finish;
+        k.hand[i]=knuckles[i]*rotY(roll);
     }
-    for(int j=0;j<4;j++) {
-        float correction=0;
-        for(int i=0;i<2;i++) {
-            V3 shoulder=point(torso(),{-.006f,.596f,.183f*(2*i-1)});
-            float extra=length(point(k.hand[i],X*.063f)-shoulder)-humerus-forearm+.013f;
-            correction=std::max(correction,extra);
+    // During the catch, stretch right through the back and present an
+    // almost straight pair of arms. The shoulder farther from its handle
+    // sets the last few centimetres. As each elbow bends, rotate the
+    // hand around the handle until the wrist follows the approaching arm.
+    for(int pass=0;pass<4;pass++) {
+        for(int j=0;j<5;j++) {
+            float longest=0;
+            for(int i=0;i<2;i++) {
+                V3 shoulder=shoulderAt(2*i-1);
+                longest=std::max(longest,length(point(k.hand[i],X*wrist)-shoulder));
+            }
+            float slack=.008f+.006f*(1+sinf(man.wind))+.004f*(1+turn);
+            float extra=longest-humerus-forearm+slack;
+            lean+=2.16f*std::max(extra,0.f);
+            if(!pass&&!j)lean+=2.1f*catching*std::min(0.f,extra);
         }
-        lean+=2.45f*correction;
+        k.body=torso();
+        for(int i=0;i<2;i++) {
+            float sideSign=2*i-1;
+            V3 shoulder=shoulderAt(sideSign);
+            float grip=-t.lever+man.grip*sideSign+man.slide;
+            V3 palm=point(k.hand[i],X*wrist);
+            V3 u=normalize(palm-shoulder);
+            float D=length(palm-shoulder);
+            if(D>=humerus+forearm || D<=fabsf(humerus-forearm))
+                throw std::logic_error("galley handle outside reach at "+std::to_string(a)+
+                                       " radians, distance "+std::to_string(D));
+            float alongArm=(sq(humerus)+sq(D)-sq(forearm))/(2*D);
+            // Lead the inboard elbow aft at the finish. The outboard one
+            // drops lower or opens wide, depending on the individual.
+            float lift=man.high+.13f*draw+.146f*c+.235f*turn;
+            float wide=man.abduction+.16f*finish+.12f*c-.146f*turn+.064f*sideSign;
+            // Transport an elbow plane with the reach, avoiding a pole
+            // flip when the forearm folds back close to the shoulder.
+            V3 down=cross(Z,V3{std::min(-.241f,u.x),u.y,0});
+            V3 outer=normalize(cross(u,down));
+            float sweep=clamp(wide+.61f*lift*finish,.17f,1.212f);
+            V3 b=normalize(cross(outer,u)+outer*(sweep*sideSign));
+            V3 elbow=shoulder+u*alongArm+b*sqrtf(sq(humerus)-sq(alongArm));
+            if(pass<3) {
+                V3 elbowDir=elbow-k.hand[i].p;
+                float roll=atan2f(-dot(elbowDir,knuckles[i].z),std::max(.062f,dot(elbowDir,x)));
+                float curl=.116f*turn+.18f*sideSign*man.roll+.069f*c;
+                k.hand[i]=knuckles[i]*rotY(clamp(.84f*roll+curl,-.72f,1.28f));
+                continue;
+            }
+            float girth=man.build*(1+.088f*eased(.61f+.43f*c));
+            V3 hinge=normalize(cross(palm-elbow,elbow-shoulder));
+            k.arm[i]=along(shoulder,elbow-shoulder,hinge)*scale({girth,humerus/.299f,girth});
+            k.fore[i]=along(elbow,palm-elbow,-hinge)*scale({man.build,forearm/.319f,man.build});
+            if(length(point(k.loom,Y*grip)-k.hand[i].p)>.00001f ||
+               length(point(k.fore[i],Y*.319f)-palm)>.00001f ||
+               length(point(k.arm[i],Y*.299f)-elbow)>.00001f)
+                throw std::logic_error("galley lost its grip");
+        }
     }
-    k.body=torso();
     k.head=k.body*translate({-.009f+.009f*c,.719f,0})*
-           rotZ(-.64f*lean+neck+.047f*sinf(a+man.wind))*
-           rotY(man.look+.169f*sinf(a+man.wind-.41f))*
-           rotX(-.79f*rock+.045f*turn);
-    for(int i=0;i<2;i++) {
-        float sideSign=2*i-1;
-        V3 shoulder=point(k.body,{-.006f,.596f,.183f*sideSign});
-        float grip=-t.lever+man.grip*sideSign+man.slide;
-        // Fingers stay curled at one station. The shaft rotates in
-        // their grip as the blade feathers during the return.
-        V3 palm=point(k.hand[i],X*.063f);
-        V3 u=normalize(palm-shoulder);
-        float D=length(palm-shoulder);
-        if(D>=humerus+forearm || D<=fabsf(humerus-forearm))
-            throw std::logic_error("galley handle outside reach at "+std::to_string(a)+
-                                   " radians, distance "+std::to_string(D));
-        float alongArm=(sq(humerus)+sq(D)-sq(forearm))/(2*D);
-        float lift=man.high+.21f*draw+.10f*c;
-        V3 bend={lift,-1,(man.abduction+.11f*c-.089f*turn)*sideSign};
-        V3 b=normalize(bend-u*dot(bend,u));
-        V3 elbow=shoulder+u*alongArm+b*sqrtf(sq(humerus)-sq(alongArm));
-        float girth=man.build*(1+.057f*eased(.6f+.43f*c));
-        k.arm[i]=along(shoulder,elbow-shoulder)*scale({girth,humerus/.299f,girth});
-        k.fore[i]=along(elbow,palm-elbow)*scale({man.build,forearm/.319f,man.build});
-        if(length(point(k.loom,Y*grip)-k.hand[i].p)>.00001f ||
-           length(point(k.fore[i],Y*.319f)-palm)>.00001f ||
-           length(point(k.arm[i],Y*.299f)-elbow)>.00001f)
-            throw std::logic_error("galley lost its grip");
-    }
+           rotZ(-.72f*lean+neck+.069f*sinf(a+man.wind))*
+           rotY(man.look+.202f*sinf(a+man.wind-.41f)+.052f*turn)*
+           rotX(-.79f*rock+.061f*turn);
     return k;
 }
 void movePart(Scene& scene,MeshId id,Affine pose,Label tag,Tint c,const Cycle& keys,float phase) {
     uint32_t idx=scene.place(id,pose,INHERIT,c,underway,tag);
     scene.animate(idx,keys,1.f/2.4f,phase);
 }
+// Bound the deviation of a rotating endpoint from its straight chord
+// half way between successive poses. On an orthogonal frame the arc
+// radius in the rotation plane is half the chord over sin(angle/2).
+// The elbow, grip centre and wrist each have a fixed length lever.
+float between(const Cycle& keys,int j,V3 lever) {
+    const auto& a=keys[j];
+    const auto& b=keys[(j+1)%cycle];
+    auto aligned=[](V3 u,V3 v){return dot(normalize(u),normalize(v));};
+    float trace=aligned(a.x,b.x)+aligned(a.y,b.y)+aligned(a.z,b.z);
+    float angle=acosf(clamp((trace-1)*.5f,-1.f,1.f));
+    return .5f*length(vector(a,lever)-vector(b,lever))*tanf(angle*.25f);
+}
 void Yard::crew() {
     constexpr Tint cloth[]={0xe6c698,0x9f7145,0xbfc6b8,0xd7d2ae,0x725943,0x33485d,
                             0xffecbd,0xd6b682,0x883920,0xe2d6b7,0xbab495,0x536766};
     constexpr Tint belt[]={0x8a3219,0x583926,0x253956,0x7e5729,0xc49a6b};
-    constexpr int coiffures=20;
+    constexpr int coiffures=32;
     MeshId seated[2][12],bodies[12],heads[coiffures];
     for(int i=0;i<12;i++) {
         float u=i*1.091f;
@@ -1648,7 +1830,8 @@ void Yard::crew() {
         Rng hair(seed+235+i);
         Mesh b,h;
         head(b,hair,i,1.13f*i);
-        append(h,b,translate(-Y*.719f));
+        append(h,b,scale({hair.range(.935f,1.055f),hair.range(.91f,1.02f),
+                          hair.range(.935f,1.072f)})*translate(-Y*.719f));
         heads[i]=stock(rowers,std::move(h));
     }
     MeshId upper=stock(rowers,upperArm()),fore=stock(rowers,forearm());
@@ -1658,12 +1841,14 @@ void Yard::crew() {
         MeshId loom=stock(oars,sweep(t));
         for(int d:{1,-1}) {
             Rng g(seed+36+7*tier+d);
-            int lastHat=-1,lastCloth=-1;
+            int lastCloth=-1;
+            std::array<int,coiffures> hats;
+            for(int h=0;h<coiffures;h++)hats[h]=h;
             for(int i=-t.count/2;i<=t.count/2;i++) {
-                int variant=int(g.index(12)),hat=int(g.index(coiffures));
-                if(lastHat==hat)hat=(hat+7)%coiffures;
+                int variant=int(g.index(12)),choice=i+t.count/2;
+                std::swap(hats[choice],hats[choice+g.index(coiffures-choice)]);
+                int hat=hats[choice];
                 if(lastCloth==variant)variant=(variant+5)%12;
-                lastHat=hat;
                 lastCloth=variant;
                 Pull profile=individual(g);
                 Cycle bodiesAt,paddles,headsAt,arms[2],forearms[2],hands[2];
@@ -1673,6 +1858,16 @@ void Yard::crew() {
                     for(int h=0;h<2;h++) {
                         arms[h][j]=k.arm[h];forearms[h][j]=k.fore[h];hands[h][j]=k.hand[h];
                     }
+                }
+                for(int j=0;j<cycle;j++)for(int h=0;h<2;h++) {
+                    float station=-t.lever+profile.grip*(2*h-1)+profile.slide;
+                    float elbow=between(arms[h],j,Y*.299f);
+                    float wrist=between(forearms[h],j,Y*.319f)+between(hands[h],j,X*.083f);
+                    float handle=between(paddles,j,Y*station);
+                    if(elbow>.00075f||wrist>.00075f||handle>.00031f)
+                        throw std::logic_error("galley midpoint gap on bench "+std::to_string(i)+
+                            " phase "+std::to_string(j)+", elbow "+std::to_string(elbow)+
+                            ", wrist "+std::to_string(wrist)+", grip "+std::to_string(handle));
                 }
                 Affine pose=translate(origin)*(d<0?port:Affine{})*translate(t.sit(i));
                 Tint c=tint(V3{1,g.range(.76f,1),g.range(.72f,1)}*g.range(.56f,1));
@@ -1709,7 +1904,35 @@ Mesh prop(Mesh& crossGrain,Mesh& pins,int kind) {
     },WOOD,0xb19d81,.009f);
     // Replaceable packing between the strake and the saddle. The pad
     // follows the angle of the plank, including both compressed edges.
-    beam(crossGrain,p-t*.114f+n*.009f,p+t*.113f+n*.009f,.468f,.018f,LEATHER,.005f,0x9d745a,n);
+    bend(crossGrain,-.245f,.246f,32,[&](float x) {
+        V3 centre=p+X*x;
+        float free=eased((fabsf(x)-.21f)*31);
+        V3 lo=centre-t*(.116f+.003f*sinf(26*x+kind));
+        V3 hi=centre+t*(.114f+.002f*sinf(39*x-kind));
+        V3 back=n*(.018f+.012f*free);
+        return cutCorners(lo,lo+back,hi+back,hi,.004f);
+    },LEATHER,0x925c3e,.003f);
+    // Grease squeezed from beneath the loaded leather. Raised breaks,
+    // wiped patches and striations face the open lower end of the slip.
+    for(float sideSign:{1.f,-1.f}) {
+        std::vector<Knot> rim;
+        float start=g.range(-.114f,-.045f),end=g.range(.03f,.11f);
+        for(int i=0;i<=22;i++){
+            float u=i/22.f;
+            V3 o=p+X*(.246f*sideSign)+t*mix(start,end,u)+n*.002f;
+            float r=.001f+g.range(.002f,.007f)*sinf(PI*u);
+            rim.push_back({o,r});
+        }
+        tube(crossGrain,rim,LEATHER,9,0x53372b);
+        for(int j=0;j<7;j++) {
+            float k=g.range(-.092f,.094f),stretch=g.range(.006f,.051f);
+            V3 o=p+X*(.244f*sideSign)+t*k;
+            tube(crossGrain,{{o+n*.015f,.0014f},{o+n*.003f,.0029f},
+                             {o+X*(sideSign*stretch*.43f),.0027f},
+                             {o+X*(sideSign*stretch)-t*.002f,.0004f}},
+                             LEATHER,6,j%3?0x503725:0xbc9764);
+        }
+    }
     bend(crossGrain,-.227f,.227f,22,[&](float x) {
         V3 c=p+X*x+n*.018f;
         V3 thick=n*(.085f-.012f*eased((fabsf(x)-.17f)*18));
@@ -1793,14 +2016,68 @@ void Yard::ways() {
         cut[i].bolts=stock(shores,std::move(pins),X);
     }
     Mesh shoreEnd;
-    // Two cheeks key round the shoe. Both land within the half-metre way.
-    block(shoreEnd,{0,keel+.055f,.17f},{.794f,.11f,.102f},DARK_WOOD,.006f,0x997655);
+    // Two removable cheeks, cut to the bevel of the keel and shoe.
+    // Both land on the half-metre way. The central wearing shoe stays
+    // in direct contact with the runner for the full length of the flat.
+    bend(shoreEnd,-.414f,.394f,25,[&](float x) {
+        V3 bottom={x,keel,.118f},outer=bottom+Z*.113f;
+        float h=.109f-.019f*eased((fabsf(x)-.315f)*12);
+        return cutCorners(outer,outer+Y*h,bottom+Y*h+Z*.014f,bottom,.009f);
+    },DARK_WOOD,0xc9a379,.008f);
+    bend(shoreEnd,-.389f,.39f,29,[&](float x) {
+        V3 shoe={x,keel+.01f,.1063f},fore=shoe+Z*.013f;
+        V3 upper=shoe+Y*.073f;
+        return cutCorners(fore,upper+Z*.023f,upper,shoe,.002f);
+    },LEATHER,0xb2764f,.003f);
     for(float x:{-.298f,.286f}) {
         post(shoreEnd,{x,keel-.073f,.17f},{x,keel+.134f,.17f},.021f,.02f,WOOD,10,.004f);
         block(shoreEnd,{x,keel+.128f,.17f},{.113f,.017f,.041f},WOOD,.003f,0xb58866);
     }
+    // Witness marks on the shoe stop where the wedges bear against it.
+    // A darker heel of grease follows each keyed end down onto the way.
+    Mesh wear;
+    for(float sign:{-1.f,1.f}) {
+        Rng scratches(seed+(sign<0?39:40));
+        for(int i=0;i<14;i++) {
+            float start=scratches.range(.364f,.46f),stop=scratches.range(.48f,1.225f);
+            if(i<3)stop=1.46f;
+            V3 c={0,keel+scratches.range(.013f,.079f),.106f};
+            tube(wear,{{c+X*(sign*start),.0009f},{c+X*(sign*.476f),.0028f},
+                    {c+X*(sign*stop)-Y*.002f,.0004f}},i%4?DARK_WOOD:WOOD,6,
+                 i%4?0x765134:0xd8a675);
+        }
+        std::vector<Knot> bead;
+        for(int i=0;i<=26;i++) {
+            float u=i/26.f;
+            bead.push_back({V3{sign*(.324f+u*.369f),keel+.003f,.101f+.002f*sinf(18*u)},
+                          .001f+sinf(PI*u)*scratches.range(.004f,.009f)});
+        }
+        tube(shoreEnd,bead,LEATHER,8,0x603524);
+    }
+    MeshId rub=stock(hauled,std::move(wear),X);
     MeshId key=stock(shores,std::move(shoreEnd),X);
+    // A thin tallow dressing under the flat of the shoe fills scoring
+    // in the way. Under a broad foot the layer is squeezed still thinner.
+    Mesh tallow;
+    auto dressing=[&](float x,float z,float halfLength,float w,float film) {
+        bend(tallow,x-halfLength,x+halfLength,24,[&](float s) {
+            V3 top={s,keel+.0003f,z};
+            V3 side=Z*(w+.0017f*sinf(13*s+5*z));
+            V3 lower=top-Y*(film+.0003f);
+            return cutCorners(lower+side,top+side,top-side,lower-side,.0006f);
+        },LEATHER,0x58462c,.0004f);
+    };
+    for(int j=-3;j<=3;j++) {
+        float x=j*3.432f+.046f;
+        dressing(3.428f*j,0,1.714f,.095f,.0035f);
+        for(float sign:{-1.f,1.f}) {
+            dressing(x,1.947f*sign,.376f,.136f,.0029f);
+            if(abs(j)==3)dressing(x,.175f*sign,.39f,.048f,.0017f);
+        }
+    }
+    auto grease=stock(shores,std::move(tallow),X);
     for(auto& b:dry) {
+        w.s.place(grease,b.vessel*along({},X));
         Rng g(seed+74+b.index);
         for(int d:{-1,1}) {
             Affine f=b.vessel*(d==1?Affine{}:port);
@@ -1811,7 +2088,11 @@ void Yard::ways() {
                 w.s.place(kit.cradle,f*translate(X*x)*along({},grain),INHERIT,c);
                 w.s.place(kit.wedges,f*translate(X*x)*along({},X),INHERIT,c);
                 w.s.place(kit.bolts,f*translate(X*x)*along({},X),INHERIT,c);
-                if(abs(j)==3)w.s.place(key,f*translate(X*x)*along({},X));
+                if(abs(j)==3) {
+                    auto pos=f*translate(X*x)*along({},X);
+                    w.s.place(key,pos);
+                    w.s.place(rub,pos,INHERIT,c);
+                }
             }
             // A belaying pin at the quarter, two turns on the uphill stop
             // and a short seizing. Build the fall in its own vessel frame.
@@ -1854,6 +2135,60 @@ float bladeGap(V3 a,V3 u,V3 b,V3 v) {
     s=clamp(q*t-x,0,.775f);
     return length(a+u*s-b-v*t);
 }
+// Intersect lines normal to the slip with its actual rail triangles
+// before the scene TLAS is built. Include the worn and sloping arrises.
+void bearingAudit(const Scene& scene,const Berth& b) {
+    struct Contact {V3 p; float film,gap=1; int part;};
+    std::vector<Contact> test;
+    for(int j=-3;j<=3;j++)for(int i=-5;i<=5;i++) {
+        float x=3.432f*j+.046f+.072f*i;
+        for(float z:{-.08f,-.042f,0.f,.042f,.08f})test.push_back({{x,keel,z},.0035f,1,0});
+        for(float side:{-1.f,1.f}) {
+            for(float z:{-.123f,-.07f,0.f,.07f,.123f})
+                test.push_back({{x,keel,side*(1.947f+z)},.0029f,1,1});
+            if(abs(j)==3)for(float z:{.145f,.175f,.206f})
+                test.push_back({{x,keel,side*z},.0017f,1,2});
+        }
+    }
+    auto vessel=inverse(b.vessel);
+    for(uint32_t i=0;i<scene.placementCount();i++) {
+        if(scene.label(i)!="harbour.slip")continue;
+        auto inst=scene.placementInstance(i);
+        Affine local=vessel*inverse(inst.inv);
+        const auto& root=scene.blas[inst.root];
+        if(root.hi.y-root.lo.y<3.98f||fabsf(local.p.z)>2.3f||fabsf(local.p.x)>14)continue;
+        auto visit=[&](auto& self,uint32_t id)->void {
+            const auto& n=scene.blas[id];
+            if(!n.count) {self(self,n.first);self(self,n.first+1);return;}
+            for(uint32_t j=n.first;j<n.first+n.count;j++) {
+                const auto& f=scene.tris[j];
+                V3 a=point(local,f.a),e=vector(local,f.e1),d=vector(local,f.e2);
+                float det=e.x*d.z-d.x*e.z;
+                if(fabsf(det)<1e-10f || a.y<keel-.02f)continue;
+                for(auto& c:test) {
+                    V3 h=c.p-a;
+                    if(fabsf(h.x)>.21f||fabsf(h.z)>.14f)continue;
+                    float s=(h.x*d.z-d.x*h.z)/det,t=(e.x*h.z-h.x*e.z)/det;
+                    if(s>=0&&t>=0&&s+t<=1)c.gap=std::min(c.gap,h.y-e.y*s-d.y*t);
+                }
+            }
+        };
+        visit(visit,inst.root);
+    }
+    for(int k=0;k<3;k++) {
+        int hits=0,count=0,joints=0;float mn=1,mx=0;
+        for(auto& t:test)if(t.part==k) {
+            if(t.gap==1) {joints++;continue;}
+            count++;
+            if(t.gap<=t.film)hits++;
+            mn=std::min(mn,t.gap);
+            mx=std::max(mx,t.gap);
+        }
+        std::cerr<<"way "<<b.index<<", part "<<k<<", timber gap mm "<<1000*mn
+                 <<" to "<<1000*mx<<", through tallow "<<hits<<"/"<<count
+                 <<", open joints "<<joints<<"\n";
+    }
+}
 void Yard::contacts() {
     // The stern is the last crossing of the wearing shoe and still water.
     float end=12.f+(half-12.f)*cbrtf(-keel/1.67f);
@@ -1889,6 +2224,7 @@ void Yard::contacts() {
             }
     }
     for(auto& b:dry) {
+        if(std::getenv("POLIS_GALLEYS_AUDIT"))bearingAudit(w.s,b);
         auto inv=inverse(b.way);
         for(float x:{-12.f,-7.f,0.f,7.f,12.f})for(float z:{-1.95f,0.f,1.95f}) {
             V3 p=point(b.vessel,{x,keel,z});
@@ -1920,6 +2256,18 @@ void Yard::views() {
     see("steering-grip",{-13.88f,3.977f,.584f},{-14.418f,3.16f,.895f},45);
     see("steering-pad",{-14.04f,2.413f,2.63f},{-14.626f,2.247f,1.774f},31);
     see("steering-collar",{-15.515f,2.243f,2.228f},{-14.679f,2.224f,1.725f},29);
+    see("port-face",{-19.36f,3.39f,-7.42f},{-15.58f,1.661f,-.99f},37);
+    see("port-oblique",{-12.35f,2.93f,-6.63f},{-14.752f,1.696f,-1.787f},44);
+    see("port-span",{-16.711f,3.837f,-3.894f},{-14.57f,2.716f,-1.417f},35);
+    see("port-path",{-13.063f,4.451f,-3.317f},{-14.561f,2.761f,-1.472f},43);
+    see("port-low",{-14.282f,1.404f,-3.694f},{-14.648f,1.892f,-1.663f},37);
+    see("port-join",{-15.800f,2.61f,-3.329f},{-14.626f,2.237f,-1.734f},32);
+    see("port-lining",{-15.332f,2.585f,-2.182f},{-14.606f,2.239f,-1.766f},23);
+    see("port-flank",{-13.955f,2.501f,-2.291f},{-14.589f,2.219f,-1.803f},29);
+    see("port-detail",{-14.561f,3.551f,-2.18f},{-14.112f,3.188f,-1.426f},33);
+    see("port-head",{-13.911f,3.891f,-.512f},{-14.26f,3.177f,-.994f},45);
+    see("port-tail",{-14.57f,4.471f,-1.047f},{-14.963f,2.983f,-.582f},41);
+    see("port-horn",{-15.04f,2.906f,-.968f},{-15.453f,2.631f,-.516f},39);
     see("rig-face",{15.3f,5.2f,4.89f},{.67f,6.51f,0},43);
     see("rig-oblique",{6.08f,11.35f,9.7f},{.82f,7.55f,0},39);
     see("rig-join",{2.44f,9.56f,1.6f},{.74f,7.61f,.09f},36);
@@ -1938,10 +2286,16 @@ void Yard::views() {
     see("rowers-collar",{5.218f,3.245f,4.905f},{4.227f,2.179f,1.588f},26);
     see("rowers-catch",{-7.017f,3.413f,6.099f},{-5.34f,1.883f,1.477f},27);
     see("rowers-sandal",{-12.107f,.276f,.614f},{-10.949f,.139f,.582f},28);
+    see("rowers-seat",{.712f,1.783f,2.142f},{.216f,1.649f,1.709f},29);
+    see("rowers-sash",{.577f,2.042f,2.404f},{.113f,1.799f,1.699f},31);
     for(int j=0;j<8;j++) {
         std::string mark=std::to_string(j);
         V3 d=speed*(.3f*j);
         see("backs-"+mark,d+V3{4.924f,3.364f,5.06f},d+V3{3.593f,2.066f,1.785f},25);
+        see("reach-"+mark,d+V3{-4.962f,3.318f,5.194f},d+V3{-4.402f,2.057f,1.672f},23);
+        see("hands-"+mark,d+V3{5.49f,2.465f,2.246f},d+V3{5.783f,2.129f,1.729f},42);
+        see("knees-"+mark,d+V3{-.199f,2.006f,2.231f},d+V3{.031f,1.752f,1.739f},36);
+        see("thumb-"+mark,d+V3{-4.739f,2.193f,1.209f},d+V3{-4.483f,2.145f,1.728f},41);
         see("bottom-"+mark,d+V3{-12.487f,.673f,.231f},d+V3{-10.765f,.509f,.609f},38);
         see("feet-"+mark,d+V3{-12.381f,.425f,.402f},d+V3{-10.76f,.204f,.62f},33);
         see("blades-"+mark,d+V3{5.3f,1.594f,7.701f},d+V3{2.14f,.108f,4.681f},24);
@@ -1979,6 +2333,20 @@ void Yard::views() {
     drySee("shores-post",{-18.588f,.03f,1.377f},{-20.033f,-.595f,.923f},31,1);
     drySee("shores-pin",{-17.128f,2.311f,2.139f},{-15.363f,1.71f,1.233f},27,1);
     drySee("hauled-overhead",{.86f,34.16f,25.86f},{1,0,11.21f},57);
+    drySee("side-east",{3.136f,.653f,-27.845f},{0,.944f,0},40);
+    drySee("side-west",{18.627f,.714f,23.991f},{3.791f,.847f,0},38,0);
+    drySee("channel-west",{22.46f,.336f,2.211f},{13.771f,.536f,.219f},38,0);
+    drySee("channel-east",{20.448f,.116f,-2.377f},{13.492f,.433f,-.296f},39);
+    drySee("keel-fall",{14.716f,-.941f,1.493f},{11.999f,-.889f,.102f},22,0);
+    drySee("keel-block",{11.191f,-1.111f,.687f},{10.337f,-.963f,.159f},26);
+    drySee("keel-pair",{12.458f,-.831f,-2.475f},{10.466f,-.746f,-.977f},31);
+    drySee("keel-key",{9.494f,-1.031f,-.8f},{10.309f,-.949f,-.148f},24,0);
+    drySee("keel-edge",{11.516f,-.974f,.674f},{10.877f,-1.009f,.132f},15,0);
+    drySee("keel-scarf",{10.974f,-.938f,-.622f},{10.705f,-.974f,-.131f},19,0);
+    drySee("heel-east",{11.758f,-.663f,-2.607f},{10.387f,-.778f,-1.582f},33);
+    drySee("heel-west",{11.759f,-.804f,2.291f},{10.367f,-.774f,1.627f},38,0);
+    drySee("pad-east",{11.084f,-.436f,-1.56f},{10.446f,-.529f,-1.31f},28);
+    drySee("pad-west",{9.656f,-.733f,1.969f},{10.326f,-.551f,1.285f},28,0);
 }
 void buildGalleys(World& w) {
     Yard y(w);
