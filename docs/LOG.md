@@ -218,3 +218,42 @@ Return the **upper stair, altar and atmosphere** for another pass. Step individu
 | road.gravel | road 1–4, shards 1–2 | 4 | 4 | Tracks follow grade. Grit gathers on shoulders and in the ditch. |
 
 Focus on the **spur, shore rock and sea**. Step the shoulders outside surveyed supports and continue the fractured rock beneath the walls. Split wet ledges with irregular bedding and apron fragments. Vary ripple size and direction with exposure, thin and connect the caustics. Further checks include branching ridge gullies, shale depths and bank transitions, especially where the square paving will meet the first landing.
+
+## 08 · Fitted timber and market goods
+
+**Minimum 3/5.** A fresh reviewer identified all 24 kit labels from 21 clay sheets before the 21 matched colour sheets and native detail. Both target overviews and all eight full-size references were compared. The plain fixture and backdrop are separate. Visible fittings show operation. The static pictures alone cannot demonstrate movement. Scores on a shared row apply to each item.
+
+### Timber · minimum 3/5
+
+Geometry `b7a8e32`. [Clay](../out/scratch/architecture-r3/clay/), [colour](../out/scratch/architecture-r3/colour/), [detail and additional exposure](../out/scratch/architecture-r3/native/), [inventory](../out/scratch/architecture-r3/labels.tsv). Columns A–D from left.
+
+| Label | Panel | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| test.gable | 1A–D, 6A–B | 4 | 4 | Overlapping pans, cap line and ridge over boarded rafters. Repeated orange lips. |
+| test.open | 2A–C, 10C, native door | 4 | 3 | Inward leaves with rings over a worn step. Blurred grain, abrupt end to wear at rings. |
+| test.shutter | 2D, 4C–D | 4 | 3 | Battened leaves on straps above sill. Very straight edges and uniformly dark boards. |
+| test.closed | 3A–D, 4A–B, native door | 4 | 4 | Two leaves turn between pivot pairs. Bar in pinned keepers behind battens. |
+| test.post | 5A–D, 10A–B, native foot and knee | 4 | 4 | Seated braces pegged to the upright over a chipped stepped foot. Grain jumps at the housing. |
+| test.lean | 6C–D, 7A–D, 10D | 4 | 4 | Rafters on beam and wall seat with overlapping apron and weather fillet. |
+| test.bay | 8, 9 | 4 | 3 | Open shelter with ties, king posts, struts and purlins. Grain breaks abruptly across the span. |
+
+### Goods · minimum 3/5
+
+Geometry `24bc55b`. [Clay](../out/scratch/props-r3/clay/), [colour](../out/scratch/props-r3/colour/), [inventory](../out/scratch/props-r3/labels.tsv). Prefix `props.`. Panels count across and down.
+
+| Label | Panel | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| freight | cargo 1–4 | 4 | 4 | Tied wooden closures over pointed jars in bound reed stands. |
+| amphora, open | rims 1–4, finish 1 | 4 | 4 | Supported transport jars, plugged and hollow. Abrupt handle roots. |
+| hydria | water 1–4 | 4 | 4 | Lifting pair and pouring handle on ring-footed body. Hard collars at joins. |
+| jar, dryJar | clay 1–2, slip 1–2, 4, finish 2 | 4 | 4 | Storage vessels with thick rolled lips, grips and a foot ring. Repeated sections. |
+| jug, dryJug | clay 1–3, slip 1, 3 | 4 | 4 | Loop grips and pinched spouts on stable feet. |
+| bowl, dryBowl | clay 1–2, 4 | 4 | 4 | Open serving vessels with thick turned rims and raised feet. |
+| basket | fruit 1–3 | 4 | 4 | Alternating woven courses on uprights, base and bound handles. Coarse fibre. |
+| figs | fruit 1–2, 4, harvest 1 | 4 | 3 | Fruit with tapering necks, eyes and stalks. Smooth waxy surface. |
+| onions | food 1–3, harvest 2 | 3 | 3 | Rooted bulbs and raised strips. Skins look like flat tabs. |
+| pomegranates | food 1–2, 4, harvest 3–4 | 4 | 3 | Lobed forms with calyces and stamens. Too uniformly glossy. |
+| crate | case 1–4 | 3 | 3 | Hand ropes knotted inside. The repeated braces, slots and pin spacing look modern. |
+| sack, bale | linen 1–4, finish 3–4 | 4 | 4 | Gathered sack and stitched parcel under frayed binding. Angular folds remain. |
+
+Rebuild **onion skins, crates and figs** first. Overlap and curl fine torn papery layers. Vary board widths, wear the rope holes and seat pins by hand. Add ribs, bloom, scars and pressure marks to the fruit. Recheck the open leaves, shutters and long timber spans in colour for worn highlights and coherent fibres.
