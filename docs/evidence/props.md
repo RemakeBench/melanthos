@@ -355,3 +355,33 @@ For the [loaded clay pair](../../out/scratch/props-r5/clay/loaded.png) and [matc
 Film A shows a darker fold through an illuminated flap, with a narrow warm rim against the sky. In Film B some tips remain angular and darker layers overlap in the heap. The bulbs show lengthwise veins most strongly near the specular highlights. Film C and D show the pore pattern, dry flecks, splitting cork, stamens and shadows cast by the sepals. The market view at the scale of camera 3 mostly resolves the colours and the outlines of the baskets.
 
 Joints B and C show the opening above each hanging grip, the turns of the serving and the loose ends on the inner wall. In Loaded B a narrow dark gap separates the overhand knot from the red roll and its tie. At this magnification the strands show some facets along the sharpest bends. Deck C and Cargo C show the lashing outside the case and its bearing on the chock. The restraint and case are static relative to one another in these views. This trial does not model a new load being packed or a grip under lifting tension.
+
+## Trial 6 · Alternate drop for the carrying grip
+
+[Round 40](../LOG.md#40--carrying-knots-onion-skins-and-crowns) found the same grip curvature across the quay. Use `props::Item::SlungCrate` for a deeper hanging loop. `Crate` retains its original shape. Seed parity controls orientation for both. The four timber meshes are shared. Each variant adds one mesh for the two grips, so one case now has five placements. The second grip shape adds 33,136 unique triangles. The full kit with both options uses 42 meshes and 530,552 unique triangles, including 497,416 in the preceding set. The test retains the preceding 500,000 limit and allows up to 35,000 additional triangles for the grip variant.
+
+First inspect [clay](../../out/scratch/props-r6/clay/grips.png), then [colour](../../out/scratch/props-r6/colour/grips.png). See the [inventory](../../out/scratch/props-r6/labels.tsv) and [cameras](../../out/scratch/props-r6/views.tsv). Both cases use seed 4 to isolate the change. Assembled, loaded cases are covered by the harbour review.
+
+| Panel | Camera | Labels and contact |
+| --- | --- | --- |
+| A | grip-a-face | `props.crate` left and `props.slung` right. Compare each loop against the two plank joints. Both sets of runners sit on `fixture.stage`. |
+| B | grip-b-above | Both cases. Matching floor, rim, posts and inner knots. |
+| C | grip-c-fall | `props.slung` outer strands, binding, bores and low point. |
+| D | grip-d-stop | `props.slung` inside the opposite end. The strands turn around the standing part and end in loose fibres. |
+
+The first construction trial rotated some facets of the far stopper as the rope turned. The revised grip bends all three laid strands together beyond the serving. The test compares the sorted vertex positions inside the case and through the bores exactly. It also checks the drop, outer reach, normal directions, shared meshes and inherited motion. Both grips leave 426.555 mm between the stoppers. The lower edge moves from 266.21 mm above the floor to 232.27 mm. The second case spans 738.952 mm, with the same 459.504 mm height and 507.013 mm depth. This shows an unloaded hanging grip.
+
+The frozen development renderer on the RTX A4500 used 1152 × 648, 12 samples per pixel, two indirect bounces and light 1. Time zero and a centred 1/60 s shutter match Trial 5. The four views took 0.803 s in clay and 0.757 s in colour. Repeat the second command without `--clay` and use `colour` as both output directories.
+
+```sh
+ops/remote --noslot 'mkdir -p build/props-r6 out/scratch/props-r6/{clay,colour} &&
+  flock build/build.lock cmake --build build -j10 &&
+  cp build/{render,props_test,analyze} build/props-r6 &&
+  build/props-r6/props_test &&
+  build/props-r6/props_test build/props-r6/kit.bin --grips &&
+  build/props-r6/render --load build/props-r6/kit.bin \
+    --inventory out/scratch/props-r6/labels.tsv --list-cameras out/scratch/props-r6/views.tsv'
+ops/remote 'build/props-r6/render --load build/props-r6/kit.bin --quality preview --w 1152 --spp 12 \
+    --shot grip-a-face,grip-b-above,grip-c-fall,grip-d-stop --clay --out build/props-r6/clay &&
+  build/props-r6/analyze sheet out/scratch/props-r6/clay/grips.png 2 640 build/props-r6/clay/shotgrip-*.png'
+```
