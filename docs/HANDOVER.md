@@ -143,3 +143,18 @@ The [first match studies](../out/scratch/coord-city-a/match-clay.png) and [colou
 | 432 | (101.1,23.5,7) | (103.588,22.405,9.995) | 11.5° | 3.84 m | 7.03 mm |
 
 The studies used 1152 × 648, three bounces, six samples at −0.6 EV for clay and 24 samples for colour. See the [camera inventory](../out/scratch/coord-city-a/views.tsv) for baseline framing and [sampleFilm](../src/world/cameras.cpp) for the centre velocities of the original moves. Keep wood and clay distinct in the shaded doorway.
+
+### Fourteen modules and the cost of the olive groves
+
+The [timing log](../out/scratch/coord-trees/trace.log) covers four probes after adding 3.19 million unique triangles and 275 thousand placements for the first trees. The integrated cache contains 23,735 meshes, 27,065,591 triangles and 1,319,117 instances. No lamps yet. It takes 1.29–1.42 s to read, another 0.58–0.67 s to index the timber grain and about 0.5 s more for uploads and setup. Pay these once per sequence. Use `build/vegetation-r1/scene.bin` with the snapshot `build/coord-trees/render` on dev. The snapshot predates the second sea, plaster and clay changes and the last refinements to the branches.
+
+[Clay](../out/scratch/coord-trees/clay.png) uses 1920 × 1080 at six samples, −0.85 EV. [Colour](../out/scratch/coord-trees/colour.png) uses 3840 × 2160 at 32 samples, default exposure. The views use seed 42, three indirect bounces, 1/60 s at time zero, the same camera overrides as in the thirteen-module assembly and the registered still for 4. These RTX A4500 times include PNG and may include competition with other jobs. Compare the [statistics](../out/scratch/coord-trees/stats.txt) and the native crops in this order.
+
+| View | Seconds | Mean luma | Median | Next check |
+| --- | ---: | ---: | ---: | --- |
+| [1](../out/scratch/coord-trees/spur.png) | 30.834 | 89.77 | 79 | The lower stair leads to an over-regular pattern of vertical ribs. Vary the upper bearings. The rock needs ledges, beds and crevice plants. Preserve the opening onto the bay and break up the repeated two-storey frontage and parallel ridge lines. |
+| [4](../out/scratch/coord-trees/olive.png) | 16.125 | 85.52 | 64 | Light the interior and pale jars by bounce from the street. The shutter is clear. The tree needs to extend to the right above the line. Check the wall repairs at full resolution. |
+| [6](../out/scratch/coord-trees/gables.png) | 23.188 | 125.41 | 133 | The gables lie behind other sails and posts. Keep short gaps into the bays through the traffic on the quay. Populate the bare shore above the mole. Examine the undersides of stones on the western hill. |
+| [7](../out/scratch/coord-trees/tower.png) | 66.809 | 102.43 | 99 | Roof patterns repeat behind the wall. Preserve the low sun on the front face. Keep a bright sea beyond the bough. Check the sharp triangular creases in the near rocks and the edges of the area behind the theatre. |
+
+Allow for a fresh assessment of all fifteen moves at their intended times with movement, cloth, water, lamps and smoke enabled. Time these on a dedicated candidate GPU before estimating the full cut. A 30 s average would imply 15 GPU-hours on this A4500. Plan for separate shot ranges to run on several faster devices and retrieve an encoded, verified sequence for each range. Reserve startup, checking and assembly time. Only run the final cut after approval.
