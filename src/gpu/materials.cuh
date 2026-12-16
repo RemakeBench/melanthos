@@ -1,6 +1,7 @@
 #pragma once
 
 #include "trace.cuh"
+#include "../terrain.hpp"
 
 namespace polis::gpu {
 
@@ -79,6 +80,94 @@ DEV V3 gravel(Material& m,V3 p,float pixel,float density) {
     return a.grad*.21f+b.grad*(.31f+.83f*rim*(1-stone))+c.grad*.33f;
 }
 
+DEV V3 earth(Material& m,const Surface& h,float pixel,bool detail) {
+    V3 p=h.p;
+    if(h.mat==SAND && p.y<-.13f) {
+        // Refracted floor rays skip the normal-detail pass. Keep the
+        // sand channels and colonies of darker growth in their albedo.
+        float inlet=fractal(p*.073f,3)-.5f;
+        Noise bed=field(p+V3(4,-.41f,-2.51f)*inlet,.58f,pixel);
+        float channel=bed.value-.5f;
+        Noise turf=field(p+V3(.053f*channel),2.18f,pixel);
+        float weeds=smoothStep(.034f,.166f,inlet+.46f*channel+.239f*(turf.value-.5f));
+        float rib=dot(p,V3(1.27f,.28f,4.08f))+2*inlet+.76f*channel;
+        float ripple=sinf(TAU*rib)*smoothStep(.139f,.032f,pixel);
+        float fade=smoothStep(-.13f,-.61f,p.y);
+        V3 tint=mix(V3(.91f,.942f,.862f),V3(.155f,.278f,.201f),weeds);
+        tint*=1+.24f*channel+.36f*(turf.value-.5f)+.127f*ripple;
+        m.color*=mix(V3(1),tint,fade);
+    }
+    Noise sweep=field(p,.38f,pixel);
+    float drift=sweep.value-.5f;
+    m.color*=1+drift*.25f;
+    if(!detail) return {};
+    V3 q=p+V3(.31f,-.09f,.45f)*drift;
+    Noise patch=field(q,1.77f,pixel);
+    float bed=patch.value-.5f;
+    Noise crust=field(p+V3(.034f*bed),5.04f,pixel);
+    float dry=smoothStep(-.4f,.19f,drift+.81f*bed+.4f*(crust.value-.5f));
+    m.color*=mix(V3(.885f,.826f,.779f),V3(1.027f,1.046f,1.052f),dry);
+    m.color*=1+.17f*(crust.value-.5f);
+    m.rough+=.065f*(dry-1);
+    float compact=h.mat==SAND?.47f:.65f;
+    V3 grit=gravel(m,p,pixel,.53f+.41f*(1-dry));
+    return sweep.grad*.043f+patch.grad*.079f+crust.grad*.134f+grit*compact;
+}
+
+// A common bedded parent stone for the outcrop, rough quarry faces,
+// exposed wet footings and dressed blocks. Finer translucent veins and
+// less micro-relief for marble. All layers follow the same dip.
+DEV V3 masonry(Material& m,const Surface& h,float pixel,bool detail) {
+    bool wet=h.mat==WET_ROCK;
+    bool ledge=h.mat==CRAG || wet;
+    bool marble=h.mat==MARBLE;
+    V3 p=h.p;
+    float base=ledge?.39f:1.47f;
+    Noise mass=field(p,base,pixel);
+    float warm=mass.value-.5f;
+    if(ledge && p.y<.72f) {
+        float wash=.263f+.146f*warm+.211f*(field(p,7.97f,pixel).value-.5f);
+        float water=smoothStep(wash+.124f,wash-.047f,p.y);
+        m.color*=wet?mix(1.56f,.79f,water):mix(1.f,.336f,water);
+        m.rough=wet?mix(.53f,.24f,water):mix(m.rough,.289f,water);
+    }
+    m.color*=V3(1.02f,.963f,.891f)*(1+(ledge?.596f:.213f)*warm);
+    if(!detail) return {};
+    V3 q=p+V3(.41f,.259f,-.36f)*(warm/base);
+    Noise face=field(q,base*4.13f,pixel);
+    float chalk=face.value-.5f;
+    Noise flaw=field(p+V3(.023f*chalk),base*20.9f,pixel);
+    Noise grit=field(p,base*85.f,pixel);
+    Noise pore=field(p,base*316.f,pixel);
+    float dust=grit.value-.5f, chip=flaw.value-.5f, pit=pore.value-.5f;
+    float resistance=.66f*warm+.61f*chalk+.5f*chip+.29f*dust;
+    float stain=smoothStep(-.113f,-.359f,resistance+.12f*pit);
+    float bleed=smoothStep(.09f,.24f,chip+.56f*dust+.25f*pit+.41f*chalk+.4f*warm);
+    // Offset the sediment layers at inclusions. Their dark part is
+    // a narrow cleft flanked by a broader, paler vein of calcite.
+    float freq=ledge?.78f:1.7f;
+    float dip=dot(p,V3(.194f,1,-.158f))*freq;
+    float bed=dip+.65f*warm+.28f*chalk+.11f*chip+.039f*dust+.012f*pit;
+    float d=phase(bed)-.5f;
+    float line=smoothStep(.039f,.004f,fabsf(d))*smoothStep(.11f,.019f,pixel*freq);
+    float white=smoothStep(.104f,.012f,fabsf(d+.03f))*(1-line)*smoothStep(.20f,.04f,pixel*freq);
+    float flawMask=smoothStep(.10f,.34f,fabsf(chalk+.64f*chip)+stain*.16f);
+    float seam=flawMask*line;
+    float cavity=smoothStep(-.227f,-.397f,pit+.36f*dust+.23f*chip)*(.29f+.7f*stain);
+    float strength=ledge?1.f:(marble?.27f:.73f);
+    m.color*=1+strength*(.34f*chalk+.29f*chip+.232f*dust+.15f*pit+.077f*white
+                   -.56f*seam-.395f*cavity);
+    m.color*=mix(V3(1),V3(.798f,.693f,.604f),stain*(marble?.59f:1));
+    m.color*=mix(V3(1),V3(1.14f,1.177f,1.24f),bleed*strength);
+    if(marble) m.color*=mix(V3(1),V3(.81f,.73f,.57f),line);
+    m.rough=clamp(m.rough+.1f*stain+.075f*cavity-.074f*bleed,.19f,.99f);
+    float relief=ledge?.40f:(marble?.032f:.123f);
+    V3 g=mass.grad*.18f+face.grad*.54f+flaw.grad*.81f+grit.grad*(.64f+.41f*stain)+
+           pore.grad*(.71f+.82f*cavity);
+    if(ledge) g+=V3(.194f,1,-.158f)*(.96f*seam*signNZ(d));
+    return g*relief;
+}
+
 // Bedrock, ochre scree and low evergreen cover, in world metres. Vary
 // growing conditions across catchments and down to individual bushes.
 DEV V3 hillside(Material& m,const Surface& h,float pixel,bool detail) {
@@ -107,13 +196,31 @@ DEV V3 hillside(Material& m,const Surface& h,float pixel,bool detail) {
     // Deep, wooded ranges. Atmospheric extinction and in-scatter are
     // applied separately to all surfaces by the integrator.
     m.color=color*h.tint*(1-inland*.62f);
+    float path=0;
+    if(p.x<-194 && p.x>-932 && p.z>-37 && p.z<103) {
+        float offset=p.z-farmRoadZ(p.x);
+        if(fabsf(offset)<3.6f) {
+            // Follow the actual wheel grooves in the cut, fading through
+            // the stony drainage ditch into the same scrub as the banks.
+            float d=fabsf(offset+.073f*(patch.value-.5f));
+            float worn=__expf(-sq((d-.69f)/.182f));
+            float breakUp=(bush.value-.5f)*.47f+broken*.35f;
+            float verge=smoothStep(1.31f,2.05f,d+breakUp);
+            path=smoothStep(2.89f,1.88f,d+breakUp)*smoothStep(-194,-197,p.x)*smoothStep(-932,-927,p.x);
+            V3 track=mix(V3(.426f,.303f,.185f),V3(.145f,.096f,.044f),verge);
+            track*=1-.282f*worn+.29f*broken+.21f*(bush.value-.5f);
+            m.color=mix(m.color,track*h.tint,path);
+            m.rough-=path*.083f*worn;
+        }
+    }
     if(!detail) return {};
     Noise grain=field(p,6.2f,pixel);
     float v=bush.value-.5f;
-    m.color*=1+v*(.56f+1.02f*foliage)+(grain.value-.5f)*.61f;
+    m.color*=1+v*(.56f+1.02f*foliage)*(1-path)+(grain.value-.5f)*(.61f-.44f*path);
     m.rough-=.09f*bare;
     V3 fine=gravel(m,p,pixel,.66f+.34f*bare);
-    return ledge.grad*.28f+patch.grad*.39f+bush.grad*(.48f+.37f*foliage)+grain.grad*.32f+fine;
+    V3 relief=ledge.grad*.28f+patch.grad*.39f+bush.grad*(.48f+.37f*foliage)+grain.grad*.32f;
+    return relief*(1-.88f*path)+fine*(1-.36f*path);
 }
 
 // A cut follows the tree even when a mast rocks or a door turns.
@@ -124,6 +231,118 @@ DEV float stock(const Instance* inst) {
 }
 DEV V3 modelGradient(const Instance* inst,V3 slope) {
     return inst?normal(inst->inv,slope)*length(slope):slope;
+}
+
+// Thin lime paint wears through at the friable edges of older coats.
+// The fissure field is independent of the staining, so only parts of
+// each hairline are open and the sloping returns share the same cracks.
+DEV V3 limewash(Material& m,const Surface& h,float pixel,bool detail) {
+    V3 p=h.p;
+    bool brick=h.mat==MUD_BRICK;
+    bool ochre=h.mat==OCHRE;
+    Noise damp=field(p*V3(1,.68f,1),1.43f,pixel);
+    float wash=damp.value-.5f;
+    m.color*=ochre?V3(.93f,.801f,.668f):V3(.97f,.949f,.918f);
+    m.color*=1+.207f*wash;
+    if(!detail) return {};
+    Noise patch=field(p+V3(-.21f,.07f,.131f)*wash,6.4f,pixel);
+    float lime=patch.value-.5f;
+    Noise edge=field(p+V3(.018f*lime),31.3f,pixel);
+    Noise drag=field(p*V3(1,.31f,1)+V3(.017f*wash),18.2f,pixel);
+    Noise sand=field(p,113.f,pixel);
+    Noise pore=field(p,347.f,pixel);
+    float chip=edge.value-.5f, streak=drag.value-.5f;
+    float grain=sand.value-.5f, grit=pore.value-.5f;
+    float old=.72f*wash+.60f*lime+.31f*streak+.39f*chip+.21f*grain+.139f*grit;
+    float stain=smoothStep(-.02f,-.28f,old);
+    float loss=smoothStep(-.28f,-.38f,old);
+    float crown=smoothStep(-.18f,-.29f,old)*(1-loss);
+    Noise fault=field(p*V3(1,.68f,1)+V3(.137f*lime+.028f*chip),3.32f,pixel);
+    float line=fault.value-.5f+.058f*chip+.027f*grain+.012f*grit;
+    float crack=smoothStep(.0097f,.0005f,fabsf(line))*smoothStep(.009f,.0011f,pixel);
+    crack*=smoothStep(-.037f,-.246f,old);
+    float flake=smoothStep(.218f,.358f,grain+.48f*grit+.49f*chip)*stain;
+    if(!brick) {
+        V3 under=ochre?V3(.336f,.186f,.091f):V3(.391f,.281f,.169f);
+        m.color=mix(m.color,under*h.tint,loss*.91f);
+        m.color=mix(m.color,V3(.724f,.607f,.442f)*h.tint,flake*.68f);
+    }
+    m.color*=mix(V3(1),V3(.91f,.832f,.758f),stain);
+    m.color*=1+.122f*lime+.192f*chip+.134f*grain+.19f*grit-.623f*crack+.079f*crown;
+    m.rough=clamp(m.rough+.092f*loss+.044f*grain,.59f,.99f);
+    V3 g=patch.grad*.084f+edge.grad*.118f+drag.grad*V3(.061f,.019f,.061f)+
+         sand.grad*.139f+pore.grad*.133f;
+    g+=fault.grad*(signNZ(line)*crack*.37f);
+    return g*(1+.81f*crown+.72f*loss);
+}
+
+// The impervious slip on finished ware takes a polish. Unfired pots
+// keep the throwing lines and a powdery bloom. Fired tiles and freight
+// jars carry patchy mineral salts on a rougher, iron-rich body.
+DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
+    bool dry=h.mat==DRY_CLAY, fired=h.mat==TERRACOTTA;
+    V3 p=h.local+V3(.714f,1.29f,-1.57f)*stock(inst);
+    Noise batch=field(p,5.71f,pixel);
+    float kiln=batch.value-.5f;
+    m.color*=1+kiln*(dry?.12f:.34f);
+    if(!detail) return {};
+    Noise iron=field(p+V3(kiln*.027f),23.6f,pixel);
+    Noise bloom=field(p,91.3f,pixel);
+    Noise temper=field(p,384.f,pixel);
+    float red=iron.value-.5f, slip=bloom.value-.5f, pit=temper.value-.5f;
+    float salt=.59f*kiln+.69f*red+.58f*slip+.46f*pit;
+    V3 g=iron.grad*.41f+bloom.grad*.66f+temper.grad*.79f;
+    float up=saturate(h.normal.y);
+    if(fired) {
+        float trace=smoothStep(.163f,.342f,salt-.061f*up);
+        float salts=smoothStep(.314f,.406f,salt-.044f*up);
+        float scorch=smoothStep(-.064f,-.304f,salt);
+        m.color*=mix(V3(1),V3(.824f,.846f,.887f),scorch);
+        m.color=mix(m.color,V3(.696f,.514f,.306f)*h.tint,(.101f*trace+.50f*salts)*(1-.54f*up));
+        m.color*=1+.17f*red+.165f*slip+.176f*pit;
+        m.rough+=.11f*salts-.086f*red;
+        return modelGradient(inst,g*(.112f+.038f*trace));
+    }
+    Noise turn=field(p*V3(.014f,1,.014f)+V3(red*.001f),81.f,pixel);
+    float ridge=turn.value-.5f;
+    Noise score=field(p*V3(.006f,1,.006f)+V3((slip+red)*.0007f),271.f,pixel);
+    float thrown=(ridge+.6f*(score.value-.5f))*(1-up);
+    float lip=smoothStep(.59f,.96f,up+.12f*red);
+    m.color*=1+red*.083f+slip*.079f+pit*.13f+thrown*(dry?.261f:.135f)+lip*.066f;
+    g+=turn.grad*V3(.014f,1.037f,.014f)+score.grad*V3(.006f,.74f,.006f);
+    m.rough-=.061f*lip;
+    if(dry) {
+        m.color*=mix(V3(.869f,.655f,.58f),V3(.992f,.831f,.756f),smoothStep(-.32f,.34f,salt));
+        m.rough+=.084f*slip;
+    } else {
+        float rub=smoothStep(.204f,.339f,salt+.24f*ridge);
+        float glaze=1-smoothStep(.07f,.55f,maxcomp(h.tint));
+        m.color*=mix(V3(1),V3(1.142f,1.187f,1.231f),rub);
+        m.rough+=.113f*red+.093f*rub-.106f*glaze;
+    }
+    return modelGradient(inst,g*(dry?.066f:.032f));
+}
+
+DEV V3 metalwork(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
+    V3 p=h.local+V3(.54f,.97f,.43f)*stock(inst);
+    bool bronze=h.mat==BRONZE, gold=h.mat==GOLD;
+    Noise age=field(p,9.7f,pixel);
+    float a=age.value-.5f;
+    Noise hammer=field(p,71.5f,pixel);
+    Noise spot=detail?field(p,341.f,pixel):Noise{.5f,{}};
+    float b=hammer.value-.5f, c=spot.value-.5f;
+    float stain=.43f*a+.46f*b+.48f*c-.046f*h.normal.y;
+    float dark=smoothStep(-.19f,.24f,stain);
+    float oxide=smoothStep(.202f,.328f,stain)*(gold?0.f:.83f);
+    // Oiled iron, brown bronze with islands of deeper green oxidation,
+    // burnished high points and a rougher response across the patina.
+    V3 rust=bronze?V3(.071f,.089f,.062f):V3(.128f,.063f,.029f);
+    m.color*=1-dark*(gold?.09f:.32f);
+    m.color=mix(m.color,rust*h.tint,oxide);
+    m.metal*=1-.96f*oxide;
+    m.rough=clamp(m.rough+.121f*dark+.32f*oxide-.032f*(1-dark)+.087f*c,.19f,.89f);
+    if(!detail) return {};
+    return modelGradient(inst,hammer.grad*.076f+spot.grad*(.081f+.24f*oxide));
 }
 
 DEV V3 timber(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
@@ -197,51 +416,18 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
     if(clay) return {V3(.48f),.84f};
     Material m=palette(h.mat);
     m.color*=h.tint;
-    V3 p=h.p;
     V3 g;
     float tone=1;
     if(h.mat==SCRUB) {
         g=hillside(m,h,footprint,detail);
-    } else if(h.mat>=SOIL && h.mat<=CERAMIC) {
-        bool rock=h.mat==CRAG || h.mat==WET_ROCK;
-        bool loose=h.mat<=SCRUB;
-        bool polished=h.mat==MARBLE||h.mat==CERAMIC;
-        bool lime=h.mat==PLASTER||h.mat==OCHRE;
-        float scale=rock?.37f:(loose?.78f:2.54f);
-        float relief=rock?.39f:(polished?.035f:(loose?.26f:.165f));
-        Noise large=noiseGrad(p*scale);
-        tone+=(large.value-.5f)*(rock?.82f:(loose?.64f:.235f));
-        if(detail) {
-            float f=smoothStep(1.4f,.1f,footprint*scale*8);
-            Noise mid=noiseGrad((p+V3(large.value*.034f))*(scale*8));
-            float mat=mid.value-.5f;
-            tone+=f*mat*relief*1.58f;
-            g=(mid.grad*f+large.grad*.44f)*relief*.59f;
-            if(rock) {
-                float beds=p.y*.81f+p.x*.19f-p.z*.145f+large.value+.17f*mat;
-                float line=fabsf(phase(beds)-.5f);
-                tone*=.92f+.13f*large.value-.22f*smoothStep(.063f,.005f,line)*f;
-            }
-            if(h.mat==MARBLE) {
-                float vein=p.y*2.1f+p.x*.6f+large.value*.41f+.132f*mat;
-                tone-=.094f*f*__expf(-sq((phase(vein)-.5f)*12));
-            }
-            float micro=rock?27.f:(loose?76.f:182.f);
-            float strength=smoothStep(1.55f,.14f,footprint*micro);
-            if(strength>0) {
-                Noise grain=noiseGrad(p*micro);
-                tone*=1+(grain.value-.5f)*relief*2.24f*strength;
-                g+=grain.grad*(relief*strength*.94f);
-                float pit=smoothStep(.224f,.074f,grain.value+mat*.24f)*strength;
-                tone*=1-.52f*pit;
-                if(lime) {
-                    float chip=mat+.3f*large.value-.27f*grain.value;
-                    float exposed=smoothStep(-.34f,-.44f,chip)*strength;
-                    m.color=mix(m.color,V3(.27f,.166f,.085f)*h.tint,exposed*.84f);
-                }
-            }
-            m.rough=clamp(m.rough+.107f*mat,.15f,1);
-        }
+    } else if(h.mat==SOIL || h.mat==SAND) {
+        g=earth(m,h,footprint,detail);
+    } else if(h.mat>=LIMESTONE && h.mat<=MARBLE) {
+        g=masonry(m,h,footprint,detail);
+    } else if(h.mat>=PLASTER && h.mat<=MUD_BRICK) {
+        g=limewash(m,h,footprint,detail);
+    } else if(h.mat==TERRACOTTA || h.mat==CERAMIC || h.mat==DRY_CLAY) {
+        g=pottery(m,h,footprint,detail,inst);
     } else if(h.mat==WOOD || h.mat==DARK_WOOD) {
         g=timber(m,h,footprint,detail,inst);
     } else if(h.mat==BARK || h.mat==ROPE) {
@@ -257,11 +443,8 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
             tone*=1-.41f*split*fine;
             g=modelGradient(inst,streak.grad*(fine*.111f));
         }
-    } else if(h.mat==BRONZE) {
-        float patina=smoothStep(.577f,.723f,fractal(h.local*8,3));
-        m.color=mix(m.color,V3(.079f,.138f,.103f)*h.tint,patina);
-        m.rough+=.39f*patina;
-        m.metal*=1-.91f*patina;
+    } else if(h.mat==BRONZE || h.mat==IRON || h.mat==GOLD) {
+        g=metalwork(m,h,footprint,detail,inst);
     } else if(detail && (h.mat==SAIL||h.mat==FABRIC)) {
         float t=smoothStep(.0031f,.0005f,footprint);
         V3 q=h.local*1940;
