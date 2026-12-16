@@ -2251,3 +2251,37 @@ Prioritise **armour, moles and landing**. Shape faces and bury chips in the crev
 | 1764 | 3 | 3 | Foreground boats bring the viewer back to the harbour. Lights evenly spaced, quay and stair compressed. |
 
 Prioritise **3 with 648, 5 with 792 and 7 with 1296**. Try the market from further to one side, nearer the stalls and with a sightline to the summit. Vary scrub and ledges at the stair. Follow the seating arc toward town, expose joints and wear, vary performers’ gaze and grouping and lift the stage shadow. Approach the perimeter tower and cool the roofs at sunset. Improve the foreground landmark below the bowl without disturbing the measured alignment. These samples do not settle edit timing, flicker or motion through a stride or rowing cycle. No separate target pictures for inserts.
+
+## 88 · Food, light and fittings
+
+**Minimum 2/5 clay and final, 3/5 for static assemblies.** Fresh assessment of fifteen [neutral sheets](../out/scratch/houses-r4/clay/) before [colour](../out/scratch/houses-r4/colour/), both target boards and all eight originals. [Panel map](evidence/houses.md#fourth-assembly--furnishings-working-joints-and-hillside-roofs) for `e9111b8`. Prefix `houses.`. Frames read across then down.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| inner | screen 1–8 inside 3–4 | 3 | 3 | Plank screen divides the room. Feet and pinned diagonals visible, rear foot and top restraint unclear. |
+| stock | screen 1–3 5–6 | 3 | 3 | Stored vessels appear grounded beside screen, dark bases. |
+| meal | table 1–6 inside 1–2 | 3 | 3 | Footed bowl meets wood and holds bread and pulses. Moulded appearance and evenly scattered inclusions. |
+| figs | table 1–4 | 3 | 3 | Purple and green fruits in wicker. Stems, wrinkles and contact with weave hard to resolve. |
+| bench | table 1–3 inside 1 | 3 | 3 | Planked serving top on legs with stretcher. Straight apron, no separate seat evident. |
+| jars | table 1–4 inside 2 shade 5–8 | 3 | 3 | Narrow feet on handled vessels. Good contact in shade 8. Gloss and black bands look new. |
+| couch | bedding 1–8 inside 3 | 3 | 3 | Wrapped straps on timber support bolster and bed. Clear underside but rigid bedding edges. |
+| loft, gallery | landing 1–6 inside 3–4 | 4 each | 3 each | Joists, braces and posts carry a railed walk to stairs. Square ends, slots and grain suggest modern milling. |
+| trellis | vine 1–4 | 4 | 4 | Crosspieces lashed over braced uprights shade court. Bindings clear. |
+| vine, fruit | vine 4–8 | 3 each | 3 each | Trained climber on slats. Pointed flat leaves, round grapes cropped in 7. |
+| shade, entry | shade 1–4 | 4 each | 3 each | Overlapping tile hood on pinned brackets. Clean cuts and grain. |
+| seat | shade 5–8 | 3 | 3 | Thick stone bridging supports for vessels, faceted damage and even seams. |
+| hearth | fuel 1–6 courts 5–8 | 3 | 3 | Ring around crossed fuel. Billets stacked on runners. Repeated stones and star-shaped end grain. |
+| shutter | ridge 1–3 5–7 | 4 | 3 | Pull and battened boards within reveal. Pivot and clearance uncertain. |
+| lime, return | ridge 1–8 | 3 each | 3 each | Sill on twin corbels and tiled junction. Repeated dark spots, limited sense of thickness or runoff. |
+| Sill lamp | carry 5–6 | 3 | 3 | Wick at shallow lip over saucer, glare hides base. |
+| Plots, roof | city 1–4 | 4 each | 3 each | Stepped plots with gables and visible tile rows. Similar rear walls, sparse planting and long straight ridges. |
+| garden | courts 1–4 | 3 | 3 | Bed edged with masonry contains herbs and tree. Abrupt change to thin root prongs. |
+| hook | fastening 1–6 | 4 | 4 | Doubled and knotted line, whipping and ring through eye carry laundry. Polished fittings. |
+| Carrying | carry 1–4 | 3 | 3 | Planted sandals and curled grip on reinforced rim. Fingers merge near weave. |
+| Cloth | motion 1–4 lift 1–2 | 3 | 3 | Two ties carry sagging laundry, little free edge movement. |
+| Anchor | motion 5–6 | 4 | 4 | Rope remains seated in ring from 0 to .73 s. |
+| Fire | motion 7–8 | 2 | 2 | Tips vary above wood, white smoke hides roots and coals. |
+| Lift | motion 9–10 lift 3–4 | 3 | 3 | Grip follows rim to .21 s. Hand leaves crop at .73 s. |
+| Wick | motion 11–12 | 2 | 2 | Flame height changes. Conical shape in clay and glare at contact in colour. |
+
+Prioritise **hearth flame, window lamp and basket grip**. Reveal the bed of coals, give the logs varied char and reduce smoke near ignition. Shape and seat a blackened wick, give the flame a finer base and vary its lean under an exposure that holds detail through the saucer. Track fingers and opposing thumb throughout the rise. See 2 and 8 for burning fuel, 1, 5 and 7 for roofs and planted breaks, and 3, 4 and 6 for wear in hand-contact areas. Exact locations, hidden joints and motion between instants unverified.
