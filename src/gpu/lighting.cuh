@@ -147,8 +147,9 @@ __device__ __noinline__ V3 peelLight(const World& world,const Surface& h,V3 l,fl
 // Sample the same gusts on the emitter, its surroundings and its reflection.
 DEV float flicker(V3 p,float time) {
     float a=p.x*.70f+p.z*1.27f;
-    return 1+.093f*__sinf(13.2f*time+a)+.067f*__sinf(25.8f*time-2.3f*a)
-        +.046f*__sinf(43.6f*time+3*a);
+    float draft=__sinf(4.31f*time+1.41f*a);
+    return 1+.145f*__sinf(13.2f*time+a+.63f*draft)+.09f*__sinf(28.f*time-2.3f*a)
+        +.053f*__sinf(42.f*time+3*a)+.082f*draft;
 }
 
 // Inverse-square area light approximation. Reservoir selection picks a
@@ -184,13 +185,16 @@ __device__ __noinline__ V3 lampLight(const World& world,const Surface& h,V3 v,Ma
     delta+=localToWorld(normalize(delta),jitter);
     float r=length(delta);
     V3 l=delta/fmaxf(r,1.e-5f);
-    V3 brdf=water?glossy(h.normal,v,l,.052f,V3(.0204f))
+    V3 brdf=water?glossy(h.normal,v,l,.061f,V3(.0204f))
                   :directBsdf(thinLayer(m,h.mat,dot(h.normal,l)<0),h.normal,v,l);
     if(!visible(world,h,l,dt,r-.6f*a.radius)) return V3();
     float power=flicker(a.pos,world.time+dt);
     if(day) power*=a.pad*smoothStep(3.5f,2.5f,r);
-    else if(water && a.radius>.12f) power*=smoothStep(96,83,r);
-    return a.intensity*brdf*(power*total/(choice*(r*r+sq(a.radius))));
+    else if(water && a.radius>.12f) power*=smoothStep(96,83,r)*.197f;
+    // The source has finite extent. Integrate the hot core and fall
+    // away more slowly across the spreading flame and the bright sill.
+    float cutoff=a.radius*(a.radius<.061f?(day?3.1f:5.47f):day?1.88f:4.46f);
+    return a.intensity*brdf*(power*total/(choice*(r*r+sq(cutoff))));
 }
 
 // An optically thin hot layer. Estimate path thickness from the normal,
@@ -200,26 +204,45 @@ __device__ __noinline__ Medium burning(const World& world,const Sky& sky,Ray ray
     Surface h=surface(world,ray,hit);
     float time=world.time+dt;
     float y=saturate(h.local.y);
-    V3 q=h.local*V3(.91f,3.3f,.91f)+V3(h.p.x*.8f,-5.7f*time,h.p.z);
-    float roll=fractal(q,3);
+    V3 q=h.local*V3(1.43f,4.31f,1.43f)+V3(h.p.x*1.3f,-6.1f*time,h.p.z*2.3f);
+    Noise fold=noiseGrad(q*.71f);
+    float roll=fractal(q+fold.grad*.36f,3);
     float rim=saturate(-dot(ray.d,h.normal));
-    float thickness=smoothStep(.03f,.92f,rim)*smoothStep(1.1f,.15f,y);
-    float fuel=saturate(.85f*thickness+.83f*(roll-.48f)+.11f);
-    float tr=__expf(-1.17f*fuel);
-    float yellow=smoothStep(.0f,.248f,y)*smoothStep(.96f,.21f,y);
-    V3 hot=mix(V3(3.1f,.395f,.012f),V3(14.8f,5.74f,1.17f),fuel*yellow);
-    float power=flicker(h.p,time)*(sky.preset==8?.67f:.47f)*(1-tr);
+    float flow=.72f*roll+.28f*fold.value;
+    float lift=y+(.48f-flow)*(.29f+.68f*y);
+    float edge=smoothStep(.055f,.929f,rim);
+    float core=edge*smoothStep(1.03f,.21f,lift)*smoothStep(.0f,.13f,y);
+    // The upper edge is a short-lived trail of broken, translucent
+    // streamers. Keep some heat on the cool side of each roll.
+    float filaments=.146f+.854f*smoothStep(.341f,.615f,flow);
+    float fuel=(core+.19f*edge*smoothStep(.99f,.3f,lift))*filaments;
+    float tr=__expf(-1.31f*fuel);
+    float yellow=saturate(.79f*core+.76f*(flow-.45f));
+    V3 hot=mix(V3(2.26f,.312f,.011f),V3(9.9f,4.09f,.497f),yellow*yellow);
+    float power=flicker(h.p,time)*(sky.preset==8?.164f:.464f)*(1-tr);
     V3 view=air(sky,ray,hit.t).tr;
     if(world.plumeCount) view*=smoke(world,sky,ray,hit.t).tr;
     return {V3(tr),view*hot*power};
+}
+
+// Pin hairline incandescent seams in the grain, and slowly change the
+// temperature of the glow below each crust as oxygen reaches the fuel.
+__device__ __noinline__ V3 embers(const World& world,const Sky& sky,const Surface& h,float dt) {
+    V3 q=h.p*118.f;
+    float t=world.time+dt;
+    float charred=fractal(q,3);
+    float draft=noise(q*.127f+V3(.3f*t,.69f*t,.11f*t));
+    float T=saturate(h.tint.x*(.32f+1.3f*charred+.37f*draft));
+    float heat=(.027f+.973f*smoothStep(.401f,.77f,charred))*T;
+    float glow=(sky.preset==8?.61f:1.83f)*(.73f+.27f*flicker(h.p,t));
+    return V3(1.47f,.043f+.242f*T*T,.019f*T*T)*glow*heat;
 }
 
 DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Material m,
                    Sampler& rng,float dt,int depth) {
     if(h.mat==EMITTER && world.lightMode) {
         if(depth!=0) return V3();
-        float glow=flicker(h.p,world.time+dt)*(sky.preset==8?1.f:.46f);
-        return V3(9.7f,3.47f,.54f)*h.tint*glow;
+        return embers(world,sky,h,dt);
     }
     if(sky.preset==8) {
         if(world.lampCount) return lampLight(world,h,v,m,rng,dt,false);

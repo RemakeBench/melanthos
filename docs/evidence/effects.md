@@ -104,3 +104,102 @@ The [whole-city probe](../../out/scratch/effects-r1/full-probe.log) ran alone on
 | Complete frame including PNG | 1.071 | 0.725 | 2.058 | 0.793 |
 
 Daylight adds roughly 2–2.5% on this test. At dusk most of the extra 0.218 s goes to light selection, soft shadow queries and reflections. A possible future optimisation is to skip groups of lamps outside their maximum influence radius, preserving reservoir order and weights. These are small inspection renders. Use the coordinator's dedicated 4K timing for the production estimate.
+
+## Round 2 · Lamps in the threshold, working fires and smoke
+
+[Clay sheets](../../out/scratch/effects-r2/clay/) · [Colour sheets](../../out/scratch/effects-r2/colour/) · [Inventory](../../out/scratch/effects-r2/labels.tsv) · [Cameras](../../out/scratch/effects-r2/views.tsv) · [Scene build](../../out/scratch/effects-r2/build.log) · [Tests](../../out/scratch/effects-r2/ctest.log)
+
+### What changed
+
+From the court at camera 2 the three burning lamps beneath the votive ship are behind two columns and a chamber wall. Their positions remain fixed. A separate [bronze lamp stand](../../src/world/effects.cpp) sits just inside the northern leaf on a clear patch of paving. Its splayed feet carry two cross rails, a longitudinal tie and a return lip under three saucers. Look back through the open doors to see both faces of the stand. The original dedication is visible above its own lamps in the deeper view.
+
+The [sightline and contact check](../../out/scratch/effects-r2/contacts.txt) uses CPU rays into the complete scene from (123, 88.1, −57). It omits effects geometry on the way to the light centres. All three nearer paths reach their targets. A 55 mm shift south from the first trial takes the feet off a joint. Downward probes at each centre and eight points at 42 mm radius return the platform level within 0.005 mm. Rays across the stand towards the doors give 156 mm minimum clearance to the north and 1.343 m to the south. The sampled box at flame height has 302 mm minimum clearance to the northern leaf. These are static door positions.
+
+There are 87 practical lights. By day the 22 active lights include the two groups of three in the temple, twelve domestic fires, the altar, two kilns and the quay workshop. At dusk all 13 public braziers and 52 further oil lamps light. The [two relocated sill anchors](houses.md#interfaces-and-surveys) are unlit. The [support and motion survey](../../out/scratch/effects-r2/motion.txt) samples each of the 58 saucers at the centre and at twelve points 49 mm from the axis in the local dish frame.
+
+Hot material occupies broken recesses under dark caps on the coals. The kiln bed spreads towards the mouth between the split logs and under the crosspiece. Two narrow pockets of heat sit low in the altar ash at Y = 85.208 m. A worn brick curb surrounds the forge. Each pipe enters a packed joint below the coals. Loose fuel and ash collect on the bellows supports. The two hides have different folds and one shoulder has a sewn repair. The bags stay still while the attendant works the coals.
+
+[Flame shading](../../src/gpu/lighting.cuh) uses the animated gas surface, view angle and a moving noise field to vary transmission and colour. The ray continues to the first solid surface. The sampled point lights vary in time and soften in a region around the source. The water uses a wider specular response. [Smoke](../../src/gpu/sky.cuh) starts as a narrow jet, then rolls and drifts in the wind. Each plume has its own growth rate and rise speed. The air column is integrated up to the first surface on camera rays. It does not cast a shadow. In clay look for the bounded flame geometry, the seat of the fuel and the open vent. Read smoke, heat, reflected light and flicker in colour.
+
+### Reading the paired sheets
+
+Use the same name in each directory, with the extension `.png`. Read across in pairs A–B, C–D, E–F, G–H. Use the `effects-` prefix for every camera name in the tables except the numbered cameras and the literal `life-` names. Camera names are given in panel order. A repeated angle uses the time in the last column.
+
+| Sheet | Cameras in both passes | Times in seconds |
+| --- | --- | --- |
+| city | 1, 2, 7, 8 | 0 |
+| opening | outward, trestle-face, trestle-oblique, by-leaf, trestle-join, trestle-detail | 0 |
+| court | from-court, dedication, naos-face, naos-join | 0 |
+| altar | altar-face, altar-oblique, altar-join, altar-detail | 0 |
+| cooking | hearth-oblique, potters-fire, hearth-join, hearth-detail | 0 |
+| kilns | kiln-face, kiln-join, potters-kiln, lowbox, firebox, kiln-detail | 0 |
+| workshop | forge-face, forge-oblique, forge-join, life-attendant-join, stoke, rake | 0 |
+| tools | bench-face, bench-detail, repairs-oblique, repairs-join | 0 |
+| bellows | bellows-face, bellows-oblique, bellows-join, bellows-detail | 0 |
+| lamps | lamp-oblique, lamp-join, nozzle-day, nozzle-dusk, stand-face, home-detail | 0 |
+| quay | tripod-oblique, tripod-join, brazier-oblique, brazier-join, bowl-day, bowl-dusk | 0 |
+| evening | porch-face, gate-detail, gate-face, porch-detail, quay-oblique, town-deck | 0 |
+| house | town-alley, window-face, window-oblique, window-join | 0 |
+| water | town-water, quay-face | Each at 0 and 0.23 |
+| flicker | quay-detail, window-detail, lamp-detail, altar-join | Each at 0 and 0.23 |
+| billow | plume-altar, plume-court, plume-forge, plume-kiln | Each at 0 and 1.27 |
+| vents | upper-vent, lower-vent | Each at 0 and 1.27 |
+| attendant | life-attendant-side twice, life-attendant-palm, life-attendant-draw, rake twice | Alternate 0 and 2.4 |
+
+| Inventory label | Support or operation | Sheet and panels in both passes | Numbered context |
+| --- | --- | --- | --- |
+| `effects.trestle` | Flared feet, returned tray, studded bearing and clear passage beside the door | opening A–F, court A | 2 |
+| `effects.lamp` | Oil reservoir, flax twist and nozzle | lamps A–D, opening C–D, house C–D | 2, 8 |
+| `effects.saucer` | Shallow seat between reservoir and tray | opening C–D, house C–D, court C–D | 2, 8 |
+| `effects.stand` | Ceramic column under the courtyard lamp | lamps E–F | 8 |
+| `effects.wick` | Flame at the burnt end of the twist | lamps C–D, flicker C–F, court A–D | 2, 8 |
+| `effects.altar` | Recessed coals among the acropolis billets | altar A–D | 2 |
+| `effects.altar-fire` | Low flames at two pockets of heat | altar C–D, flicker G–H, billow A–B | 2 |
+| `effects.coals` | Charcoal below the household fire and clay pots | cooking A–D | 1, 7 |
+| `effects.hearth-fire` | Heat among short pieces of wood | cooking C–D, billow C–D | 1, 7 |
+| `effects.kiln` | Deep bed and hot fragments down the stoking channel | kilns A–E | 1 |
+| `effects.kiln-fire` | Two groups below the chamber, between and behind logs | kilns B–E, vents A–D | 1 |
+| `effects.forge` | Curb, hearth, air channels, chips and rake | workshop A–F, attendant E–F | 1, 8 |
+| `effects.forge-fire` | Hot material among coals at both inlets | workshop D–F, attendant A–B and E–F | 1, 8 |
+| `effects.bellows` | Seams, grips, ties, repair and nozzle bearing | bellows A–D, workshop B and E | 1 |
+| `effects.bench` | Braced timber repair bench | tools A–B, workshop A | 1 |
+| `effects.repairs` | Rivets, hammer and forming block | tools C–D | 1 |
+| `effects.tripod` | Stand bears bowl above coping or plinth | quay A–B, evening A–D | 8 |
+| `effects.brazier` | Bowl, fuel and pierced ears for lift rings | quay C–F | 8 |
+| `effects.gate-fire` | Smaller fires over the gateway pedestals | evening A–D | 8 |
+| `effects.quay-fire` | Larger fires at nine shoreline positions | evening E–F, quay F, flicker A–B, water A–D | 8 |
+
+For effects without separate placements use these same panels.
+
+| Effect | Sheets and panels | Watch for |
+| --- | --- | --- |
+| Airborne smoke | billow A–H, vents A–D, city A and C | Changing depth and shape from each opening upwards and changes in height across the town |
+| Local light | opening C–D, lamps C–F, house A–D, evening A–F | Spill onto wood, marble, shutter reveals, paving and deck |
+| Water | water A–D, city D | Motion of the warm highlights below each source |
+| Flicker | flicker A–H, attendant E–F | Change of shape and spill with the camera held still |
+| Day and dusk | lamps C–D, quay E–F | The wick and bowl remain when their flames disappear |
+
+### Build, sampling and checks
+
+The complete city on the dev RTX A4500 uses `build/effects-r2/orbit` and `build/effects-r2/scene.bin`. The [build](../../out/scratch/effects-r2/build.log) took 112.589 s before saving the scene. It contains 62,309,485 unique triangles across 33,187 meshes and 2,034,179 instances. The [effects subset](../../out/scratch/effects-r2/motion.txt) has 20 placement labels, 35 meshes, 640,608 unique triangles, 776 placements and 3,515,388 effective triangles. Shared mesh roots count only once. All 582 animated tips changed by over 0.2 mm at 0.23, 1.27, 2.4 and 58.1 s against time zero. Maximum root shift was 0.072 mm. Both [before](../../out/scratch/effects-r2/cuda-old.log) and [after](../../out/scratch/effects-r2/cuda-new.log) the CUDA integration kernel uses 168 registers and 1,248 stack bytes. The launch bounds and the scene cache layout are unchanged.
+
+Use the [clay log](../../out/scratch/effects-r2/clay.log), [colour log](../../out/scratch/effects-r2/colour.log) and [last dusk pass](../../out/scratch/effects-r2/night.log). The final renderer is `build/effects-r2/night`. It changes the glow of the nine quay fires and their water response, leaving all geometry, daylight and clay unchanged. All five [tests](../../out/scratch/effects-r2/ctest-final.log) passed and [kernel resources](../../out/scratch/effects-r2/cuda-night.log) stayed the same. A first clay process stopped at upload during shared use. The resumed batch completed. Use the last listed exposure per camera and time. In workshop D the attendant obscured the original forge detail, so use the lower view across the fire from the people builder.
+
+Effects seed `0xcbad749a`, sample seed 42, centred 1/60 s shutter, three indirect bounces unless noted. City panels use 1280 × 720 reduced to 640 × 360. Other paired panels use 832 × 468 reduced to 384 × 216. Render with the named shot, time, width and sample count. Use `--clay` for the first pass. The [coverage check](../../out/scratch/effects-r2/checks.txt) verifies 94 panels per pass, the 20 inventory labels and clear overhead rays to 4 m from the nine quay lights on 11 × 11 grids. The overhead fabric seen behind the foreground bowl is farther back.
+
+| Pass and panels | Samples | Exposure in stops |
+| --- | --- | --- |
+| Clay default | 12 | −0.67 |
+| Opening, lamps E | 24 | +2.58 |
+| House C–D, lamps A–D, flicker C–F | 28 | +3.42 |
+| Kilns D–E | 40 | +4.57 |
+| Workshop D, cooking B, evening B–D, kilns B–C, lamps F | 22 | +0.52 |
+| Court B–D | 88, four indirect bounces | +4.6 |
+| Colour default | 22 | 0 |
+| Opening, kilns B–E | 31 | +1.12 |
+| Court B–D, lamps C | 45 | +3.38 |
+| Quay C–D and F, lamps A–B and D, evening B and D, house D, flicker A–F | 26 | −0.94 |
+
+[Camera 8 comparison](../../out/scratch/effects-r2/dusk.png) shows the first dusk revision above the final pass. The [display measurements](../../out/scratch/effects-r2/levels.txt) compare the brightest pixel and 3 × 3 mean in six 19-pixel-wide strips across the sources and water below them. The 1280 × 720 originals use rows 381–398 over the quay and 415–505 on the sea. Display luma uses the weights 0.2126, 0.7152 and 0.0722 on the 8-bit channels. All six final peak values are higher at the fires. At X = 163 the 3 × 3 mean still favours the reflection. This comparison depends on the camera, wake, framing and partial occlusion at time zero.
+
+The final dusk render took 3.351 s including the PNG on the A4500, against 3.366 s in the first revision. The first three colour views 1, 2 and 7 took 3.408, 2.021 and 5.480 s at 1280 × 720. These shared timings exclude scene loading. The deepest chamber still has grain in clay. The brightest flame edges and emissive seams can still reveal the faceted envelope at close range. Timed pairs show samples of the movement, with no continuous playback check.

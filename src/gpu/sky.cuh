@@ -343,29 +343,32 @@ __device__ __noinline__ float smokeDepth(const Plume& p,V3 origin,V3 dir,float t
                                         float near,float far) {
     float tau=0;
     float scale=fminf(1,p.height*.17f);
+    // Narrow pinched jets mix faster than a broad, slow bed of coals.
+    float spread=.103f+.023f*__sinf(p.phase);
+    float rise=time*(2.26f+spread*7.6f+.57f*__sinf(1.33f*p.phase));
     float t=near;
     for(int j=0;j<128 && t<far;++j) {
-        float dt=fminf(far-t,.46f*(p.radius+.09f*fmaxf(0,origin.y+t*dir.y)));
+        float dt=fminf(far-t,.46f*(p.radius+spread*fmaxf(0,origin.y+t*dir.y)));
         V3 a=origin+dir*(t+.5f*dt);
         t+=dt;
-        float u=a.y/p.height, r=p.radius+.09f*a.y;
-        V3 b=(a-p.drift*(u*(.31f+.69f*u)))/r;
-        if(b.x*b.x+b.z*b.z>6.25f) continue;
-        float s=9.1f*__logf(1+.46f*a.y/scale)-time*2.75f+p.phase;
-        V3 pos(p.phase,.62f*s,1.73f*p.phase);
-        Noise bend=noiseGrad(pos);
-        float spread=smoothStep(0,fminf(.35f,p.height*.11f),a.y);
-        b.x-=(bend.value-.5f)*3.18f*spread;
-        b.z-=(noise(pos+V3(4.87f))-.5f)*3.13f*spread;
-        b.y=.88f*s;
-        Noise roll=noiseGrad(b*.95f+V3(p.phase));
-        V3 warp=b+.47f*cross(roll.grad,V3(.41f,1,.63f));
+        float u=a.y/p.height, r=p.radius+spread*a.y;
+        V3 b=(a-p.drift*(u*(.24f+.76f*u)))/r;
+        if(b.x*b.x+b.z*b.z>8.41f) continue;
+        float s=9.1f*__logf(1+.46f*a.y/scale)-rise+p.phase;
+        V3 pos(p.phase,.43f*s,1.73f*p.phase+.076f*rise);
+        float jet=smoothStep(0,fminf(.62f,p.height*.16f),a.y);
+        b.x-=(noise(pos)-.5f)*2.98f*jet;
+        b.z-=(noise(pos+V3(4.87f))-.5f)*2.84f*jet;
+        b.y=.71f*s;
+        Noise roll=noiseGrad(b*.92f+V3(p.phase));
+        V3 warp=b+(.15f+.38f*jet)*cross(roll.grad,V3(.41f,1,.63f));
         float xz=sq(warp.x)+sq(warp.z);
-        float fine=fractal(warp*2.32f,3);
-        float puff=1+1.03f*(noise(pos+V3(2.16f))-.5f);
-        float density=__expf(-xz*1.77f/sq(puff));
-        density*=.052f+2.67f*smoothStep(.41f,.79f,.73f*roll.value+.84f*fine-.28f);
-        tau+=density*(dt/r)*smoothStep(1,.26f,u)*smoothStep(0,.8f*p.radius,a.y);
+        float fine=fractal(warp*2.79f,3);
+        float puff=1+jet*(.082f+1.11f*(noise(pos+V3(2.16f))-.5f));
+        float density=__expf(-xz*1.41f/sq(puff));
+        float billow=smoothStep(.39f,.77f,.71f*roll.value+1.03f*fine-.37f);
+        density*=.085f+mix(.61f+.67f*fine,2.77f*billow,jet);
+        tau+=density*(dt/r)*smoothStep(1,.21f,u)*smoothStep(0,.44f*p.radius,a.y);
     }
     return tau*p.density;
 }
@@ -382,24 +385,31 @@ __device__ __noinline__ Medium smoke(const World& world,const Sky& sky,Ray ray,f
         V3 ref=half-origin;
         float t=clamp(dot(ref,ray.d),0,distance);
         if(length2(ref-ray.d*t)>sq(.85f*p.height+3*p.radius)) continue;
-        if(lamplight) {
+        if(lamplight || p.height<.6f) {
             // Local warm scattering from the oil-rich smoke. Integrate
             // a short, tapered core around the flame in world metres.
-            float k=p.height/1.82f;
+            float k=lamplight?p.height/2.62f:.268f;
             V3 c=V3(0,.162f*k,0)-origin;
             float proj=dot(c,ray.d);
             V3 delta=ray.d*proj-c;
             float d2=length2(delta)/sq(k);
             float attenuation=smoothStep(0,.58f,proj)*smoothStep(-.12f,.48f,distance-proj);
             attenuation*=smoothStep(-.44f,-.04f,delta.y/k);
-            glow+=V3(.153f,.038f,.004f)*(attenuation*(__expf(-d2*5.3f)+.11f*__expf(-d2*1.6f)));
+            float gust=1+.127f*__sinf(13.2f*world.time+p.base.x*.7f+p.base.z*1.27f);
+            // A hot pocket above the much larger quay bowls makes the
+            // flame read separately from its path of light on the sea.
+            float strength=lamplight?.104f:.22f;
+            float centre=p.radius>.12f?.59f*__expf(-d2*17.f):0;
+            glow+=V3(1,.244f,.023f)*(strength*gust*attenuation*
+                (__expf(-d2*5.3f)+.11f*__expf(-d2*1.6f)))+
+                V3(1,.396f,.068f)*(centre*gust*attenuation);
         }
         V3 shear=p.drift*(.61f/p.height);
         V3 a=origin-shear*origin.y,b=ray.d-shear*ray.d.y;
         float near=0,far=distance;
         clipSmoke(-a.y,-b.y,near,far);
         clipSmoke(a.y-p.height,b.y,near,far);
-        float base=2.6f*p.radius+.41f*a.y, slope=.41f*b.y;
+        float base=2.9f*p.radius+.467f*a.y, slope=.467f*b.y;
         clipSmoke(a.x-base,b.x-slope,near,far);
         clipSmoke(-a.x-base,-b.x-slope,near,far);
         clipSmoke(a.z-base,b.z-slope,near,far);
