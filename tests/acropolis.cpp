@@ -14,10 +14,10 @@ using namespace polis;
 namespace {
 int lane(const Scene& s) {
     int samples=0,bad=0;
-    // A centre and two pairs of offsets on each transverse step.
+    // A centre and three pairs of offsets on each transverse step.
     // Cast from head height. Count a joint deeper than 14 mm or any
     // corresponding intrusion into the lane as a failed sample.
-    for(int i=0;i<6;i++)for(int j=0;j<40;j++)for(int k=-2;k<=2;k++){
+    for(int i=0;i<6;i++)for(int j=0;j<40;j++)for(int k=-3;k<=3;k++){
         float u=.325f*(j+.5f),z=-21-4*i+.355f*k;
         float x=i%2?54.5f-u:41.5f+u,h=42+i*7+.175f*(j+1);
         plant_test::Ray ray{{x,h+2.21f,z},{1.e-6f,-1,1.e-6f}};
@@ -32,6 +32,80 @@ int lane(const Scene& s) {
     std::printf("%d vertical checks from 2.21 m over the transverse flights, "
                 "%d outside +/- 14 mm of the intended tread\n",samples,bad);
     return bad;
+}
+
+// Sample the sloping waterway above every tread and at the two
+// quarter-points. Look for rock or nosings above the channel bed.
+int channel(const Scene& s) {
+    int samples=0,bad=0;
+    for(int i=0;i<6;i++)for(int j=0;j<40;j++)for(int k=1;k<=3;k++){
+        float u=j+.25f*k,h=42+i*7+.175f*u+.205f;
+        float x=i%2?54.5f-.325f*u:41.5f+.325f*u,z=-23-4*i+.48f;
+        plant_test::Ray ray{{x,h+1.42f,z},{1.e-6f,-1,1.e-6f}};
+        ray.cast(s,[](auto label){return label.starts_with("acropolis.") ||
+                                         label.starts_with("terrain.");});
+        ++samples;
+        if(fabsf(ray.best-1.42f)>.023f){
+            if(bad<8)std::printf("Flight %d, step %d, channel %.3f %.3f %.3f, difference %.4f m, %s\n",
+                        i+1,j+1,x,h,z,1.42f-ray.best,
+                        ray.id==NONE?"miss":std::string(s.label(ray.id)).c_str());
+            ++bad;
+        }
+    }
+    std::printf("%d checks down to the centre of the six channels, %d outside +/- 23 mm\n",
+                samples,bad);
+    return bad;
+}
+
+// Follow the level turn pads and then the strip between shafts and
+// parapet. Allow the compacted bedding 33 mm below worn flag joints.
+int returns(const Scene& s){
+    int samples=0,bad=0;
+    auto survey=[&](V3 a,V3 b,V3 across){
+        int count=int(ceilf(length(b-a)/.1f));
+        for(int i=0;i<=count;i++)for(int k=-1;k<=1;k++){
+            auto p=mix(a,b,float(i)/count)+across*(.31f*k);
+            plant_test::Ray ray{p+V3{0,2.21f,0},{1.e-6f,-1,1.e-6f}};
+            ray.cast(s,[](auto label){return label.starts_with("acropolis.") ||
+                                             label.starts_with("terrain.");});
+            ++samples;
+            if(ray.best>2.25f || ray.best<2.196f){
+                if(bad<8)std::printf("Pad at %.3f %.3f %.3f, difference %.4f m\n",
+                        p.x,p.y,p.z,2.21f-ray.best);
+                ++bad;
+            }
+        }
+    };
+    for(int i=0;i<6;i++){
+        float x=i%2?39.85f:56.15f,h=49+7*i,z=-21-4*i;
+        survey({x,h,z},{x,h,i==5?-44.38f:z-4},{1,0,0});
+    }
+    survey({39.85f,84,-44.38f},{48,84,-44.38f},{0,0,1});
+    survey({48,84,-44.38f},{48,84,-55},{1,0,0});
+    std::printf("%d vertical checks through the turns and doorway, %d outside -40..+14 mm\n",
+                samples,bad);
+    return bad;
+}
+
+// Check three points near the optical axis through the door at
+// each of the six crossing views.
+int gateway(Scene& s){
+    int hits=0;
+    for(int n=1063;n<=1068;n++){
+        auto c=s.findCamera("acropolis-film-"+std::to_string(n));
+        if(!c)throw std::runtime_error("missing registered crossing camera");
+        s.update(n/float(FILM_FPS),FILM_SHUTTER);
+        int bad=0;
+        for(float dx:{-1.f,0.f,1.f}){
+            plant_test::Ray ray{c->eye,c->target-c->eye+V3{dx,0,0}};
+            ray.best=1;
+            ray.cast(s,[](auto){return true;});
+            bad+=ray.id!=NONE;
+        }
+        std::printf("Frame %d, %d/3 obstructions before aim point at Z %.4f\n",n,bad,c->target.z);
+        hits+=bad;
+    }
+    return hits;
 }
 
 struct Nearest {
@@ -112,6 +186,9 @@ int main(int argc,char** argv)try{
     auto s=Scene::load(argv[1]);
     s.update(0,FILM_SHUTTER);
     int failed=lane(s);
+    failed+=channel(s);
+    failed+=returns(s);
+    failed+=gateway(s);
     return failed+market(s)>0;
 }catch(const std::exception& e){
     std::fprintf(stderr,"acropolis check failed: %s\n",e.what());

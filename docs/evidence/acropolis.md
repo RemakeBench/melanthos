@@ -200,3 +200,66 @@ flock build/build.lock c++ -std=c++20 -O2 -Wall -Wextra -Isrc tests/acropolis.cp
 The eye is fixed at view 3 for a still and then for the 144 frame centres from 576 to 719. Each row records 21 rays to (85,Y,−80) with Y increasing by 0.25 m from 90 to 95. An X records a hit before the endpoint after excluding the temple itself. A separate pass tests the acropolis alone under any nearer foliage. The coordinates on each frame row give the closest hit across that row. The rows at the end give the nearest hit per height across the 144 moving samples.
 
 The check returns **1** on this frozen build. The ray to Y = 90 m met foliage at time zero and on 77 of the 144 moving samples, with the nearest hit at frame 582 at (62.98738,73.00394,−42.57854). At least one of the lower six rays crosses foliage on every sampled frame. All 464 first hits were `vegetation.wild`. The acropolis registered zero hits across 3,024 moving samples. Repeat the check after adjusting the planting. A subsequent change to the tree should be evaluated against the same register of targets and the same moving cloth.
+
+# Rock seats and gateway approach · Round 4
+
+The revised [approach](../../out/scratch/acropolis-r4/colour/bearing.png) has a wider foot with a dark foundation course and a paler cap. The bank steps back under the lip. Compare the last three panels of the [old isolated return](../../out/scratch/terrain-r7/colour/return.png) with the [new isolated view](../../out/scratch/acropolis-r4/colour/revisit.png). The lower rock now recedes behind paired headers in the side of the cut. The outcrop can overhang the steps again above 2.55 m. A continuous stone channel runs between the headers and the walking edge. Harder, pale outer lips frame the darker bed and small pockets of grit.
+
+The way through the [last turn](../../out/scratch/acropolis-r4/colour/gate.png) passes round the end pier and between the parapet and the front rank of columns. The centre of the crosswalk guard now stands 0.82 m above the landing. Its upper course is 12 cm shallower. The two tall end piers, lower course and projecting drain remain in place. Along each flight and across the return a lighter strip follows foot travel. The most worn stones sit 5.5 mm below the original level. The stair pitch, route, gateway, planted anchors, lamp and court have the same survey positions as in Round 3.
+
+## Reading the contact sheets
+
+See [clay](../../out/scratch/acropolis-r4/clay/) then [colour](../../out/scratch/acropolis-r4/colour/). Read each sheet across, starting at the top. Camera names take the prefix `acropolis-` except for numbered city views. Inventory names take `acropolis.`. Changes are confined to `approach` and `turns`. The other subjects in the table are contacts.
+
+| Sheet | Panels | Labels and purpose | Camera names in order |
+| --- | --- | --- | --- |
+| revisit | A–D | turns, approach with surroundings removed, same angles as terrain R7 return | cut, seats, crevice, toe |
+| bearing | A–D | approach in use, plinth side, lower corner, bank from above | approach-oblique, footing, toe, batter |
+| arrive | A–F | turns at the head of each flight from the stair | arrive-0 through arrive-5 |
+| return | A–F | turns looking back over both flights from above the level pad, gateway at F | return-0 through return-5 |
+| channel | A–D | turns against rock, waterway beside the nosings and close joint | seats, crevice, invert-1, rill |
+| channel | E–F | turns, projecting outlet at a return and entry at the top walk | gutters-join, top-drain |
+| gate | A–C | turns, gateway, last flight, corner, reverse view along crosswalk | pass, pivot, top-reverse |
+| gate | D–F | turns, gateway, leaves and court looking into and back through the doorway | gate-turn, enter, leave |
+| context | A–C | stair, turns, gateway, temple and spur | 1, 3, 8 |
+| context | D–F | turns, porch, bearing of the high east return and temple window from market | turns-oblique, splay, market |
+| door | A–F | turns, gateway, leaves and court at successive lens positions | film-1063 through film-1068 |
+| threshold | A–B | turns, gateway and leaves, previous and current city at the same shutter centre | film-1068 twice |
+| threshold | C–D | turns to gateway from the end of the landing and from over the guard | pass with override, film-1080 |
+
+## Registration and rendering
+
+The [assembled inventory](../../out/scratch/acropolis-r4/labels.tsv) and [camera table](../../out/scratch/acropolis-r4/views.tsv) are from the same build as the theatre Round 4 review. The shared frozen dev executable is `build/theatre-r4/render`, paired with `build/theatre-r4/city.bin`. The city generated 33,187 meshes, 62,221,741 unique triangles, 2,034,179 placements and 87 lamps. The [separate assembly](../../out/scratch/acropolis-r4/isolated.tsv) for `revisit` used `build/acropolis-r4/render --only acropolis --cache build/acropolis-r4/stair.bin` and generated 781 meshes, 1,347,098 unique triangles and 61,094 placements. The two affected rows match the full city. The main quarry seed remains `0x504f525441`. A separate stream per flight sets the trim and gravel.
+
+Render with the corresponding executable and `--load` cache, `--quality preview --w 992 --bounces 3`, seed 42, denoising, time 0 s and 1/60 s shutter. Use `--spp 7 --clay --exposure -.72` first, then colour at 12 samples and 0 EV. The isolated `revisit` uses 976 × 549, 8 and 15 samples respectively. Each batch uses a comma-separated `--shot` list. The dev RTX A4500 took 16.0 s for the 34 assembled registered stills in clay, 27.1 s in colour, exclusive of the timed views.
+
+* For `bearing` B–D use `--lighting 7` with +0.19 EV in clay and +0.23 EV in colour. Clay retains the renderer's fixed morning light. The west face of the plinth catches the low afternoon sun in colour.
+* For `door`, hold the people and weather at 35.6 s to isolate the change of lens position. Use the registered moving cameras 1063–1068. Their shutter velocities remain in effect. The geometric checks below use the changing scene at each shutter centre.
+* On `threshold` use 35.6 s at A and B. For A only use the former `build/understory-r2/final --load build/understory-r2/review.bin`. At C use `--shot acropolis-pass --pos 39.06,85.68,-43.03 --target 43.65,84.84,-43.18 --vfov 76` at 0 s. For D use 36.0 s.
+* Use `build/analyze sheet` with four columns at 490 px for revisit, 476 px for bearing. Use three columns at 444 px for arrive and return, 476 px for channel and gate, 512 px for context, 412 px for door. Use two at 584 px for threshold.
+
+## Access checks
+
+Run the [acropolis test](../../tests/acropolis.cpp) via `ops/remote --noslot` on the shared full cache. The project build uses `flock build/build.lock cmake --build build -j10`.
+
+```sh
+d=build/acropolis-r4
+flock build/build.lock c++ -std=c++20 -O2 -Wall -Wextra -Isrc tests/acropolis.cpp build/libscene.a -o "$d/check"
+"$d/check" build/theatre-r4/city.bin >out/scratch/acropolis-r4/access.txt
+```
+
+The [run log](../../out/scratch/acropolis-r4/access.txt) reports the following results on the full city.
+
+| Sample | Result |
+| --- | --- |
+| Seven rays per tread from 2.21 m up, spaced 355 mm across the walking lane | 1,680 within 14 mm of the tread height |
+| Three points per step along the middle of the sloping gutter, down from 1.42 m | 720 within 23 mm of the bed |
+| Three lines 310 mm apart along each level turn, round the pier and through the gateway to Z = −55 | 1,293 within −40 to +14 mm of the finished level, allowing 33 mm for pavement joints |
+| Three rays at shutter centre from each stored lens 1063–1068 to its target and 1 m either side | 18 clear |
+| View 3 eye to the 21 targets on the temple, at rest and on each of frames 576–719 | No obstruction on the still or on 3,024 moving samples |
+
+The first test measures acropolis geometry. The next two include both acropolis and terrain. Those tests omit people. Both views through the gateway and market window include the moving city. The checks sample the route and the view through the doorway. They cannot establish continuous solid contact under buried courses or the footing of individual walkers.
+
+On the [shared camera test](../../out/scratch/union74/director.log), the closest surface to the lens across 1008–1151 is `acropolis.turns` at frame 1084. Clearance after allowing for aperture and relative shutter travel is 1.3091 m.
+
+The [comparative views](../../out/scratch/acropolis-r4/colour/threshold.png) A–B keep the frame 1068 eye at (48,85.5741,−38.6667). The top of the nearby guard drops about 11 pixels at the displayed 584 px width. More shaded paving appears inside the doorway. The guard remains soft and conspicuous below the entry. The turn is clearest at [return F](../../out/scratch/acropolis-r4/colour/return.png) and [gate A–D](../../out/scratch/acropolis-r4/colour/gate.png). The closest corner remains sharply cut. A moving figure crosses the lower left edge in arrive E, and the shade at the base of the bank remains deep in the morning view of revisit D.
