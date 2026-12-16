@@ -61,6 +61,8 @@ void check() {
         require(row.hi.y<=.76f && v.x<=.76f && v.z<=.55f,"unexpected kit bounds");
         if(row.label=="figs" || row.label=="onions" || row.label=="pomegranates")
             require(v.y<.36f,"fruit exceeds basket clearance");
+        if(row.label=="crate")
+            require(row.hi.y<.463f && v.x<.742f && v.z<.510f,"case exceeds freight envelope");
     }
     std::cout<<s.meshCount()<<" meshes "<<count<<" unique triangles "
              <<s.instances.size()<<" placements\n";
@@ -112,21 +114,23 @@ void checkLeaningJars(const Scene& s) {
     }
 }
 
-void fixture(const char* file) {
+void fixture(const char* file,bool goodsOnly) {
     Scene s;
     props::Kit kit(s);
     Mesh stage;
     geo::block(stage,{14,-.1f,0},{150,.20f,150},LIMESTONE,.004f,0xdcbf9c);
     // Low workshop wall gives the unattached amphorae a bearing.
-    geo::block(stage,{.54f,.44f,-.447f},{1.09f,.88f,.27f},OCHRE,.006f);
+    if(!goodsOnly) geo::block(stage,{.54f,.44f,-.447f},{1.09f,.88f,.27f},OCHRE,.006f);
     s.place(s.addMesh("fixture.stage",std::move(stage)));
     float x=0;
     auto add=[&](Item item,float u,float z,float yaw,unsigned seed,float lean=0.f) {
+        if(goodsOnly && (x<15 || x>25)) return;
         std::string label;
         for(auto [kind,name]:items) if(kind==item) label=std::string("props.")+name;
         kit.place(item,translate({x+u,lean ? .0045f:0.f,z})*rotX(lean)*rotY(yaw),label,seed);
     };
     auto view=[&](const char* name,V3 eye,V3 aim,float vfov) {
+        if(goodsOnly && (x<15 || x>25)) return;
         s.addCamera(name,{eye+V3{x,0,0},aim+V3{x,0,0},{0,1,0},vfov});
     };
     add(Item::Freight,-.74f,-.045f,-.42f,2);
@@ -198,6 +202,10 @@ void fixture(const char* file) {
     view("case-b-above",{.51f,1.49f,1.14f},{0,.2f,0},35);
     view("case-c-join",{.05f,.375f,.792f},{-.114f,.230f,.258f},29);
     view("case-d-cord",{.11f,.512f,.443f},{.014f,.331f,.073f},27);
+    view("joints-a-corner",{-.302f,.536f,.525f},{-.143f,.396f,.266f},31);
+    view("joints-b-bore",{.116f,.394f,.302f},{-.064f,.331f,.158f},27);
+    view("joints-c-knot",{-.238f,.670f,.117f},{-.575f,.324f,-.048f},23);
+    view("joints-d-skid",{-.745f,.092f,.444f},{-.576f,.073f,.142f},29);
 
     x=30;
     add(Item::Sack,-.36f,0,-.27f,12);
@@ -209,7 +217,7 @@ void fixture(const char* file) {
     view("finish-c-tow",{-.024f,.561f,.338f},{-.306f,.466f,.064f},32);
     view("finish-d-pressure",{.648f,.482f,.428f},{.367f,.278f,.133f},26);
     s.build(0,1.f/60);
-    checkLeaningJars(s);
+    if(!goodsOnly) checkLeaningJars(s);
     std::cout<<s.meshCount()<<" meshes "<<s.tris.size()<<" unique triangles "
              <<s.instances.size()<<" placements\n";
     s.save(file);
@@ -218,5 +226,5 @@ void fixture(const char* file) {
 
 int main(int argc,char** argv) {
     if(argc==1) check();
-    else fixture(argv[1]);
+    else fixture(argv[1],argc==3 && std::string_view(argv[2])=="--goods");
 }

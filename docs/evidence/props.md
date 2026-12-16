@@ -168,3 +168,89 @@ The no-argument check places all 17 items with seeds 0–23, validates triangle 
 ## Trial 2 observations
 
 The [first cargo sheet](../../out/scratch/props-r1/cargo-colour.png) showed repeated triangular flecks over the fired clay. The revised jars carry small irregular pits near contact bands, with a few marks at the rolled lip. The point rests on woven packing as in the [quay reference](../../refs/ref6.png). The [first market close-up](../../out/scratch/props-r1/fruit-colour.png) showed flat sides on the figs. The second pass doubles the section sampling and uses more reed turns and fuller piles of fruit to approach the [market reference](../../refs/ref3.png). The [first drying pots](../../out/scratch/props-r1/clay-colour.png) inherited holes from plaster. The second pass uses the dedicated dry clay material. Fired pots still show more dark mottling than the [workshop reference](../../refs/ref4.png). Crate planks carry grain along each of the four board directions, with less edge damage than the quay boards. The fixture shows construction and contact under direct light. Final colour and use require the city placements and their shadows.
+
+## Trial 4 · market fruit and transport cases
+
+[Round 08](../LOG.md#08--fitted-timber-and-market-goods) led to four changes to the shared kit. Pottery, baskets, packing, cloth and placement anchors are unchanged. Compare the previous [clay](../../out/scratch/props-r3/clay/) and [colour](../../out/scratch/props-r3/colour/) views with the matching frames below. The [market](../../refs/ref3.png) sets the target for shape and finish. The [quay](../../refs/ref6.png) shows the board widths, joints and wear.
+
+### Construction and checks
+
+- The fig neck carries shallow ribs into the upper cheek. The lower cheek flattens on the side under pressure. Bloom, rubbing and short forked splits break up the dark skin. The earliest probe showed visible squares where the material changed between patches. Each fruit now has a single surface roughness with a gradual change in bloom and colour over its cheeks.
+- The onion tunics overlap in pairs. Their torn edges fold away from the shoulder. Narrow scrolls roll back far enough to show the underside of the membrane. The torn sheets are 0.12 mm thick and the returning scrolls 0.11 mm. Six leaf ends curve independently from the neck. The contact tests caught inverted normals at the first, tighter bends. Carrying the cross section around the bend kept the two surfaces in order.
+- Each pomegranate has a compressed flank, shallow chambers, cork scars, irregular patches of bloom and a darker side under the crown. Two of the six variants have a more diffuse rind. The others retain a small highlight.
+- The transport case uses upright boards between two ledges on one face and unequal horizontal boards under battens on the other. The end rails bear on corner posts. The boards have dressed, missing and tapered edges. Pins cross into the supporting timbers, with wedge cuts in some heads. The handles pass through bored, worn holes. Serving protects the three strands against the timber. Each stopper knot sits on the inner face, with loose tow on its tail. The two case orientations expose different boards.
+
+The complete construction check passed for seeds 0–23, with 40 meshes, **491,688 unique triangles** and 4,984 placements against a 500,000 triangle limit. The changed families require 43,222 triangles for figs, 62,360 for onions, 66,436 for pomegranates and 33,372 for the case. The shared basket adds 59,844 once. The focused fixture has 24 meshes, 265,278 unique triangles and 201 placements. Its [inventory](../../out/scratch/props-r4/labels.tsv) counts every placement. The [camera table](../../out/scratch/props-r4/views.tsv) records 20 views.
+
+Loaded heights over the 24 seeds reached 344.4 mm for figs, 350.3 mm for onions and 352.4 mm for pomegranates, within the 360 mm allowance. An early pin split rose above the upper ledge. Its direction now follows the available timber. The case spans 740.5 mm across the grips, 459.5 mm in height and 507.6 mm in depth. The new envelope check runs alongside the normal, contact, reuse, motion and tilted jar tests.
+
+### Trial 4 panels
+
+Read a and b across the top row, then c and d below. The numbered context occupies a single row. Every clay panel shares the colour panel's lens, placement seeds and time.
+
+| Sheet | Clay | Colour | a | b | c | d |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fruit | [Clay](../../out/scratch/props-r4/clay/fruit.png) | [Colour](../../out/scratch/props-r4/colour/fruit.png) | fruit-a-face | fruit-b-above | fruit-c-wrap | fruit-d-stem |
+| Food | [Clay](../../out/scratch/props-r4/clay/food.png) | [Colour](../../out/scratch/props-r4/colour/food.png) | food-a-face | food-b-above | food-c-bulb | food-d-rind |
+| Harvest | [Clay](../../out/scratch/props-r4/clay/harvest.png) | [Colour](../../out/scratch/props-r4/colour/harvest.png) | harvest-a-fig | harvest-b-bulb | harvest-c-calyx | harvest-d-skin |
+| Case | [Clay](../../out/scratch/props-r4/clay/case.png) | [Colour](../../out/scratch/props-r4/colour/case.png) | case-a-face | case-b-above | case-c-join | case-d-cord |
+| Joints | [Clay](../../out/scratch/props-r4/clay/joints.png) | [Colour](../../out/scratch/props-r4/colour/joints.png) | joints-a-corner | joints-b-bore | joints-c-knot | joints-d-skid |
+| Market | [Clay](../../out/scratch/props-r4/clay/market.png) | [Colour](../../out/scratch/props-r4/colour/market.png) | market-fruit-face | market-fruit-detail | market-basket-face | market-basket-detail |
+| Handling | [Clay](../../out/scratch/props-r4/clay/handling.png) | [Colour](../../out/scratch/props-r4/colour/handling.png) | market-fruit-join | houses-food-join | houses-food-detail | market-stores-face |
+| Landing | [Clay](../../out/scratch/props-r4/clay/landing.png) | [Colour](../../out/scratch/props-r4/colour/landing.png) | harbour-crates-face | harbour-crates-join | ships-crates-face | ships-crates-join |
+| Context | [Clay](../../out/scratch/props-r4/clay/context.png) | [Colour](../../out/scratch/props-r4/colour/context.png) | 3 | 6 | | |
+
+The last four sheets use the [full city inventory](../../out/scratch/props-r4/city-labels.tsv) and [registered city views](../../out/scratch/props-r4/city-views.tsv) from one frozen build. The labels below include every use of the four changed items and the two fixture supports. The other labels belong to the corresponding city modules.
+
+| Label | Visible panels | Inspect | Numbered context |
+| --- | --- | --- | --- |
+| `props.figs` | Fruit a, b, d and Harvest a | Heavy cheeks, eye, bent stem, etched skin | 3 |
+| `props.onions` | Food a–c and Harvest b | Two overlapping layers, tears, free curls, leaves and root bundle | 3 |
+| `props.pomegranates` | Food a, b, d and Harvest c–d | Crown, loss of bloom, rind scars and pressure | 3 |
+| `props.crate` | Case a–d and Joints a–d | Uprights, rail ends, bore and serving, inside knot, foot | 6 |
+| `props.basket` | Fruit a–c | Empty weave beside the loaded one | 3 |
+| `fixture.stage` | Fruit a, Food a, Case a and Joints d | Support plane | Fixture only |
+| `market.figs` | Market a–c | Centre basket on the plank, detail up the neck | 3 |
+| `market.onions` | Market a and d, Handling a | Right basket on the striped runner | 3 |
+| `market.pomegranates` | Market a and c | Smaller basket just left of the figs | 3 |
+| `market.crates` | Handling d | Store case on the apron between the parcel and the post | 3 |
+| `houses.figs` | Handling b–c | Worktable under the basket and fruit in shade | 1, 7 |
+| `harbour.crates` | Landing a–b | Grip heights and runners across the jointed paving | 6 |
+| `ships.crates` | Landing c–d | Bracing beside the deck load and skid resting on planks | 6 |
+
+### Trial 4 settings and reproduction
+
+A single copy of the renderer served both the focused fixture and the full city. On the RTX A4500, building the 19-module city took 54.051 s. It contained 27,306 meshes, 36,185,594 triangles, 1,590,482 placements and 84 lamps at time zero. All four batches used renderer seed 42, time 0, a centred 1/60 s exposure, preview quality, two indirect bounces and the standard denoiser. Inspection cameras used lighting 1. The two numbered views retained lighting 3 and 6. Times include PNG encoding and reflect the load on the shared pod.
+
+| Batch | Size | Samples per pixel | Views | Clay | Colour |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Focused fixture | 1280 × 720 | 16 | 20 | 8.704 s | 9.734 s |
+| Full city | 1088 × 612 | 10 | 14 | 10.296 s | 11.142 s |
+
+```sh
+ops/remote --noslot 'mkdir -p build/props-r4 out/scratch/props-r4/{clay,colour} &&
+  flock build/build.lock cmake --build build -j10 &&
+  cp build/{render,props_test,analyze} build/props-r4 &&
+  ctest --test-dir build -R "^props$" --output-on-failure &&
+  build/props-r4/props_test build/props-r4/kit.bin --goods &&
+  build/props-r4/render --load build/props-r4/kit.bin \
+    --inventory out/scratch/props-r4/labels.tsv --list-cameras out/scratch/props-r4/views.tsv'
+ops/remote 'build/props-r4/render --cache build/props-r4/city.bin \
+    --inventory out/scratch/props-r4/city-labels.tsv --list-cameras out/scratch/props-r4/city-views.tsv'
+```
+
+For each row of the panel table, pass its camera names in that order. Names can be concatenated with commas for one batch per cache and pass. For the city, substitute `city.bin`, `--w 1088 --spp 10`, `town` for `families` and a panel width of 608. Keep the panel order explicit on the city sheets. Repeat both batches without `--clay` and with `colour` as the output directory.
+
+```sh
+ops/remote 'build/props-r4/render --load build/props-r4/kit.bin --quality preview --w 1280 --spp 16 \
+    --shot joints-a-corner,joints-b-bore,joints-c-knot,joints-d-skid --clay \
+    --out build/props-r4/families/clay &&
+  build/props-r4/analyze sheet out/scratch/props-r4/clay/joints.png 2 704 \
+    build/props-r4/families/clay/shotjoints-*.png'
+```
+
+### In the city
+
+The foreground table in Context a still leaves the middle lane clear and the summit visible above the right awning. The left, centre and right baskets in Market a separate the pomegranates, figs and onions. Market d shows raised flakes casting shadows across the smooth bulb. Green stems and pale tears read more clearly in direct light than on the shaded worktable in Handling c. The sharpest close views still show some steps in the green-to-purple transition. Stems and free peel tips can overlap deeper in the heap.
+
+The quay cases sit behind the jars in Context b, more obscured there than in the target. Landing a–b show the group on the stones. Repeated grip spacing remains visible side by side. The floor runners and the deck joint are clearer in Landing d. Joints a–c separate the wedged pin heads, the polished rope holes and the return of the grip through to its stopper knot. These stills show rest contacts. The construction test checks parent motion, including the rotation of a carried case, at 0 and 0.25 s.
