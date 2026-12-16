@@ -61,6 +61,13 @@ DEV V3 scattering(V3 d,V3 sun) {
     return light*V3(4.89f,4.79f,4.86f)+multi;
 }
 
+// Sun-facing marine aerosol. Keep the broad forward peak consistent in
+// the near air, the unresolved sea surface and the low solar sky.
+DEV float solarGlare(float cosine) {
+    float lobe=saturate(.5f+.5f*cosine);
+    return sq(lobe)*fifth(lobe);
+}
+
 __global__ void prepareSky(Sky sky,V3* table) {
     int x=blockIdx.x*blockDim.x+threadIdx.x, y=blockIdx.y*blockDim.y+threadIdx.y;
     if(x>=SKY_W || y>=SKY_H) return;
@@ -75,7 +82,7 @@ __global__ void prepareSky(Sky sky,V3* table) {
         float west=powf(saturate(mu),7)*sq(1-elev);
         float band=__expf(-elev*8);
         value=V3(.029f,.037f,.095f)+V3(.038f,.04f,.021f)*__expf(-elev*4)+
-              (V3(.205f,.043f,-.059f)+V3(1.36f,.359f,.073f)*band)*west*__expf(-elev*1.24f);
+              (V3(.205f,.043f,-.059f)+V3(1.36f,.273f,.038f)*band)*west*__expf(-elev*1.24f);
         // Desaturated indirect skylight above the earth shadow.
         value+=V3(.069f,.061f,.023f)*sq(sq(elev));
     } else {
@@ -89,10 +96,15 @@ __global__ void prepareSky(Sky sky,V3* table) {
             value+=V3(.72f,.255f,.05f)*(__expf(-elev*5)*sq(saturate(az)));
             if(sky.preset==9)
                 value+=V3(.21f,.035f,.031f)*__expf(-elev*2.8f)*(.68f+.32f*az);
+            else
+                value+=V3(2.13f,.89f,.177f)*(solarGlare(az)*__expf(-elev*3.9f));
         } else {
             float arc=smoothStep(.92f,.14f,elev);
             value*=V3(1.12f,1.21f,1.42f)+V3(.21f,.42f,1.02f)*arc;
             value+=V3(.058f,.055f,.079f)+V3(.001f,.005f,.096f)*arc;
+            // Close to the sea, long paths collect the paler, nearly
+            // neutral component scattered by salt aerosol.
+            value+=V3(.209f,.249f,.358f)*smoothStep(.323f,.117f,elev);
         }
     }
     table[x+y*SKY_W]=value;
@@ -108,7 +120,8 @@ DEV V3 skyColor(const Sky& sky,V3 d,float altitude=0) {
     if(d.y<0 && altitude>0) {
         // Continue over the curved sea as individual wave facets become
         // unresolved. Retain the geometric dip even above the mesh edge.
-        float dip2=2*altitude/6371000.f;
+        // Approximate the refracted path by a slightly larger earth.
+        float dip2=2*altitude/7410000.f;
         if(d.y*d.y<=dip2) return radiance;
         float distance=2*altitude/(sqrtf(d.y*d.y-dip2)-d.y);
         float visibility=__expf(-distance*.000142f);
@@ -117,55 +130,122 @@ DEV V3 skyColor(const Sky& sky,V3 d,float altitude=0) {
         V3 haze=sky.haze;
         if(sky.preset==7 || sky.preset==9)
             haze+=sky.direct*(.082f*sq(saturate(mu)));
-        return mix(haze,reflected,visibility);
+        if(sky.preset==7)
+            haze+=V3(1.72f,.72f,.087f)*solarGlare(mu);
+        // The layer of salt mist obscures the surface at tangency. Fade
+        // its last visible contrast into the sky across the longest rays.
+        float depression=-d.y-sqrtf(dip2);
+        float clarity=smoothStep(0,sky.preset==7?.012f:.002f,depression);
+        return mix(radiance,mix(haze,reflected,visibility),clarity);
     }
     return radiance;
 }
 
-// A wind-sheared field of fair-weather cloud. Integrate through a thin
-// shell over the curved surface. A single centre sample on rough bounces
-// and reflected paths approximates the same layer. The sun-facing density
-// gradient estimates exposure of each part of the cloud to direct light.
-__device__ __noinline__ V3 clouds(const Sky& sky,Ray ray,V3 clear,bool detailed) {
+// Rounded, irregular tops. Evaluate a neighbourhood of offset centres
+// with finite support, so faces of the generating cells stay continuous.
+DEV float cloudPuffs(V3 p) {
+    V3 cell(floorf(p.x),floorf(p.y),floorf(p.z));
+    V3 f=p-cell;
+    constexpr uint32_t X=0x2d39f523u,Y=0xb524ee5bu,Z=0x63074af9u;
+    uint32_t key=int(cell.x)*X+int(cell.y)*Y+int(cell.z)*Z;
+    float nearest=1;
+    #pragma unroll
+    for(int i=0;i<8;i++) {
+        int x=i&1, y=(i>>1)&1, z=i>>2;
+        uint32_t seed=hash32(key+x*X+y*Y+z*Z);
+        V3 offset=V3(seed&1023u,(seed>>10)&1023u,seed>>20&1023u)*(.68f/1024)-V3(.34f);
+        nearest=fminf(nearest,length2(f-V3(x,y,z)-offset));
+    }
+    return smoothStep(.43f,.01f,nearest);
+}
+
+// The layer of marine cloud rises into separate turrets and erodes at
+// their edges. Height z is fractional within the layer. Keep the same
+// density field for shadow probes and view rays.
+DEV float cloudMass(V3 p,float z,float threshold,bool fine) {
+    if(z<=0 || z>=1) return 0;
+    float shape=.58f*noise(p)+.42f*noise(p*2.17f+V3(2.7f,.32f,.52f));
+    shape-=.23f*sq(z)+.10f*sq(1-z);
+    if(shape<threshold-.274f) return 0;
+    float edge=fractal(p*V3(10.3f,14.f,10.3f),fine?5:2)-.5f;
+    float puffs=cloudPuffs(p*V3(5.55f,7.7f,5.55f)+V3(.42f,.34f,.13f)*edge)-.5f;
+    float detail=fine?fractal(p*V3(36.f,37.f,32.f),3)-.5f:0;
+    float fill=smoothStep(threshold+.006f,threshold+.07f,shape+.242f*edge+.082f*detail+.176f*puffs);
+    return fill*smoothStep(0,.14f,z)*smoothStep(1,.65f,z);
+}
+
+// High ice strands at a second wind speed. Bend them in the horizontal
+// wind field, then break up the taper with finer turbulent structure.
+DEV V3 cirrus(const Sky& sky,Ray ray,V3 clear) {
+    float y=ray.d.y;
+    float h=fmaxf(0,7280-ray.o.y);
+    float t=2*h/(y+sqrtf(y*y+2*h/6371000));
+    V3 pos=ray.o+t*ray.d-V3(17.4f,.16f,7.8f)*sky.time;
+    V3 p(pos.x+.36f*pos.z,pos.y,.36f*pos.x-pos.z);
+    p*=.000235f;
+    float field=noise(p*.54f);
+    if(field<.46f) return clear;
+    p.z+=.41f*noise(p*1.48f)+.35f*field;
+    float trails=fractal(p*V3(.76f,1.15f,4.12f),6);
+    trails+=.22f*(fractal(p*V3(12.3f,10.7f,23.9f),4)-.5f);
+    float feather=smoothStep(.52f,.82f,trails)*smoothStep(.46f,.86f,field);
+    float blend=feather*smoothStep(.09f,.34f,y)*smoothStep(.94f,.58f,y);
+    V3 light=sky.preset==8?V3(.15f,.074f,.105f):sky.ambient+sky.direct*.31f;
+    return mix(clear,light,.16f*blend);
+}
+
+// Integrate camera paths through the layer. Trace shorter legs towards
+// the sun to distinguish shaded interiors from lit tops and outer rims.
+// Secondary rays approximate the same coverage near its centre.
+__device__ __noinline__ V3 clouds(const Sky& sky,Ray ray,V3 clear,bool detailed,float shift) {
     bool dusk=sky.preset==8;
     float y=ray.d.y;
-    float h=fmaxf(0,1850-ray.o.y);
+    if(detailed && y>.09f && y<.94f) clear=cirrus(sky,ray,clear);
+    float mu=dot(sky.sun,ray.d);
+    float mask=dusk?smoothStep(.105f,.214f,y)*smoothStep(.46f,.254f,y):
+                    smoothStep(.14f,.325f,y)*smoothStep(.79f,.51f,y)*(1-smoothStep(.87f,.97f,mu));
+    if(mask<=0) return clear;
+    float h=fmaxf(0,1720-ray.o.y);
     float t=2*h/(y+sqrtf(y*y+2*h/6371000));
     V3 wind(5.1f,.17f,1.56f);
-    constexpr V3 scale(.00086f,.0011f,.00127f);
-    V3 center=(ray.o+t*ray.d-wind*sky.time)*scale+V3(5.02f,1.73f,-2.19f);
-    V3 span=(ray.d*(120.f/y)-V3(48.f,0,19.f))*scale;
-    float threshold=dusk?.566f:.776f;
-    if(dusk) span*=.52f;
-    float mu=dot(sky.sun,ray.d);
-    float mask=dusk?smoothStep(.105f,.214f,y)*smoothStep(.47f,.214f,y):
-                    smoothStep(.12f,.348f,y)*smoothStep(.82f,.47f,y)*(1-smoothStep(.87f,.97f,mu));
-    if(mask<=0) return clear;
-    int steps=detailed?5:1;
+    constexpr V3 scale(.00086f,.00128f,.00127f);
+    V3 base=(ray.o+t*ray.d-wind*sky.time)*scale+V3(5.02f,1.73f,-2.19f);
+    float thickness=dusk?194.f:336.f;
+    float path=thickness/(y+t/6371000);
+    V3 shear(.20f,0,.09f);
+    V3 span=(ray.d*path-shear*thickness)*scale;
+    V3 sun=(sky.sun-shear*sky.sun.y)*scale;
+    float slope=sky.sun.y/thickness;
+    float threshold=dusk?.521f:.816f;
+    int steps=detailed?32:1;
     float through=1;
     V3 source;
     for(int i=0;i<steps;i++) {
-        float z=(i+.5f)/steps-.5f;
-        V3 p=center+span*z;
-        Noise base=noiseGrad(p);
-        float mass=base.value*.59f+.41f*noise(p*2.2f+V3(2.7f,.32f,.52f))-.32f*z*z;
-        // Even at maximum amplitude the five remaining octaves cannot
-        // bridge a gap of .25. Skip empty regions without a popping edge.
-        if(mass<threshold-.25f) continue;
-        float fine=fractal(p*(dusk?9.1f:5.3f),detailed?5:2);
-        float cover=mass+.44f*(fine-.5f);
-        float density=smoothStep(threshold-.015f,threshold+(dusk?.084f:.158f),cover);
-        float alpha=1-__expf(-density*((dusk?3.3f:2.25f)/steps));
-        float lit=saturate(.50f+.81f*z-.59f*dot(sky.sun,base.grad)+.57f*(fine-.5f));
-        V3 light=dusk ? V3(.033f,.038f,.073f)+V3(.32f,.11f,.044f)*(sq(saturate(mu))*lit*(1-.72f*density))
-                      : sky.ambient+sky.direct*(.066f+.206f*lit+.126f*(1-density));
+        // Interleave the strata over the pixel's samples. A fixed set
+        // of heights would resolve as parallel ripples at low angles.
+        float z=detailed?(i+shift)/steps:.36f;
+        V3 p=base+span*z;
+        float density=cloudMass(p,z,threshold,detailed);
+        if(density<=0) continue;
+        float alpha=1-__expf(-density*((dusk?.010f:.0042f)*path/steps));
+        float tau=density;
+        if(detailed) {
+            tau=.56f*cloudMass(p+sun*27,z+slope*27,threshold,false)
+               +.94f*cloudMass(p+sun*94,z+slope*94,threshold,false)
+               +1.42f*cloudMass(p+sun*211,z+slope*211,threshold,false);
+        }
+        float lit=__expf(-tau);
+        V3 light=dusk ? V3(.022f,.031f,.065f)*(.87f+.53f*z)+
+                        V3(.261f,.094f,.047f)*(sq(saturate(mu))*lit*(.63f+.53f*z))
+                      : sky.ambient*(.81f+.64f*z)+sky.direct*(.041f+.185f*lit);
         source+=light*(alpha*through);
         through*=1-alpha;
+        if(through<.018f) break;
     }
     return mix(clear,clear*through+source,.89f*mask);
 }
 
-DEV V3 environment(const Sky& sky,Ray ray,bool detailed) {
+DEV V3 environment(const Sky& sky,Ray ray,bool detailed,const Sampler& rng) {
     V3 d=ray.d;
     V3 rgb=skyColor(sky,d,ray.o.y);
     if(d.y<0) {
@@ -175,7 +255,7 @@ DEV V3 environment(const Sky& sky,Ray ray,bool detailed) {
     }
     if(detailed && sky.preset!=8 && dot(d,sky.sun)>.9999892f)
         return sky.direct*14500;
-    if(d.y>.06f && d.y<.82f) rgb=clouds(sky,ray,rgb,detailed);
+    if(d.y>.09f && d.y<.94f) rgb=clouds(sky,ray,rgb,detailed,detailed?rng.pair(7).x:0);
     return rgb;
 }
 
@@ -194,6 +274,8 @@ DEV Medium air(const Sky& sky,Ray ray,float distance) {
     V3 color=sky.haze+forward*(sky.preset==8 ? V3(.12f,.045f,.028f) : sky.direct*.18f);
     if(sky.preset==7 || sky.preset==9)
         color+=sky.direct*(.082f*sq(saturate(dot(ray.d,sky.sun))));
+    if(sky.preset==7)
+        color+=V3(1.72f,.72f,.087f)*solarGlare(dot(ray.d,sky.sun));
     return {tr,(V3(1)-tr)*color};
 }
 

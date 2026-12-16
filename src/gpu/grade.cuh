@@ -25,6 +25,9 @@ DEV V3 tonemap(V3 color,int preset,float ev,float x,float y,bool clay) {
     float extra=.066f+.44f*smoothStep(.82f,.16f,chroma);
     float room=fminf((1-high)/fmaxf(.001f,high-lum),low/fmaxf(.001f,lum-low));
     float vivid=1+fminf(extra,.84f*room)*(1-smoothStep(.73f,.98f,lum));
+    // Gently compress the most saturated dyes and sea colours towards
+    // neutral at constant luminance, particularly near a channel floor.
+    vivid-=.17f*smoothStep(.855f,.985f,chroma);
     V3 toe=V3(.0026f,.0032f,.0049f)*(1-smoothStep(.008f,.19f,lum));
     return clamp(mix(V3(lum),response,vivid)+toe,0,1);
 }

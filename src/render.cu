@@ -37,7 +37,7 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
         bool primary=depth==0 && !reflected;
         V3& radiance=primary?result.direct:result.indirect;
         if(hit.instance==NONE) {
-            V3 background=environment(sky,ray,primary);
+            V3 background=environment(sky,ray,primary,rng);
             if(primary && !clay && world.plumeCount) {
                 Medium p=smoke(world,sky,ray,INF);
                 background=background*p.tr+p.inscatter;
