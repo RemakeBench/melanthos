@@ -103,7 +103,7 @@ struct Vines {
     };
     std::vector<Stock> old;
     std::vector<MeshId> lateral,bunch;
-    V3 leaf,tendril;
+    V3 leaf,tendril,node,shoulder;
     static constexpr auto woody="understory.vine", growing="understory.shoots",
                           harvest="understory.grapes";
     static Mesh support(Stock& s,Rng& r) {
@@ -117,38 +117,61 @@ struct Vines {
             float b=t-k,a=1-b;
             return mix(knots[k],knots[k+1],b*b*(3-2*b))+(u*(a*a*b)-v*(b*b*a))*.5f;
         };
-        // Growth ridges spiral across the waist and spread into buried roots.
+        // Low, unequal buttresses swell out of the same skin as the trunk.
+        // The grain runs around these ridges and separates at old wounds.
+        float offset=r.range(-.8f,.86f);
         float widths[]={.061f,.074f,.056f,.038f,.039f,.064f};
         auto skin=[&](float q,float t) {
             int k=std::min(4,int(t));
-            float twist=q+.413f*t+.139f*sinf(2*t+q);
-            float f=1+.111f*sinf(q*4)+.084f*cosf(q*9)+.046f*sinf(q*21+t)+.045f*sinf(4*t+q*15);
-            return trunk(t)+dir(twist)*(mix(widths[k],widths[k+1],ease(k,k+1,t))*f);
+            float twist=q+.336f*t+.146f*sinf(2*t+q)+offset;
+            float u=q+.091f*sinf(2.87f*t+3*q)+.048f*cosf(4*t+2*q);
+            float f=1+.09f*sinf(q*4)+.056f*cosf(u*9)+.029f*sinf(q*21+t)+.029f*sinf(4*t+u*15);
+            float b=0;
+            for(int j=0;j<4;j++) {
+                float v=j*1.52f+.26f*cosf(j*3.4f+offset);
+                float l=.103f+.037f*sinf(j*2.9f-.8f+offset);
+                float fluke=expf((cosf(q-v+.23f*(t-1))-1)*(.5f+t)*12.f);
+                b+=fluke*l*ease(1.92f+.27f*sinf(j+2.f),.49f,t);
+            }
+            return trunk(t)+dir(twist)*(mix(widths[k],widths[k+1],ease(k,k+1,t))*f+b);
         };
         constexpr int n=83;
+        auto normal=[&](float q,float h) {
+            V3 u=skin(q+.046f,h)-skin(q-.046f,h);
+            V3 v=skin(q,fminf(5.f,h+.09f))-skin(q,fmaxf(0,h-.09f));
+            return normalize(cross(u,v));
+        };
         for(int i=0;i<n;i++) {
             float q=i*TAU/n,p=(i+1)*TAU/n;
-            Tint color=fade(i%5?0xab7657:0x69402f,r.range(.71f,1.21f));
+            Tint color=fade(0xae8b73,r.range(.87f,1.07f));
             for(int j=0;j<40;j++) {
                 float v=j*.125f,w=(j+1)*.125f;
-                m.quad(skin(q,v),skin(p,v),skin(p,w),skin(q,w),BARK,color);
+                Tint c=fade(color,.91f+.13f*sinf(7*q+cosf(4*v+q))+.044f*sinf(17*q-v));
+                auto a=skin(q,v),b=skin(p,v),d=skin(q,w),e=skin(p,w);
+                auto na=normal(q,v),nb=normal(p,v),nd=normal(q,w),ne=normal(p,w);
+                m.smooth(a,b,e,na,nb,ne,BARK,c);
+                m.smooth(a,e,d,na,ne,nd,BARK,c);
             }
             m.tri(e,skin(q,5),skin(p,5),BARK,0x946641);
             m.tri(trunk(0),skin(p,0),skin(q,0),BARK,color);
         }
-        for(int i=0;i<7;i++) {
-            float q=i*TAU/7+r.range(-.21f,.19f);
-            V3 u=dir(q),v=dir(q+.28f);
-            float k=.041f+.013f*cosf(7.8f*q);
-            bent(m,{{b+v*.021f,.013f},{a+v*.056f+Y*k,.023f},
-                    {a+u*.096f+Y*(k-.036f),.019f},{a+u*.152f-Y*.037f,.012f},
-                    {a+v*.219f-Y*.111f,.004f}},BARK,13,0x916447);
-            std::vector<Knot> seam;
-            for(int k=0;k<=24;k++) {
-                float t=1.41f+3.58f*k/24;
-                seam.push_back({skin(q+.022f*sinf(k*.384f),t),.0022f+.0016f*sinf(q+k*.31f)});
+        for(int i=0;i<55;i++) {
+            float q=r.range(0,TAU),toe=r.range(.76f,4.63f);
+            float len=fminf(4.99f-toe,r.range(.17f,1.4f));
+            std::array<V3,36> bark;
+            for(int k=0;k<12;k++) {
+                float t=toe+len*k/11;
+                float bulge=sinf(PI*(.01f+.98f*k/11));
+                float a=q+.081f*sinf(k*.52f+i)+.14f*k/11;
+                for(int h=0;h<3;h++) {
+                    float u=a+(h-1)*.079f*sqrtf(bulge);
+                    V3 p=skin(u,t);
+                    V3 normal=normalize(p-trunk(t));
+                    float scale=h==1?.0062f:.0026f;
+                    bark[k*3+h]=p+normal*(bulge*scale-.0017f);
+                }
             }
-            geo::tube(m,seam,BARK,6,0x805439);
+            geo::sheet(m,3,12,bark,.0023f,BARK,r.chance(.32f)?0x70533d:0xc99b7e);
         }
         float reach=r.range(.818f,1.07f);
         V3 post{0,0,-.119f}, top=post+Y*reach;
@@ -197,6 +220,12 @@ struct Vines {
             bent(m,{{d,.029f},{e,.035f},{p,.027f},{q,.022f},{tip,.015f},
                      {tip+u*.009f+Y*.009f,.011f}},BARK,10,fade(0xb28b67,r.range(.62f,1.23f)));
             ligament(m,tip,tip+u*.0091f+Y*.0096f,.012f,.01f,WOOD,0xf3c073,11);
+            for(auto origin:{mix(tip,q,.36f),q}) {
+                auto eye=origin+u*.013f;
+                bent(m,{{origin-Y*.016f,.015f},{eye,.011f},{eye+u*.009f+Y*.01f,.006f}},
+                     BARK,9,0x96603e,3);
+                geo::ellipsoid(m,eye+Y*.002f,V3{.012f,.009f,.011f},BARK,11,6,0xb88545);
+            }
             s.cut=tip;
             s.eyes.push_back({mix(tip,q,.36f),yaw-.49f});
             s.eyes.push_back({q,yaw+.87f});
@@ -208,89 +237,170 @@ struct Vines {
     // Five distinct veins and two shorter ears around the petiole.
     // Two angular scales shape the large folds and the toothed edge.
     static void grapeLeaf(Mesh& m,Rng& r,const Affine& f,float size) {
-        float curl=r.range(-.36f,.075f), tilt=r.range(-.118f,.113f);
+        float curl=r.range(-.49f,-.18f), tilt=r.range(-.158f,.147f);
+        float asym=r.range(-.076f,.076f),depth=r.range(.072f,.163f);
+        float curve=r.range(-.094f,.133f),wave=r.range(.015f,.044f);
+        float spread=r.range(.84f,1.02f),phase=r.unit()*TAU;
         auto sample=[&](float q,float v) {
-            float k=v*size*(1-.043f*q*q+.139f*cosf(6.69f*q));
-            float fold=.059f*(1-cosf(6.69f*q))+.021f*sinf(13*q);
-            return point(f,dir(q)*k+Y*(k*(curl*v+tilt*sinf(q)+fold)));
+            float phi=q/spread+asym*sinf(q*3.f);
+            float gap=1-cosf(6.62f*phi);
+            float k=v*size*(1-.061f*q*q+depth*(1-.57f*gap*gap)+asym*sinf(q));
+            float fold=.055f*gap+wave*sinf(14*q+phase+1.37f*v)*v;
+            float sag=v*(curl+.19f*sinf(2*q)+.32f*(1-v));
+            return point(f,dir(q+curve*v*v)*k+Y*(k*(sag+tilt*sinf(q)+fold)));
         };
-        constexpr int N=70;
-        std::array<V3,5*(N+1)> grid;
-        for(int j=0;j<5;j++) for(int i=0;i<=N;i++) {
-            float q=4.81f*(i/float(N)-.5f),k=j?.25f*j:.007f;
-            float t=j==4?r.range(.958f,1.035f)*(i%2?.876f:1):1;
-            grid[(4-j)*(N+1)+i]=sample(q,k*t);
+        constexpr int N=96;
+        std::array<V3,7*(N+1)> grid;
+        int since=0,next=3;
+        for(int i=0;i<=N;i++) {
+            float q=4.99f*((i+r.range(-.27f,.29f))/N-.5f);
+            float tooth=since++==next?r.range(.043f,.114f):r.range(-.013f,.025f);
+            if(since>next) {since=0;next=1+r.index(4);}
+            for(int j=0;j<7;j++) {
+                float k=j?float(j)/6:.008f;
+                grid[(6-j)*(N+1)+i]=sample(q,j==6?k-tooth:k);
+            }
         }
-        Tint c=tint({r.range(.48f,.923f),r.range(.685f,1),r.range(.22f,.615f)});
-        geo::sheet(m,N+1,5,grid,.00049f,LEAF,c);
+        Tint c=tint({r.range(.61f,.974f),r.range(.762f,1),r.range(.23f,.549f)});
+        geo::sheet(m,N+1,7,grid,.00042f,LEAF,c);
         for(int i=-2;i<=2;i++) {
-            float q=i*.939f;
-            bent(m,{{f.p,.00136f},{sample(q,.25f),.00104f},{sample(q,.50f),.00082f},
-                     {sample(q,.75f),.00038f}},LEAF,5,0xf1e389,2);
-            for(float sign:{-1.f,1.f}) {
-                ligament(m,sample(q,.25f),sample(q+sign*.166f,.5f),.00054f,.00022f,LEAF,0xd1d874,4);
+            int column=std::clamp(int(48+i*18.15f*spread),4,N-4);
+            auto vein=[&](int h,int k=0){return grid[(6-h)*(N+1)+column+k];};
+            std::vector<Knot> mid{{f.p,.00122f}};
+            for(int j=1;j<6;j++) mid.push_back({vein(j),.00128f-.000182f*j});
+            geo::tube(m,mid,LEAF,5,0xe4cf79);
+            for(int j=2;j<5;j++) for(int sign:{-1,1}) {
+                ligament(m,vein(j),vein(j+1,3*sign),.00041f,.00012f,LEAF,0xc6d761,4);
             }
         }
     }
 
     Mesh shoot(Rng& r,int index) {
         Mesh m;
-        float reach=r.range(.195f,.281f), arch=r.range(.157f,.321f);
+        float reach=r.range(.228f,.326f), arch=r.range(.206f,.319f);
         std::vector<Knot> cane;
-        for(int i=0;i<=8;i++) {
-            float t=i*.125f;
-            V3 p{t*.031f*sinf(index+.9f*i),t*(arch-.095f*t),reach*t};
+        for(int i=0;i<=6;i++) {
+            float t=i/6.f;
+            V3 p{t*.026f*sinf(index+.9f*i),t*(arch-.123f*t*t),reach*t};
             cane.push_back({p,.0063f-.0049f*t});
             if(i) {
-                float a=(i%2?1:-1)*r.range(.59f,1.55f);
-                V3 tip=p+dir(a)*r.range(.048f,.089f)+Y*r.range(.021f,.081f);
+                float a=(i%2?1:-1)*(1.74f-.96f*t+r.range(-.19f,.24f));
+                float joint=.0079f-.0038f*t;
+                geo::ellipsoid(m,p,V3{joint,joint,joint*1.43f},LEAF,11,6,0x9e7d39);
+                V3 tip=p+dir(a)*r.range(.047f,.068f)+Y*r.range(.019f,.07f);
                 bent(m,{{p,.0028f},{mix(p,tip,.57f)+Y*.008f,.00194f},{tip,.00139f}},LEAF,6,0xcbbb6d,2);
                 Affine f=translate(tip)*rotY(a+r.range(-.47f,.48f))*
                          rotX(r.range(-.61f,.5f))*rotZ(r.range(-.44f,.48f));
-                float size=r.range(.094f,.151f)*(1-.38f*t*t*t);
+                float size=r.range(.082f,.119f)*(1-.41f*t*t*t);
                 grapeLeaf(m,r,f,size);
                 if(!index&&i==5) leaf=tip+f.z*.054f;
-                if(i==7 || (i==3 && index%2)) {
+                if(i==6 || (i==3 && index%2)) {
                     V3 forward=normalize(dir(-a)+Y*.91f),u=normalize(cross(forward,Y)),v=cross(u,forward);
-                    V3 start=p+forward*.084f;
-                    std::vector<Knot> spring{{p,.00161f},{mix(p,start,.61f)+Y*.006f,.00147f}};
+                    V3 start=p+forward*.103f;
+                    V3 joint=p+forward*.054f+Y*.006f;
+                    bent(m,{{joint,.0011f},{joint+u*.019f+Y*.016f,.00095f},
+                        {start+u*.027f,.00071f},{start+u*.026f+Y*.017f,.0005f},
+                        {start+u*.017f+Y*.012f,.00023f}},LEAF,5,0xc9cf58,5);
+                    std::vector<Knot> spring{{p,.00161f},{joint,.00147f}};
                     for(int j=0;j<=32;j++) {
-                        float h=j/32.f,taper=.012f-.007f*h;
+                        float h=j/32.f,taper=.011f-.006f*h+.0018f*sinf(10*h);
                         V3 bend=(u*cosf(j*.567f)+v*sinf(j*.567f))*taper;
                         spring.push_back({start+bend+forward*(h*.051f),.00117f-.00061f*h});
                     }
                     geo::tube(m,spring,LEAF,6,0xe7cc76);
-                    if(!index) tendril=start+forward*.027f;
+                    if(!index) {tendril=start+forward*.027f;node=p;}
                 }
             }
         }
         geo::tube(m,cane,LEAF,8,0xd1a654);
         return m;
     }
-    static Mesh grapes(Rng& r,int index) {
+    // The shoulders flatten below the stem. A second dimple surrounds
+    // the scar. Powdery bloom is rubbed away in irregular patches.
+    static void berry(Mesh& m,V3 centre,float radius,float height,float shape,Tint c) {
+        constexpr int count=22;
+        float phase=centre.x*238+centre.y*361;
+        auto sample=[&](float a,float t) {
+            float h=cosf(t),r=sinf(t);
+            float lobe=cosf(4*a+phase+h)+.47f*sinf(7*a-3*h);
+            float k=r*(1+.029f*lobe-.054f*h);
+            float pit=r<.43f?.119f*expf(-sq(r/.185f)):0;
+            return V3{radius*(sinf(a)*k+.153f*h),height*h*(1-pit),
+                      radius*(shape*cosf(a)*k-.119f*h)};
+        };
+        auto normal=[&](float a,float t) {
+            if(t<.013f) return Y;
+            if(t>3.13f) return -Y;
+            return normalize(cross(sample(a,t+.034f)-sample(a,t-.034f),
+                                   sample(a+.054f,t)-sample(a-.054f,t)));
+        };
+        // Let the abraded patches turn around the fruit and soften
+        // towards the poles, where the dried calyx shades the skin.
+        auto angle=[&](int i,int j) {return TAU*(i+.38f*j+.18f*sinf(i*TAU/count*5+j))/count;};
+        for(int i=0;i<count;i++) for(int j=0;j<14;j++) {
+            float a=angle(i,j),b=angle(i+1,j),t=PI*j/14,u=PI*(j+1)/14;
+            float e=angle(i,j+1),f=angle(i+1,j+1);
+            V3 p=centre+sample(a,t),q=centre+sample(b,t),v=centre+sample(e,u),w=centre+sample(f,u);
+            V3 np=normal(a,t),nq=normal(b,t),nv=normal(e,u),nw=normal(f,u);
+            float dust=.18f+.069f*sinf(phase)+sinf(t)*(.068f*sinf(3*t+phase)*cosf(2*a+t)
+                                                      +.035f*sinf(4*a-5*t+phase));
+            auto color=tint(mix(untint(c),V3{.166f,.149f,.209f},saturate(dust)));
+            if(j>0) m.smooth(p,v,q,np,nv,nq,PIGMENT,color);
+            if(j<13) m.smooth(q,v,w,nq,nv,nw,PIGMENT,color);
+        }
+        geo::ellipsoid(m,centre+sample(0,PI),{.00097f,.00042f,.00103f},BARK,8,5,0x68513f);
+    }
+    Mesh grapes(Rng& r,int index) {
         Mesh m;
         V3 bend{.019f,-.023f,.037f},base{.017f,-.084f,.069f};
-        bent(m,{{{},.0045f},{bend,.0038f},{base,.0028f},{base-Y*.071f,.002f},
-                {base-Y*.133f,.001f}},LEAF,7,0xb49539);
-        float shift=r.unit()*TAU;
-        for(int j=0;j<8;j++) {
-            int n=std::min(11,13-j*2+(j>3?1:0)+(j>4?2:0));
-            n=std::max(n,1);
-            V3 centre=base-Y*(j*.0179f);
-            for(int h=0;h<n;h++) {
-                V3 u=dir(shift+h*TAU/n+j*1.017f);
-                float radius=r.range(.0089f,.0118f);
-                V3 p=centre+u*(.00334f*n+r.range(-.0016f,.0021f))-Y*r.range(.008f,.015f);
-                V3 heel=p+Y*(radius*.996f)-u*.00385f;
-                V3 start=centre+Y*.005f;
-                geo::tube(m,{{start,.00169f},{mix(heel,start,.411f)+Y*.002f,.00143f},{p,.0008f}},
-                          LEAF,5,0xbe8a43);
-                Tint c=fade(index==2||r.chance(.081f)?0x3b1931:0x17112c,r.range(.53f,1.34f));
-                float hgt=radius*r.range(1.02f,1.23f);
-                geo::ellipsoid(m,p,{radius,hgt,radius},PIGMENT,23,14,c);
-                geo::ellipsoid(m,p-Y*hgt,{.00084f,.00032f,.00082f},BARK,7,4,0x785243);
+        bent(m,{{{},.0054f},{bend,.0038f},{base,.0028f}},LEAF,9,0xb49539);
+        struct Berry { V3 p;float r; };
+        std::vector<Berry> fruit;
+        auto grape=[&](V3 joint,V3 toward,float size) {
+            for(int n=0;n<12;n++) {
+                float rad=r.range(.0087f,.0119f)*size,hgt=rad*r.range(1.05f,1.49f);
+                V3 p=joint+toward*r.range(.012f,.023f)-Y*r.range(.012f,.026f);
+                bool clear=true;
+                for(auto& f:fruit) {
+                    V3 d=f.p-p;
+                    if(length2(V3{d.x,d.y*.83f,d.z})<sq((f.r+rad)*.94f)) {clear=false;break;}
+                }
+                if(!clear) continue;
+                V3 stem=joint*.56f+p*.44f+Y*.006f;
+                V3 heel=p+normalize(stem-p)*(hgt*.86f);
+                bent(m,{{joint,.0012f},{stem,.00108f},{heel,.0015f},{p,.00092f}},LEAF,6,0xb99b43,2);
+                geo::ellipsoid(m,heel,{.00191f,.0021f,.00183f},LEAF,7,4,0xb58836);
+                Tint c=fade(index==2||r.chance(.18f)?0x291121:0x100c1a,r.range(.52f,1.3f));
+                berry(m,p,rad,hgt,r.range(.87f,1.08f),c);
+                fruit.push_back({p,rad});
+                return true;
             }
+            return false;
+        };
+        float shift=index?r.unit()*TAU:.64f;
+        std::vector<Knot> spine;
+        int arms=17+r.index(5);
+        for(int j=0;j<arms;j++) {
+            float h=j/float(arms-1);
+            V3 centre=base+dir(shift+h*4)*(.018f*h)-Y*(.128f*h);
+            spine.push_back({centre,.0031f-.0021f*h});
+            V3 u=dir(shift+j*golden+r.range(-.31f,.31f)),v=cross(u,Y);
+            float l=r.range(.019f,.038f)*(.99f-.77f*h*h);
+            if(j==0) l=.042f;
+            V3 elbow=centre+u*l-Y*r.range(.001f,.009f);
+            auto start=fruit.size();
+            int n=4+r.index(3);
+            for(int k=0;k<n;k++) {
+                V3 direction=u*cosf(k*golden)+v*sinf(k*golden);
+                grape(elbow,direction,r.chance(.12f)?.711f:1);
+            }
+            if(start==fruit.size()) continue;
+            bent(m,{{centre,.00195f},{mix(centre,elbow,.64f)+Y*.0028f,.00133f},
+                    {elbow,.00171f}},LEAF,6,0xa8963c,3);
+            if(index==0&&j==0) shoulder=elbow;
         }
+        geo::tube(m,spine,LEAF,7,0xa89943);
+        grape(spine.back().p,Z*.21f,.92f);
         return m;
     }
     void make(Scene& s) {
@@ -450,44 +560,115 @@ Mesh capers(Rng& r,int variant,V3& bloom) {
     return m;
 }
 
+// An old, coppiced stock swells around the bases of shoots of different
+// ages. Groundward lobes merge rather than ending in a ring of cut stems.
+void rootstock(Mesh& m,float radius,float height,float phase) {
+    constexpr int N=61;
+    V3 ring[20][N];
+    for(int j=0;j<=19;j++) {
+        float h=(j-7)/12.f;
+        float taper=1-.39f*h-.43f*ease(.67f,1,h);
+        V3 centre{.173f*radius*sinf(h*2.9f),height*h,.116f*radius*h};
+        for(int i=0;i<N;i++) {
+            float a=i*TAU/N;
+            float b=a+.431f*h+.069f*sinf(h*6+3*a);
+            float toe=ease(.74f+.19f*sinf(b),-.24f,h)*powf(.5f+.5f*cosf(4*b+phase),3);
+            float fissure=.068f*cosf(7*b-phase)+.057f*sinf(2*h+11*b)+.042f*cosf(19*b-5*h);
+            ring[j][i]=centre+dir(a)*(radius*(taper*(1+fissure)+toe));
+        }
+        if(!j || j==19) for(int i=0;i<N;i++) {
+            if(j) m.tri(centre,ring[j][i],ring[j][(i+1)%N],BARK,0x926c46);
+            else m.tri(centre,ring[j][(i+1)%N],ring[j][i],BARK,0x7b4731);
+        }
+    }
+    auto normal=[&](int j,int i) {
+        return normalize(cross(ring[j][(i+1)%N]-ring[j][(i+N-1)%N],
+                       ring[std::min(j+1,19)][i]-ring[std::max(0,j-1)][i]));
+    };
+    for(int i=0;i<N;i++) for(int j=0;j<19;j++) {
+        int k=(i+1)%N;
+        Tint c=fade(0xb79973,.91f+.122f*cosf(37*i+.73f*j));
+        m.smooth(ring[j][i],ring[j][k],ring[j+1][k],normal(j,i),normal(j,k),normal(j+1,k),BARK,c);
+        m.smooth(ring[j][i],ring[j+1][k],ring[j+1][i],normal(j,i),normal(j+1,k),normal(j+1,i),BARK,c);
+    }
+    for(int j=0;j<16;j++) {
+        std::vector<Knot> spur;
+        for(int k=6;k<12+j%6;k++) {
+            int index=(j*29+k/4)%N;
+            spur.push_back({ring[k][index],radius*(.047f+.021f*cosf(j+k))});
+        }
+        geo::tube(m,spur,BARK,5,j%2?0x90684b:0xcc9e6e);
+    }
+}
+
+// A two-lipped flower. A vaulted hood covers the paired stamens.
+// The wider landing lip turns down and is split in three near its edge.
+void corolla(Mesh& m,V3 tip,V3 u,float size,float pitch) {
+    V3 w=cross(Y,u);
+    for(bool hood:{true,false}) {
+        std::array<V3,63> grid;
+        for(int j=0;j<9;j++) for(int i=0;i<7;i++) {
+            float h=j*.125f,t=i/3.f-1;
+            float l=hood?.008f:.012f;
+            float curl=hood?.015f*ease(0,.85f,h)-.004f*h*h*h*h:
+                           -.0067f*h*h+.0022f*sinf(5*h);
+            float width=hood?.0046f:.0074f;
+            float r=width*(.28f+.72f*sinf(PI*(.038f+.935f*h)));
+            float arch=(hood?-.86f:.43f)*r*t*t;
+            float rim=hood?0:.0018f*cosf(t*5.8f)*h*h;
+            V3 point=u*(h*l+rim)+Y*(pitch*h+curl+arch)+w*(r*t);
+            grid[j*7+i]=tip+point*size;
+        }
+        geo::sheet(m,7,9,grid,.00014f,PIGMENT,hood?0x9b65ce:0xe0abee);
+    }
+    for(float s:{-1.f,1.f}) {
+        V3 pollen=tip+(u*.0096f+Y*(pitch+.0041f)+w*(s*.0016f))*size;
+        bent(m,{{tip,.00039f},{mix(tip,pollen,.62f)+Y*.002f,.00027f},{pollen,.00018f}},
+            PIGMENT,4,0xffeaba,2);
+        geo::ellipsoid(m,pollen,{.00072f,.00086f,.00062f},PIGMENT,7,4,0xe88b12);
+    }
+}
+
 // Woody Greek sage, paired leaves turning their felt to the light.
 // The upper stems retain whorls of dry calyces and a few violet flowers.
 Mesh sage(Rng& r,int variant,V3& detail) {
     Mesh m;
+    rootstock(m,.026f,.076f,variant);
     for(int i=0;i<11;i++) {
-        float a=i*golden;
+        float a=i*golden+r.range(-.36f,.41f);
         float h=i==0?.529f:r.range(.242f,.44f);
         V3 u=dir(a),w=cross(u,Y);
         float spread=i==0?.043f:r.range(.138f,.233f);
+        float heel=r.range(.015f,.059f),bow=r.range(.012f,.038f),twist=r.range(-.92f,1.27f);
         auto stem=[&](float t) {
-            return u*(spread*t*(1.56f-.59f*t))+Y*(h*t)+w*(.014f*t*sinf(5*t+i));
+            return u*(.009f+spread*t*(1.55f-.558f*t))+
+                   Y*(heel+(h-heel)*t+bow*sinf(t*5)*t)+w*(bow*t*sinf(5*t+i));
         };
-        std::vector<Knot> cane{{-Y*.036f,.0082f}};
-        for(int j=0;j<=9;j++) {
-            float t=j/9.f;
+        std::vector<Knot> cane;
+        for(int n=0;n<=27;n++) {
+            int j=n/3;
+            float t=n/27.f;
             V3 p=stem(t);
-            cane.push_back({p,mix(.0067f,.00134f,t)});
-            if(j<2) continue;
+            cane.push_back({p,mix(.0067f,.00122f,t)*(n%3?1:1.22f)});
+            if(j<2 || n%3) continue;
             bool bract=(i<5&&j>=7);
             for(int side:{-1,1}) {
-                V3 d=dir(a+j*1.57f+.12f*i)*float(side);
+                V3 d=dir(a+j*1.57f+twist*t+.12f*i)*float(side);
                 V3 base=p+d*.011f+Y*.005f;
                 ligament(m,p,base,.00184f,.00115f,LEAF,0xc3945c);
                 if(bract) {
                     for(int k=-1;k<=1;k++) {
                         V3 v=cross(Y,d);
-                        V3 tip=base+(d+Y)*.011f+v*(k*.009f);
-                        ligament(m,base,tip,.0027f,.003f,GRASS,0xac824c);
+                        V3 tip=base+d*r.range(.008f,.012f)+Y*r.range(.006f,.014f)+v*(k*.009f);
+                        V3 axis=normalize(tip-base);
+                        bent(m,{{base,.00161f},{mix(base,tip,.49f),.003f},{tip,.00276f}},
+                             GRASS,7,0xac824c,2);
+                        for(float s:{-1.f,1.f})
+                            blade(m,tip-axis*.004f,axis*.007f+v*(.003f*s),Y,.003f,.52f,
+                                  s*.31f,0xb79564,0xad734d,GRASS,3,.28f);
                         if(r.chance(variant%2?.63f:.41f)||(i==0&&j==8)) {
-                            blade(m,tip,(d+Y)*.011f+v*(k*.004f),Y,.012f,-.41f,.49f,0x9967d4,
-                                  0xd6a8dd,PIGMENT,7,0,-.47f,.00023f);
-                            for(float side:{-1.f,1.f}) {
-                                blade(m,tip,d*.013f-Y*.003f+v*(side*.0036f),Y,.009f,.23f,
-                                      .28f*side,0xe6b2f3,0xb983de,PIGMENT,7,0,.29f,.00017f);
-                                V3 pollen=tip+d*.012f+Y*.003f+v*(side*.0015f);
-                                ligament(m,tip,pollen,.00043f,.00028f,PIGMENT,0xffeccc,4);
-                                geo::ellipsoid(m,pollen,{.00066f,.00091f,.00054f},PIGMENT,6,4,0xfeb331);
-                            }
+                            V3 throat=normalize(d+v*(k*.67f));
+                            corolla(m,tip,throat,r.range(.76f,1.19f),r.range(-.002f,.006f));
                             if(!i&&j==8) detail=tip;
                         }
                     }
@@ -513,18 +694,30 @@ Mesh sage(Rng& r,int variant,V3& detail) {
 // wood. New drupes turn first red then a dark blue-black.
 Mesh lentisk(Rng& r,int variant,V3& detail) {
     Mesh m;
+    rootstock(m,.054f,.113f,variant);
+    // Torn blades lodged against the root flare with one end buried.
+    Rng ground(seed+variant*294);
+    for(int k=0;k<36;k++) {
+        auto radial=dir(ground.range(0,TAU));
+        auto d=cross(radial,Y);
+        V3 p=radial*ground.range(.025f,.082f)-Y*.017f;
+        blade(m,p,d*ground.range(.019f,.053f)+radial*.024f+Y*ground.range(.031f,.051f),Y,
+              ground.range(.009f,.021f),.45f,ground.range(-1.17f,.86f),
+              0xaa622b,0xba7e40,GRASS,5,0,.28f);
+    }
     int count=6+r.index(3);
     for(int j=0;j<count;j++) {
         float yaw=j*golden;
         V3 u=dir(yaw),v=cross(Y,u);
-        V3 foot=u*.023f;
+        V3 foot=u*r.range(.014f,.029f)+Y*r.range(.026f,.089f);
         V3 fork=u*r.range(.095f,.21f)+Y*r.range(.13f,.347f);
         V3 leader=fork+u*r.range(.064f,.274f)+Y*r.range(.125f,.369f)+v*r.range(-.084f,.173f);
         V3 p=mix(fork,leader,.48f)+u*.018f;
-        bent(m,{{-Y*.15f,.027f},{foot+Y*.056f,.021f},{fork,.012f},{p,.008f},
-                {leader,.004f}},BARK,10,fade(0xb3875a,r.range(.73f,1.17f)),4);
-        bent(m,{{-Y*.087f,.019f},{foot*2+Y*.008f,.014f},{foot+Y*.065f,.016f},
-                {mix(foot+Y*.056f,fork,.38f),.007f}},BARK,8,0xc09979,3);
+        V3 elbow=mix(foot,fork,r.range(.32f,.55f))+v*r.range(-.035f,.038f);
+        bent(m,{{foot,.022f},{elbow,.016f},{fork,.012f},{p,.008f},
+                {leader,.004f}},BARK,10,fade(0xb3875a,r.range(.73f,1.17f)),5);
+        bent(m,{{foot,.017f},{mix(foot,elbow,.4f)+u*.011f,.011f},
+                {elbow+u*.013f,.004f}},BARK,7,0x815a45,3);
         for(int i=0;i<5;i++) {
             V3 origin=i==0?leader:i<3?p:fork;
             float turn=i==0?yaw:yaw+(i%2?1:-1)*r.range(.64f,1.59f);
@@ -549,13 +742,17 @@ Mesh lentisk(Rng& r,int variant,V3& detail) {
                           c,fade(c,1.21f),LEAF,4,0,.19f);
                 }
                 if((n==4&&!i&&!j)||(variant%3&&r.chance(.101f))) {
-                    V3 a=at+d*.054f+Y*.019f;
-                    ligament(m,at,a,.00168f,.0014f,LEAF,0xae6938);
+                    V3 a=at+d*r.range(.037f,.068f)+Y*r.range(-.018f,.035f);
+                    V3 elbow=mix(at,a,.56f)+Y*.004f;
+                    geo::tube(m,{{at,.002f},{elbow,.00164f},{a,.0011f}},LEAF,6,0xae6938);
                     for(int b=0;b<8;b++) {
-                        V3 root=mix(at,a,r.range(.34f,1));
+                        V3 root=b<3?mix(at,elbow,.32f*b):mix(elbow,a,(b-3)*.25f);
                         V3 tip=root+dir(b*golden)*.013f+Y*r.range(.004f,.027f);
-                        ligament(m,root,tip,.00088f,.00061f,LEAF,0xcd6731,4);
-                        geo::ellipsoid(m,tip,V3(r.range(.0038f,.0057f)),PIGMENT,11,7,
+                        bent(m,{{root,.0011f},{mix(root,tip,.57f)+Y*.003f,.00088f},
+                            {tip,.00067f}},LEAF,5,0xcd6731,2);
+                        float radius=r.range(.0038f,.0057f);
+                        geo::ellipsoid(m,tip-normalize(tip-root)*radius,V3(.00155f),LEAF,6,4,0xb86e38);
+                        geo::ellipsoid(m,tip,V3{1,1.17f,.94f}*radius,PIGMENT,11,7,
                                        r.chance(.63f)?0x871711:0x141222);
                         if(!i&&!j&&n==4) detail=tip;
                     }
@@ -571,48 +768,58 @@ Mesh lentisk(Rng& r,int variant,V3& detail) {
 // nodes. Pale paired glumes open away from bent, mostly spent awns.
 Mesh oats(Rng& r,int variant,V3& detail) {
     Mesh m;
+    geo::lathe(m,{},{{-.062f,.006f},{-.014f,.016f},{.017f,.014f},{.048f,.008f},
+                      {.067f,.004f}},GRASS,13,0xb59447);
     int n=variant%3==0?3:5;
     for(int i=0;i<n;i++) {
         float yaw=golden*i;
         V3 u=dir(yaw),v=cross(Y,u);
-        V3 root=u*r.range(.002f,.017f);
+        V3 root=u*r.range(.002f,.011f)+Y*.018f;
         float h=i?r.range(.217f,.558f):.517f;
         float tilt=i?r.range(.092f,.262f):.174f;
         V3 base=root+u*(tilt*.201f)+Y*(h*.356f);
         V3 node=root+u*(tilt*.564f)+Y*(h*.702f);
         V3 head=root+u*tilt+Y*h;
-        V3 end=head+u*.087f+Y*r.range(.053f,.127f);
+        V3 end=head+u*r.range(.039f,.123f)+Y*r.range(.042f,.127f);
         Tint husk=fade(0xffdc85,r.range(.74f,1));
         bent(m,{{-Y*.069f,.0026f},{root,.0023f},{base,.00215f},
                 {node,.00182f},{head,.0013f}},GRASS,6,husk,3);
-        ligament(m,head,end,.0013f,.00037f,GRASS,husk);
+        std::vector<Knot> panicle{{head,.00134f}};
         for(V3 p:{base,node}) {
             geo::ellipsoid(m,p,{.00225f,.0035f,.00225f},GRASS,6,4,0xc3934d);
             blade(m,p,(p.y>h*.6f?u:-u)*.088f+Y*r.range(-.022f,.091f),Y,.0087f,.83f,
                   r.range(-1.81f,1.72f),0xedc880,0xffebb1,GRASS,7,.77f,.51f,.00027f);
         }
         for(int j=0;j<4;j++) {
-            float t=r.range(-.12f,.51f);
-            V3 p=mix(head,end,.154f+.244f*j);
-            V3 q=p+u*r.range(.019f,.052f)+v*((j%2?1:-1)*r.range(.012f,.04f))+Y*(t*.052f);
-            V3 tip=q-Y*r.range(.016f,.028f)+u*.005f;
-            geo::tube(m,{{p,.00083f},{q,.00056f},{tip,.00054f}},GRASS,5,0xfbd394);
+            float t=.115f+.239f*j+r.range(-.051f,.044f);
+            V3 p=mix(head,end,t)+Y*(.086f*t*(1-t));
+            panicle.push_back({p,mix(.0013f,.00046f,t)});
+            V3 q=p+u*r.range(.014f,.051f)+v*((j%2?1:-1)*r.range(.015f,.043f))+
+                 Y*r.range(-.007f,.018f);
+            V3 tip=q-Y*r.range(.011f,.026f)+u*r.range(.007f,.021f);
+            bent(m,{{p,.00099f},{mix(p,q,.52f)+Y*.007f,.00074f},{q,.00054f},
+                    {tip,.00051f}},GRASS,5,0xfbd394,3);
+            geo::ellipsoid(m,p,V3(.00148f),GRASS,6,4,0xecbd70);
+            V3 axis=u*r.range(.001f,.014f)-Y*r.range(.018f,.029f)+v*r.range(-.008f,.008f);
+            geo::ellipsoid(m,tip+axis*.39f,{.0027f,.0062f,.00247f},GRASS,7,5,0xcd983c);
             for(float side:{-1.f,1.f}) {
-                V3 d=v*(side*.0061f)+u*.007f-Y*.022f;
-                V3 awn=blade(m,tip,d,v,.0088f,.20f,side*.43f,0xffbd5d,0xe88b38,
-                             PIGMENT,7,0,.41f,.00031f);
-                if(r.chance(.66f)) geo::tube(m,{{awn,.00051f},{awn+d*.56f,.00035f},
-                               {awn+d*.75f+u*.014f,.00006f}},GRASS,4,husk);
+                V3 d=axis+v*(side*r.range(.0021f,.0073f));
+                V3 awn=blade(m,tip,d,v*side,.0076f,.374f,side*.47f,0xffcd74,0xe8a34d,
+                             PIGMENT,7,0,-.31f,.00027f,true);
+                if(r.chance(.79f)) bent(m,{{awn,.00046f},{awn+d*.52f,.00032f},
+                        {awn+d*.96f+u*.013f,.000067f}},GRASS,4,husk,3);
             }
             if(!i&&j==2) detail=tip;
         }
+        panicle.push_back({end,.00019f});
+        geo::tube(m,panicle,GRASS,6,husk);
     }
-    for(int j=0;j<61;j++) {
+    for(int j=0;j<48;j++) {
         float f=r.unit();
         float t=r.unit()*TAU;
         V3 u=dir(t);
-        V3 origin=u*r.range(.003f,.043f)-Y*.074f;
-        V3 axis=u*(.056f+.177f*f)+Y*(.069f+r.range(.161f,.493f)*(1-f));
+        V3 origin=u*r.range(.002f,.008f)+Y*r.range(.008f,.033f);
+        V3 axis=u*(.056f+.146f*f)+Y*(.084f+r.range(.108f,.389f)*(1-f));
         float curl=r.range(.33f,1.28f)+f*.27f;
         Tint base=fade(r.chance(.24f)?0x9b8040:0xffda87,r.range(.676f,1.08f));
         if(j%4==0) {
@@ -624,34 +831,64 @@ Mesh oats(Rng& r,int variant,V3& detail) {
     return m;
 }
 
-// Rock everlasting. A low silver mat with short straw-coloured heads.
-// Each capitulum is surrounded by overlapping papery bracts.
+// Rock everlasting. Staggered, overlapping rings of papery scales
+// surround the florets. The outer scales turn back as the disk opens.
+void capitulum(Mesh& m,V3 q,V3 axis,float scale,float age,Rng& r) {
+    V3 across=normalize(cross(axis,Z)),up=cross(axis,across);
+    V3 base=q-axis*(scale*.004f);
+    geo::ellipsoid(m,q,V3{.0041f,.0047f,.0041f}*scale,PIGMENT,9,6,0xd18b23);
+    float yaw=r.unit()*TAU;
+    for(int tier=0;tier<3;tier++) {
+        int count=7-tier;
+        for(int i=0;i<count;i++) {
+            float a=yaw+golden*tier+i*TAU/count+r.range(-.11f,.11f);
+            V3 u=across*cosf(a)+up*sinf(a);
+            float flex=age*(1-.31f*tier);
+            V3 end=axis*(.0094f-.005f*flex)+u*(.00167f+.0062f*flex);
+            V3 start=base+axis*(.00118f*tier*scale)+u*(scale*.0014f);
+            Tint color=fade(tier==0?0xf1a931:0xffd352,r.range(.82f,1.11f));
+            blade(m,start,end*(scale*r.range(.89f,1.11f)),u,.0041f*scale,
+                .86f-.59f*flex,r.range(-.35f,.35f),color,0xe68a21,PIGMENT,5,.09f,-.36f,.00018f);
+        }
+    }
+    if(age>.42f) for(int i=0;i<9;i++) {
+        float a=i*golden;
+        V3 p=q+(across*cosf(a)+up*sinf(a))*(scale*.00082f*sqrtf(i));
+        V3 end=p+axis*(r.range(.0049f,.0063f)*scale);
+        ligament(m,p,end,.0006f*scale,.00079f*scale,PIGMENT,i%2?0xb9651c:0xf4a717,5);
+    }
+}
+
 Mesh gold(Rng& r,int variant,V3& detail) {
     Mesh m;
+    rootstock(m,.017f,.043f,variant);
     for(int i=0;i<11;i++) {
-        V3 u=dir(golden*i),w=cross(Y,u);
-        V3 base=u*.041f+Y*.043f;
+        V3 u=dir(golden*i+r.range(-.31f,.29f)),w=cross(Y,u);
+        V3 base=u*.041f+Y*r.range(.039f,.066f);
         V3 node=u*r.range(.092f,.16f)+Y*r.range(.071f,.125f);
-        V3 tip=node+Y*r.range(.043f,.233f)+u*r.range(.035f,.12f);
-        geo::tube(m,{{-Y*.057f,.0051f},{base,.0042f},{node,.0031f},
-                    {tip,.00146f}},BARK,6,0xd0a156);
-        for(int j=0;j<18;j++) {
-            float t=j/18.f;
-            V3 p=t<.51f?mix(base,node,t/.51f):mix(node,tip,(t-.51f)/.49f);
+        V3 tip=node+Y*r.range(.073f,.212f)+u*r.range(-.012f,.12f)+w*r.range(-.055f,.057f);
+        std::vector<Knot> stem{{Y*.016f,.0051f}};
+        for(int j=0;j<=16;j++) {
+            float t=j/16.f;
+            V3 p=mix(mix(base,node,t),mix(node,tip,t),t)+w*(.013f*sinf(t*TAU));
+            stem.push_back({p,mix(.0043f,.0012f,t)});
+            if(j==16) continue;
             V3 a=u*r.range(-.022f,.043f)+w*((j%2?1:-1)*r.range(.013f,.064f))+Y*r.range(.029f,.087f);
             Tint c=fade(j<3?0xb2823b:0xbbb2ef,r.range(.84f,1.09f));
-            blade(m,p,a,Y,.0091f,.26f,r.range(-.91f,.66f),c,0xa1a2ff,LEAF,5,.23f,.61f);
+            blade(m,p,a*(1-.44f*t),Y,.0082f,.41f,r.range(-.91f,.66f),c,0xa1a2ff,LEAF,5,.23f,.54f);
         }
+        geo::tube(m,stem,BARK,7,0xd0a156);
         if(i&&r.chance(variant%2?.39f:.71f)) continue;
-        for(int k=0;k<8;k++) {
-            V3 d=dir(k*golden),q=tip+d*r.range(.008f,.044f)+Y*r.range(.01f,.046f);
-            ligament(m,tip,q,.0012f,.00081f,GRASS,0xe0c171,5);
-            geo::ellipsoid(m,q,{.0063f,.0061f,.0063f},PIGMENT,7,4,0xc36a0a);
-            for(int j=0;j<7;j++) {
-                V3 f=dir(j*TAU/7);
-                blade(m,q-Y*.005f,f*.0078f+Y*.011f,Y,.0067f,-.55f,.17f,
-                      0xffbd21,0xcf9b34,PIGMENT,4,0,.4f,.00026f);
-            }
+        int flowers=i?3+r.index(5):7;
+        for(int k=0;k<flowers;k++) {
+            V3 d=dir(k*golden);
+            V3 root=stem[stem.size()-1-k/3].p;
+            V3 q=tip+d*(.014f+.0036f*k)+Y*r.range(.021f,.041f);
+            V3 axis=normalize(d*r.range(.04f,.75f)+Y);
+            bent(m,{{root,.0011f},{mix(root,q,.49f)+d*.005f,.00082f},
+                    {q-axis*.006f,.0006f},{q,.00111f}},GRASS,5,0xe0c171,3);
+            float age=i==0?k/6.f:r.range(.07f,1.09f);
+            capitulum(m,q,axis,r.range(.67f,1.22f),age,r);
             if(!i&&k==3) detail=q;
         }
     }
@@ -694,48 +931,74 @@ Mesh allium(Rng& r,int variant,V3& detail) {
 
 // A hoed watering basin with a shallow retaining lip. Clods, shale and
 // snapped stalks collect on the lee side. Fit the whole lip to local grade.
-Mesh tillage(Rng& r,int variant) {
+template<int N,int M,bool leek=false,class Survey>
+Mesh tillage(Rng& r,int variant,Survey fit) {
     Mesh m;
-    constexpr int N=54;
-    V3 p[N+1][N+1],n[N+1][N+1];
-    float edge[N+1][N+1];
-    for(int j=0;j<=N;j++) for(int i=0;i<=N;i++) {
-        auto off=[&](int k) {return .018f*(k-N/2)+(k==0||k==N?0:r.range(-.004f,.004f));};
-        float x=-off(i),z=off(j);
+    V3 p[M+1][N+1],n[M+1][N+1];
+    float edge[M+1][N+1];
+    float notch=r.range(-2.6f,2.6f);
+    float halfLength=leek?3.31f:r.range(.79f,1.06f);
+    for(int j=0;j<=M;j++) for(int i=0;i<=N;i++) {
+        auto off=[&](int k,int count) {
+            return (2*k-count+(k==0||k==count?0:r.range(-.42f,.42f)))/count;
+        };
+        float x=-halfLength*off(i,N),z=.613f*off(j,M);
         float a=atan2f(x,z);
-        float wave=.074f*cosf(3*a+variant)+.046f*sinf(5*a+3*variant);
-        float d=hypotf(x,z)*(1+wave)+.012f*sinf(x*30-z*18+variant);
-        float ridge=.036f+.009f*cosf(4*a+variant)+.005f*sinf(7*a-variant);
-        float h=.019f+.0031f*cosf(53*x+6*z)*sinf(z*63+variant);
-        h+=ridge*expf(-sq((d-.287f)/.07f))+r.range(-.0037f,.0037f);
-        h-=.053f*ease(.285f,.408f,d);
-        p[j][i]={x,h,z};
-        edge[j][i]=ease(.127f,.354f,d);
+        float ripple=.78f*sinf(43*x+32*z+variant)+.42f*cosf(58*z-11*x);
+        float t=z+.034f*sinf(5*x+variant)+.016f*sinf(18*x+variant*.7f);
+        float wave=.12f*cosf(3*a+variant)+.074f*sinf(5*a+3*variant);
+        float d=hypotf(x*.81f,t)*(1+wave)+.013f*ripple;
+        float cut=ease(.91f,.42f,cosf(a-notch))*(.67f+.33f*sinf(14*x+19*z+notch));
+        float drip=expf(-sq((t+.111f)/.092f));
+        float height=.004f*ripple+r.range(-.006f,.006f);
+        if constexpr(leek) {
+            // Three continuous banks with runs between them, beaten
+            // out in places by the hoe. Erode one side more than the other.
+            float side=fabsf(t)-.39f-.023f*ripple;
+            float wear=.76f+.12f*sinf(8*x)+.125f*cosf(12*x-7*z);
+            height+=.014f+.041f*wear*(.54f+.46f*cosf(20.7f*t));
+            height+=.009f*sin(22*x+variant)*cosf(13*t);
+            height-=.071f*ease(.003f,.159f,side);
+            edge[j][i]=.37f*ease(.04f,.37f,fabsf(t))+.34f+.23f*cosf(20.7f*t);
+        } else {
+            // A low crown may be cut open on the uphill side to feed it.
+            // A side channel spills beyond the old lip into the next stock.
+            float bank=(.021f+.041f*cut)*expf(-sq((d-.307f)/.081f));
+            float floor=.008f+.01f*drip-.033f*ease(.28f,.52f,d);
+            float strip=.005f-.023f*ease(.12f,.29f,fabsf(t+.091f));
+            height+=fmaxf(floor,strip)+bank;
+            height-=.014f*ease(.15f,.32f,d)*ease(.56f,.22f,d)*(1-cut)*drip;
+            edge[j][i]=ease(.101f,.41f,d)*.74f+.23f*(1-drip);
+        }
+        float rim=ease(0,.139f,halfLength-fabsf(x))*ease(0,.093f,.613f-fabsf(z));
+        height=mix(-.03f,height,rim);
+        p[j][i]=fit(x,z)+Y*height;
     }
-    for(int j=0;j<=N;j++) for(int i=0;i<=N;i++) {
+    for(int j=0;j<=M;j++) for(int i=0;i<=N;i++) {
         V3 across=p[j][std::min(i+1,N)]-p[j][std::max(0,i-1)];
-        V3 down=p[std::min(j+1,N)][i]-p[std::max(0,j-1)][i];
+        V3 down=p[std::min(j+1,M)][i]-p[std::max(0,j-1)][i];
         n[j][i]=normalize(cross(across,down));
     }
-    for(int j=0;j<N;j++) for(int i=0;i<N;i++) {
-        V3 c=mix(untint(0x885838),untint(0xd3b38f),edge[j][i]);
+    for(int j=0;j<M;j++) for(int i=0;i<N;i++) {
+        V3 c=mix(untint(0x805331),untint(0xb59e83),edge[j][i]);
         Tint color=tint(c*r.range(.953f,1.051f));
         m.smooth(p[j][i],p[j][i+1],p[j+1][i+1],n[j][i],n[j][i+1],n[j+1][i+1],SOIL,color);
         m.smooth(p[j][i],p[j+1][i+1],p[j+1][i],n[j][i],n[j+1][i+1],n[j+1][i],SOIL,color);
     }
     auto close=[&](V3 a,V3 b) {
-        V3 base{0,-.088f,0};
+        V3 base{0,-.39f,0};
         m.tri(base,b,a,SOIL,0x715337);
     };
     for(int j=0;j<N;j++) {
-        close(p[0][j],p[0][j+1]); close(p[N][j+1],p[N][j]);
+        close(p[0][j],p[0][j+1]); close(p[M][j+1],p[M][j]);
+    }
+    for(int j=0;j<M;j++) {
         close(p[j][N],p[j+1][N]); close(p[j+1][0],p[j][0]);
     }
-    for(int k=0;k<231;k++) {
-        V3 off=dir(r.unit()*TAU)*(k%3?r.range(9,19):r.range(2,18));
-        int i=N/2+int(off.x),j=N/2+int(off.z);
+    for(int k=0;k<(leek?688:294);k++) {
+        int i=1+int(r.index(N-5)),j=3+int(r.index(M-6));
         V3 a=p[j][i];
-        float d=.003f+.014f*sq(r.unit());
+        float d=.004f+.019f*sq(r.unit());
         if(k%6==0) {
             V3 q=p[j+int(r.index(6))-3][i+4];
             geo::tube(m,{{a,.0015f},{mix(a,q,.43f)+Y*r.range(.004f,.016f),.00128f},
@@ -826,7 +1089,7 @@ struct Site {
         V3 a=(lo-p)*d,b=(hi-p)*d;
         return fmaxf(bottom,maxcomp(minv(a,b)))<=fminf(top,mincomp(maxv(a,b)));
     }
-    float hit(const Rock& r,float x,float z,float bed) const {
+    float hit(const Rock& r,float x,float z,float bed,V3* normal) const {
         if(x<r.lo.x||x>r.hi.x||z<r.lo.z||z>r.hi.z||bed>r.hi.y) return bed;
         const auto& f=r.object.inv;
         V3 p=point(f,{x,bed,z});
@@ -853,7 +1116,15 @@ struct Site {
                 if(a<0||a>1) continue;
                 q=cross(v,t.e1);
                 float b=dot(q,d)/det;
-                if(b>=0&&a+b<=1) result=fmaxf(result,dot(q,t.e2)/det);
+                float depth=dot(q,t.e2)/det;
+                if(b>=0&&a+b<=1 && depth>result) {
+                    result=depth;
+                    if(normal) {
+                        auto f=inverse(r.object.inv);
+                        *normal=normalize(cross(vector(f,t.e1),vector(f,t.e2)));
+                        if(normal->y<0) *normal=-*normal;
+                    }
+                }
             }
         }
         return bed+result;
@@ -862,8 +1133,8 @@ struct Site {
         auto it=patch.find(key(bin(x),bin(z)));
         return it==patch.end()?nullptr:&it->second;
     }
-    float skin(float x,float z,float y) const {
-        if(auto c=cell(x,z)) for(int i:c->stones) y=hit(rocks[i],x,z,y);
+    float skin(float x,float z,float y,V3* normal=nullptr) const {
+        if(auto c=cell(x,z)) for(int i:c->stones) y=hit(rocks[i],x,z,y,normal);
         return y;
     }
     bool clear(float x,float z,float radius) const {
@@ -933,9 +1204,10 @@ struct Planting {
     std::vector<MeshId> soil;
     std::array<std::vector<Sample>,nKinds> forms;
     static constexpr const char* names[]={"mastic","oats","everlasting","sage","caper","leek","pot"};
-    static constexpr float swing[]={.024f,.094f,.071f,.032f,.024f,.045f,0};
+    static constexpr float swing[]={.041f,.097f,.091f,.062f,.091f,.059f,0};
     int counts[nKinds]={},onStone=0,vineCount=0,shoots=0,fruitCount=0,rows=0;
-    int placements=0;
+    int placements=0,steep=0,cap=0,slopeSites[4]{},slopeStone[4]{};
+    bool inspection[4]{};
     explicit Planting(World& world):w(world),site(world) {}
     void make() {
         auto base=w.s.tris.size();
@@ -959,11 +1231,13 @@ struct Planting {
         bank(Pot,4,[](Rng& r,int i,V3& mark) {mark={.186f,.244f,0};return flowerpot(r,i);});
         vines.make(w.s);
         Rng r(seed+457033);
-        for(int i=0;i<7;i++) soil.push_back(w.s.addMesh("understory.soil",tillage(r,i)));
+        for(int i=0;i<9;i++) soil.push_back(w.s.addMesh("understory.soil",
+            tillage<66,45>(r,i,[](float x,float z){return V3{x,0,z};})));
         if(report) std::fprintf(stderr,"understory unique %zu\n",w.s.tris.size()-base);
     }
     void mound(Rng& r,Affine f,float size=1) {
-        f=f*rotY(r.unit()*TAU)*scale({size*r.range(.84f,1.27f),r.range(.73f,1.09f),size});
+        f=f*rotY(r.range(-.151f,.169f)+(r.chance(.33f)?PI:0))*
+            scale({size*r.range(.896f,1.19f),r.range(.51f,1.21f),size*r.range(.77f,.99f)});
         auto grade=[&](V3 axis) {
             auto p=f.p+axis*.31f,q=f.p-axis*.31f;
             return (ground(p.x,p.z)-ground(q.x,q.z))/.62f;
@@ -984,22 +1258,36 @@ struct Planting {
         auto cam=[&](std::string part,V3 eye,V3 target,float angle) {
             view(std::string(names[k])+"-"+part,point(f,eye),point(f,target),angle);
         };
-        float gap=k==Caper?1.92f:h*1.92f;
-        cam("face",goal+Z*gap+Y*(gap*.16f),goal,43);
-        cam("oblique",goal+(X*.99f+Y*.61f+Z*.86f)*gap,goal,38);
+        float gap=k==Caper?1.92f:h*2.13f;
+        bool wild=k==Grass||k==Strawflower||k==Mastic;
+        float rise=wild?.52f:.16f;
+        cam("face",goal+Z*gap+Y*(gap*rise),goal,43);
+        cam("oblique",goal+(X*.99f+Y*(wild?.89f:.61f)+Z*.86f)*gap,goal,38);
         float span=k==Pot?.378f:k==Caper?.28f:k==Strawflower?.26f:h*.56f;
-        cam("join",V3{.33f,k==Caper?.62f:.23f,1}*span,{0,.014f,0},39);
-        float focus[]={.141f,.123f,.065f,.095f,.143f,.168f,.236f};
+        cam("join",V3{.33f,k==Caper?.62f:wild?.55f:.23f,1}*span,{0,.026f,0},39);
+        float focus[]={.114f,.09f,.061f,.069f,.143f,.168f,.236f};
         cam("detail",mark+V3{.46f,.35f,1}*focus[k],mark,k==Pot?36:47);
+        if(wild) cam("stock",V3{-.64f,.42f,1}*(.78f*span),{0,.029f,0},39);
+        if(k==Sage) cam("spike",mark+V3{-.214f,.104f,.11f},mark,42);
+        if(k==Strawflower) cam("disk",mark+V3{-.023f,.094f,.031f},mark,37);
+        if(k==Grass) cam("awn",mark+V3{-.146f,.089f,.171f},mark,41);
+        if(k==Caper) cam("runner",{.31f,.106f,1.43f},{.01f,-.385f,.317f},38);
     }
     V3 grow(Kind k,Rng& r,const Affine& f,Tint color=WHITE,bool study=false) {
         int index=study?0:r.index(forms[k].size());
         Sample sc=forms[k][index];
         Motion m;
         if(k!=Pot) m=wind(r,f,swing[k]);
-        w.s.place(sc.mesh,f,INHERIT,color,m);
+        auto id=w.s.place(sc.mesh,f,INHERIT,color,m);
         counts[k]++;placements++;
-        if(study) inspect(k,f,sc.detail);
+        if(study) {
+            Affine pose=f;
+            pose.x.y=pose.z.y=0;
+            auto contact=inverse(w.s.placementInstance(id).inv);
+            inspect(k,pose,point(inverse(pose),point(contact,sc.detail)));
+            if(report) std::fprintf(stderr,"wind %s %.5f Hz phase %.5f angle %.5f\n",
+                                    names[k],m.hz,m.phase,m.angle);
+        }
         return point(f,sc.detail);
     }
     void yards() {
@@ -1085,15 +1373,16 @@ struct Planting {
             auto branch=toe*rotY(socket.yaw)*rotX(g.range(-.58f,.344f))*
                 scale(g.range(.66f,.98f));
             if(sample) branch=toe*rotY(.11f)*rotX(-.32f);
-            w.s.place(vines.lateral[sample?0:g.index(vines.lateral.size())],branch,INHERIT,
-                      tint(V3{.96f,.98f,.95f}*q),wind(g,branch,.055f));
+            auto breeze=wind(g,branch,.143f);
+            auto id=w.s.place(vines.lateral[sample?0:g.index(vines.lateral.size())],branch,
+                              INHERIT,tint(V3{.96f,.98f,.95f}*q),breeze);
             ++shoots;++placements;
             if((index%3==0&&reach>0&&(!study||index>0))||sample) {
                 --reach;
                 Affine hanging=toe*rotY(socket.yaw)*scale(g.range(.87f,1.14f));
                 if(sample) hanging=toe*rotY(.044f);
                 w.s.place(vines.bunch[sample?0:g.index(vines.bunch.size())],hanging,
-                          INHERIT,WHITE,wind(g,hanging,.032f));
+                          INHERIT,WHITE,wind(g,hanging,.066f));
                 ++fruitCount;++placements;
                 if(sample) {
                     V3 p=point(hanging,{.017f,-.134f,.066f});
@@ -1101,12 +1390,24 @@ struct Planting {
                     view("grapes-oblique",p+f.x*.21f+f.z*.251f-f.y*.061f,p,47);
                     view("grapes-join",hanging.p+f.z*.158f-f.y*.051f,hanging.p-f.y*.036f,43);
                     view("grapes-detail",p+f.z*.152f-f.y*.035f,p,38);
-                    V3 u=point(branch,vines.leaf),a=point(branch,vines.tendril);
+                    V3 elbow=point(hanging,vines.shoulder);
+                    view("shoulder",elbow+f.z*.084f+f.y*.109f,elbow,37);
+                    view("axil",branch.p+f.z*.218f+f.x*.094f,branch.p+f.z*.033f,37);
+                    auto pose=inverse(w.s.placementInstance(id).inv);
+                    V3 u=point(pose,vines.leaf),a=point(pose,vines.tendril);
+                    V3 n=point(pose,vines.node);
+                    if(report) std::fprintf(stderr,"wind shoots %.5f Hz phase %.5f angle %.5f\n",
+                                            breeze.hz,breeze.phase,breeze.angle);
                     view("shoots-face",branch.p+f.z*.589f+f.y*.47f,branch.p+f.z*.14f+f.y*.11f,46);
                     view("shoots-oblique",branch.p+f.x*.463f+f.y*.481f+f.z*.189f,
                          branch.p+f.z*.12f+f.y*.14f,41);
                     view("shoots-join",u+f.y*.291f+f.z*.091f,u,42);
                     view("shoots-detail",a+f.y*.163f+f.z*.061f,a,45);
+                    view("node",n+f.y*.212f+f.z*.177f,mix(n,a,.36f),41);
+                    view("spur-join",branch.p+f.z*.138f-f.x*.187f-f.y*.086f,
+                         branch.p+f.z*.051f,35);
+                    view("shoots-wind",branch.p+f.y*.582f+f.z*.721f,
+                         point(branch,{0,.134f,.184f}),37);
                 }
             }
         }
@@ -1117,11 +1418,12 @@ struct Planting {
             show("face",{-.118f,.57f,1.61f},{0,.459f,0},46);
             show("oblique",{1.12f,1.41f,.93f},{0,.54f,0},45);
             show("join",{.21f,.24f,.43f},{0,.065f,0},34);
+            show("heel",{-.198f,.134f,.335f},{0,.044f,.019f},34);
             show("detail",tree.tie+V3{.239f,.023f,.027f},tree.tie,33);
             view("soil-face",f.p+V3{.137f,.769f,.591f},f.p,52);
             view("soil-oblique",f.p+V3{.539f,.337f,.716f},f.p,38);
             view("soil-join",f.p+V3{.24f,.148f,.64f},f.p+V3{.11f,.03f,.21f},37);
-            view("soil-detail",f.p+V3{.199f,.178f,.392f},f.p+V3{.171f,.046f,.258f},34);
+            view("soil-detail",f.p+V3{.256f,.216f,.408f},f.p+V3{.171f,.026f,.215f},43);
             view("rows",f.p+V3{11,8,6},f.p,39);
             view("path",f.p+V3{-9,1.58f,.491f},f.p+V3{0,.491f,1.381f},46);
             if(report) std::fprintf(stderr,"vine sample %.3f %.3f %.3f\n",f.p.x,f.p.y,f.p.z);
@@ -1151,19 +1453,26 @@ struct Planting {
             if(beds) {
                 int N=3, M=24;
                 Rng garden(seed+311*rows);
+                auto middle=follow(3.11f,0).p;
+                auto strip=tillage<186,43,true>(hoe,rows,[&](float x,float z){
+                    return follow(x+3.11f,z).p-middle;
+                });
+                w.s.place(w.s.addMesh("understory.soil",std::move(strip)),translate(middle));
+                ++placements;
                 for(int k=0;k<N;k++) for(int j=0;j<M;j++) {
                     float d=.19f+j*.252f+garden.range(-.055f,.055f);
                     auto f=follow(d,(k-1)*.304f+garden.range(-.036f,.036f));
                     bool detail=rows==1&&k==2&&j==13;
                     if(garden.chance(.053f)&&!detail) continue;
                     auto pose=f*rotY(garden.range(-.71f,.78f))*scale(detail?1.f:garden.range(.596f,1.02f));
-                    mound(hoe,f,.462f);
                     grow(Leek,garden,pose,WHITE,detail);
                     ++bedCount;
                 }
                 if(rows==1) {
                     auto p=follow(3,0).p;
                     view("beds",p+V3{-2.5f,2.81f,3},p,41);
+                    view("drill",p+V3{2.65f,.46f,.68f},p+Z*.157f,26);
+                    view("cut",p+V3{.39f,.164f,.74f},p+Z*.25f,35);
                 }
             }
             for(int k=beds?4:0;k<count;k++) {
@@ -1171,8 +1480,8 @@ struct Planting {
                 if(!study&&g.chance(.036f)) continue;
                 auto f=follow(offset+k*gap+g.range(-.137f,.119f),g.range(-.082f,.082f));
                 float size=g.range(.771f,1);
+                mound(hoe,f,1.06f);
                 if(!study) f=f*rotY(g.range(-PI,PI))*scale({size,size*g.range(.86f,1.27f),size});
-                mound(hoe,f,1.12f);
                 int n=hoe.index(7);
                 for(int j=0;j<n;j++) {
                     auto p=f.p+dir(hoe.unit()*TAU)*hoe.range(.237f,.49f);
@@ -1201,21 +1510,72 @@ struct Planting {
         }
         float y=ground(x,z);
         if(y<.693f||y>342.f) return false;
-        float seat=site.skin(x,z,y);
+        V3 normal{};
+        float seat=site.skin(x,z,y,&normal);
         if(x>54 && x<105 && z< -31 && z> -64 && seat+size*1.1f>82.9f-.54f*(z+63)) return false;
         if(fabsf(x+264)<12&&fabsf(z+170)<18&&seat+size*.97f>124.32f-.49f*hypotf(x+264,z+170)) return false;
+        // Sample the actual contact plane. Roots can hold in a crack
+        // beside an outcrop, but a stock cannot perch on an isolated
+        // capstone. Keep the steepest, salt-washed faces bare.
         bool stone=seat-y>.021f;
-        if(stone) ++onStone;
+        if(normal.y<=0) {
+            float d=.068f*size;
+            normal=normalize(V3{y-ground(x+d,z),d,y-ground(x,z+d)});
+        }
+        float maxLift=k==Mastic?.33f:k==Strawflower?.53f:.41f;
+        if(!study && normal.y<(k==Mastic?.665f:k==Grass?.461f:.403f)) {++steep;return false;}
+        if(!study && stone && seat-y>maxLift) {++cap;return false;}
+        int region=z>1400?3:z>110&&fabsf(x)>224?2:
+                   x>17&&x<160&&z< -19&&z> -150?1:0;
+        if(!study && stone && k==Mastic) {
+            float d=.088f*size;
+            float p=site.skin(x+d,z,ground(x+d,z)),q=site.skin(x-d,z,ground(x-d,z));
+            if(fabsf(p-seat)+fabsf(q-seat)>d*2.43f) {++cap;return false;}
+        }
         float factor=stone&&k==Mastic?.78f:1;
         float yaw=study?0:g.unit()*TAU;
         float h=study?1:g.range(.78f,1.38f);
-        if(sq(dx)+sq(dz)<sq(34)&&k==Grass) h*=1.41f;
-        V3 base{x,seat-.011f*size,z};
+        if(sq(x+236)+sq(z+160)<sq(23)) {
+            float along=.4f*(x+235.77f)+.916f*(z+160.19f);
+            float crown=seat+(k==Grass?.83f:k==Mastic?1.37f:.53f)*h*size;
+            if(along>-.86f && crown>105.13f-.68f*along) return false;
+        }
+        ++slopeSites[region];
+        if(stone) {++onStone;++slopeStone[region];}
+        V3 base{x,seat-(k==Grass?.004f:.012f)*size,z};
         auto f=translate(base)*rotY(yaw)*scale(V3{1,h,1}*(size*factor));
+        // Sheaths fan out with the local grade. Leave the woody
+        // leaders predominantly vertical on the scree.
+        float adapt=(k==Grass?.89f:k==Strawflower?.73f:.41f)/fmaxf(.51f,normal.y);
+        f.x.y-=dot(f.x,normal)*adapt;
+        f.z.y-=dot(f.z,normal)*adapt;
         Tint c=k==Grass?tint({1,g.range(.71f,.983f),g.range(.61f,.981f)}):
                             tint({g.range(.716f,1),g.range(.78f,1),g.range(.892f,1)});
         if(study&&report) std::fprintf(stderr,"site %s %.3f %.3f %.3f bare %.3f\n",names[k],x,seat,z,y);
         grow(k,g,f,c,study);
+        if(!study && !inspection[region] && stone && seat-y>.074f &&
+           normal.y>.789f && seat>5 && k==Strawflower && size>.86f &&
+           (region||x< -230) && (region!=1 || z> -46)) {
+            inspection[region]=true;
+            const char* title[]={"shale","cliff","coast","island"};
+            std::string key=title[region];
+            V3 toward=normalize(normal+X*.43f+Z*.86f);
+            // The two maritime ledges are backed by overlapping shelves.
+            // Look from the open end of the seam, under the mastic.
+            V3 eye=toward*(1.36f*size),toe=toward*(.55f*size);
+            if(region==2) {
+                eye={-.6271f,.5579f,-.1136f};
+                toe={-.3171f,.2979f,-.0436f};
+            } else if(region==3) {
+                eye={-.4807f,.7994f,-.4534f};
+                toe={-.2307f,.4594f,-.3434f};
+            }
+            view(key,base+eye,base+Y*(.074f*size),39);
+            view(key+"-join",base+toe,base,41);
+            if(report) std::fprintf(stderr,"fissure %s %.4f %.4f %.4f bed %.4f normal %.4f %.4f %.4f\n",
+                    title[region],x,seat,z,y,normal.x,normal.y,normal.z);
+            site.avoid(base,size*.23f);
+        }
         return true;
     }
 
@@ -1259,17 +1619,18 @@ struct Planting {
             put(k,x,z,r.range(.27f,.911f),r);
         }
         scatter(1,-609,-351,556,208,3740,7.3f,21,.61f,1.22f);
-        scatter(2,-511,106,-177,263,970,5.81f,19,.48f,1.16f);
-        scatter(3,185,85,552,269,870,5.36f,18,.63f,1.1f);
-        scatter(4,-987,1539,-539,1875,498,6.37f,17,.46f,1.17f);
-        scatter(5,26,2153,929,2519,766,7.95f,17,.51f,1.27f);
+        scatter(2,-782,106,-177,326,1601,5.81f,19,.48f,1.16f);
+        scatter(3,185,85,751,346,1508,5.36f,18,.63f,1.1f);
+        scatter(4,-1045,1480,-466,1920,953,6.37f,17,.46f,1.17f);
+        scatter(5,-51,2030,995,2631,1248,7.95f,17,.51f,1.27f);
+        scatter(21,-2101,168,-782,1356,1940,9.1f,13,.33f,1.22f);
         scatter(6,-318,-216,-192,68,968,3.68f,22,.34f,.94f);
         scatter(7,-212,-172,215,145,961,4.22f,19,.30f,.8f);
         scatter(8,-1,-149,160,-18,959,3.57f,24,.38f,1.11f);
         scatter(9,-173,-96,-79,-13,465,3.42f,22,.27f,.88f);
         scatter(10,-149,96,-80,135,229,3.74f,22,.23f,.92f);
         scatter(11,86,124,118,135,91,2.54f,19,.16f,.97f);
-        scatter(12,-270,-170,-244,-137,408,1.68f,18,.086f,.92f);
+        scatter(12,-270,-170,-225,-137,197,2.38f,13,.086f,.81f);
         scatter(13,-224,-86,-199,126,318,3.16f,21,.26f,.83f);
         scatter(14,192,-122,218,137,349,3.42f,17,.32f,.86f);
         scatter(15,-157,-164,160,-150,303,3.16f,16,.33f,.84f);
@@ -1285,19 +1646,27 @@ struct Planting {
         }
         // Golden culms form a broken band along the shale shelves,
         // growing down the lee of each ridge.
-        for(int i=0;i<945;i++) {
-            float x=r.range(-273,-234),z=r.range(-162,-133);
-            if(sinf(x*.84f+z*.63f)+.46f*sinf(z*1.31f)<-.47f) continue;
-            for(int j=0;j<12;j++) {
-                float u=x+r.range(-1.22f,1.32f),v=z+r.range(-.89f,.72f);
-                put(Grass,u,v,r.range(1.18f,2.16f),r);
+        for(int i=0;i<391;i++) {
+            float x=r.range(-251,-227),z=r.range(-158,-131);
+            if(sinf(x*.93f+z*.67f)+.46f*sinf(z*1.31f)<.17f) continue;
+            float height=r.range(.71f,1.77f);
+            for(int j=0;j<11;j++) {
+                float u=x+r.range(-.89f,.87f),v=z+r.range(-.48f,.52f);
+                put(j==8?Strawflower:Grass,u,v,height*r.range(.53f,1.16f),r);
             }
+        }
+        if(report) {
+            std::fprintf(stderr,"rock exclusions %d steep %d raised\n",steep,cap);
+            for(int i=0;i<4;i++) std::fprintf(stderr,"survey %d roots %d raised %d\n",
+                                             i,slopeSites[i],slopeStone[i]);
         }
     }
     void context() {
         view("study1",{12,46,466},{-42,-29,0},32.7f);
         view("study5",{-141,48,-75.5f},{-121,35.5f,-41},41.5f,5);
         view("study7",{-262,126.5f,-166},{-139,25,68},52,7);
+        view("dry",{-235.77f,105.6f,-160.19f},{-235.1f,95.9f,-151},36,7);
+        view("glint",{-233.45f,101.3f,-154.9f},{-238,96,-150},40,7);
         view("fields",{-324,78,84},{-293,31,-5},39);
         view("farms",{-220,41,20},{-282,31,9},34);
         view("spur",{47,87,65},{83,57,-48},29);

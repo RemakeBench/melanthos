@@ -94,3 +94,79 @@ The first clay and colour studies led to deeper root flares and trunk ridges, a 
 The [native potters’ view](../../out/scratch/understory-r1/street.png) shows the sail through the posts with greenery framing both sides. At 504 and 575 the path to the pack animal stays clear. Recheck the shadows and the sail with laundry, people and moving effects. The [native sunset study](../../out/scratch/understory-r1/lookout.png) shows the amber stems below the gate, bare patches and the more distant vineyard. At this distance individual glumes are small and the wall and theatre subtend less of the frame than in reference 7. The flowers and through-light of the reference stair are brighter. The [measurements](../../out/scratch/understory-r1/stats.txt) include source and rendered luma on a 0–255 scale. The mean in shot 4 was 84.80 against a target of 119.07 and the median was 63 against 117. The preferred sunset study was closer at 103.60 against 112.00, median 102 against 104.
 
 [Frame timings](../../out/scratch/understory-r1/timing.txt), [motion timings](../../out/scratch/understory-r1/motion.txt) and [bank tests](../../out/scratch/understory-r1/bank.txt) include PNG output on the shared RTX A4500. Ignore the `-first` directories for current timing. At the settings above the vine face took 0.634 s in clay and 1.532 s in colour. Shot 4 took 0.846 and 2.342 s. The preferred sunset study took 1.159 and 7.979 s. Colour frames 504 and 575 took 1.250 and 1.364 s. Slot sharing varied during these tests. Cache loading, timber preparation and encoding a film are outside those times. The three shared CTest suites passed on the remote build.
+
+# Understory • round 2
+
+[Generator](../../src/world/understory.cpp) · [First assembly survey](../../out/scratch/understory-r2/survey.txt) · [Clay sheets](../../out/scratch/understory-r2/clay/) · [Colour sheets](../../out/scratch/understory-r2/colour/)
+
+## Growing points and cultivation
+
+The 48 guides now carry 2,579 supported stocks. Low basins have an interrupted rim, a spill downhill, uneven clods and straw and occasional grass at their edge. Five continuous beds follow the ground across each of the three leek drills. The shanks emerge from ridges separated by shallow channels. Alternating height, occasional losses and seed umbels break the parallel lines. In `beds.png` the upper panels show the open paths between vines. The lower pair follows the first leek bed along the wall.
+
+A twisting foot, buttressed collar and widening forks feed the vine spurs. The cane and the fruiting stalk start inside the wood of the same eye, each with its own pivot. Leaves have asymmetric lobes, folds, teeth and branching ribs. The tendril starts at a swollen joint, forks and coils. The weight of each finger of fruit bends a lateral off the main stalk. Its smaller stems end inside the individual berries. The first trial showed a smooth, uniform skin and sharp facets near the foot of the vine. The next pass gave the skin a slant, shallow dimples and areas of bloom. After checking the side light, I staggered the rings around the fruit and reduced the local contrast of the bloom.
+
+The woody roots of mastic, sage and everlasting now vary in section around their collars. Sage bears irregularly spaced two-lipped flowers. The yellow everlasting has three overlapping tiers of 7, 6 and 5 scales, opening to expose small florets. Each group of wild oats has a sheathed heel, jointed culms, drooping branches, parted husks and fine, sometimes broken awns. The stems in the first pot on the right of the street grow out of potting earth at Y 21.445 m. The caper trails from the adjacent maker’s jar at Y 21.283 m, beside the fixed drying post.
+
+## Reading the sheets
+
+Read across, then down. The exact four camera names in each row of **Label and camera map** above apply again to the same stem in both round 2 directories. For example, `understory.vine` occupies panels 1–4 of `vine.png`, shot with `understory-vine-face`, `understory-vine-oblique`, `understory-vine-join` and `understory-vine-detail`. The revised counts and additional contact views follow. All extra camera names below have the prefix `understory-` except numbered views.
+
+| Label | Placements | Matched sheets and panels |
+| --- | ---: | --- |
+| understory.soil | 2,584 | soil 1–4, beds 1–4, parts 3 |
+| understory.vine | 2,579 | vine 1–4, stock 1, stem 1, wind 1–8 |
+| understory.shoots | 25,568 | shoots 1–4, stem 1–2, wind 1–8 |
+| understory.grapes | 6,963 | grapes 1–4, stem 3, wind 1–8 |
+| understory.leek | 343 | leek 1–4, beds 3–4, parts 3 |
+| understory.oats | 90,008 | oats 1–4, stock 3, parts 2, hill 1–3, wind 9–12 |
+| understory.mastic | 38,769 | mastic 1–4, stock 2, hill 1–2 |
+| understory.everlasting | 18,576 | everlasting 1–4, stock 4, parts 1, ledge and shore 1–4, wind 17–20 |
+| understory.pot | 85 | pot 1–4, town 1–2, sage 1–3 |
+| understory.sage | 82 | sage 1–4, stem 4, town 1 |
+| understory.caper | 4 | caper 1–4, parts 4, wind 13–16 |
+
+| Sheet | Camera suffixes or numbered views in panel order |
+| --- | --- |
+| beds.png | rows, path, beds, drill |
+| stock.png | vine-heel, mastic-stock, oats-stock, everlasting-stock |
+| stem.png | spur-join, node, shoulder, sage-spike |
+| parts.png | everlasting-disk, oats-awn, cut, caper-runner |
+| ledge.png | shale, shale-join, cliff, cliff-join |
+| shore.png | coast, coast-join, island, island-join |
+| town.png | 4, court, theatre, 3 |
+| hill.png | dry, glint, 7, 1 |
+
+## Terrain and visibility
+
+The survey starts at the exact bare ground, then tests a vertical line against placed rock triangles. A plant rooted on stone follows part of the local grade. Tall shrubs need a broader, flatter seat than flowering plants. The survey rejected 13,703 sites by slope and another 42,796 by excessive lift or an unstable lip. Of the wild sites, 9,239 had stone more than 21 mm above grade. In the summit box this was 590 of 2,650, on the flanking coasts 2,344 of 38,362, on the islands 360 of 8,698 and elsewhere 5,945 of 89,628. The paired ledge and shore views follow single plants to their seat. The seat elevations over bare grade were 509, 264, 260 and 313 mm in that order.
+
+The [hill test](../../out/scratch/understory-r2/spur.txt) found no olive hits over the glint or island at seven wind samples. The [theatre sightline](../../out/scratch/understory-r2/sight.txt) returned 9,747 of 9,747 rays with a maximum registration error of 0.173 px. The [court check](../../out/scratch/understory-r2/acropolis.txt) found all 1,200 tread samples within 14 mm and no obstruction in 3,024 rays over 144 frames. These checks used the first complete assembly. The subsequent changes affect berry surfaces and four inspection cameras.
+
+## R2 capture and motion
+
+[Final inventory](../../out/scratch/understory-r2/review-labels.tsv) · [Final cameras](../../out/scratch/understory-r2/review-views.tsv) · [Final survey](../../out/scratch/understory-r2/review-survey.txt)
+
+Use the round 1 build command, then freeze the current assembly. The following commands reproduce the grape detail in each pass.
+
+```sh
+ops/remote --noslot 'd=build/understory-r2; mkdir -p $d; cp build/render $d/final; POLIS_UNDERSTORY=1 $d/final --cache $d/review.bin --inventory $d/labels.tsv --list-cameras $d/views.tsv'
+ops/remote 'd=build/understory-r2; $d/final --load $d/review.bin --shot understory-grapes-detail --w 752 --spp 7 --bounces 3 --clay --exposure -0.43 --out $d/check-clay.png'
+ops/remote 'd=build/understory-r2; $d/final --load $d/review.bin --shot understory-grapes-detail --w 752 --spp 13 --bounces 3 --exposure 0.42 --out $d/check-colour.png'
+```
+
+The complete assemblies took 111.363 and 108.919 s to build on dev. Each held 61,843,996 triangles in 33,164 meshes, 2,025,587 placements and 84 lamps. Understory accounts for 2,489,462 unique triangles and 185,561 placements. The first assembly uses `build/understory-r2/revised` and `cache.bin`. The last uses `final` and `review.bin`. Default seed 42, 1/60 s shutter and denoising apply to both passes. The numbered cameras retain the lighting recorded in the table. The other close views use light 1 except for dry and glint, which use 7. Panels use `analyze sheet`, two columns at 386 px wide unless noted.
+
+| Capture | Cache | Dimensions | Bounces | Clay spp, EV | Colour spp, EV |
+| --- | --- | --- | --- | --- | --- |
+| grapes, stem, shore, shoots, vine, soil, beds | review.bin | 752 × 423 | 3 | 7, −0.43 | 13, +0.42 |
+| other fixed sheets | cache.bin | 752 × 423 | 3 | 7, −0.69 | 13, +0.14 |
+| wind, four columns at 344 px | cache.bin | 640 × 360 | 2 | 7, −0.69 | 11, +0.14 |
+| proof, four columns at 288 px | early three-module trial | 544 × 306 | 2 | 5, −0.55 | 8, +0.13 |
+
+The fixed-camera [clay wind](../../out/scratch/understory-r2/clay/wind.png) and [colour wind](../../out/scratch/understory-r2/colour/wind.png) have columns at 0, 0.58, 1.16 and 1.74 seconds. Rows follow vine-face, shoots-wind, oats-awn, caper-runner and everlasting-disk. The sampled shoot turns about its spur at 0.334 Hz with a 0.107 rad amplitude. The hanging caper pivots at the soil at 0.673 Hz with a 0.094 rad amplitude. The post, tie and coping remain fixed. The seed heads cross the frame against the stationary bank and the low flowers nod on the slope. A shoot, tuft or whole caper moves as a unit. Their leaves can overlap. No per-leaf flutter or collision response was added.
+
+The historical `proof.png` sheets used only terrain, potters and understory. Their rows show vine-face, vine-join, soil-oblique, soil-detail / rows, beds, drill, cut / grapes-face, grapes-detail, axil, shoulder / shoots-join, node, shoots-detail, shoots-wind / mastic-join, mastic-detail, everlasting-face, everlasting-detail / oats-join, oats-detail, sage-join, sage-detail. The `water.png` scouting views used the old [camera table](../../out/scratch/understory-r2/views.tsv) in shore order, with eye overrides (−600.29,14.04,173.39), (−600.21,13.59,173.39), (−692.76,34.98,1635.34), (−692.68,34.15,1635.45). The clay-only edge scout put the third eye behind the shelf. Its other views informed the revised coastal placements.
+
+The final [hill](../../out/scratch/understory-r2/review-spur.txt), [theatre](../../out/scratch/understory-r2/review-sight.txt) and [court](../../out/scratch/understory-r2/review-acropolis.txt) reports matched the first complete assembly byte for byte. The [grape detail](../../out/scratch/understory-r2/colour/grapes.png) took 0.263 s in clay and 0.596 s in colour, the vine face 0.262 and 0.606 s. On the first assembly shot 4 took 0.300 and 0.580 s, shot 7 took 0.571 and 1.323 s. These shared A4500 times include PNG output. The first timing logs are `clay.log`, `colour.log`, `wind-clay.txt` and `wind-colour.txt`. The later `review-clay.log` and `review-colour.log` supersede the seven groups redrawn above.
+
+The [street](../../out/scratch/understory-r2/colour/town.png) retains the sail, animal, two sightlines past the posts and low plants at the walls. Like the assembled animatic, it has a deeper shadow at left than reference 4. The [high framing](../../out/scratch/understory-r2/colour/hill.png) uses the current registered eye at (−235.77,105.6,−160.19). Runs of straw alternate with open seams, with individual heads resolving mainly in panels 1–2. The shelf reads stonier and less golden than reference 7. The roots in the coast views are deep in shade and read more clearly in [clay](../../out/scratch/understory-r2/clay/shore.png). The rock survey measures the central stem. Side branches and blades can enter the neighbouring rock or other leaves.
