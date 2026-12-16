@@ -1313,3 +1313,29 @@ Prioritise **stair, yard and grit**. Form a worn path between stones, bank soil 
 | Working crew | ties 13–16, contact 4,8,12, film 3–4 | 3 | 3 | Deckhand changes pose. Grip and load transfer unclear. |
 
 Prioritise **furl, blade shoulders and timber wear**. Gather compressed layers and deeper cavities beneath ties. Let free edges move independently. Fair the blades into their shafts or show a joint under continuous binding with a secured end. Show travel at both sides. Trade knife slits for torn grain, dents and rubbed corners in working areas. Confirm the handoff between the crew and running rig. Views 1 and 8 give the nearer vessels less space than the originals. The landing in 6 reads well with cleaner finishes. The remaining references show distant sails and period finishes. The samples leave hidden joints and continuous travel under load uncertain. Water effects receive separate reviews.
+
+## 49 · Market traffic and the working fountain
+
+**Minimum 3/5 clay and final.** An independent judge saw all [18 clay sheets and two details](../out/scratch/agora-r2/clay/) before the [20 colour matches](../out/scratch/agora-r2/colour/), [market pair](../out/scratch/agora-r2/market.png), both target sheets and all eight original references. [Inventory and contact map](evidence/agora.md#round-2-inventory-map). Source `167cb3f`. Prefix `agora.` and letters across rows. The unchanged council and assembly remain in 15.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| earth | 1–3,16–17, native A–C | 4 | 4 | Crossing ruts, footprints, embedded gravel, grounded sandals and chocks. Some faceted chips. |
+| aprons | 1C–D,G, 2A–D | 3 | 3 | Chipped paths to steps. Thin edges and uniform joints in isolated patch. Sharp boundary at dirt. |
+| north | 4–6 A–D,7–8 | 4 | 4 | Fluted drums, capitals, tile, pegged braces and plinths over trading bays. Repeated spans. |
+| west | 4–6 E–H,9A–D | 4 | 4 | Return stoa with raised shops and braced roof. Similar wall wear across openings. |
+| benches | 5–8 | 4 | 4 | Seats across capped legs and lower rail. Evenly rounded edges. |
+| counters | 8A–C,E–G,9A–D | 4 | 4 | Boards on braced pegged trestles and a low platform. Ends look newly cut. |
+| goods | 8–9D | 4 | 4 | Pointed jars supported in cradles, bales, gathered sacks and footed ware. Clean glaze. |
+| fountain | 9E–H,10–11,15 | 4 | 4 | Roofed shelter on stepped foot with colonnade, waiting area and trough. Front column in 9G. |
+| feeds | 10, native D | 3 | 3 | Socketed clay risers strapped with keys to stone. Angular elbows and blocks, bead-like seals. |
+| basin | 11–12,14G–H | 4 | 4 | Thick coping on buttressed walls. Jar support under water. Facets at base. |
+| drain | 14,15A–D, native F | 4 | 4 | Bracketed overflow into curbed channel with pinned grate, outlet to gravel. Angular, dry stones. |
+| water | 11–15,18, native E, stopped A–C | 3 | 3 | Jets arc into pool and vessel. Rigid splash lobes and faceted overflow. Droplets and reflected rings change over four frames. |
+| spouts | 11A–F,13E–F | 4 | 4 | Relief lions with projecting tubes at mouths. Little streaking. |
+| hydriae | 9G,11A–C,F,12D,13A–D | 4 | 4 | Handled jar on grooved stand spills over lip. Pickup unseen. |
+| Crossing | 16D–F,17A–F | 4 | 4 | Walking group advances over tracks before the cut to the theatre. |
+| Foot contact | 17C–F, native A–C | 4 | 4 | Planted sandal beside blurred swinging foot. |
+| Wheel contact | 17C–F, native A–C | 4 | 4 | Chocks meet packed ground beneath wheel. |
+
+Prioritise **water, aprons and feeds**. Vary the impact crown and rim spill, soften angular ripples and carry splash to the outfall. Bury uneven pavement edges in sediment and wear paths through the boundary. Improve elbow curvature, pack the sleeve continuously and show rubbed bearings. Reference 3 has rougher ground and busier shade. In 2 and 4–6 the stone, wood and pottery show more variation. No original gives a close fountain view. The judge could see neither the underground source nor the end of the drain beyond the pit. The 0.1 s flow sample and the crossing poses leave continuous motion and sliding uncertain.
