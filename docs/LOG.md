@@ -286,3 +286,28 @@ Rebuild **onion skins, crates and figs** first. Overlap and curl fine torn paper
 | Contact | contact, berth study | 4 | 4 | Catenary and turns, boarding plank bears on flags. Still samples leave movement and footings below the bed unverified. |
 
 Rebuild **armour, net and bollard** first. Seat individual fractured rock over packed rubble. Lay real cordage in compressed irregular coils and drape the weighted mesh onto the turns and pavement. Fit the pin and hitch into a post with directional checks, polished contact and a grounded tail. Return quay and deck edges, slip gear, pile variation and wind to the port builder. The shared kit supplies the cases.
+
+## 10 · Trading and fishing vessels
+
+**Minimum 0/5 including the unseen wake relief.** The 22 labelled assemblies alone reached a minimum of 3/5. A fresh judge identified all 15 vessels in 14 [clay sheets](../out/scratch/ships-r1/clay/), [bow](../out/scratch/ships-r1/bow-clay.png), [berth](../out/scratch/ships-r1/midway-clay.png) and [cloth](../out/scratch/sky-r2/clay-cloth.png), then inspected the corresponding [colour sheets](../out/scratch/ships-r1/colour/), [bow](../out/scratch/ships-r1/bow-colour.png), [berth](../out/scratch/ships-r1/midway-colour.png), [two-sided lighting](../out/scratch/sky-r2/layer-cloth.png), both target sheets and all eight originals. [Inventory](../out/scratch/ships-r1/ships.tsv) and [camera map](evidence/ships.md). Geometry `869438f`, transmission study `0633bc4`. Prefix `ships.`. R denotes row and C column, reading from top left.
+
+| Label | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| inbound, stair, roads, offing | trade R1–4 | 4 | 3 | Deep planked traders with raised strakes, stayed mast, cargo and paired steering oars. Same stowage and wear. |
+| berth, west, east | berth R1–3, dry R1–2, midway | 4 | 3 | Furled alongside. Keel, ribs, beams and mast step visible. Repeating eyes and paint losses. |
+| left, right, fishing | boats R1–3, quay R1C1–2 and R2C3–4 | 4 | 3 | Open fishing boats with held mast, thwarts, sweeps, catch basket and net. Repeated fittings and end grain across seat faces. |
+| work | boats R4, quay R1C3–4 and R2C1–2 | 4 | 3 | Tenders with stowed oars, baskets and shore lines. Little variation between the three. |
+| rudders | ties R2, short R2C2, midway | 4 | 4 | Steering blades at the quarters on lashed projecting supports with controls inboard. |
+| coils | ties R3 | 3 | 3 | Spare loops gathered on a peg. Faceting and abrupt wrap ends. |
+| canvas | rig R2, short R1C2 and R2C1, cloth R2 | 4 | 4 | Seams, yard attachment, belly, clews to blocks and daylight through the reverse. |
+| furl | rig R1, attachment C4, dusk R2 | 3 | 3 | Bundled sail. Bindings disappear into the folds. |
+| hawsers | ties R1, bow, midway | 4 | 4 | Twisted mooring lines between bitts and shore posts, whipping and sag. |
+| plank | berth R4, attachment C2 | 4 | 4 | Cleated planks bridge opening to landing on fore-and-aft bearers. |
+| net | rig R4, attachment C3 | 4 | 4 | Weighted mesh and floats over gunwale to peg. Regular crossings. |
+| freight | deck R1, short R2 | 4 | 4 | Woven sleeves in deck frame. Restraint of outlying jars uncertain. |
+| bales | deck R4 | 4 | 4 | Tied cloth packages lashed across the stack. |
+| baskets | deck R2 | 5 | 4 | Woven body and base, two handles on a bound rim. |
+| crates | deck R3 | 4 | 4 | Braced planked boxes with corner strips, ropes, pegs and runners. |
+| Wake relief | dawn R1–2, context R1C1, trade | 0 | 0 | Visible only in colour. Inbound V and stern foam with little bow or flank disturbance. Weak trail on stair vessel. |
+
+The judge's three priorities were **hull finish, working rig and repeated loading**. Recut the painted bands and chips around wet wear and fixings. Fit continuous bindings to compressed cloth and varied loops. Orient grain along seats and secure different loads on each ship. The neutral pass currently gives the sea a flat normal. Show the actual wave slopes, including wakes, on neutral material and repeat the wake review with the water owner. The stills establish contact at selected instants. Check cloth and wake continuity over consecutive frames of the animatic.
