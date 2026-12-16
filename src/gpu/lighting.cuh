@@ -185,12 +185,17 @@ __device__ __noinline__ V3 lampLight(const World& world,const Surface& h,V3 v,Ma
     delta+=localToWorld(normalize(delta),jitter);
     float r=length(delta);
     V3 l=delta/fmaxf(r,1.e-5f);
-    V3 brdf=water?glossy(h.normal,v,l,.061f,V3(.0204f))
+    // The apparent angular size of a lamp diminishes toward the eye
+    // along its reflection. The capillary lobe remains at long range.
+    bool sea=water && h.mat==SEA;
+    float alpha=sea?.045f+.014f*smoothStep(41,3,r):.061f;
+    V3 brdf=water?glossy(h.normal,v,l,alpha,V3(.0204f))
                   :directBsdf(thinLayer(m,h.mat,dot(h.normal,l)<0),h.normal,v,l);
     if(!visible(world,h,l,dt,r-.6f*a.radius)) return V3();
     float power=flicker(a.pos,world.time+dt);
     if(day) power*=a.pad*smoothStep(3.5f,2.5f,r);
-    else if(water && a.radius>.12f) power*=smoothStep(96,83,r)*.197f;
+    else if(water && a.radius>.12f)
+        power*=smoothStep(96,83,r)*(sea?.177f+.174f*smoothStep(15,71,r):.197f);
     // The source has finite extent. Integrate the hot core and fall
     // away more slowly across the spreading flame and the bright sill.
     float cutoff=a.radius*(a.radius<.061f?(day?3.1f:5.47f):day?1.88f:4.46f);

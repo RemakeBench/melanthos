@@ -111,7 +111,9 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
                     const Tri& t=world.tris[j];
                     if constexpr(Survey) {
                         Mat m=inst.mat==INHERIT?t.mat:inst.mat;
-                        if(m!=SAND && m!=LIMESTONE && m!=SOIL && m!=WET_ROCK &&
+                        bool ways=query==CLOSEST && ray.o.x<-90.f && ray.o.z<165.f &&
+                                  (m==WOOD || m==DARK_WOOD);
+                        if(!ways && m!=SAND && m!=LIMESTONE && m!=SOIL && m!=WET_ROCK &&
                            m!=SCRUB && m!=CRAG) continue;
                     }
                     if(query==BEHIND_FIRE) {

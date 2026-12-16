@@ -9,25 +9,26 @@ constexpr float SEA_EXCURSION=.57f;
 
 // Local soundings of the headlands and harbour, and each of the two
 // detached islands. No survey is needed out in deep water.
-constexpr int CHART_W=1536,CHART_H=768,CHART_N=CHART_W*CHART_H;
+// Pack four contiguous 1536 x 768 charts into three launch planes.
+constexpr int CHART_W=1536,ROWS=768,CHART_H=ROWS*4/3,CHART_N=CHART_W*CHART_H;
+constexpr int PLANE=CHART_W*ROWS;
 struct Chart {
     float west,north,dx,dz;
-    DEV Chart(int t) : west(t==0?-456.f:(t==1?-1104.f:-112.f)),
-        north(t==0?61.f:(t==1?1490.f:2070.f)),
-        dx(t==0?.625f:(t==1?.5f:.75f)),dz(t==2?.75f:.5f) {}
+    DEV Chart(int t) : west(t==0?-456.f:(t==1?-1104.f:(t==2?-112.f:-168.f))),
+        north(t==0?61.f:(t==1?1490.f:(t==2?2070.f:122.f))),
+        dx(t==0?.625f:(t==1?.5f:(t==2?.75f:.21875f))),
+        dz(t==3?.21875f:(t==2?.75f:.5f)) {}
 };
 
 struct Shelf { float shallow; V3 inward; };
 // Quadratic B-spline over the smoothed bed. Its analytic derivatives
 // continuously orient the refracted fronts across the sounding grid.
-DEV Shelf shelfAt(const World& world,V3 p) {
-    if(!world.shelf || p.z<61 || (p.z>445 && p.z<1490) || p.z>2646) return {};
-    int tile=p.z<445?0:(p.z<2070?1:2);
+DEV Shelf surveyAt(const World& world,V3 p,int tile) {
     Chart c(tile);
     float u=(p.x-c.west)/c.dx,v=(p.z-c.north)/c.dz;
     int i=__float2int_rn(u),j=__float2int_rn(v);
-    if(i<1 || i>=CHART_W-1 || j<1 || j>=CHART_H-1) return {};
-    const float* q=world.shelf+tile*CHART_N+j*CHART_W+i;
+    if(i<1 || i>=CHART_W-1 || j<1 || j>=ROWS-1) return {};
+    const float* q=world.shelf+tile*PLANE+j*CHART_W+i;
     if(*q<.00002f) return {};
     u-=i; v-=j;
     float a=.5f*sq(.5f-u),b=.5f*sq(.5f+u);
@@ -44,6 +45,14 @@ DEV Shelf shelfAt(const World& world,V3 p) {
     float sx=dd[0]*m+dd[1]*(1-m-n)+dd[2]*n;
     float sz=(v-.5f)*left+(v+.5f)*right;
     return {h[1]+left*m+right*n,V3(sx/c.dx,0,sz/c.dz)};
+}
+DEV Shelf shelfAt(const World& world,V3 p) {
+    if(!world.shelf || p.z<61 || (p.z>445 && p.z<1490) || p.z>2646) return {};
+    return surveyAt(world,p,p.z<445?0:(p.z<2070?1:2));
+}
+DEV Shelf basinAt(const World& world,V3 p) {
+    if(!world.shelf || p.z<122 || p.z>290 || fabsf(p.x)>168) return {};
+    return surveyAt(world,p,3);
 }
 
 // Height and its two analytic derivatives. This is the geometry shared by
@@ -563,6 +572,16 @@ DEV Swell swellAt(const World& world,V3 p,float time,uint32_t mask) {
         rebound.refract(p,time,-1.04f,2.61f,.018f,.73f,bed,-4.83f,.37f);
         sea.height+=bed.shallow*rebound.height;
         sea.gradient+=rebound.gradient*bed.shallow+bed.inward*rebound.height;
+    }
+    // Short secondary waves radiating back from the coping, submerged
+    // slip and armour. The phase follows the actual submerged structure.
+    Shelf bank=basinAt(world,p);
+    if(bank.shallow>0) {
+        Swell back;
+        back.refract(p,time,-1.86f,3.61f,.022f,1.19f,bank,-4.03f,.29f);
+        back.refract(p,time,3.23f,5.86f,.012f,5.47f,bank,-2.88f,.38f);
+        sea.height+=bank.shallow*back.height;
+        sea.gradient+=back.gradient*bank.shallow+bank.inward*back.height;
     }
     while(mask) {
         int i=__ffs(mask)-1;
