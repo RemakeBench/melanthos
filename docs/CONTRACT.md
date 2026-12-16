@@ -85,6 +85,15 @@ One `polis::World` exists for one scene build. `w.s` is the shared `Scene&`. The
 | Harbour | anchors `bollard` | Actual line attachment for ships, with a clear lead to deck. |
 | Houses, precincts | anchors `tree`, `pot`, paths `washing` | Root or soil height for vegetation and tether points for life. |
 | Buildings, quays | anchors `lamp`, `hearth`, `forge` | Support surface for a lamp, or origin of smoke at an open vent. |
+| Harbour | anchors `slip` | Centre of each way at local t = 0, point on top of haul timbers, yaw down the ramp towards the water. Record the pitch and rear stop in harbour evidence. |
+| Ships, galleys | anchors `crew-inbound`, `crew-galley` | Standing foot contact at time zero on the moving merchant and eastbound galley. On moored craft use `person` for stationary crew. The galley builder owns seated rowers moving with the oars. |
+| Theatre | anchors `chorus` | Standing foot positions in the two rehearsal groups. Keep the camera tracks and a route into the wings clear. |
+| Potters, market | anchors `donkey` | Centre between the four feet on a level landing. Reserve space for the body, panniers, ears and handler. |
+| Buildings, walls | paths `banner` | Two ends of the edge fastened to a real staff or support. Width is the hanging length. |
+
+Use the same sea breeze throughout the shot sequence. In plan the downwind direction is (−0.47,−0.88), as in the short waves. Give smoke, sail belly, trailing hems and leaves different responses. A shaded court is more sheltered than the mole. Vary the phase of the folds while keeping all seams and attachment points together.
+
+The inbound crew and wake travel at (0.45,0,−1.43) m/s, the galley crew and wake at (1.2,0,0). Publish anchors in their original positions. Apply the translation once with `Motion::velocity`. Where the oar arc controls a rower's grip, the vessel builder owns that whole seated figure and the oar pivot. Keep foredeck crew separate. For recorded wake dimensions and a first lamp test see the [water probes](evidence/sea.md).
 
 Use `geo::Rng` with a fixed seed per module and stable substreams per plot, row or assembly. Avoid time-dependent generation, unordered iteration and seeds derived from placement IDs. Use absolute time in seconds, stills at zero, frame time `frame/30.f`, centred full exposure 1/60 s. `Motion` applies a local pivot rotation, then a world translation. Match the velocity, oscillation and phase of attached parts. Keep ship wake origins at time zero. Check the swept volume against neighbours and camera paths.
 
