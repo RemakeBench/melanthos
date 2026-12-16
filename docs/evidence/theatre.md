@@ -41,6 +41,13 @@ On [clay context](../../out/scratch/theatre-r1/clay/context.png) and [colour con
 
 For shot 5 the [native clay](../../out/scratch/theatre-r1/clay/5.png), [native colour](../../out/scratch/theatre-r1/colour/5.png) and [reference comparison](../../out/scratch/theatre-r1/colour/comparison.png) show the narrow descending flight, sunlit bench tops, two lateral openings, shaded doors and tiled roof. During the clay checks an early triangular fan gave the soil a dark mark at the very centre. The revised mesh adds samples with each longer arc. The exterior faces of the retaining stones now have continuous normals across split surfaces. The stringers have horizontal cut seats below the treads.
 
+The isolated view still has deep shade behind the front beam. The camera sees a large expanse of blue water where rooftops and planting will rise. Check the combined sky, sea and occupied town in the integrated view before adjusting the grade. The following whole-frame figures come from `./build/analyze stats refs/ref5.png out/scratch/theatre-r1/colour/5.png` on the pod.
+
+| Frame | Mean display RGB | Luma mean ± SD | Luma p05, p50, p95 | Saturation |
+| --- | --- | --- | --- | --- |
+| Reference 5 | 149.92, 131.97, 120.09 | 134.93 ± 52.71 | 42, 144, 209 | 30.86% |
+| Terrain and theatre | 152.86, 145.59, 147.89 | 147.30 ± 53.28 | 47, 162, 222 | 30.11% |
+
 ## Placement and handoffs
 
 - The protected footprint runs X = −173…−81, Z = −91…−18. The lower lateral approaches meet the east and west edges of the stage cut near X = −104 and −150, Z = −41…−37. The interior surface is nominally Y = 34 m. The packed edges ease down to the bare cut, about 0.12 m lower. Leave the approaches and both side passages open.

@@ -39,7 +39,7 @@ Initially try a small approach along the same diagonal and protect the fingers f
 
 ## Independent reviews
 
-The first city round is pending. No calibration scene receives an asset score. Each round in [LOG](LOG.md) must state the minimum, the three weakest subjects, coverage and remaining corrections. Every subject must reach at least four out of five, with the clay verdict as its upper bound.
+No calibration scene receives an asset score. Each round in [LOG](LOG.md) states the minimum, the three weakest subjects, coverage and remaining corrections. Every subject must reach at least four out of five, with the clay verdict as its upper bound.
 
 ### Framing the first two views
 
@@ -86,3 +86,9 @@ Try panel 3 from **(−262,126.5,−166) towards (−139,25,68), 52° vertical**
 [Clay](../out/scratch/coord-civic/clay.png) and [colour](../out/scratch/coord-civic/colour.png) show 1 and 2, 3 and 5, then 7 and 8, using the preferred camera studies for 1, 2 and 7. The [inventory](../out/scratch/coord-civic/labels.tsv) includes the first assembly with the theatre, the civic buildings, the walls and the fleet. These trials used 1760 × 990, six samples at −0.85 EV for clay and 20 samples for colour, three bounces. The ten-module scene built in 29.09 s with 18,621,579 triangles and 562,344 placements. It loaded in 0.84–0.96 s. The colour stills took 1.18–1.80 s each including PNG.
 
 The market [window onto the frieze](../out/scratch/coord-civic/window.png) is narrow. [Changing the eye and lens](../out/scratch/coord-civic/square-colour.png) buys little extra temple, loses the shade stalls or clips the gateway. Keep the registered view through the two stalls. Test whether recessing the centre of the summit wall a little farther north can reveal the upper column shafts, maintaining a safe platform for the temple, two offerings and the bowl camera. Verify the rock and the stair at the same time before changing the plan. A distinct ledge cuts across the background of the dusk view at the theatre and beneath the square. Check it again after the town is populated.
+
+### From the seating to the ships
+
+The first six studies in [clay](../out/scratch/coord-civic/theatre-clay.png) and [colour](../out/scratch/coord-civic/theatre-colour.png) use the ten-module scene above. The registered shot is upper left. Longer lenses bring the roof to the right edge, cropping the passage. In the second [neutral](../out/scratch/coord-civic/second-clay.png) and [colour](../out/scratch/coord-civic/second-colour.png) set, panel 3 uses **(−141,48,−75.5) towards (−121,35.5,−41), 41.5° vertical**. Both passages remain legible and the stage occupies 56% of the width. Try this with the chorus at rehearsal and the homes behind. Panel 1, from (−144,50.4,−82) towards (−119.4,36.85,−44), 40°, has a deeper foreground. Both sets use 1360 × 765, three bounces, six samples at −0.85 EV for clay, 16 at default exposure for colour. Repeat with the revised bed under the side walls.
+
+Bench tops are pink and mottled across the seating, the door leaves merge into deep shade, and tile covers are much redder than the target. Preserve the distinction between the shaded stage house and the sunlit overhead beam. [Measurements](evidence/theatre.md#context) of the isolated angle include the empty hillside. Check the coloured shadows and local contrast again with the town and moving performers.

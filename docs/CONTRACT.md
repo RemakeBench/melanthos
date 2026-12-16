@@ -43,7 +43,8 @@ const WorldModule module{"market",80,build};
 | 70 | `houses` | Plots, pads, homes, streets, market approach up from the harbour and garden sites outside the potters' strip. |
 | 71 | `potters` | Both rows of houses, workshops, display and stair along the potters’ strip. |
 | 80 | `market` | Agora stalls, goods, weighing gear and moving awnings. |
-| 90 | `vegetation` | Field crops, groves, vines, trees, courtyard plants, scrub and verge growth. |
+| 90 | `vegetation` | Trees, including olive groves, cypresses, umbrella pines and courtyard trees. |
+| 91 | `understory` | Field crops, vines, planters, herbs, scrub and verge growth. |
 | 100 | `life` | People and carried loads. Coordinate poses and facing with support owners. |
 | 101 | `animals` | Donkeys, panniers and harness, goats and seabirds. |
 | 102 | `cloth` | Washing and banners with supports and fixings. |
@@ -83,7 +84,9 @@ One `polis::World` exists for one scene build. `w.s` is the shared `Scene&`. The
 | Agora, market | anchors `stall`, `vendor`, `buyer` | Stall centre facing the aisle, then standing spots at actual feet facing the exchange. |
 | Theatre, buildings, ships | anchors `seat`, `person`, `porter` | Seat surface at the hips, or standing foot contact and facing. Agree ship motion for attached crew. |
 | Harbour | anchors `bollard` | Actual line attachment for ships, with a clear lead to deck. |
-| Houses, precincts | anchors `tree`, `pot`, paths `washing` | Root or soil height for vegetation and tether points for life. |
+| Houses, precincts | anchors `tree`, `tree-court` | Tree root centres at finished soil height. Keep courtyard crowns within 1.5 m of their centres. |
+| Houses, precincts | anchors `pot`, `planter` | The first gives soil height in an existing vessel. At the second supply both vessel and plant on the pavement. |
+| Houses, workshops | paths `washing` | Two elevated attachment points on opposite supports. Cloth supplies line, fittings and laundry. |
 | Buildings, quays | anchors `lamp`, `hearth`, `forge` | Support surface for a lamp, or origin of smoke at an open vent. |
 | Harbour | anchors `slip` | Centre of each way at local t = 0, point on top of haul timbers, yaw down the ramp towards the water. Record the pitch and rear stop in harbour evidence. |
 | Ships, galleys | anchors `crew-inbound`, `crew-galley` | Standing foot contact at time zero on the moving merchant and eastbound galley. On moored craft use `person` for stationary crew. The galley builder owns seated rowers moving with the oars. |
@@ -151,6 +154,10 @@ Market owns the cart in X = −8.5…−3, Z = 70…76. The square supplies a do
 The residential stair runs down X = 100…104. Houses joins the northern edge at Z = 4, Y = 22.8571, rising to a turnaround at Y = 24.90. Its southern continuation drops from Z = 124, Y = 4.00 to the quay at Z = 136, Y = 1.50. Potters supplies the stair between these ends. Keep the central 4 m clear of posts and furniture except for the specified display at the edge.
 
 The two gates link through an east–west passage over the stair. Potters supplies the full width Z = 46.4…49.6 from X = 86 to 118. Both ends meet the housing lanes at Y = 17.84. Step down twice on each side to meet the full central landing at Y = 17.50. Respect the surveyed high side of the bare bed on the approach to each step. The landing and both directions of travel share a single surface.
+
+### Neighbourhood foundations
+
+The [residential survey](../src/houses.hpp) indexes the building strips by northing. The terrain surface and `ground()` both include the cuts, even when houses are omitted from the inspection. The houses module supplies the stone beds, slopes, side steps, upper rooms and cross streets above them. Check the southern edge of the square at Z = 82 and both sides of the market stair with the housing in place. Leave the potters' strip clear from Z = 4 to 124. At the hearths in the yards the anchor is the top of an ash bed. Place smoke at a selection of these without introducing another vessel.
 
 ### Waterfront handoffs
 
