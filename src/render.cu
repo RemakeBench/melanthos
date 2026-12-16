@@ -35,7 +35,7 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
     for(;;) {
         Hit hit=trace(world,ray,dt);
         bool primary=depth==0 && !reflected;
-        V3& radiance=depth==0?result.direct:result.indirect;
+        V3& radiance=primary?result.direct:result.indirect;
         if(hit.instance==NONE) {
             V3 background=environment(sky,ray,primary);
             if(primary && !clay && world.plumeCount) {
@@ -71,11 +71,27 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
             }
             result.direct+=throughput*ocean(world,sky,h,-ray.d,rng,dt,footprint,direction,fresnel);
             throughput*=fresnel;
+            // Denoise the incoming reflection on the water surface. Its
+            // changing Fresnel weight goes back on after filtering. Keep
+            // refraction, solar glints, foam and lamp strokes in direct.
+            // Bound the relative guide gradient at grazing incidence.
+            // Otherwise the depth stop rejects both neighbouring rows,
+            // turning almost horizontal reflections into long streaks.
+            float height=fabsf(dot(ray.o-h.p,h.ng));
+            result.depth=1/fmaxf(.01f,hit.t)+.22f/fmaxf(.12f,height);
+            result.normal=h.normal;
+            result.albedo=V3(fmaxf(.06f,fresnel));
+            if(fresnel<.0002f) break;
             ray={h.offset(direction),direction};
             reflected=true;
-            result.albedo=V3(1);
-            if(fresnel<.0002f) break;
             continue;
+        }
+        if(reflected && depth==0) {
+            // Light travelling from the opposite shore crosses a second
+            // stretch of atmosphere before reaching the wave facet.
+            Medium haze=air(sky,ray,hit.t);
+            radiance+=throughput*haze.inscatter;
+            throughput*=haze.tr;
         }
         Material m=evaluate(h,footprint,depth==0,clay,&world.instances[hit.instance]);
         if(dot(h.normal,ray.d)>.0f) h.normal=h.ng;
