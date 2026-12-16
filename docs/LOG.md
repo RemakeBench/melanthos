@@ -395,3 +395,26 @@ Prioritise **timber, rings and footing**. Give boards, locking bar and braces in
 | roof | roof 5–8, connections 7–8 | 4 | 4 | Gable frames and rafters support pans, covers and ridge. Saturated straight runs. |
 
 Rework the **orchestra, benches and stage house**. Model scuffs, traffic, embedded rubble, local wear and grit, simplify broad slopes on bearing faces and expose the backing and returns of damaged plaster. Refit the wall beds, drainage outlet and outer approaches. Check timber and limestone in the common material review and assess the shade over the stage with performers present.
+
+## 15 · Market square and civic buildings
+
+**Minimum 2/5.** A new judge inspected the 122 panels in [clay](../out/scratch/agora-r1/clay/) plus [six wider views](../out/scratch/coord-civic/clay.png) before the matching [colour](../out/scratch/agora-r1/colour/) and [wider views](../out/scratch/coord-civic/colour.png). The judge compared the [market](../out/scratch/agora-r1/market.png), both reference sheets and all eight original targets. All fourteen `agora.*` labels appeared. People, stalls and animals are still to come. A second check with trade underway is needed. [Inventory](../out/scratch/agora-r1/labels.tsv), [panel guide](evidence/agora.md), geometry `e03461e`. Letters run across then down.
+
+| Label | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| earth | 1A–B, E–H, 15B, D–F | 3 | 3 | Compact ground with gravel, parallel wheel marks and hoof prints. One isolated trail. |
+| aprons | 1C–D, G, 2A–D | 4 | 3 | Curb and repaired flag surfaces for walking. Proud stones and straight borders at dirt. |
+| north | 2E–H, 3–6A–D, 7E–H | 4 | 3 | Drums, braces, tiled roof and door frames shelter a walk and chambers. Repeated damage and empty bays. |
+| west | 3–6E–H | 4 | 3 | Timber supports on plinths and pan tiles. Similar door and bench repeats. |
+| benches | 7A–E | 4 | 4 | Seat spans capped piers with a long bearing underneath. Repetitive mottling. |
+| council | 8, 9A–D | 4 | 4 | Six-column entrance and deep shutters under a braced meeting hall roof. |
+| assembly | 9E–H, 10A–D | 4 | 4 | Tiered seats around speaking platform. Trestle, tablet, stylus and counters for voting or records. |
+| fountain | 10E–H, 12A–B | 4 | 4 | Porch with five columns and projecting rafters over water collection. |
+| spouts | 11E–H | 4 | 4 | Worn lion masks with fangs and recessed mouth tubes discharge into trough. |
+| feeds | 11A–D | 3 | 3 | Socketed pipes on feet, straps and elbows. Identical fittings and wall bores look industrial. |
+| basin | 12A–H | 2 | 2 | Coursed trough with coping, jar on a box and cap with little sign of bedding. |
+| drain | 13E–H | 4 | 3 | Lip spills into channel beneath pinned bars. Opaque water hides outlet. |
+| water | 12C–E, 13D–G, 14, 16 | 3 | 2 | Jet arcs and varying splash. Solid blue tubes, flat overflow and bright dots. |
+| hydriae | 13A–D | 4 | 4 | Footed jars with lifting and pouring handles. One filling, two on bench. |
+
+Rebuild the **submerged jar support, water and worn surface of the square**. Show a shaped and bedded pedestal, worn rim, seal to the lined floor and a continuous turn into the overflow. Add a disturbed impact surface, stream breakup, transmission and reflection. Concentrate wear and grit around doors, cross the trails, blend abrupt edges, vary plumbing, benches and doorways, then show the market in use.
