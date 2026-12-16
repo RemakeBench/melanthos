@@ -115,3 +115,47 @@ The weakest three were the **post, open doorway and lean-to**. Rebuild the feet 
 | road.gravel | road 2–4 | 3 | 3 | Ruts and cut banks are convincing. Chips appear to float on smooth tracks. |
 
 Prioritise **terrace pinning, headland beds and city foundation edges**. Fit individually shaped wedges and expose a joint, packing and backing in an oblique view. Rebuild the wet lips, weather the fractures and vary bedding on the coast. Break the submerged transition beyond the slips and work erosion and aggregate into exposed cut edges without disturbing the receiving grades. Show how the walls and platforms meet these cuts as their owners complete them. The grade of the water needs reassessment under the revised sky.
+
+## 05 · Temple and sculpture
+
+**Minimum 3/5.** A new judge inspected 16 sheets in clay before the corresponding 16 colour sheets, both target overviews and all eight full references. All 28 inventory labels were identifiable. The lower west elevation still needs an unobstructed view. Give it a separate inspection before accepting the whole building. Columns A–H read across, then down.
+
+### Temple · minimum 3/5
+
+Geometry `2e08584`. [Clay](../out/scratch/temple-r1/clay/), [refreshed colour](../out/review/temple-r1/colour/), [inventory](../out/scratch/temple-r1/labels.tsv) and [camera key](evidence/temple.md). The new daylight pass used 16 samples and three bounces at 1120 × 630 or 1600 × 900 for numbered shots. The paired [court study](../out/scratch/acropolis-r1/colour/study.png) shows the completed gables and offerings. Prefix `temple.`.
+
+| Label | Panel | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| platform | 1A–D | 4 | 4 | Staggered joints and worn step noses under direct shaft bearings. |
+| order | 1E–H, east | 4 | 4 | Six by thirteen fluted supports, drum seams, neck rings, capitals and architrave. Some veins repeat. |
+| naos | 2A–D, 3A–D | 3 | 3 | Coursed enclosure, antae, floor and rear ledge. Chamber seems vacant apart from a small table. |
+| door | 2E–H | 4 | 4 | Straps, pulls and floor pivots serve paired plank leaves. |
+| frame | 3E–H | 4 | 4 | Cutaway exposes ties, bracing, bearing plates, uprights and rafters under tiles. |
+| frieze | 4A–D, 5G–H | 4 | 4 | Triglyphs, projecting mutules, guttae and mouldings return at corners. Very uniform ornament. |
+| relief | 4E–H, 5A–F | 3 | 3 | Mounted and standing celebrants, wreaths, offerings and races. Stiff bodies and particularly angular horses. |
+| gable | 6A–D, sculpture 3–4A–C | 4 | 4 | Continuous seat, recess, rosettes and jointed raking cornice. |
+| palmette | 6E–H | 4 | 4 | Volutes hold ribbed fans on bases. Abrupt scroll ends. |
+| tiles | 7A–D | 4 | 4 | Hollow covers and lapped ridge over thick pans. Very straight runs. |
+
+### Sculpture · minimum 3/5
+
+Geometry `4f2ba38`. [Clay](../out/scratch/sculpture-r1/clay/), [colour](../out/scratch/sculpture-r1/colour/), [inventory](../out/scratch/sculpture-r1/labels.tsv) and [camera key](evidence/sculpture.md). Prefix `sculpture.`.
+
+| Label | Panel | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| libation.base, spray.base | 1C, 2C, 5A–D | 4 | 4 | Sandals on pinned plates carried by stepped stone pedestals. Very similar bases. |
+| libation | 1A–C, E–G | 3 | 3 | Standing bronze offering a bowl. Bulbous cloth, stiff shoulder and cylindrical arm. |
+| libation.phiale | 1D, F–H | 4 | 4 | Hollow fluted bowl, rolled rim and boss rest across palm and fingertips. |
+| spray | 2A–F | 3 | 3 | Figure holding a branch, other hand to chest. Stiff elbows, corrugated short garment. |
+| spray.olive | 2D–E | 4 | 4 | Fingers around a long stem with tapered leaf-bearing twigs. |
+| east.throne | 3C–D, G | 3 | 3 | Staff, feet and chair on slab. Boxy lap, rigid beard and planar torso. |
+| east.victory | 3D–E, G | 4 | 4 | Raised hand presents a leafy wreath. Layered wing and windblown hem. |
+| east.procession | 3E, H | 3 | 3 | Decorated bull and attendant. Barrel body, rigid tail and weak hoof transitions. |
+| east.offering, east.elder | 3D, F | 3 | 3 | Bearer, attendant and seated observer. Similar torsos and static gestures. |
+| east.shore, west.shore | 3E–F, 4E–F | 3 | 3 | Arms prop reclining bodies under slopes. Mirrored figures and repeated wave curls. |
+| west.lyre | 4D, G | 4 | 4 | Player supports decorated instrument with pegs, bridge and strings. |
+| west.dance, west.chorus | 4C–F, H | 3 | 3 | Cloth suspended between dancers. Kinked wrists and repeated skirts. |
+| west.listeners | 4E–F | 3 | 3 | Inward-facing seated figures. Rigid hips, hands and backs. |
+| west.deer | 4E–F | 3 | 3 | Two hoofed animals, one antlered. Thin stiff limbs and generic bodies. |
+
+The weakest three were the **metopes, bull procession and chamber**. Rebuild weight-bearing anatomy from shoulder and hip through knees, hocks and hooves. Vary the drapery, gestures, hands and axes of the human groups. Join the attendant to the harness. Give the chamber a furnished dedication with signs of use. Show it assembled as well as in section, with the west elevation and light through the doorway.
