@@ -19,9 +19,9 @@ Tint fade(Tint t,float factor) { return tint(untint(t)*factor); }
 struct Coat { Mat mat; Tint color; float wear=0; };
 struct Vertex { V3 p,n; };
 
-// Split the face at the edge of a chip. Both the exposed clay and the
-// surrounding finish share these vertices, with no overlaid decals.
-void potteryFace(Mesh& m,Vertex a,Vertex b,Vertex c,Coat paint,Rng& rng) {
+// Split the face at the edge of a chip or a bruise. Both surfaces
+// share the same edge vertices through the recess.
+void surfaceFace(Mesh& m,Vertex a,Vertex b,Vertex c,Coat paint,Rng& rng) {
     if(paint.wear==0 || !rng.chance(paint.wear)) {
         m.smooth(a.p,b.p,c.p,a.n,b.n,c.n,paint.mat,paint.color);
         return;
@@ -31,7 +31,7 @@ void potteryFace(Mesh& m,Vertex a,Vertex b,Vertex c,Coat paint,Rng& rng) {
     float x=length(c.p-b.p),y=length(a.p-c.p),z=length(b.p-a.p);
     V3 p=(a.p*x+b.p*y+c.p*z)/(x+y+z),n=normalize(a.n*x+b.n*y+c.n*z);
     float radius=length(cross(b.p-a.p,c.p-a.p))/(x+y+z);
-    float depth=std::min(.00042f,radius*.16f);
+    float depth=std::min(.00042f,radius*(paint.mat==SKIN ? .06f:.16f));
     float scale=radius*rng.range(.50f,.95f);
     std::array<Vertex,3> edge{a,b,c};
     std::array<Vertex,6> flake;
@@ -45,6 +45,11 @@ void potteryFace(Mesh& m,Vertex a,Vertex b,Vertex c,Coat paint,Rng& rng) {
         }
     }
     Tint clay=fade(paint.mat==TERRACOTTA ? 0xb56b39 : 0x753a19,rng.range(.71f,1.13f));
+    if(paint.mat==SKIN) {
+        V3 flesh=untint(paint.color)*V3{.477f,.241f,.135f};
+        V3 scar=untint(rng.chance(.40f) ? 0x130a04:0x864e23);
+        clay=tint(mix(flesh,scar,rng.range(.18f,.57f)));
+    }
     for(int i=0;i<3;i++) {
         Vertex e=edge[i],f=edge[(i+1)%3],h=flake[i*2+1];
         m.smooth(e.p,f.p,h.p,e.n,f.n,h.n,paint.mat,paint.color);
@@ -83,8 +88,8 @@ void thrown(Mesh& m,int rows,int sides,Sample sample,Surface surface,Rng& rng) {
         for(int j=1;j<=sides;j++) {
             auto [d,c]=pair(j);
             Coat coat=surface(i,(j-.5f)*TAU/sides);
-            potteryFace(m,a,b,c,coat,rng);
-            potteryFace(m,a,c,d,coat,rng);
+            surfaceFace(m,a,b,c,coat,rng);
+            surfaceFace(m,a,c,d,coat,rng);
             a=d;
             b=c;
         }
@@ -276,6 +281,14 @@ Mesh vessel(Item item,unsigned style) {
         r*=1+.0065f*wave+.003f*sinf(v*35+phase);
         r+=saturate(y/30)*(.42f*sinf(y*.24f+phase)+.18f*sinf(13*a+v*9));
         r-=loss*rim*.56f;
+        if(dry) {
+            // A thumb closes the wet lip, with a slight depression
+            // at each grip attachment before the clay has hardened.
+            float press=bell((1-cosf(2*a+.4f))*12.f);
+            y-=rim*(.25f+1.05f*press);
+            r+=rim*(.58f-.83f*press);
+            r+=.36f*saturate(y/31)*sinf(.51f*y+.19f*cosf(a+phase));
+        }
         if(!dry && style==1 && (mark==Wave || (i>0 && shape[i-1].mark==Wave))) {
             // Move both boundaries on the same turning profile.
             float scroll=3.9f*sinf(12*a+phase)+.66f*sinf(24*a+phase*2);
@@ -291,7 +304,9 @@ Mesh vessel(Item item,unsigned style) {
     auto surface=[&](int i,float a)->Coat {
         auto [y,r,mark]=shape[i];
         if(dry) {
-            float wet=.91f+.045f*cosf(y*.068f+phase);
+            float wet=.91f+.045f*cosf(y*.068f+phase)+.031f*cosf(.22f*y+.23f*sinf(a));
+            if(mark==Lip) wet+=.079f;
+            if(mark==Inside) wet*=.91f;
             return {clay.mat,fade(clay.color,wet)};
         }
         if(mark==Inside) return {clay.mat,fade(clay.color,.77f)};
@@ -302,9 +317,12 @@ Mesh vessel(Item item,unsigned style) {
         }
         if(mark==Line && (!cargo || style))
             return {CERAMIC,style ? 0x924e34u:0x6d3f2au,.04f};
-        float rub=bell((y-404-13*cosf(3*a+phase))/39)+bell((y-71)/24);
+        // Packing bears against the body at two heights. The toe
+        // scrapes when turned into place and the neck takes the lash.
+        float rub=bell((y-376-11*cosf(3*a+phase))/28)+.64f*bell((y-249)/16)
+                 +.94f*bell((y-17)/21)+.76f*bell((y-666)/16);
         float impact=.46f+.42f*sinf(7*a+phase)+.21f*cosf(y*.043f+a*3);
-        float wear=cargo ? .006f+rub*saturate(impact)*.43f : .003f;
+        float wear=cargo ? rub*saturate(impact)*.28f : .002f;
         if(mark==Lip) return {CERAMIC,0xeac8ac,.078f};
         return {clay.mat,fade(clay.color,.96f+.032f*sinf(y*.17f+phase)),wear};
     };
@@ -318,6 +336,26 @@ void hoop(Mesh& m,V3 c,float radius,float wire,Mat mat,Tint color,int steps=54) 
     for(int j=0;j<steps;j++) p.push_back({c+radial(TAU*j/steps)*radius,wire});
     p.push_back(p.front());
     geo::tube(m,p,mat,8,color);
+}
+
+// Unlay the end of the cord. The bundle starts inside the cut, then
+// opens into different lengths of tow and a few escaping fibres.
+void fringe(Mesh& m,V3 end,V3 lead,float radius,unsigned seed) {
+    Rng rng(seed);
+    V3 y=normalize(lead);
+    V3 x=normalize(cross(y,{1,0,0})),z=cross(x,y);
+    for(int j=0;j<19;j++) {
+        float a=rng.range(0,TAU);
+        V3 d=x*cosf(a)+z*sinf(a);
+        float reach=radius*rng.range(.8f,3.4f);
+        float fan=radius*rng.range(.84f,2.f);
+        V3 start=end+d*(radius*rng.range(.12f,.80f));
+        V3 tip=start+y*reach+d*fan-up*(reach*.28f);
+        float t=radius*rng.range(.092f,.251f);
+        geo::tube(m,{{start-y*radius,t},{start,t},
+            {mix(start,tip,.52f)+y*radius*.22f,t*.73f},{tip,t*.11f}},
+            ROPE,5,fade(0xba865a,rng.range(.66f,1.f)));
+    }
 }
 
 Mesh stopper() {
@@ -349,6 +387,7 @@ Mesh stopper() {
         {{.002f,.677f,.066f},.003f},{{-.005f,.675f,.067f},.003f},
         {{-.009f,.668f,.071f},.003f},{{-.006f,.656f,.074f},.003f},
         {{.003f,.635f,.071f},.003f},{{.008f,.613f,.069f},.002f}},ROPE,7,0xbf946c);
+    fringe(m,{.008f,.613f,.069f},{.005f,-.022f,-.002f},.002f,73121);
     return m;
 }
 
@@ -496,155 +535,318 @@ Mesh basket(bool freight) {
 }
 
 
-float sizeOf(Item item) {
-    return item==Item::Figs ? .035f : item==Item::Onions ? .041f : .046f;
+
+// Each of these has its own rounded section, with the overall shape
+// skewed under the weight of the flesh. Dimensions are in fruit radii.
+struct Crop {
+    Item kind;
+    unsigned type;
+    float size,aspect,phase;
+    std::vector<Band> shape;
+
+    explicit Crop(Item k,unsigned t):kind(k),type(t) {
+        constexpr Band figs[]={
+            {-.80f,.055f},{-.893f,.137f},{-.93f,.281f},{-.879f,.505f},
+            {-.735f,.747f},{-.548f,.905f},{-.29f,.993f},{-.035f,.978f},
+            {.188f,.89f},{.423f,.716f},{.616f,.504f},{.791f,.298f},
+            {.955f,.182f},{1.062f,.146f},{1.085f,.105f}
+        };
+        constexpr Band onions[]={
+            {-.801f,.086f},{-.831f,.223f},{-.792f,.397f},{-.675f,.623f},
+            {-.457f,.849f},{-.22f,.963f},{-.015f,1.f},{.24f,.94f},
+            {.454f,.8f},{.619f,.585f},{.747f,.341f},{.822f,.224f},
+            {.927f,.146f},{1.046f,.107f}
+        };
+        constexpr Band pom[]={
+            {-.692f,.061f},{-.793f,.14f},{-.867f,.309f},{-.856f,.484f},
+            {-.787f,.65f},{-.627f,.835f},{-.453f,.935f},{-.264f,.979f},
+            {-.065f,.998f},{.212f,.975f},{.432f,.896f},{.604f,.767f},
+            {.726f,.623f},{.806f,.448f},{.843f,.317f},{.901f,.228f},
+            {.957f,.204f},{.974f,.155f},{.923f,.105f}
+        };
+        std::span<const Band> profile=pom;
+        constexpr float figLengths[]={.94f,1.08f,.87f,1.01f,.97f,1.11f};
+        constexpr float onionLengths[]={.87f,1.11f,.97f,1.06f,.92f,1.16f};
+        constexpr float pomLengths[]={1.f,1.072f,.90f,.96f,1.08f,1.02f};
+        aspect=pomLengths[t];
+        size=.047f;
+        if(k==Item::Figs) {profile=figs;aspect=figLengths[t];size=.033f;}
+        if(k==Item::Onions) {profile=onions;aspect=onionLengths[t];size=.040f;}
+        phase=2.4f*t+.153f;
+        for(size_t i=0;i+1<profile.size();i++) {
+            auto a=profile[i],b=profile[i+1];
+            auto left=i ? profile[i-1] : a;
+            auto right=i+2<profile.size() ? profile[i+2] : b;
+            shape.push_back(a);
+            shape.push_back({(a.y+b.y)*.5f+(a.y+b.y-left.y-right.y)*.0625f,
+                             (a.r+b.r)*.5f+(a.r+b.r-left.r-right.r)*.0625f});
+        }
+        shape.push_back(profile.back());
+    }
+
+    V3 axis(float y) const {
+        float stem=kind==Item::Figs ? .203f : .082f;
+        return up*(y*aspect)+radial(phase)*(.038f*y+sq(saturate(y))*stem);
+    }
+
+    V3 point(float row,float a) const {
+        int i=std::min(int(shape.size())-2,int(row));
+        float y=mix(shape[i].y,shape[i+1].y,row-i);
+        float r=mix(shape[i].r,shape[i+1].r,row-i);
+        float b=a+.11f*y+phase;
+        float warp=.037f*sinf(b*2+y*.9f)+.023f*cosf(b*3-.81f*y);
+        float lobe=.012f*cosf(5*b+phase*.7f);
+        if(kind==Item::Figs) {
+            // Irregular creases follow the narrowing shoulder. Leave a
+            // shallow cleft above the heavy, off-centre lower cheek.
+            float crease=bell((1-cosf(b-.32f*y))*38);
+            warp+=.048f*sinf(b+2*y)-.095f*crease*bell((y-.024f)*1.58f);
+            warp+=(type%3-1.f)*.15f*bell((y-.59f)*3.8f);
+            lobe=.016f*sinf(7*b+.72f*sinf(2*a)+y);
+        } else if(kind==Item::Onions) {
+            warp+=.05f*sinf(3*b+.5f*y)*bell(y*1.4f);
+            lobe=.011f*cosf(13*b+.72f*sinf(3*b));
+        } else {
+            // The seed chambers push shallow unequal faces into the rind.
+            int chambers=5+type%3;
+            float ribs=cosf(chambers*b+.24f*sinf(3*b));
+            lobe=(-.031f*ribs-.028f*sq(saturate(ribs)))*bell(.65f*y);
+            warp+=.044f*sinf(2*b+phase)*bell((y-.51f)*2);
+        }
+        float sag=.047f*sinf(b+phase)+.012f*cosf(3*b+.5f);
+        V3 v=axis(y)+radial(a)*(r*(1+warp+lobe))+up*(r*sag);
+        return v*size;
+    }
+
+    Coat skin(float row,float a) const {
+        float y=mix(shape[int(row)].y,shape[int(row)+1].y,row-int(row));
+        // Project pigment across the skin in space. Every change in
+        // hue dies out smoothly around the eye and stem of the fruit.
+        V3 p=point(row,a)/size;
+        float x=dot(p,radial(phase)),z=dot(p,radial(phase+PI*.5f));
+        float blush=.47f*x+.21f*sinf(2*z+1.3f*y+phase)+.16f*cosf(1.9f*x-2.5f*y);
+        float freckles=.024f*sinf(15*x+13*y)*cosf(11*z-8*y)+.013f*sinf(22*z+19*x-17*y);
+        V3 color;
+        if(kind==Item::Figs) {
+            constexpr Tint pigment[]={0x170915,0x0d0711,0x281019,0x210c12,0x3c380a,0x29250d};
+            V3 skin=untint(pigment[type]);
+            V3 neck=untint(type<4 ? 0x30271a : 0x4e4217);
+            float tip=saturate((y-.39f+.13f*blush)*1.39f);
+            color=mix(skin,neck,tip*tip*(3-2*tip));
+            color*=1+.27f*blush+freckles;
+        } else if(kind==Item::Onions) {
+            constexpr Tint pigment[]={0x67290c,0x5b230a,0x643919,0x652610,0x521a0d,0x5d300d};
+            float dry=.18f+.15f*blush-.15f*y;
+            color=mix(untint(pigment[type]),V3{.47f,.214f,.112f},saturate(dry));
+            color*=1+freckles*.75f+.026f*cosf(19*z-2*y);
+        } else {
+            constexpr Tint pigment[]={0x4d0b09,0x5b1009,0x470609,0x591007,0x42100a,0x520608};
+            float fair=saturate(.33f+.64f*blush+.16f*y+.06f*type);
+            color=mix(untint(pigment[type]),V3{.39f,.132f,.047f},fair*fair);
+            if(row>=int(shape.size())-5) color*=V3{.74f,.53f,.44f};
+            color*=.948f+freckles+.060f*cosf(4*x+5*y-2*z);
+        }
+        // A little diffuse transmission and a waxy surface. Correct the
+        // shared skin albedo to the linear colour of each fruit.
+        float defects=kind==Item::Onions ? .003f : kind==Item::Figs ? .014f:.024f;
+        float patch=.86f+.32f*sinf(5*x+2*y)+.28f*cosf(3*z+8*y);
+        return {SKIN,tint(color/V3{.477f,.241f,.135f}),defects*patch};
+    }
+};
+
+void figEnds(Mesh& m,const Crop& f,Rng& rng) {
+    V3 stem=f.axis(1.04f)*f.size;
+    V3 slant=radial(f.phase);
+    float length=rng.range(.0088f,.0185f);
+    V3 side=normalize(slant*rng.range(.45f,1.35f)+up);
+    V3 tip=stem+side*length+cross(side,up)*(.0036f*cosf(f.phase));
+    geo::tube(m,{{stem-up*.002f,.0045f},{stem+side*(length*.32f),.0036f},
+                {tip-side*(length*.23f),.0028f},{tip,.0024f}},
+                PIGMENT,12,0x3a3108);
+    // The sap dries around an angled break. Thin fibres project past it.
+    geo::post(m,tip-side*.0006f,tip+side*.00037f,.00241f,.0022f,PIGMENT,11,.0001f,0x796326);
+    for(int i=0;i<5;i++) {
+        V3 v=radial(TAU*i/5);
+        geo::tube(m,{{tip+v*.0017f-side*.0009f,.00048f},
+                     {tip+v*.002f+side*rng.range(.0003f,.0019f),.00012f}},
+                     PIGMENT,5,0x725121);
+    }
+    V3 eye=f.axis(-.834f)*f.size;
+    geo::ellipsoid(m,eye,{.0036f,.0019f,.0036f},PIGMENT,12,5,0x2f0603);
+    for(int i=0;i<6;i++) {
+        V3 d=radial(TAU*i/6);
+        geo::tube(m,{{eye+d*.0017f,.00067f},
+                     {eye+d*.0028f-up*.0014f,.0008f},
+                     {eye+d*.0048f-up*.0023f,.0004f}},PIGMENT,5,0x6a2820);
+    }
+    // Short, interrupted skin splits. Some fruits have none.
+    for(unsigned j=0;j<f.type%3;j++) {
+        float a=f.phase+2.6f*j;
+        int start=5+int(rng.index(9));
+        std::vector<Knot> crack;
+        for(int q=0;q<=7;q++) {
+            float t=q/7.f;
+            V3 p=f.point(start+t*4,a+.062f*t+rng.range(-.014f,.014f));
+            crack.push_back({p,.00013f+.00026f*sinf(t*PI)});
+        }
+        geo::tube(m,crack,PIGMENT,5,0x995133);
+    }
+}
+
+void calyx(Mesh& m,const Crop& f,Rng& rng) {
+    V3 throat=f.axis(.932f)*f.size;
+    int leaves=5+f.type%3;
+    geo::ellipsoid(m,throat,{.008f,.0025f,.008f},PIGMENT,16,6,0x2b0d01);
+    // Thick, recurved sepals with an open, stamen-filled centre. Their
+    // tips flare, bend back or occasionally break short on one side.
+    for(int k=0;k<leaves;k++) {
+        float phase=TAU*k/leaves+.07f*sinf(k*4+f.phase);
+        float h=rng.range(.012f,.020f);
+        if(k==0 && (f.type&1)) h*=.57f;
+        float bend=rng.range(.004f,.013f);
+        float drift=rng.range(-.27f,.29f);
+        std::vector<V3> patch;
+        for(int i=0;i<=6;i++) for(int j=-3;j<=3;j++) {
+            float v=i/6.f,u=j/3.f;
+            float a=phase+v*drift+u*(1-.86f*sq(v))*3.46f/leaves;
+            float r=.0076f+bend*.7f*sq(v)+.00070f*(1-u*u);
+            float y=-.0018f+h*v-.0011f*sq(u)*sinf(PI*v)-.00084f*sq(v*v);
+            patch.push_back(throat+radial(a)*r+up*y);
+        }
+        geo::sheet(m,7,7,patch,.00039f,PIGMENT,k&1 ? 0x69200a:0x551608);
+    }
+    for(int i=0;i<16;i++) {
+        V3 direction=radial(TAU*i/16);
+        V3 start=throat+direction*rng.range(.001f,.0037f);
+        V3 end=start+direction*.0019f+up*rng.range(.0032f,.0077f);
+        geo::tube(m,{{start,.00049f},{end,.00024f}},PIGMENT,5,0x6a3b0a);
+        geo::ellipsoid(m,end,{.00045f,.00082f,.00047f},PIGMENT,5,3,0x391902);
+    }
+    V3 heel=f.axis(-.747f)*f.size;
+    geo::post(m,heel+up*.004f,heel-up*.0027f,.0046f,.003f,BARK,12,.0005f);
+    if(f.type%2) geo::tube(m,{{heel,.0027f},{heel-up*.005f,.0023f},
+        {heel+V3{.004f,-.010f,-.002f},.00145f}},BARK,8);
+}
+
+void onionSkin(Mesh& m,const Crop& f,Rng& rng) {
+    // Thin overlapping tunics start under the papery skin. Each lifted
+    // edge follows the real bulb curvature, then curls away from it.
+    for(unsigned k=0;k<1+f.type%3;k++) {
+        float a=k*2.24f+f.phase;
+        float from=rng.range(4.f,10.f),to=rng.range(16.f,23.f);
+        float width=rng.range(.38f,.54f),lift=rng.range(.002f,.0046f);
+        std::vector<V3> peel;
+        for(int j=0;j<=11;j++) for(int i=0;i<=7;i++) {
+            float t=j/11.f,u=i/7.f;
+            float rag=.23f*sinf(14*u+.7f*k)+.35f*cosf(u*7);
+            float row=mix(from+u*1.2f,to+rag,t);
+            float curl=powf(u,4)*sinf(1.84f*t);
+            float angle=a+(u-.5f)*width*(1-.13f*t)+.087f*t+.065f*curl;
+            float turn=lift*(.58f*curl+.42f*sq(t));
+            float gap=mix(-.0008f,.00047f,saturate(t*4))*saturate(u*4);
+            V3 p=f.point(row,angle);
+            p+=radial(angle)*(turn+gap+.00016f*sinf(u*19+t*3));
+            p.y+=.0019f*curl;
+            peel.push_back(p);
+        }
+        geo::sheet(m,8,12,peel,.00014f,GRASS,k%2 ? 0xff9c6d:0xf78d64);
+    }
+    V3 neck=f.axis(.85f)*f.size;
+    V3 direction=radial(f.phase);
+    for(int k=0;k<6;k++) {
+        float a=k*TAU/6;
+        float h=rng.range(.015f,.030f),bend=rng.range(.003f,.014f);
+        std::vector<V3> leaf;
+        for(int i=0;i<=8;i++) for(int j=-2;j<=2;j++) {
+            float t=i/8.f,u=j*.5f,angle=a+.52f*t;
+            V3 centre=neck+direction*(bend*t*t)+up*(t*h-.002f*t*t);
+            float r=.0061f-.0031f*sinf(PI*t)+.002f*t;
+            V3 p=centre+radial(angle+u*(.57f-.46f*sq(t)))*r;
+            p.y+=.0014f*t*u*sinf(k);
+            leaf.push_back(p);
+        }
+        geo::sheet(m,5,9,leaf,.00012f,GRASS,k%2 ? 0xf1874d:0xdc7042);
+    }
+    V3 heel=f.axis(-.811f)*f.size;
+    geo::ellipsoid(m,heel,{.007f,.0022f,.007f},PIGMENT,12,5,0x77401b);
+    for(int k=0;k<18;k++) {
+        V3 d=radial(TAU*k/18);
+        V3 start=heel+d*rng.range(.001f,.0055f);
+        float len=rng.range(.004f,.0135f);
+        V3 bent=normalize(d*rng.range(.16f,.85f)-up);
+        V3 stray=cross(up,d)*rng.range(-.004f,.004f);
+        geo::tube(m,{{start,.00052f},{start+bent*len*.4f,.00040f},
+                     {start+bent*len*.77f+stray*.39f,.00032f},
+                     {start+bent*len+stray,.00012f}},
+                     ROPE,5,k%2?0x8d6b43:0xb08f6a);
+    }
 }
 
 Mesh fruit(Item item,unsigned style) {
     Mesh m;
-    bool fig=item==Item::Figs,onion=item==Item::Onions;
-    float size=sizeOf(item);
     Rng rng(4376+style);
-    constexpr Band figs[]={
-        {-.94f,.05f},{-1,.18f},{-.92f,.44f},{-.75f,.70f},{-.50f,.90f},
-        {-.23f,.99f},{.08f,.98f},{.36f,.86f},{.65f,.58f},{.89f,.32f},
-        {1.1f,.15f},{1.26f,.11f},{1.29f,.09f}
-    };
-    constexpr Band onions[]={
-        {-.90f,.09f},{-.87f,.29f},{-.74f,.59f},{-.56f,.81f},{-.29f,.95f},
-        {-.05f,1.f},{.21f,.96f},{.45f,.84f},{.62f,.63f},{.73f,.43f},
-        {.84f,.25f},{1.06f,.125f},{1.13f,.09f}
-    };
-    constexpr Band pom[]={
-        {-.96f,.10f},{-.99f,.25f},{-.89f,.48f},{-.71f,.74f},{-.39f,.94f},
-        {-.10f,1.f},{.24f,.97f},{.52f,.84f},{.74f,.63f},{.86f,.41f},
-        {.90f,.23f},{.97f,.17f},{1.08f,.19f},{1.12f,.16f},{.98f,.08f}
-    };
-    std::span<const Band> shape=pom;
-    if(fig) shape=figs;
-    else if(onion) shape=onions;
-    // Rounded ribs and a taper to an individual stalk. Insert a curved
-    // sample between every two bands before applying the longitudinal folds.
-    std::vector<Band> curved;
-    for(size_t i=0;i+1<shape.size();i++) {
-        auto a=shape[i],b=shape[i+1];
-        auto left=i ? shape[i-1] : a;
-        auto right=i+2<shape.size() ? shape[i+2] : b;
-        curved.push_back(a);
-        curved.push_back({(a.y+b.y)*.5f+(a.y+b.y-left.y-right.y)*.0625f,
-                          (a.r+b.r)*.5f+(a.r+b.r-left.r-right.r)*.0625f});
-    }
-    curved.push_back(shape.back());
-    int sides=fig ? 54:56;
-    auto sample=[&](int i,float a) {
-        auto [y,r,mark]=curved[i];
-        float fold=fig ? cosf(9*a+.32f*y) : onion ? cosf(12*a+.38f*y) : cosf(5*a);
-        float rib=fig ? .016f: onion ? .009f : .012f;
-        float radius=r*(1+rib*fold+.020f*sinf(3*a+.7f*y+style));
-        if(!fig && !onion && i>=24 && i<=26)
-            y+=.17f*std::max(0.f,fold);
-        V3 p=radial(a)*radius+up*y;
-        p.x+=sq(saturate(y))*(.064f+.046f*style);
-        p.z+=.042f*y*r*sinf(2*a+style);
-        if(fig && i>=20) {
-            p.x+=(y-1.1f)*.28f;
-            p.z-=(y-1.1f)*.15f;
-        }
-        return p*size;
-    };
-    auto coat=[&](int i,float a)->Coat {
-        float y=curved[i].y;
-        if(fig) {
-            V3 peel=untint(style==2 ? 0x373308 : style ? 0x1c0811:0x09050e);
-            V3 flesh=untint(style==2 ? 0x806017:0x6b4920);
-            float rib=powf(std::max(0.f,cosf(9*a+y*.32f)),4.f);
-            float green=saturate(y-.54f+.09f*cosf(6*a+.33f));
-            if(i>=20) return {PIGMENT,0x53400a};
-            auto pigment=mix(peel,flesh,rib*.10f+green*.57f);
-            return {PIGMENT,tint(pigment*(.89f+.105f*sinf(4*a+y)))};
-        }
-        if(onion) {
-            float t=.76f+.09f*cosf(12*a+y*.38f)+.055f*sinf(3*a)+.05f*cosf(23*a+y);
-            return {PIGMENT,fade(style ? 0xb54d1b : 0xa33209,t)};
-        }
-        float t=.5f+.36f*cosf(a)+.14f*cosf(4*a+y*2);
-        if(i>=22) return {PIGMENT,0x431102};
-        float bloom=.93f+.04f*sinf(17*a+13*y)+.02f*sinf(37*a-11*y);
-        return {PIGMENT,tint(mix(untint(0x520504),untint(style ? 0xb0200a:0xbb4512),t)*bloom)};
-    };
-    thrown(m,int(curved.size()),sides,sample,coat,rng);
-    if(fig) {
-        V3 heel{0,-.961f*size,0};
-        geo::ellipsoid(m,heel,{.0029f,.0015f,.0031f},PIGMENT,11,5,0x3e160a);
-    }
-    if(onion) {
-        // Dry twists of papery leaf and a short tuft of roots at the heel.
-        for(int k=0;k<5;k++) {
-            std::vector<V3> leaf;
-            float a=k*TAU/5;
-            float h=rng.range(.41f,.68f);
-            for(int i=0;i<=4;i++) {
-                float t=i/4.f,angle=a+.65f*t;
-                V3 v{.08f+.27f*sq(t),.82f+t*h-.09f*sq(t),.11f*t};
-                float width=.65f-.5f*t;
-                for(int j=-1;j<=1;j++)
-                    leaf.push_back((v+radial(angle+width*j)*(.19f-.09f*sinf(t*PI)))*size);
-            }
-            geo::sheet(m,3,5,leaf,.0006f,SAIL,k%2?0x9a5c27:0x623215);
-        }
-        for(int k=0;k<7;k++) {
-            V3 d=radial(TAU*k/7);
-            geo::tube(m,{{(d*.12f-up*.84f)*size,.0011f},
-                         {(d*.14f-up*.94f)*size,.001f},
-                         {(d*.22f-up*.98f)*size,.0003f}},ROPE,4,0x8d6b43);
-        }
-    }
+    Crop f(item,style);
+    int samples=int(f.shape.size()-1)*(item==Item::Onions ? 1:2);
+    float step=(f.shape.size()-1)/float(samples);
+    auto point=[&](int row,float angle) {return f.point(row*step,angle);};
+    auto coat=[&](int row,float angle) {return f.skin((row+.5f)*step,angle);};
+    Rng bloom(27428+style);
+    thrown(m,samples+1,60,point,coat,bloom);
+    if(item==Item::Figs) figEnds(m,f,rng);
+    else if(item==Item::Onions) onionSkin(m,f,rng);
+    else calyx(m,f,rng);
     return m;
 }
 
-// Drop each fruit onto the lowest of a set of possible seats. Account
-// for both the preceding layers and the inward taper below the rim.
+// Drop each fruit onto the lowest seat, allowing for the taper of the
+// basket and the change in height as flatter fruit tip onto their sides.
 template<class Add>
 void fill(Item item,uint32_t seed,Add add) {
     Rng rng(87533u+seed);
-    struct Seat { V3 p; float r; };
+    struct Seat { V3 p; float r,h; };
     std::vector<Seat> layer;
     for(int i=0;i<220;i++) {
-        float scaleFactor=rng.range(.88f,1.075f);
-        float r=sizeOf(item)*scaleFactor;
+        unsigned style=rng.index(6);
+        if(item==Item::Figs && style>=4 && rng.chance(.58f)) style=rng.index(4);
+        Crop crop(item,style);
+        float scaleFactor=rng.range(.81f,1.08f);
+        float yaw=rng.range(0,TAU),roll=rng.range(0,TAU);
+        float tilt=acosf(rng.range(-.58f,1.f));
+        if(rng.chance(.48f)) tilt*=.47f;
+        float r=crop.size*scaleFactor;
+        float aspect=crop.aspect*(item==Item::Onions ? .86f:.93f);
+        float h=r*mix(1.f,aspect,sq(cosf(tilt)));
         Seat best{};
-        float limit=.291f;
-        for(int j=0;j<32;j++) {
-            float reach=(.215f-r)*sqrtf(rng.unit());
+        float limit=std::min(item==Item::Pomegranates ? .270f:.289f,
+                            .353f-r*std::max(1.08f,1.55f*crop.aspect*cosf(tilt)));
+        for(int j=0;j<38;j++) {
+            float reach=(.216f-r)*sqrtf(rng.unit());
             V3 p=radial(TAU*rng.unit())*reach;
             float atWall=asinf(clamp((reach+r-.152f)/.067f,0,1.f))*.144f+.010f;
-            p.y=std::max(.017f+r*.94f,atWall);
-            for(const auto& [v,radius]:layer) {
-                float d2=sq(p.x-v.x)+sq(p.z-v.z);
-                float h2=sq(.967f*(radius+r))-d2;
-                if(h2>0) p.y=std::max(p.y,v.y+sqrtf(h2));
+            p.y=std::max(.018f+r,atWall);
+            for(const auto& other:layer) {
+                float d2=sq(p.x-other.p.x)+sq(p.z-other.p.z);
+                float supported=1-d2/sq(.966f*(other.r+r));
+                if(supported>0) p.y=std::max(p.y,other.p.y+sqrtf(supported)*(other.h+h)*.971f);
             }
-            float score=p.y+.062f*sq(reach/.18f);
+            float score=p.y+.056f*sq(reach/.18f);
             if(score<limit) {
-                best={p,r};
+                best={p,r,h};
                 limit=score;
             }
         }
         if(!best.r) break;
+        if(best.p.y<.085f) {
+            // Keep the crown above the weave with the heel on the mat.
+            tilt*=.05f;
+            best.h=r*aspect;
+        }
         layer.push_back(best);
-        float spin=rng.range(0,TAU),tilt=rng.range(-.68f,.88f);
-        if(rng.chance(.16f)) tilt+=1.15f;
-        // Stand the bottom layer on its heels so stems cannot poke
-        // through gaps in the checker work under the load.
-        if(best.p.y<.085f) tilt*=.065f;
-        Affine pose=translate(best.p)*rotY(spin)*rotZ(tilt)*scale(scaleFactor);
-        Tint color=fade(WHITE,rng.range(.64f,1.f));
-        unsigned style=rng.index(2);
-        if(item==Item::Figs && rng.chance(.19f)) style=2;
+        Affine pose=translate(best.p)*rotY(yaw)*rotZ(tilt)*rotY(roll)*scale(scaleFactor);
+        Tint color=tint({rng.range(.74f,1),rng.range(.68f,1),rng.range(.66f,1)});
         add(pose,color,style);
     }
 }
-
 
 Mesh sack() {
     Mesh m;
@@ -678,8 +880,11 @@ Mesh sack() {
         v.y=h+loose*warp;
         return v;
     };
-    auto cloth=[](int i,float)->Coat {
-        return {FABRIC,i>=33 ? 0x8a6d50u:0xd6b788u};
+    auto cloth=[&](int i,float a)->Coat {
+        float h=bag[i].y;
+        float grit=bell(h/86.f)*(.18f+.06f*sinf(3*a+h*.016f));
+        float rub=.09f*bell((h-524)/16);
+        return {FABRIC,fade(i>=33 ? 0x8a6d50u:0xd6b788u,1-grit-rub)};
     };
     constexpr int pleats=144;
     thrown(m,int(std::size(bag)),pleats,point,cloth,rng);
@@ -701,6 +906,7 @@ Mesh sack() {
         {{.066f,.500f,.036f},.005f},{{.085f,.461f,.056f},.005f},
         {{.104f,.438f,.065f},.005f},{{.125f,.414f,.081f},.004f}},
         ROPE,7,0x997555);
+    fringe(m,{.125f,.414f,.081f},{.021f,-.024f,.016f},.004f,85871);
     for(float a:{.05f,PI+.05f}) {
         std::vector<Knot> welt;
         for(int i=2;i<=31;i++) welt.push_back({point(i,a),.003f});
@@ -710,6 +916,13 @@ Mesh sack() {
     for(int j=0;j<pleats;j++) hem.push_back({point(32,TAU*j/pleats),.003f});
     hem.push_back(hem.front());
     geo::tube(m,hem,FABRIC,5,0xab8f60);
+    for(int j=1;j<pleats;j+=4) {
+        float a=TAU*j/pleats;
+        V3 start=point(31,a);
+        V3 edge=point(32,a);
+        geo::tube(m,{{start,.00066f},{edge+radial(a)*.0028f,.00072f},
+                 {edge+up*.0034f,.00071f},{point(33,a),.00061f}},ROPE,5,0x986c3f);
+    }
     return m;
 }
 
@@ -721,7 +934,7 @@ Mesh bale() {
     auto cloth=[](V3 p) {
         float u=p.x,v=p.y,w=p.z;
         float bite=bell((fabsf(u)-.5f)*16.f)+bell(w*14.f);
-        float pinch=.0085f*bite;
+        float pinch=.0114f*bite;
         float fold=.0026f*sinf(w*5-v*3+u*7)+.0015f*sinf(u*12+w*9+v*4);
         float end=sq(u*u);
         fold+=.0048f*sinf(16*w+6*v+u*3)*end;
@@ -733,7 +946,7 @@ Mesh bale() {
         V3 a=q*V3{.286f,.154f,.205f};
         a+=q*(fold-pinch);
         a.y+=.157f;
-        a.y=fmaxf(.003f,a.y);
+        a.y=fmaxf(.002f,a.y-.003f*bell(a.y/.036f));
         return a;
     };
     constexpr int N=32;
@@ -755,8 +968,10 @@ Mesh bale() {
         for(int y=0;y<N;y++) for(int x=0;x<N;x++) {
             int i=y*(N+1)+x;
             auto a=verts[i],b=verts[i+1],c=verts[i+N+2],d=verts[i+N+1];
-            m.smooth(a.p,b.p,c.p,a.n,b.n,c.n,FABRIC,0xd2b485);
-            m.smooth(a.p,c.p,d.p,a.n,c.n,d.n,FABRIC,0xd2b485);
+            float stain=bell(a.p.y/.060f)*(.19f+.04f*sinf(a.p.z*21+a.p.x*12));
+            Tint flax=fade(0xd2b485,1-stain);
+            m.smooth(a.p,b.p,c.p,a.n,b.n,c.n,FABRIC,flax);
+            m.smooth(a.p,c.p,d.p,a.n,c.n,d.n,FABRIC,flax);
         }
     }
     // Leave the overlap a little proud at each folded end and stitch it.
@@ -798,6 +1013,7 @@ Mesh bale() {
         {{.158f,.303f,-.005f},.006f},{{.146f,.304f,-.014f},.006f},
         {{.142f,.315f,-.007f},.006f},{{.154f,.319f,.003f},.006f},
         {{.173f,.316f,.025f},.006f},{{.201f,.312f,.073f},.005f}},ROPE,7,0x785938);
+    fringe(m,{.201f,.312f,.073f},{.024f,-.006f,.048f},.005f,22198);
     return m;
 }
 

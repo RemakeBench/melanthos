@@ -59,6 +59,8 @@ void check() {
                  <<" minY "<<row.lo.y<<"\n";
         require(row.lo.y>-.004f && row.lo.y<.004f,"missing floor contact");
         require(row.hi.y<=.76f && v.x<=.76f && v.z<=.55f,"unexpected kit bounds");
+        if(row.label=="figs" || row.label=="onions" || row.label=="pomegranates")
+            require(v.y<.36f,"fruit exceeds basket clearance");
     }
     std::cout<<s.meshCount()<<" meshes "<<count<<" unique triangles "
              <<s.instances.size()<<" placements\n";
@@ -139,6 +141,7 @@ void fixture(const char* file) {
     view("rims-b-above",{.67f,1.37f,.43f},{.435f,.46f,-.195f},38);
     view("rims-c-bearing",{1.28f,.53f,-.071f},{.682f,.395f,-.184f},48);
     view("rims-d-mouth",{.682f,1.05f,-.025f},{.675f,.639f,-.194f},33);
+    view("finish-a-toe",{.485f,.10f,.461f},{.255f,.069f,-.008f},26);
 
     x=5;
     add(Item::Hydria,-.32f,0,-.13f,1);
@@ -166,6 +169,7 @@ void fixture(const char* file) {
     view("slip-b-above",{-.436f,.95f,.63f},{-.238f,.302f,-.056f},38);
     view("slip-c-grip",{-.63f,.42f,.79f},{-.483f,.214f,.267f},28);
     view("slip-d-wave",{-.75f,.527f,.425f},{-.494f,.306f,-.063f},27);
+    view("finish-b-edge",{.335f,.677f,.295f},{.257f,.429f,-.082f},31);
 
     x=15;
     add(Item::Basket,-.31f,0,0,0);
@@ -174,6 +178,7 @@ void fixture(const char* file) {
     view("fruit-b-above",{.14f,1.16f,.55f},{0,.11f,0},38);
     view("fruit-c-wrap",{-.088f,.38f,.52f},{-.104f,.215f,.043f},29);
     view("fruit-d-stem",{.40f,.621f,.592f},{.36f,.236f,.019f},25);
+    view("harvest-a-fig",{.243f,.598f,.178f},{.287f,.254f,.041f},26);
 
     x=20;
     add(Item::Onions,-.31f,0,.11f,7);
@@ -182,6 +187,9 @@ void fixture(const char* file) {
     view("food-b-above",{.14f,1.16f,.55f},{0,.11f,0},38);
     view("food-c-bulb",{-.31f,.614f,.549f},{-.29f,.231f,.036f},26);
     view("food-d-rind",{.31f,.614f,.549f},{.31f,.231f,.036f},26);
+    view("harvest-b-bulb",{-.45f,.574f,.229f},{-.335f,.235f,.048f},28);
+    view("harvest-c-calyx",{.452f,.591f,.183f},{.368f,.255f,.039f},26);
+    view("harvest-d-skin",{.646f,.493f,.094f},{.29f,.24f,-.056f},25);
 
     x=25;
     add(Item::Crate,-.325f,0,-.23f,4);
@@ -198,6 +206,8 @@ void fixture(const char* file) {
     view("linen-b-above",{.55f,1.22f,1.13f},{0,.24f,0},35);
     view("linen-c-knot",{-.06f,.78f,.49f},{-.315f,.495f,.036f},33);
     view("linen-d-fold",{.86f,.61f,.729f},{.352f,.19f,.055f},28);
+    view("finish-c-tow",{-.024f,.561f,.338f},{-.306f,.466f,.064f},32);
+    view("finish-d-pressure",{.648f,.482f,.428f},{.367f,.278f,.133f},26);
     s.build(0,1.f/60);
     checkLeaningJars(s);
     std::cout<<s.meshCount()<<" meshes "<<s.tris.size()<<" unique triangles "
