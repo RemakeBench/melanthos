@@ -427,7 +427,12 @@ void Town::wall(Rng& r,Affine f,float l,float h,Finish wash,float base,
         Affine pos=turn(f,{hole.x,hole.bottom,0});
         arch::Opening o{hole.w,hole.h,thick,hole.left,hole.right,hole.single,r.next(),wood};
         if(hole.name==grate) {x=b; continue;}
-        if(hole.bottom>0) kit.window(pos,hole.name,o);
+        if(hole.bottom>0) {
+            kit.window(pos,hole.name,o);
+            // Seat on the flat inner sill, clear of both the rail stop
+            // and the outward shutter swing. The flame faces the lane.
+            if(hole.left>0) anchor(pos,"lamp-window",{0,clamp(.045f*hole.h,.047f,.092f),-.239f});
+        }
         else kit.door(pos,hole.name,o);
         if(r.chance(.56f) && b+.39f<l && t+.235f<h) {
             int variant=r.index(24);
