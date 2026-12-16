@@ -429,3 +429,60 @@ For the shared R6 planting assembly on dev use `build/vegetation-r6/orbit` and `
 The assembled [lamp survey](../../out/scratch/houses-r4/lamps.txt), using the new `--lamps` mode, tests each actual window saucer at its centre and twelve points on a ring of radius 49 mm in its own frame. All 221 samples on 17 sills reached housing at the expected level within 0.01 mm. The [bed and clearance check](../../out/scratch/houses-r4/bed.txt) found 78 of 86 beds clear for broad crowns using the R3 filter, and 446 overhead intersections in 46,107 samples of the lane and stair clearance, none below 2.14 m. The [drain survey](../../out/scratch/houses-r4/drains.txt) recorded minimum residual fall 15.8 mm for 261 grates. The shared planting surveys report [62 of 62 court crowns](../../out/scratch/vegetation-r6/vegetation_court.txt), [lane clearance](../../out/scratch/vegetation-r6/vegetation_lanes.txt), [2,020 supported trees](../../out/scratch/vegetation-r6/vegetation_foot.txt), [9,747 sightline checks without a miss](../../out/scratch/vegetation-r6/sight_check.txt) and [no acropolis hits in 3,024 rays](../../out/scratch/vegetation-r6/acropolis_check.txt).
 
 In the assembled views the sloping upper extensions, the ventilating band and the different washes interrupt the previously continuous rear profile. The row remains unusually straight near the theatre. The roofs still read redder and the harbour quieter than in reference 7. The far eye now shows the returning strand and binding in profile. The eye, the seized loop and the tie remain nearly stationary between the samples, with movement more apparent in the hanging cloth. Cooking smoke obscures some of the coals in colour. Cross-check against the unlit fuel sheet. The timed frames sample contacts only at those instants.
+
+## Fifth assembly · roof profiles, openings and wall fabric
+
+The survey still covers 261 compounds. The upper rooms have different finishes, opening hoods and occasional transverse gables. Across both main houses and street wings, 84 roofs have a low earthen surface carried on boards and joists. The two falls in the wearing surface direct rain to a break in the kerb. A projecting clay channel on a timber support takes the water beyond the edge. Look for these flatter rooflines and for 111 new lattice openings in the gateway walls and high rear rooms. Their planted pots sit under short hoods or directly on the cantilevered sills. Other work includes the mortar beds and chinking in the lower courses, embedded straw and chips at the lintel repairs, saddle copings, the packings at rafter ends, raised gable support, stopped flashing over lower returns, stone surfaces below side doors and the taper of the cart approaches.
+
+### Inspection key
+
+Read [clay](../../out/scratch/houses-r5/clay/) before [colour](../../out/scratch/houses-r5/colour/). Panels count across then down. F, O, J and D are the `face`, `oblique`, `join` and `detail` suffixes on the [housing cameras](../../out/scratch/houses-r5/views.tsv). Use all four in order where no suffix appears. The [39-label inventory](../../out/scratch/houses-r5/labels.tsv) and [plot key](../../out/scratch/houses-r5/summary.txt) cover the focused work. Omitted labels retain the earlier evidence.
+
+| Label or contact | Sheet and panels | Camera or inspection point |
+| --- | --- | --- |
+| houses.socle | bond 1–4, inlet 1 | Plot 117 lane, bedding below lime, jamb stone and joint filler |
+| houses.lime | bond 1–2, repair 1–4, crest 1–2 and 9–12 | Plaster transitions, door head and rear walls |
+| houses.repair | repair 1–4 | Exposed laths, underlying stone and lost wash on 117 |
+| houses.cap | coping 1–4 | Side wall, corner return, edge undercut and saddle profiles |
+| houses.inner | inlet 1–4, bond 3 | Slot below the open leaf on 117, sloped paved inlet to the storeroom |
+| houses.return | crest 1–6, shoe 1–4 | brow F/O and nose F/J on 28, slope F/O and shoe F–D on 244 |
+| houses.wing | crest 7–8, heel 1–3, fastening 4 | lowwing F/O on 117, packing on 100 and high end on 117 |
+| houses.roof | deck 1–4, crest 9–12 | Deck on 85, joists at the edge, clay outlet between kerb returns and small guard upstands |
+| houses.shutter | wicket 1–4, pivot 1–4, fastening 1, crest 9–12 | 83 lattice and planted shelf, uphill shutter on 20, base of pivot then private F/O on 29 and raisedback F/O on 19 |
+| houses.gateway, houses.gravel | gates 3–10 | ramp F–D and bank F–D at both land gates, including both connections to terrain |
+| houses.market | gates 1–2, city 1–2 | market F/O, route from harbour and public buildings beyond |
+| houses.hook and laundry | gates 11–12 | cloth-washer-near, cloth-washer-far at 43.2 s. See the paired times under R4 |
+| Plot groups, houses.roof, houses.return, houses.cross | city 1–8 | 1, 3, 7, 8, terrain-film-1296, houses-hill-oblique, houses-hill-face, houses-shore-join |
+
+### Build and checks
+
+The isolated dev build uses `build/houses-r5/run --only houses` with `POLIS_HOUSES_BED=1`, the original housing seed and `build/houses-r5/own.bin`. It took 5.699 s for 3,944 meshes, 5,158,030 unique triangles and 433,155 placements. A full-precision comparison of all 1,433 anchor and path records against R4 was identical. Moving the window centres in an earlier trial also changed the survey of downstream masonry and fittings. Those centre shifts were removed before assembly.
+
+Compile the survey as in R2 using the current tests/houses.cpp. The [new inlet probe](../../out/scratch/houses-r5/inlets.txt) uses `--inlets` on the isolated cache. At each open side door, it samples between the lower edge of the leaf and the new paving. In 16,888 paired hits on 261 openings the smallest separation was 16 mm. The test covers the displayed leaf positions. The swing between those angles remains unmeasured. The [store probe](../../out/scratch/houses-r5/stores.txt) found no direct sky in 1,536 directions per screen in 44 storage recesses.
+
+### Detail settings
+
+Both detail passes use preview denoising, seed 42, morning, t = 0, shutter 1/60 s and `build/analyze sheet`. The principal [two batches](../../out/scratch/houses-r5/times.txt) ran in 6.133 s and 7.448 s. Clay uses 13 samples and −0.06 EV, colour 17 samples and +0.33 EV at 624 × 351 and three bounces. Use two columns, 215 px panels or 241 px for crest. The [first eight small trials](../../out/scratch/houses-r5/preclay.png) and [colour](../../out/scratch/houses-r5/precolour.png) precede the changes to the roof groups. They use 512 px source, 174 px panels, two bounces and 7 / 9 samples. They show bond D/J, coping D/F, lowwing J, repair D/J, slope D in that order.
+
+For the [tighter views](../../out/scratch/houses-r5/fasten.txt), 480 × 270 at three bounces, 20 samples, +1.54 / +2.27 EV and 181 px across. Two of these and the first heel detail clipped the geometry. Inspect **bearing 1–3** for the replacements, also 480 × 270, at four bounces, 28 samples, +1.20 / +2.00 EV and 168 px across in three columns. [Times](../../out/scratch/houses-r5/bearing.txt) are per view.
+
+| Panel | Eye | Target | Vertical field |
+| --- | --- | --- | --- |
+| fastening 1, lower socket on the sill | −97.014,54.1271,−120.408 | −96.916,54.126,−120.393 | 23° |
+| fastening 4, high end of low wing | −83.81,22.729,45.608 | −84.01,23.085,45.067 | 34° |
+| bearing 1, socket below the shutter | −97.073,54.155,−120.35 | −96.916,54.151,−120.393 | 36° |
+| bearing 2, plate packing and rafter | −185.833,21.486,27.544 | −186.404,21.906,27.758 | 37° |
+| bearing 3, low wing at front wall | −185.867,21.422,28.912 | −186.449,21.879,28.258 | 35° |
+
+### Whole city
+
+On dev the frozen renderer and full cache are `build/terrain-r10/orbit` and `build/terrain-r10/city.bin`. All nineteen modules built in 156.442 s for 34,317 meshes, 73,740,318 unique triangles, 2,290,104 placements and 87 lamps. All 39 housing rows match the [shared inventory](../../out/scratch/terrain-r10/labels.tsv). The assembled views used 800 × 450, two indirect bounces, t = 43.2 s, default shutter, preview denoising and seed 42. Clay uses morning at −0.36 EV and 9 samples, then the colour views use each camera's own light at 0 EV and 11 samples. [Batch times](../../out/scratch/houses-r5/alltimes.txt) were 13.128 and 16.435 s. Use two columns at 267 px for city and 177 px for gates.
+
+* [Gate check](../../out/scratch/houses-r5/gates.txt) sampled 51 times at each gate. Across 22 mm at the lower end of the ramp, the largest elevation changes were 1.23 mm west and 1.74 mm east.
+* [Lane and bed survey](../../out/scratch/houses-r5/bed.txt) found room for 78 broad crowns in 86 beds. Of 46,107 walk samples 446 passed below housing without any overhead hit below 2.14 m.
+* [Lamp survey](../../out/scratch/houses-r5/lamps.txt) found all 13 expected contacts on each of the 17 lit window saucers.
+* [Drain check](../../out/scratch/houses-r5/drains.txt) found no obstructions at 261 grates in 32,103 hits. The smallest residual fall was 15.8 mm. This check concerns the ground-level drains. The roof outlets are shown separately in deck 3–4.
+* [Theatre](../../out/scratch/terrain-r10/sight_check.txt) retained all 9,747 sightline hits. The [upper route](../../out/scratch/terrain-r10/acropolis_check.txt) had no acropolis obstruction in 3,024 rays.
+* All 62 [court crowns](../../out/scratch/houses-r5/vegetation_court.txt) and 22 [lane trees](../../out/scratch/houses-r5/vegetation_lanes.txt) cleared the sampled envelopes. The workshop branch stays at least 0.5897 m from the line and posts. Individual moving leaf tips were outside this survey.
+
+The stepped route and the gap below the sanctuary remain visible in 1 and 3. From 7 and the closer theatre pass, clay decks and short gables break the former band of ridge tiles. Several upper backs still follow a straight boundary, with small high shutters and similar tiled courses. The waterfront in 8 retains more uninterrupted masonry than the reference and has less contrast between the lamp groups. At the gate toes the dust carries through the first flags. A narrow straight change of texture survives nearer the upper kerb. The return close-ups still show a fine line on the plate in shoe 3 and regular ends under the high rafter. Bearing 2–3 show the lower member meeting the plaster and the stone below. The new mortar nearly fills the vertical joints in bond 4, with small recesses at the corners. Some lime speckling recurs across the upper walls. The isolated pots are rigid and the paired washing check in this assembly covers the two ends at a single instant.
