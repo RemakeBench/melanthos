@@ -727,6 +727,12 @@ void Town::gates() {
     auto ramp=[&](float x,float end) {
         float run=fabsf(x-end);
         Affine f=(x<end?rightSide({x,17.5f,49.6f}):leftSide({x,17.5f,46.4f}));
+        // A road is level along its centreline, but the terrain falls
+        // to the south across the cart tracks. Carry that crossfall
+        // into the fill and lose it gradually before the first flags.
+        V3 shoulder=point(f,{2.85f,0,0});
+        float camber=(ground(shoulder.x,shoulder.z)-17.5f)/1.25f;
+        auto slope=[&](float u,float t) {return u*camber*(1-t);};
         constexpr int nx=65,nz=46;
         std::vector<V3> grid;
         Path path{"lane",{},3.20f};
@@ -739,22 +745,46 @@ void Town::gates() {
                 float rut=std::abs(u)-.692f+.026f*sinf(8*t+u);
                 float rough=(r.range(-.004f,.004f)+.012f*sinf(15*u+4*t)*cosf(11*t)
                            -.024f*expf(-64*rut*rut))*sinf(PI*t);
-                float rise=.34f*t+rough;
+                float rise=.34f*t+rough+slope(u,t);
                 float y=std::max(rise,bed+.003f*std::min(1.f,t*18));
                 if(i==32&&j%3==0) path.points.push_back(p+Y*y);
                 grid.push_back({1.6f+u,y,t*run});
             }
         }
         Mesh m;
-        geo::sheet(m,nx,nz,grid,.049f,SOIL,0xffecd4);
+        geo::sheet(m,nx,nz,grid,.047f,SOIL,0xffecd4);
+        // A thicker subgrade reaches the original bed beneath the
+        // cambered top. Keep the two meshes overlapped at the joint.
+        std::vector<V3> earth;
+        for(int j=0;j<=7;j++) for(int i=0;i<=8;i++) {
+            float u=(4-i)*.4f,t=j/7.f;
+            earth.push_back({1.6f+u,.34f*t+slope(u,t)-.039f,t*run});
+        }
+        geo::sheet(m,9,8,earth,.261f,SOIL,0xd7c3a6);
         place(roadside,w.s.addMesh("houses.gateway",std::move(m)),f);
         Affine incline=f*Affine{X,Y,Z+Y*(.34f/run),{}};
-        block(roadside,incline,{1.60f,-.298f,run*.5f},{3.18f,.516f,run},SOIL,0xd7c3a6);
+        block(roadside,incline,{1.60f,-.376f,run*.5f},{3.18f,.40f,run},SOIL,0xd7c3a6);
         for(float a:{0.f,2.90f}) for(int j=0;j<7;j++) {
             float z=j*run/7;
             float sink=j==0?.049f:j==1?.024f:.011f*cosf(z*8);
-            course(r,roadside,turn(incline,{a,-.27f-sink,z}),Kerb,.30f,.301f,run/7,0xd8c8b4);
+            float u=a-1.6f;
+            auto seat=incline*Affine{X+Y*(camber*(1-j/7.f)),Y,Z-Y*(camber*u/run),
+                                     {a,slope(u,j/7.f)-.27f-sink,z}};
+            course(r,roadside,seat,Kerb,.30f,.301f,run/7,0xd8c8b4);
         }
+        Mesh fines;
+        auto spread=[&](int variant,Affine pose) {
+            auto chips=gravel(variant);
+            auto lay=[&](V3 v) {
+                V3 p=point(pose,v);
+                float x=clamp(64-p.x*20,0,64),z=clamp(p.z*45/run,0,45);
+                int i=std::min(63,int(x)),j=std::min(44,int(z)),k=j*nx+i;
+                p.y+=mix(mix(grid[k].y,grid[k+1].y,x-i),mix(grid[k+nx].y,grid[k+nx+1].y,x-i),z-j);
+                return p;
+            };
+            for(auto& t:chips.tris)
+                fines.tri(lay(t.a),lay(t.a+t.e1),lay(t.a+t.e2),t.mat,t.tint);
+        };
         // Face the low toes of the bank with a battered apron of earth
         // and packing pitched back from the slightly projecting stones.
         Rng rubble(townSeed+int(f.p.z));
@@ -766,14 +796,13 @@ void Town::gates() {
                     float u=(s<0?i:9-i)/9.f;
                     float x=1.6f+s*(1.536f+.416f*u);
                     V3 q=point(f,{x,0,z});
-                    float y=mix(.34f*t-.017f,ground(q.x,q.z)-17.586f,
+                    float y=mix(.34f*t+slope(x-1.6f,t)-.017f,ground(q.x,q.z)-17.586f,
                                 saturate(u+rubble.range(-.03f,.03f)));
                     bed.push_back({x,y,z});
                 }
                 if(j>0 && j%3==1) {
                     int v=rubble.index(34);
-                    auto id=mesh(410000+v,[&]{return gravel(v);});
-                    place(heap,id,turn(incline,{rubble.range(.485f,1.611f),-.002f,z-.173f})*
+                    spread(v,at(rubble.range(.485f,1.611f),-.002f,z-.173f)*
                         scale({rubble.range(.64f,1.027f),.66f,.83f}));
                 }
             }
@@ -781,8 +810,14 @@ void Town::gates() {
             geo::sheet(bank,10,23,bed,.036f,SOIL,0xddc3a9);
             place(roadside,w.s.addMesh("houses.gateway",std::move(bank)),f);
         }
-        scatter(r,incline*rightSide({.289f,0,run}),run);
-        scatter(r,incline*leftSide({2.886f,0,0}),run);
+        int n=int(roundf(run/1.16f));
+        for(auto bank:{rightSide({.289f,0,run}),leftSide({2.886f,0,0})}) {
+            for(int j=0;j<n;j++) if(r.chance(.92f)) {
+                int v=r.index(34);
+                spread(v,turn(bank,{j*run/n,-.001f,0})*scale({run/n,r.range(.67f,1.31f),r.range(.54f,1.31f)}));
+            }
+        }
+        place(heap,w.s.addMesh("houses.gravel",std::move(fines)),f);
         w.paths.push_back(std::move(path));
         w.occupy(std::min(x,end),46.4f,std::max(x,end),49.6f);
     };
