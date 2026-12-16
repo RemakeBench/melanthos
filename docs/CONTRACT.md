@@ -46,6 +46,20 @@ const WorldModule module{"market",80,build};
 
 The optional shared construction kit (`src/architecture.hpp`, `src/world/architecture.cpp`) supplies tiled roofs, shutters, doors and post assemblies. The props kit (`src/props.hpp`, `src/world/props.cpp`) supplies vessels, baskets, crates, sacks and dressing. Kit authors own their APIs. Libraries never register modules or place independent scenery. Consumers own locations, placement labels and inspection views for every kit asset used.
 
+### Specialist interfaces
+
+Keep these related builds separate so their makers can check joins in isolation and again together. Add the consumer to `--only` to see the completed work.
+
+| Producer | Consumer | Connection |
+| --- | --- | --- |
+| `acropolis` 30 | `sculpture` 36 | Finish the two paving sites at Y = 84. Sculpture supplies both plinths, bronzes and the bowl. Keep the first bowl centre fixed at (101,86.1,−76). |
+| `temple` 35 | `sculpture` 36 | Publish the clear width, height, depth, sill centre and facing of each gable. The temple supplies the recessed grounds, edge mouldings, carved metopes and finials. Sculpture fits the freestanding figures on both ledges. |
+| `harbour` 60 | `ships` 65, `galleys` 66 | Harbour supplies shore supports and ties. Ships owns the cargo and fishing craft, galleys the long oared craft. Ship builders run lines to published fixing points and place the gangways. Keep the eastbound sweep and its wake clear for the whole minute. |
+| `houses` 70 | `potters` 71 | Reserve X = 86…118, Z = 4…124. Potters builds the whole central 4 m stair and both rows of houses in that strip. Houses connects the lane ends to the city and owns the rise from the harbour to the market. Count occupied courtyards across both modules. |
+| `market`, `potters`, other sites | `life` 100, `animals` 101, `cloth` 102 | Life owns people and carried objects, animals owns donkeys with their loads, goats and birds. Cloth owns washing and banners. Canopies and sail cloth belong to the respective structure or vessel. |
+
+Make one `arch::Kit` and one `props::Kit` per consuming module. Use the grip centres in `src/props.hpp` to place hands on handles. Use a transport jar in its stand (`Freight`) for the rack on the quay, and a footed `DryJar` or `DryJug` on the potter’s shelf. Check that the landing really supports the stand and that the shelf carries the vessel base. Repeat the handle silhouette across the cut at frame 432.
+
 The director owns `src/cameras.hpp`, `src/world/cameras.cpp` and `addCameras(Scene&)`. The geometry owner maintains `src/geom.hpp` and `src/world/geom.cpp`. The engine and integration owners handle `world.hpp/.cpp`, scene, core, GPU code, materials, CLI, CMake, final output and judging log. Agree changes at shared boundaries before modifying another owner's files.
 
 ## Placement protocol

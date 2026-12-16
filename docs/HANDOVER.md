@@ -9,7 +9,7 @@ The current scope is in [PROMPT](PROMPT.md), [CINEMATIC](CINEMATIC.md) and the [
 | Site and references | [Plan](../refs/README.md), eight independent PNGs and their prompts in [sea](../refs/sea.md), [hill](../refs/hill.md) and [civic](../refs/civic.md). Only the comparisons use these files. |
 | Engine | Run the three CTest suites on the pod. The [art bible](ART_BIBLE.md) uses the reference statistics from the C++ analyzer. |
 | City | Assemble registered C++ modules per [contract](CONTRACT.md). Start with the terrain cuts and common joinery, roof and cargo libraries. Check each producer's anchors with its consumers. |
-| Film | Camera samples in `src/world/cameras.cpp` share 25 four-beat bars at 100 BPM with the score. One frame spans 1,600 audio samples. Check cuts, collisions, motion, payloads and the change to golden light at frame 1,296. |
+| Film | Camera samples in `src/world/cameras.cpp` share 25 four-beat bars at 100 BPM with the [score map](../audio/score_map.md). One frame spans 1,600 stereo sample frames. Check cuts, collisions, motion, payloads and the change to golden light at frame 1,296. |
 | Review | Each visible asset family needs identified clay and colour panels, plus an inventory check. Fresh independent judges see only evidence and rubric. Rebuild the weakest subjects, regenerate the evidence and repeat. |
 
 ## Timing baseline
@@ -17,6 +17,14 @@ The current scope is in [PROMPT](PROMPT.md), [CINEMATIC](CINEMATIC.md) and the [
 An RTX A4500 rendered the synthetic test scene with 1,183,798 unique triangles and 181,384 placements. Three 3840 × 2160 views at 64 samples per pixel and three indirect bounces took 6.401, 7.572 and 7.668 seconds each including PNG output, with 23.093 seconds elapsed on the pod including startup. The 16-sample, two-bounce establishing angle took 1.679 seconds. The measurements are reproducible with `--benchmark --shot 1,2,8 --quality final --spp 64 --bounces 3`.
 
 Use actual city measurements for scheduling. Budget for 1,800 frames, encoding and transfer. Recheck available GPUs and prices before the approved final run. Keep the source, local results and evidence here because pod storage is disposable.
+
+## Integration checks
+
+The 24-hour production clock and the GPU budget are shared by all runs. Check the live balance before scaling up and time representative frames at all five film lighting presets. Include the cost of encoding, scene setup, output and any retries. End each rental when its work has been retrieved.
+
+- Reproduce the original composition with `./build/score build/repeat.wav` on the pod. Two renders matched exactly. `./build/score --check audio/score.wav` measures the delivered 60.000-second stereo PCM24 recording at 48 kHz. See `out/score/measure.txt` for channel correlation, dynamics, peak and timing.
+- Review the handle match at 431/432, the market opening at 576, the chorus at 720, the ascent from 1008 through 1151, and the bronze-to-bay cut at 1295/1296. Inspect exposure changes, moving anchors, overlaps, the prow and oar sweeps and the extinguishing daylight in the last two shots.
+- The bare coast test at 1152 × 648, 56 samples and three bounces is in `out/scratch/coord-sea-r0`. It isolates the water from ships, structures and planting. Warm speckling over the foreground in 1, evenly spaced wave trains and an overcast horizon in 7 persist at this quality. Check grazing reflections, wave slope filtering and the light source relative to camera direction during look development. Recheck with moving wakes, quay lights and their occluders in place.
 
 ## Independent reviews
 
