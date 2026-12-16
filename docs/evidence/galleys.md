@@ -329,3 +329,61 @@ The earlier incursion across the foot brace is absent in boards at 1.7, 1.8 and 
 The first colour trial exposed skin through a fold below the thigh. The revised lap now follows the envelope of the bent leg and the seam stays visible at all three sampled positions. Each tier shares the oar rhythm. In the left column of catch, the man in blue reaches with the near shoulder while his neighbours carry their elbows at different heights. At the finish the man at the right has his head tilted back and the near hand curled farther round the shaft. The repeated motion is still periodic over 2.4 seconds.
 
 The dark side of the hull in [reference 6](../../refs/ref6.png) shows a lit rim at the pivot. The port lever and jaw in this assembly catch direct light at their top edges. The idle lever is tied off on this side, with the active steering hand on the far rail. The low eye in enter follows the approach from the west basin. Bright columns at the edges of the frame lose some highlight detail in the exposures for the shadowed hull. In the ship interiors and under the ways these are inspection exposures. The numbered and moving views retain the normal balance. The three vessels in the sheds and the working ship remain farther west than the group visible in [reference 1](../../refs/ref1.png).
+
+## Round 4 · From the bench to the greased way
+
+The lower stop was 14.5 mm inside the tip of the sandal. I moved its working face aft, cut a rebate in the footboard and passed two wedged pegs down through the shoulders. A cross peg holds each dowel. The dipped facing folds over the stop where each foot bears. Sandals have two courses of sole, seated strap ends and individual toes. In the lowest tier the 21 mm board lands on the inner sole at 42 mm and takes the sandal at 63 mm above the water datum. In the other tiers the 51 mm board lands on the extended bearers 439 mm below the seat. At each toe the leather gives slightly around the turned edge of the sole.
+
+One continuous return of the tunic now follows the weight on the cushion, the rise of both thighs and the hollow between them. A gathered fold below the girdle takes 54% of the pitch, 48% of the roll and 51% of the turn of the upper body. It shortens as the man bends. A shallower deltoid meets an asymmetric slope between neck and shoulder. The arm solver, individual timing, oar axes, seat centres and blade trajectories remain those of round 3. The 170 additional moving placements are the short gathered folds. The only other changes aboard are the sandal, board and support details described above.
+
+The dry cradle now has a sloping key on a leather washer in place of a level crosspiece above the cheek. The lining turns onto the way, with a short return at each exposed end. A feathered lip follows each arris of the shoe alongside the compressed film under its centre. The load still bears along the long straight part of the shoe. The removable cheeks hold it laterally.
+
+### One set of timbers in three builds
+
+The open-air study keeps all six ways and the ordinary ships. Set `POLIS_GALLEYS_OPEN_WAYS=1` only when building with `--only harbour,galleys` for this study. It selects the harbour's `harbour.slip` placements before ship construction, retaining the original triangle data, normals, transforms, labels, material assignments and tints. Using the original placement pose avoids a second inverse calculation. An initial test that reconstructed poses from inverse transforms changed a gap extremum by 0.078 mm. The figure below uses the original poses. Ordinary builds leave the full harbour in place.
+
+The [open](../../out/scratch/galleys-r4/open.tsv), [roofed](../../out/scratch/galleys-r4/closed.tsv) and [whole city](../../out/scratch/galleys-r4/labels.tsv) inventories each contain 8,518 slip placements with 3,245,448 instanced triangles. With `POLIS_GALLEYS_AUDIT=1` the [open](../../out/scratch/galleys-r4/open.txt), [roofed](../../out/scratch/galleys-r4/closed.txt) and [city](../../out/scratch/galleys-r4/city.txt) distances and counts agree at the precision printed in all nine rows. The recorded positions and limits are those in [Bearing in the sheds](#bearing-in-the-sheds). In the three ways 358, 376 and 367 of the 385 shoe probes reach wood through the dressing. The deeper scores interrupt contact locally. The counts describe the sampled bearing faces only.
+
+### Round 4 panel key
+
+Read across each row, then down. The [clay sheets](../../out/scratch/galleys-r4/clay/) and [colour sheets](../../out/scratch/galleys-r4/colour/) have identical order. Names in this key take the prefix `galleys-` except for `harbour-slip-enter`. See the [camera survey](../../out/scratch/galleys-r4/views.tsv). Numbered context at time zero is [1](../../out/scratch/assembly60/pair-1.png) for the view across the arms and [6](../../out/scratch/assembly60/pair-6.png) for the line of sheds behind the landing. The third row of the [first overview](../../out/scratch/rough/animatic-1.png) places the departing galley in the sequence.
+
+| Label | Sheet and panel order | Points to inspect |
+| --- | --- | --- |
+| `galleys.rowers` | [Men clay](../../out/scratch/galleys-r4/clay/men.png) · [colour](../../out/scratch/galleys-r4/colour/men.png). neck-0, waist-0, neck-2, waist-2, neck-4, waist-4, neck-6, waist-6 | Two fixed positions relative to the vessel. Rows at 0, .6, 1.2 and 1.8 s. Shoulder lead at left and compression at the belt at right. |
+| `galleys.rowers` | [Drape clay](../../out/scratch/galleys-r4/clay/drape.png) · [colour](../../out/scratch/galleys-r4/colour/drape.png). rowers-seat, rowers-sash, knees-6, reach-6 | First row at zero, last at 1.8 s. Seat return, gathered fold, rolled edge and reach of adjacent men. |
+| `galleys.banks` | [Stop clay](../../out/scratch/galleys-r4/clay/stop.png) · [colour](../../out/scratch/galleys-r4/colour/stop.png). stop-wide, stop-front, stop-board, stop-peg, stop-toe, stop-heel | Bottom tier in the assembled city at 1.8 s. Check board, housing and sole in 3, peg and rubbing in 4 and toe against the folded facing in 5–6. |
+| `galleys.hauled` | [Ways clay](../../out/scratch/galleys-r4/clay/ways.png) · [colour](../../out/scratch/galleys-r4/colour/ways.png). way-full, harbour-slip-enter, way-span, way-seat, way-sides, way-foot | Cutaway. The intact loaded hull, harbour work panel 3, then closer inside the same bay. Sleeper, king plank, both running surfaces and lateral prop. |
+| `galleys.shores` | [Bed clay](../../out/scratch/galleys-r4/clay/bed.png) · [colour](../../out/scratch/galleys-r4/colour/bed.png). way-peg, way-end, way-nose, way-key, way-sole, way-gap | Cutaway. Foot and fasteners, low end angle, end grain beside the lining, key and seat, then opposite returns onto the central way. |
+| `harbour.slip` | [Shed clay](../../out/scratch/galleys-r4/clay/shed.png) · [colour](../../out/scratch/galleys-r4/colour/shed.png). harbour-slip-enter, way-span, way-seat, way-sides, way-foot, way-peg | Under the shed roof. Same views as Ways 2–6 and Bed 1. |
+| `galleys.shores` | [Bearing clay](../../out/scratch/galleys-r4/clay/bearing.png) · [colour](../../out/scratch/galleys-r4/colour/bearing.png). way-end, way-nose, way-key, way-sole | Under the roof. Same views as Bed 2–5. |
+| `galleys.rowers` | [Film clay](../../out/scratch/galleys-r4/clay/film.png) · [colour](../../out/scratch/galleys-r4/colour/film.png). film-324 and crop from x 432, y 336, width 640, height 360 | At 10.8 s with the moving eye, normal exposure and shutter. The wider view contains the loaded slips and the oared vessel. |
+| `galleys.banks` and `galleys.shores` | [Ends clay](../../out/scratch/galleys-r4/clay/ends.png) · [colour](../../out/scratch/galleys-r4/colour/ends.png). banks-join and banks-detail with the eye overrides below, way-edging, way-gap | First row shows the stop housing and heel from each side of the upper footboard. Second row follows the dressed edge clear of the keys, then the end return under cover. |
+
+### Round 4 settings and observations
+
+Development pod, frozen `build/galleys-r4/frozen`, SHA-256 `18be075d57753a6b0ab8e05573ce764ccbbf60b18ac759cd5b86794431888438`. Scene seed `0xacedcc31`, render seed 42. The open study `build/galleys-r4/open.bin` built in 4.459 s. The covered control `closed.bin` used the same module pair with the cutaway disabled and built in 4.490 s. The city `city.bin` used the default selection and built in 119.180 s. Its 33,663 meshes contain 64,756,068 unique triangles in 2,190,710 placements. The camera defaults apply throughout except for Ends 1–2. Time is zero except where listed. Shutter is zero except for Film at 1/60 s. Denoising is enabled. Panels are 352 × 198, assembled with `analyze sheet` in two columns.
+
+| Panels | Cache | Render size | Indirect bounces | Samples per pixel, clay / colour | EV, clay / colour |
+| --- | --- | --- | --- | --- | --- |
+| Men and Drape | Open | 960 × 540 | 2 | 10 / 15 | −0.49 / +0.24 |
+| Ways 1–2 and 5 | Open | 864 × 486 | 2 | 9 / 15 | −0.54 / +0.25 |
+| Ways 3 and 6 | Open | 864 × 486 | 2 / 3 | 9 / 24 | −0.54 / +3.18 |
+| Ways 4 and Bed 1 | Open | 864 × 486 | 2 | 9 / 15 | +0.50 / +1.27 |
+| Bed 2, 3 and 5 | Open | 864 × 486 | 3 | 13 / 31 | +2.21 / +5.22 |
+| Bed 4 and 6, Ends 3 | Open | 864 × 486 | 3 | 13 / 23 | +2.21 / +3.88 |
+| Ends 1 | Open | 864 × 486 | 3 | 16 / 16 | +0.47 / +1.21 |
+| Ends 2 | Open | 864 × 486 | 3 | 16 / 16 | +0.29 / +1.02 |
+| Shed 1–2 | City | 864 × 486 | 3 | 15 / 24 | +1.19 / +3.64 |
+| Shed 3–6 | City | 864 × 486 | 3 | 19 / 27 | +2.45 / +5.52 |
+| Bearing and Ends 4 | City | 864 × 486 | 3 | 21 / 35 | +3.88 / +6.87 |
+| Stop | City | 960 × 540 | 2 | 16 / 21 | +1.32 / +2.46 |
+| Film | City | 1536 × 864 | 2 | 10 / 15 | −0.62 / +0.10 |
+
+Ends 1 uses eye (−86.59, 1.365, 212.132), target (−86.427, 1.259, 211.832), vertical field 32°. Ends 2 uses eye (−85.97, 1.364, 211.695), target (−86.403, 1.263, 211.813), vertical field 31°.
+
+The initial side view into the bay hit a shed support. Moving inside the column line gives the same load path at two scales in Ways and Shed. The left sill and column lose highlights in Shed 1 as exposure rises for the interior. In Bed 3 the end grain of the block meets a return that sits on the way. Bed 4 shows the key over the washer. Ends 3 separates the long bearing line from the keys. The lighting remains grainier inside the building, particularly at the shaded end of the rail.
+
+At the catch, the lower sole remains dry and the foot bears through the leading edge of the sandal. The peg and the change of level are clearest from outside the foot in Stop 3–5. At the finish in Men 3–4, the raised arm brings the clasp forward and the returning cloth compresses above the thigh. At 1.8 s in Men 7–8 the shoulders reach forward and the loose return under the belt settles against the lap. Some narrow fold intersections remain visible in the tight views. At the scale of Film the alternating silhouettes, shoulder line and blade spacing carry the movement.
+
+On the RTX A4500 the two Film panels came from a single frame per pass, 1.710 s in clay and 3.433 s in colour including PNG output after scene loading. The Stop 5 close view took 2.114 and 1.453 s respectively. Bearing 4 took 0.611 and 1.656 s. Timings are for individual shots on a shared device. The first trial sheets in the parent directory predate the final geometry or camera edits. Use the paired sheets in the two pass directories for this round.
