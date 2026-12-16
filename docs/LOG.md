@@ -910,3 +910,23 @@ Prioritise the **stair boat stem, offing bow and galley steering blades**. Conne
 | 1583 → 1584 | 4 | 4 | The distant sails lead to the bundled sail and mast against twilight. Which hull carries it is unclear. Cuts row 4. |
 
 Prioritise **gesture at the market cut, room for the performers and the view over the theatre**. Put the crossing party in place. Stagger the chorus members at the back so the raised arm stays in silhouette. Shift the left pair in from the edge or ease the track while protecting the clearance at the tiles. Check the stage from a slightly higher eye on the slope if it still holds the near tower. The [full test](../out/scratch/director-r3/director.txt) covers all eight stills and every shutter centre. At the downbeat and six subsequent samples [all 3,591 sightlines](../out/scratch/director-r3/sight.txt) hit the rim.
+
+## 33 · Produce and the new carrying case
+
+**Minimum 3/5.** A fresh judge saw all nine [clay sheets](../out/scratch/props-r4/clay/) before the nine [colour sheets](../out/scratch/props-r4/colour/), both target overviews and eight originals. The [panel guide](evidence/props.md#trial-4--market-fruit-and-transport-cases) covers the kit, market, homes, slip and deck. Reference 3 sets the bar for the market and 6 for the quay. Letters read across then down. Contacts deep in fruit heaps, case undersides and securing gear beyond the frame are uncertain.
+
+| Label | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| props.onions | food A–C, harvest B | 4 | 3 | Roots and necks between raised flakes of skin. Stiff angular edges and bands across the bulbs. |
+| props.figs | fruit A–B, D, harvest A | 4 | 4 | Split and ribbed fruit, bent stalks and eyes. Woven sides contain the mound. |
+| props.pomegranates | food A–B, D, harvest C–D | 4 | 3 | Crown and stamens over jointed, cracked body. Smooth colouring and similar calyces. |
+| props.crate | case, joints | 3 | 3 | Rails on posts over runners. The hand grip passes through a bore to a knot. Wedged pins resemble slotted screws. |
+| market.figs | market A–B, context left | 4 | 4 | Full broad basket sits flat on stall trestle. |
+| market.onions | market A, D, handling A | 4 | 3 | Contained over a striped cloth. Peelings read opaque against light. |
+| market.pomegranates | market A, C | 4 | 4 | Crowns and varied sizes stand out above a shallow wicker rim. |
+| market.crates | handling D | 3 | 3 | Open case with cleats by a bale at ground level. Hard to see where it rests. |
+| houses.figs | handling B–C | 4 | 4 | Basket supported by a board against plaster, stems legible in shade. |
+| harbour.crates | landing A–B | 3 | 3 | Runners sit on flags. Three open cases staged in a row without cargo. |
+| ships.crates | landing C–D | 3 | 3 | Case bears on deck near tied goods. Restraint and load unclear. |
+
+Prioritise **pin heads and knots, light through peel and cases in use**. Make the head shape irregular and remove the line cut across it. Round the bore and carry all three strands into each stopper. Show translucency in the lifting layers and minute pores and wear on red skins. Put lids and loads into some cases ashore. Secure a packed one to the ship.
