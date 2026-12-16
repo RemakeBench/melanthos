@@ -735,3 +735,26 @@ The three priorities are **girdle, chiton and eyes**. Show the binding crease, t
 | Sea contact | sea 3–4, shelf, bluff, combined 4 | 3 | 3 | Wet margins, shadows and shallows meet a level waterline at exposed rocks. |
 
 The weakest three are **sea, spur beds and headland beds**. Give the sea a moving boundary and smaller waves inside the harbour. Carry the crag's joint planes across several blocks and grade the debris below them. Undercut the water-worn coastal beds and embed broken pieces beneath the overhang. References 1, 3 and 8 show soil and joint structure, 2, 4 and 5 show wear under foot, and 6 and 7 show the coast. The independent review cannot establish hidden support or traversal. The [clearance test](../out/scratch/terrain-r4/clearance.txt) checks 29,210 bounds and the market sightline.
+
+## 27 · Stone stair, processional court and shrines
+
+**Minimum 3/5 including rock contact.** A new judge identified the 13 [labels](../out/scratch/acropolis-r2/isolated.tsv) in 17 [clay sheets](../out/scratch/acropolis-r2/clay/) plus the [ascent](../out/scratch/terrain-r4/clay/ascent.png) before inspecting all 17 [colour sheets](../out/scratch/acropolis-r2/colour/), [ascent](../out/scratch/terrain-r4/colour/ascent.png), [comparison](../out/scratch/acropolis-r2/reference.png), two reference overviews and eight original targets. Prefix `acropolis.`, geometry `3a5864c`. See [panel key](evidence/acropolis.md). Use the right pair on 17. The main temple, actors, trees and fire are separate.
+
+| Label or test | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| approach | 1A–D, 14E | 3 | 3 | Paved turn up to the steps. A scooped hollow shows beneath the lower cheek. |
+| stair | 1E–H, 12E–H, 14A–D | 4 | 4 | Processional stair carried on courses with staggered tread joints, capped parapet and open drains with lintels. Clean walkway. |
+| porch | 2E–H, 8E | 4 | 4 | Fluted drums on the landing carry beams and a gable over the rest. |
+| turns | 2A–D, 12A–D, 17B and D | 3 | 3 | Six reversing flights retained by ashlar with paved landings and spouts. Rock appears to overlap tread ends. |
+| court | 3A–D, 15B–C | 4 | 4 | Chipped flags around planted curbs and ritual space. Wear looks alike across circulation routes. |
+| curtain | 3E–H, 7E–H, 13B–D | 4 | 4 | Access steps lead to the walk behind capped merlons. Regular coping and cliff edge. |
+| gateway | 4A–D, 8A–D, 10C–E | 4 | 4 | A passage between column supports, with a boarded soffit under the tiled roof. |
+| leaves | 4E–H | 4 | 4 | Planks joined by riveted straps on sill pivots with hanging ring pulls. Top bearings hidden. |
+| west | 5A–D, 8G | 4 | 4 | Four columns over steps with a timber entrance and a sheltered tripod. |
+| tripod | 6A–D | 4 | 4 | Open bronze bowl carried on three forked braces above a stepped base. |
+| north | 5E–H, 8H | 4 | 4 | Two columns between side walls frame a shrine with a vessel inside. |
+| krater | 6E–H | 4 | 4 | Flared foot on a stone plinth, ribbed body and curved joined handles. Interior hard to see. |
+| altar | 7A–D, 14G–H, 16A–F | 3 | 3 | Recessed ash and fuel above jointed footing. Straight sides and evenly fanned wood. |
+| Rock contact | 1B–C, 2C, 12B, 14E–F, ascent | 3 | 3 | Readable order of routes but uneven evidence of bearing. |
+
+The weakest three are **turns, approach and altar**. Expose the seats under the returns and remove narrow projections above the sloping coping. Step the lower footing into packed rubble and disturb the dirt at the margins. Use clustered split wood, heat loss at rim and plinth and deeper irregular soot as in reference 2. References 1, 3 and 8 integrate rock and vegetation more closely. The images alone leave the exact stair count, hidden bearings, drainage fall and route clearances open.
