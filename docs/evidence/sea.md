@@ -70,3 +70,126 @@ The two time sheets have four rows at 0, 1/30, 2/30 and 20/30 s. Each cell is an
 
 - For the inbound merchant, publish one `Wake` at the actual time-zero stern waterline. The probe uses a 9 m aft offset from (−32, 0, 350), a 5.7 m full beam, a 49 m fading trail and the prescribed velocity (0.45, 0, −1.43) m/s. Use the built hull's dimensions. The shader advances the stern at absolute shutter time, so adding the vessel displacement to the scene record each frame would double its motion. Check the outer arms against the quarters of the hull. Moored boats need no translating stern wake.
 - For the dusk quay, a practical starting point per bright source is radius 0.14 m and RGB intensity (4.4, 1.54, 0.24) in the renderer's units. Match each to physical flame geometry and lift the centre clear of its support. The probe uses three separated lights at Y 3.05 near the quay edge. Keep dark intervals, and test visibility from water level with the real quay, vessels and holders. The shared lamp sampler considers points within 64 m of a source.
+
+## Round 2 · assembled harbour and freshwater
+
+The [inventory](../../out/scratch/coord-city-a/labels.tsv) and [camera list](../../out/scratch/coord-city-a/views.tsv) are from the thirteen-module city on the development pod, `build/coord-city-a/city.bin`. It has 23,608 meshes, 23,872,119 unique triangles and 1,044,225 placements. It precedes the trees and quay lamps. These studies use the frozen renderer `build/sea-r2/render` and the default morning, golden hour and dusk skies at the time of the test. All examples use render seed 42 and the same geometry as that cache. There are no additional water assets or placement labels. The [shader](../../src/gpu/sea.cuh) uses fixed integer hashes of frequency index and spatial cell. Time drives the phase, the ship displacement and the prescribed oar motion. All examples use time zero, full shutter 1/60 s, two indirect bounces, clay −0.76 EV and colour 0 EV except where specified. Sheet order runs along each row before moving down.
+
+### What changed
+
+- The [path tracer](../../src/render.cu) now uses the same `waves()` slope for primary clay hits and for colour. Clay is still opaque and achromatic, so look for wave relief and occlusion there. Refraction, caustics, white bubbles and mirror paths appear in colour. Displacement of the sea and its waterline remains optical. The fountain has actual curved jets, drops, dimpled pool and double-sided spill geometry.
+- Groups of long waves drift out of phase. Local changes in packet strength, wind chop and the fetch inside the moles break up regular crossings. A minority of facets at the lip of a steepening crest catch sunlight on a second, narrower lobe. Direct glints depend on the eye, light, slope and a shadow ray. For the bed, a deformed field of moving lenslets supplies continuous fold lines. Local lens curvature varies their intensity. The finite sun and projected pixel broaden them. This is an approximation of refracted irradiance. The camera ray and both portions of the shadow ray under each vessel still intersect the scene.
+- Four merchants and a galley publish a stern, full beam, velocity and trail length. The moving origin is the published stern plus velocity times absolute shutter time. There is no wake from the tied ships. Merchant shoulder pressure follows the moulded forebody in [Lines::at](../../src/world/ships.cpp), scaled by beam. The diverging and transverse waves begin at the aftermost keel intersection. These contours follow the mean waterline and do not resolve every small heave or plank. The slow stair boat has only 2.54 m of stern trail.
+- The sole 3.016 m beam, 27.2 m trail record identifies the moving galley. A change to that record or to the [oar rig](galleys.md#blade-contact-lower-to-upper) needs a matching shader update. Each bank has 27, 27 and 31 pins. Within the two blade lanes the shader solves only the nearby rows. It uses the 0.858 m spacing, tier offsets, heights, outboard lengths, individual phase offsets and 2.4 s cycle from [the rig](../../src/world/galleys.cpp). Positive plunge presses a lip against the still-water intersection and over the buried toe. Catch and release also deposit travelling rings. These stay behind in world space as the ship advances. During recovery the old disturbances subside and the raised blades create no fresh foam. The shader evaluates continuous angles while mesh animation interpolates keys. Blade splash has no detached sea spray geometry.
+- Freshwater is a separate dielectric. Rays follow capped streams, droplets, the pool boundary, the falling sheet and the linings. The first glossy image uses a deterministic branch with a hemispherical closure at the reflected surface. Later boundaries use sampled Fresnel and allow total internal reflection. Overlapping water surfaces count as a single medium. Sixteen crossings bound paths trapped in very small drops. Attenuation and single scattering use the distance travelled under water, a short visibility test, and more entrained air in the falling columns and at impact. The solar path to submerged stone bends through the surface and tests the surrounding masonry. Travelling ripple normals follow the free jet and overflow impacts on top of the fixed pool geometry.
+
+### Iteration and colour checks
+
+- A used 960 × 540. [Clay](../../out/scratch/sea-r2/a/clay/oars.png) and [colour](../../out/scratch/sea-r2/a/colour/oars.png) show blades, bank oblique, stern wake and inbound face at 6/10 spp. The strip of fresh foam was too broad between blades. In the [clay](../../out/scratch/sea-r2/a/clay/fresh.png) and [colour](../../out/scratch/sea-r2/a/colour/fresh.png) freshwater panels the first transmission pass removed the solid blue from [the earlier jet](../../out/scratch/agora-r1/colour/14.png). The lining was very dark. These rows show flow join and face, drain oblique and basin detail, house cistern detail and potters well oblique. Three bounces, 9/24 spp, +2.04 EV both passes.
+- B added suspended scattering and shortened the wake footprint around the submerged blade. [Clay](../../out/scratch/sea-r2/b/clay/fresh.png) and [colour](../../out/scratch/sea-r2/b/colour/fresh.png) use the same six freshwater cameras at 944 × 531, three bounces, 12/24 spp and +3.41/+2.31 EV. The water looked cloudy around the jet. The first lenslet [clay](../../out/scratch/sea-r2/b/clay/berth.png) and [colour](../../out/scratch/sea-r2/b/colour/berth.png) crops show torn lines on the bed, from 1280 × 720 at 6/14 spp.
+- C split the glossy path and reduced the entrained air. Compare the four fountain views in [clay](../../out/scratch/sea-r2/c/clay/fresh.png) and [colour](../../out/scratch/sea-r2/c/colour/fresh.png) at 944 × 531, three bounces, 24/40 spp and +3.04/+2.61 EV. In the [clay](../../out/scratch/sea-r2/c/clay/crops.png) and [colour](../../out/scratch/sea-r2/c/colour/crops.png) bay crops the caustics connected, but the short waves were too subdued towards the middle of the harbour. The final pass varies shelter by distance from the quay, keeps more short waves and narrows the caustics. The C and final crops use the same settings.
+- Final [reference comparison](../../out/scratch/sea-r2/reference.png) has the reference on the left in order 1, 5, 6, 7, 8. Foreground and land cover differ between views. Check the contrast across the bay, the light on the sea beyond the theatre, the sea bed beside the rudder, the warmest part of the horizon and the colour of the unlit harbour at dusk.
+
+[Patch statistics](../../out/scratch/sea-r2/colour/stats.txt) use the 1440 × 810 registered views. The first four crops follow the [sky tests](sky.md#matched-areas). Dusk follows the round 1 patch. Values are display RGB, rounded. The same pixel bounds can include different boats, stones and shadow.
+
+| Water area | X, Y, W, H | Reference | Earlier sky tests | This pass |
+| --- | --- | --- | --- | --- |
+| 1 offshore | 803, 611, 300, 188 | 35/70/106 | 37/69/105 | 40/70/104 |
+| 5 beyond theatre | 840, 167, 106, 43 | 104/137/185 | 91/132/182 | 109/147/196 |
+| 6 port side | 15, 540, 104, 174 | 82/130/172 | 58/123/153 | 85/130/167 |
+| 6 under rudder | 373, 698, 314, 87 | 39/86/84 | 25/80/83 | 44/76/82 |
+| 8 between boats | 444, 614, 455, 182 | 46/58/83 | — | 38/59/85 |
+
+The offshore patch has luma 65.82 ± 11.64 against reference 65.3 ± 19.7. The sun flashes reach across a larger area with less concentration at the right. The shallow patch in 6 still has darker green and a more regular caustic cell size. Some long, near-horizontal ripples remain at low camera height. The golden track in 7 falls outside the picture with this sky. The oblique sun test below shows how the waves respond in the direction of the sun.
+
+### Sea and contact panel map
+
+Use the named cameras in the inventory unless an override follows. For four views of the same name the order is face, oblique, join, detail. The two sample counts always give clay before colour.
+
+| Placement or effect | Clay | Colour | Panel order and settings |
+| --- | --- | --- | --- |
+| `terrain.sea`, glints, waves and shadows | [Bay](../../out/scratch/sea-r2/clay/bay.png) | [Bay](../../out/scratch/sea-r2/colour/bay.png) | 1, 5, 6, 7, 8, galleys-oars-blades. 1440 × 810, 8/16 spp. |
+| `terrain.sea`, `terrain.seabed`, `terrain.seabed.rubble`, reflections | [Crops](../../out/scratch/sea-r2/clay/crops.png) | [Crops](../../out/scratch/sea-r2/colour/crops.png) | 768 × 288 from the bay frames. 1 at (672,522), 6 at (0,512) and 8 at (380,522). |
+| `terrain.sea`, `terrain.headlands`, `terrain.headlands.beds`, return swash | [Coast](../../out/scratch/sea-r2/clay/shore.png) | [Coast](../../out/scratch/sea-r2/colour/shore.png) | terrain-sea quartet, terrain-headlands join and detail. 1088 × 612, 12/16 spp. |
+| `terrain.seabed`, `terrain.seabed.rubble`, contact and depth | [Bed](../../out/scratch/sea-r2/clay/bed.png) | [Bed](../../out/scratch/sea-r2/colour/bed.png) | terrain-seabed quartet in the occupied harbour, 1088 × 612, 12/16 spp. The berthed ship covers the original fourth camera. Move that eye to (108,2.15,185) aiming at (110,−3.5,184), with the same 45° field of view. Use the round 1 dry inspection for exposed substrate. |
+| Morning and sunset directions | [Solar](../../out/scratch/sea-r2/clay/sun.png) | [Solar](../../out/scratch/sea-r2/colour/sun.png) | Preferred 1, 6, 7 and an offshore solar alignment check. 1152 × 648, 8/16 spp. |
+| **Isolated lamp probe**, no city | [Probe](../../out/scratch/sea-r2/clay/lamp-probe.png) | [Probe](../../out/scratch/sea-r2/colour/lamp-probe.png) | Only this pair uses `build/sea-r1/probe.bin` as documented above. Shot 8 at 0 and 0.20 s, 1280 × 720, 8/16 spp, crop (268,380,728,332). |
+| Stern, shoulder and bow pressure at `ships.inbound`, `ships.stair`, `ships.roads`, `ships.offing` | [Four ships](../../out/scratch/sea-r2/clay/ships.png) | [Four ships](../../out/scratch/sea-r2/colour/ships.png) | Same row order, stern left and bow right. 1152 × 648, 10/14 spp. |
+| `ships.stair` slow approach | [Close](../../out/scratch/sea-r2/clay/stair.png) | [Close](../../out/scratch/sea-r2/colour/stair.png) | Bow left, stern right at 0 and 4 s. 1088 × 612, 12/16 spp. |
+| `galleys.hull` wake and `galleys.oars` both banks | [Galley](../../out/scratch/sea-r2/clay/gal.png) | [Galley](../../out/scratch/sea-r2/colour/gal.png) | galleys-oars-oblique, galleys-hull-wake, stern and opposite bank overrides, galleys-oars-cycle and galleys-oars-blades. 1152 × 648, 8/14 spp. |
+| Galley movement at distance | [Wide](../../out/scratch/sea-r2/clay/film.png) | [Wide](../../out/scratch/sea-r2/colour/film.png) | galleys-film-288, 306, 324, 342 at 9.6, 10.2, 10.8, 11.4 s. Drive, release, feather, catch. 1152 × 648, 8/14 spp. |
+| Blade contact at the same four times | [Contact](../../out/scratch/sea-r2/clay/cycle.png) | [Contact](../../out/scratch/sea-r2/colour/cycle.png) | galleys-oars-cycle left and galleys-oars-blades right, one row per time. 1152 × 648, 8/14 spp. |
+| Blade contact just after release and catch | [Stopped](../../out/scratch/sea-r2/clay/oar-stop.png) | [Stopped](../../out/scratch/sea-r2/colour/oar-stop.png) | Same two cameras at 10.32 and 11.52 s, zero shutter, 1088 × 612, 12/16 spp. |
+
+### Camera overrides
+
+The sea overrides use zero aperture. The first four views use lights 1, 6, 7 and 7. All remaining overrides use lighting 1. The alternate solar check is out at sea, looking in the direction of the sun with a moving merchant at lower left. The standard view 7 and the preferred hillside angle remain separate from this diagnostic.
+
+| Panel | Eye in metres | Target in metres | Vertical FOV |
+| --- | --- | --- | ---: |
+| Solar 1 | (12,46,466) | (−42,−29,0) | 32.7° |
+| Solar 2 | (137.7,3.17,168.8) | (113,1.84,174.32) | 39.9° |
+| Solar 3 | (−262,126.5,−166) | (−139,25,68) | 52° |
+| Solar 4 | (0,47,512) | (−128,0,579.54) | 29° |
+| Inbound stern | (−31,9.4,373.5) | (−35.2,0,360) | 36° |
+| Inbound bow | (−21.4,6.5,336.9) | (−28.3,0.15,342.9) | 36° |
+| Stair stern | (110.2,4.8,231.4) | (103.5,0,227.2) | 29° |
+| Stair bow | (105.4,5.5,202.6) | (101.4,0,211.1) | 29° |
+| Roads stern | (−78.7,8.9,635.3) | (−83.6,0,623.8) | 36° |
+| Roads bow | (−74.8,5.9,600.2) | (−79.4,0,607.6) | 36° |
+| Offing stern | (133.6,9.6,596.6) | (124,0,586.5) | 36° |
+| Offing bow | (122.4,5.8,559.7) | (118,0,568) | 36° |
+| Stair closer bow | (105.6,1.9,211.2) | (101.7,0,211.3) | 31° |
+| Stair closer stern | (108.4,2.4,228.9) | (103.9,0.15,226.8) | 28° |
+| Galley stern | (−108.4,3.6,214.23) | (−102.8,0.04,210) | 35° |
+| Galley port bank | (−83.25,1.6,202.593) | (−84.959,0,205.295) | 30° |
+| House draw-ring | (−70.148,19.04,43.07) | (−70.0602,18.356,43) | 34° |
+| Potter draw-ring | (93.32,18.72,57.71) | (93.23,17.75,57.68) | 38° |
+| Potter outlet | (93.39,18.58,58.10) | (93.23,17.75,58) | 39° |
+
+### Freshwater panel map
+
+These panels use three indirect bounces. Face, oblique, join and detail apply within each quartet. There are separate surfaces inside the house and potter cisterns. The nearby hydria labelled `houses.water` is ceramic. See the [house evidence](houses.md) for its lifting handles.
+
+| Placement and effect | Clay | Colour | Cameras and settings |
+| --- | --- | --- | --- |
+| `agora.water`, pool over `agora.basin`, feed to hydria, reflection at the jar plinth | [Basin](../../out/scratch/sea-r2/clay/basin.png) | [Basin](../../out/scratch/sea-r2/colour/basin.png) | agora-basin quartet, agora-jars-face and detail, agora-spout-face and join. 1056 × 594, 18/32 spp, +3.05/+2.61 EV. |
+| `agora.water`, active feed, droplets and overflow down `agora.drain` | [Flow](../../out/scratch/sea-r2/clay/flow.png) | [Flow](../../out/scratch/sea-r2/colour/flow.png) | agora-flow quartet followed by agora-drain quartet. 1056 × 594, 18/32 spp, +3.05/+2.61 EV. |
+| `agora.water` and stone below the pool | [Underwater](../../out/scratch/sea-r2/clay/lining.png) | [Underwater](../../out/scratch/sea-r2/colour/lining.png) | agora-lining quartet. 960 × 540, 18/32 spp, +4.44/+4.15 EV. |
+| `houses.cistern` and `potters.cistern` in context | [Wells](../../out/scratch/sea-r2/clay/wells.png) | [Wells](../../out/scratch/sea-r2/colour/wells.png) | houses-cistern quartet followed by potters-well quartet. 1056 × 594, 18/32 spp, 0 EV in both passes. The rim conceals the surface from the lowest views. |
+| Depth, sky reflection and small water movement in both cisterns | [Openings](../../out/scratch/sea-r2/clay/well-close.png) | [Openings](../../out/scratch/sea-r2/colour/well-close.png) | The final three overrides above in order. Left 0 s, right 0.24 s. 992 × 558, 14/28 spp, +1.36/+2.18 EV. |
+
+### Repeatability and changes over time
+
+Both sets use the same fixed camera and the same sample sequence at each absolute time, zero shutter and seed 42. The rows show 0, 0.0333333, 0.0666667 and 0.20 s. These are independent stills.
+
+- [Sea clay](../../out/scratch/sea-r2/clay/time.png) and [sea colour](../../out/scratch/sea-r2/colour/time.png) at 960 × 540, 8/14 spp. Each crop is 360 × 165. Columns show 1 from (65,370), galleys-oars-blades from (308,210), terrain-sea-detail from (304,304) and 6 from (118,375).
+- [Freshwater clay](../../out/scratch/sea-r2/clay/pulses.png) and [freshwater colour](../../out/scratch/sea-r2/colour/pulses.png) use agora-flow-oblique, agora-flow-detail and agora-drain-oblique, 864 × 486, 16/28 spp, three bounces and +3.05/+2.61 EV.
+- A second independent render of the seven time-zero views gave byte-identical PNGs using `cmp` in [clay](../../out/scratch/sea-r2/clay/repeat.txt) and [colour](../../out/scratch/sea-r2/colour/repeat.txt). This tests deterministic sampling. It does not measure flicker over a full camera move.
+
+### Native detail and cost
+
+These are unscaled 1216 × 492 crops from 3840 × 2160 on the RTX A4500 with the thirteen-module cache. The [clay timing log](../../out/scratch/sea-r2/clay/native.log) uses 6 spp and the [colour timing log](../../out/scratch/sea-r2/colour/native.log) uses 16 spp, both with two indirect bounces. The fountain uses 8/20 spp, three bounces, +3.05/+2.61 EV. The times below include PNG encoding, excluding scene load and timber indexing. The shared device can be busy with other jobs.
+
+| Water study | Clay | Colour | Crop origins and colour seconds per full frame |
+| --- | --- | --- | --- |
+| Inbound ship, open-sea sparkle and submerged rudder | [Native 1](../../out/scratch/sea-r2/clay/native1.png) | [Native 1](../../out/scratch/sea-r2/colour/native1.png) | 1 at (522,1470) and (2476,1570), 7.995 s. 6 at (418,1668), 5.888 s. |
+| Sunset and blue hour | [Native 2](../../out/scratch/sea-r2/clay/native2.png) | [Native 2](../../out/scratch/sea-r2/colour/native2.png) | 7 at (2472,112), 4.572 s. 8 at (1160,1530), 5.138 s. |
+| Drive and splash | [Native 3](../../out/scratch/sea-r2/clay/native3.png) | [Native 3](../../out/scratch/sea-r2/colour/native3.png) | galleys-oars-blades at (1330,835), 7.925 s. agora-flow-join at (1190,653), 19.785 s. |
+
+The [stopped fountain in clay](../../out/scratch/sea-r2/clay/stop.png) and [colour](../../out/scratch/sea-r2/colour/stop.png) compares a lower 1216 × 550 crop at (1340,980) of the same 4K splash with a zero-shutter inspection at 10/32 spp underneath. [Clay](../../out/scratch/sea-r2/clay/stop.log) and [colour](../../out/scratch/sea-r2/colour/stop.log) timing includes 30.330 s for the stopped colour frame. The fast droplets show sampling grain during the exposure. The static inspection resolves their reflected edges. The junction of the stream with the pool still shows a small angular seam at this magnification. The pool ripple normals travel across a fixed depression and the cistern openings show a subtle wobble in skylight.
+
+### Reproduction and assembly notes
+
+The late correction to the pressure ridge below 0.65 m/s affects only the stair boat. The focused stair bow panels in both sheets, the second potter close view, the shifted bed detail and the stopped droplet inspection use the updated `build/sea-r2/landing` executable. The other studies and native timing use `build/sea-r2/render`, saved just before that local change. Rebuild the current renderer with `flock build/build.lock cmake --build build -j10` on the development pod. For example, run these camera batches inside a slotted `ops/remote` call with the existing cache.
+
+```sh
+b=build/sea-r2
+city=build/coord-city-a/city.bin
+$b/landing --load "$city" --shot 1,5,6,7,8,galleys-oars-blades --seed 42 \
+    --w 1440 --bounces 2 --spp 8 --clay --exposure -.76 --out "$b/recheck/clay"
+$b/landing --load "$city" --shot 1,5,6,7,8,galleys-oars-blades --seed 42 \
+    --w 1440 --bounces 2 --spp 16 --out "$b/recheck/colour"
+```
+
+For the working quay, keep the R1 lamp radius and powers as a starting point and check the reservoir against the number of visible flames. The three probe lights leave dark intervals and produce short moving strokes. The actual lamp count, height, support and location will affect their reach. Recheck the occupied water at dusk and the right edge of view 7 when those light sources and the new solar direction are available.
