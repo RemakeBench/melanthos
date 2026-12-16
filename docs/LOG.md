@@ -631,3 +631,25 @@ Prioritise **seabed light variation, turbulence under the galley and splash at t
 | gull | 5, 7, 8-2.5–7 | 3 | 3 | Hooked bill, webbed feet, glide and recovery. Broad straight shelf and open wrist seam beneath feathers. |
 
 Prioritise **wing joints, continuity of the lead and the donkey’s hooves and balance**. Blend wings to shoulder and wrist through the beat, vary and taper the shafts. Carry the lay through the grip and make the turn fast at the ring. Shape heels and walls of the hoof, scuff the horn and transfer weight against an asymmetric load. Show the flock beside the road in a wider view. The stills locate both donkeys but cannot verify continuous chewing, grip, a stride or flight timing.
+
+## 23 · Vineyard, pots and wild plants
+
+**Minimum 3/5.** A fresh reviewer saw all 26 [clay sheets](../out/scratch/understory-r1/clay/) first, then all 26 [colour sheets](../out/scratch/understory-r1/colour/), the [lane](../out/scratch/understory-r1/street.png), the [view west of town](../out/scratch/understory-r1/lookout.png), both target sheets and all eight full references. All eleven [labels](../out/scratch/understory-r1/labels.tsv) appeared. Prefix `understory.`, geometry `e699e24`. [Camera and panel map](evidence/understory.md). Panels run across and down.
+
+| Label | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| soil | soil 1–4, leek 3 | 3 | 3 | Straw, small stones and weeds around irrigation basins. Raised edges repeat across the rows. |
+| leek | leek 1–4 | 4 | 4 | Overlapping leaves, stalks and radiating florets. Some rigid leaves. |
+| vine | vine 1–4 | 3 | 3 | Several knotted turns hold the stock to its stake. Parallel ridges, tubular roots. |
+| shoots | shoots 1–4 | 3 | 3 | Tendrils and ribbed leaves on stalks. Even teeth and pleats, visible crossings. |
+| grapes | grapes 1–4, shoots 1 | 3 | 3 | Fine branches connect the fruit to a stalk. Very similar round berries in tiers. |
+| oats | oats 1–4 | 3 | 3 | Paired seeds on wire-like branches. Blades cross ground. |
+| pot | pot 1–4, near 3–4 | 4 | 4 | Thick rim, ring foot, wear, soil and joined handles on portable bowl. |
+| sage | sage 1–4 | 3 | 3 | Branches to purple whorls. Straight stems meet at a point, flowers look folded. |
+| everlasting | everlasting 1–4 | 3 | 3 | Wildflowers on narrow-leaved sprays. Identical pointed cups, sharp turns. |
+| caper | caper 1–4, joints 4 | 4 | 4 | Trailing woody stems from the bowl, buds, round leaves and stamens. |
+| mastic | mastic 1–4 | 3 | 3 | Berries ripen among leaflets. Smooth roots rise like claws. |
+| Planting | joints, near, land, quay, stone, field, look, bank | 3 | 3 | Strong roadside and wall growth. Repeated crop islands, shrubs on cliffs, dense band of straw at 7. |
+| Wind | wind rows 1–4 | 3 | 3 | Oat heads bend, flowers shift. Little travel in vine and caper. Stake fixed. |
+
+Prioritise **soil, shoots and everlasting**. Bank the leeks along connected ridges and carry clods past the irrigation lips. Curve each leaf between the veins, vary lobes and teeth and grow tendrils out of nodes. Layer the bracts at different stages of flowering on tapered branches. Leave broken ground exposed at 7. Check more wind phases. These two samples leave timing uncertain and distant views cannot establish the connection of every root.
