@@ -1059,3 +1059,20 @@ Prioritise **the gripping hand, gathered sail and tied coils**. Relax the wrist 
 | Water at boards | feet, sole | 3 | 2 | Glossy surface crosses dry boards and foot brace at 1.8 s. |
 
 Prioritise **the leak, seated tunics and reach at the catch**. Exclude water inside moving strakes. Check all phases. Open the hems around bent legs with thin folds and distinct edges. Let the shoulders come forward over straighter arms, with variation in wrist angle and torso speed. The photographs show more localized wear, changes in line tension and compression of folded sail on 6. Continuous movement, hidden mast foot, far grip and every loaded pad remain uncertain.
+
+## 39 · One city from eight positions
+
+**Minimum 3/5 in clay and final.** A new reviewer recorded scores on [grey A](../out/scratch/assembly37/clay/plate-1.png) and [grey B](../out/scratch/assembly37/clay/plate-5.png) before [colour A](../out/scratch/assembly37/colour/plate-1.png), [colour B](../out/scratch/assembly37/colour/plate-5.png), all eight comparisons, the two reference sheets and all eight originals. See [assembly notes](HANDOVER.md#the-city-after-the-first-material-and-planting-revisions) for scope, colour measurements and sources. This assembly predates the revision of the performers, oar banks and carrying cases. The judge could connect the same streets, theatre, summit and harbour across the views. Each still retained conspicuous signs of CG.
+
+| View | Clay | Final | Construction, use and comparison |
+| --- | ---: | ---: | --- |
+| [1 Landfall](../out/scratch/assembly37/pair-1.png) | 3 | 3 | Square sail and wake approaching stone moles, slips and terraces. Good sea colour. Small crew, smooth mole tops and long runs of similar gables. |
+| [2 Eaves](../out/scratch/assembly37/pair-2.png) | 4 | 3 | Fluted shafts, capitals, carved entablature and pediment on stepped platform. Offerings and smoke. Clean edges, repeated reliefs and flat red wall. Columns overlap door. |
+| [3 Market](../out/scratch/assembly37/pair-3.png) | 3 | 3 | Tied canopy, full baskets, chocked cart and colonnade. Even stall spacing across vacant yellow ground. Ascent reads like a separate wall. |
+| [4 Stair](../out/scratch/assembly37/pair-4.png) | 4 | 3 | Tiled shops on stone, shutters, loaded shelves, washing and laden animal. Convincing occupation. Even timber, rounded vessels, bright flags and little leaf shadow. |
+| [5 Theatre](../out/scratch/assembly37/pair-5.png) | 3 | 3 | Spectators above gesturing groups, radial aisles and braced stage. Distant performers, cut ends on tiers, deep shade hides stage support. Mottled yellow dust. |
+| [6 Unloading](../out/scratch/assembly37/pair-6.png) | 4 | 3 | Clearest working assembly. Steering oar, tackle, turns around post, plank, porters and cradled jars. Dark smooth hull, even folds at yard, clean lines and very similar jars. |
+| [7 Last sun](../out/scratch/assembly37/pair-7.png) | 3 | 3 | Tower and circuit above houses, theatre and fleet. Warm haze. Near masonry lost to shade, near rim hides much of stage, regular sails and roofs diminish scale. |
+| [8 Mole](../out/scratch/assembly37/pair-8.png) | 3 | 3 | Nets and rig frame quay and sanctuary. Pink and blue light reflected with fire. Similar bows, even lamp rhythm, few dock workers, plain façades. |
+
+Prioritise **5, 1 and 3**. Bring the performers closer. Fit uneven seat ends into the slope, expose the stage footing and carry paths across the dust. Vary roof ends, gaps and planted yards. Break and wet the rim of the moles. Cluster people and loads at the landings and in the middle distance of the market. Deepen shadows under different spans of awning. Show wheel and hoof wear across the square. The review raises a question about the date of developed stone seating. Check the [period brief](PERIOD.md) alongside the required stone rings. Photographs cannot verify exact dates, hidden connections, navigation or dimensions.
