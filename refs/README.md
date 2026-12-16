@@ -24,6 +24,10 @@ Ordinary ground along the inhabited slope interpolates the following levels. Sup
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Y | 56 | 45 | 34 | 24 | 20 | 15 | 4 | 1.5 | 1.5 | −3 | −8 |
 
+### South curtain · market sightline refinement
+
+Within the original summit limits, step the south curtain back to Z = −63 between X = 55 and 104. Return it to Z = −48 at both ends. Keep the parapet of the inset at Y = 85 and the gateway’s east eave at or west of X = 54.5. Cut the rock back with the wall. Across that inset keep exposed rock below Y = 77 at Z = −48, below Y = 83 at Z = −61 and under the apron at Z = −63. Leave the stair and its supports intact. The market eye at (−10, 16.65, 81.5) sees a point on the painted south frieze at (85, 95, −80) over this wall at Y = 86.75. The gateway still overlaps the west end of the colonnade. All temple dimensions, summit height and outer enclosure limits remain unchanged.
+
 ### Stair section
 
 From the east edge of the agora at (34,42) follow a level approach to (48,42). Keep X = 34…54, Z = 26…44 open for the connection. Turn north up two flights of 20 steps each, 150 mm rise and 300 mm going, with a 2 m rest between them. Meet the base of the main stair across a 2 m apron at (48,26), six metres above the square.
