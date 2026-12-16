@@ -2123,3 +2123,21 @@ Prioritise **bearing rock, approach bonding and inner coping**. Fracture across 
 | Terrain in motion | 1008, 1038, 1296, 1512 | 3 | 3 | Shrubs and cliff on the approach then a tight pass. Bank and harbour revealed without gross disconnections. |
 
 Prioritise **wave relief, stair seam and olive roots**. Show actual variation in water profile with broken foam around submerged ledges. The 12 triangles describe a bounding volume. The moving relief seen at eye height in 79 is difficult to distinguish in these shoreline plates. Keep the lower reading for this view and revise the wave shapes here. Fit irregular packing under the returns and show the final toe obliquely. Sink tapered root ends into fissures with displaced soil. Distant bed joints, buried support and continuous motion are unverified. References 2, 4 and 5 provide context only.
+
+## 82 · Aboard the merchantmen and workboat
+
+**Minimum 3/5 clay and final.** Independent fresh inspection of [all six clay sheets](../out/scratch/ships-r4/clay/) before [the colour set](../out/scratch/ships-r4/colour/), then both target boards and references 1–8. See [panel guide](evidence/ships.md) for `61598e8`. References 1, 6 and 8 give the closest silhouettes and rigging, 3 and 4 inform fabric, timber and ceramic wear. Prefix `ships.`.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| furl | C1–8 R1–2 Q1–5 | 4 | 3 | Ties gather the hem beneath the yard. Scallops lack the crushed edges, creases and wear of reference 6. |
+| rudders | S1–12 B1–4 Q1 | 4 | 4 | Bolted cheeks and lashings retain the shafts, which broaden into blades below. Wraps obscure pivot clearance. Credible entry. |
+| inbound | S5–10,12 W8 | 4 | 4 | Stern crossbeam and paired quarter oars. Stiff grip on tiller. Substantial eye and pegged strakes. |
+| work | W1–6 B5–8 | 3 | 3 | Paired shafts across thwarts held by pegged chocks and loops. Boxy rests, uncertain contact and abrupt ends. |
+| berth | W7,9–11 S11 | 4 | 4 | Opening for boarding in scarred rail. Worn planks and stained fasteners in regular rows. |
+| plank | W9–16 R4–5 Q1 | 4 | 4 | Crossboards pegged to stringers between pinned deck cheeks and quay sill. Very precise bright pivots. |
+| left | C9–16 R3 Q3–6 | 4 | 4 | Raised stem above ribbed planked bow with eye, bitt and secured line. Less open rail than reference 8. |
+| coils | C9–16 R3 Q3–6 | 4 | 4 | Whipped end above a crossing line and strands over the rail. Angular bends in C16 and Q6. |
+| freight | C9–13 R3 Q3–5 | 4 | 3 | Jars in rope rings lashed to thwart. Uniform glossy orange bodies and clean rims. |
+
+Prioritise **workboat, furl and freight**. Shape the stop around the shaft and reveal the contact in W3–4 and B7, bury the ends in B8. Pinch short folds against each tie, overlap unequal drops and stain the hem. Vary firing, rub bands where ropes bear and chip and salt the rims. R1–5 at 0, 1.47 and 4.41 s show the fittings moving with the yard and bow and the bridge bearing at both ends. Q1–5 show 6, frame 1584, 8, frames 1656 and 1799. Q6 is the rope detail. These do not prove continuous movement, cloth response, steering travel or blade shape under water.
