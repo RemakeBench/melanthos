@@ -324,9 +324,13 @@ struct Yard {
         float vein=.58f*sinf(.698f*r0+.33f*mid.x+1.05f*sinf(mid.z*.399f))+
                    .34f*cosf(.38f*mid.z-.17f*mid.x)+.21f*age;
         bool renewed=set.chance(.073f+.042f*vein);
-        float chalk=(step?.817f:.752f)+.095f*vein+.218f*(untint(base).x-.69f);
-        if(renewed) chalk=set.range(.85f,.928f);
-        base=tint(V3(.988f,.997f,1.014f)*clamp(chalk,.579f,.96f));
+        // Course the salvaged stone of the cut first. Dressed replacement
+        // blocks retain their finer grain. Keep one bed colour through
+        // each block, including the transition from crown to riser.
+        Mat stock=renewed?LIMESTONE:CRAG;
+        float chalk=(step?.976f:.939f)+.077f*vein+.235f*(untint(base).x-.69f);
+        if(renewed) chalk=set.range(.725f,.787f);
+        base=tint(V3(.94f,.964f,1)*clamp(chalk,.71f,1.f));
         float eroded=renewed?.201f:clamp(.57f+.22f*traffic+.19f*age+set.range(-.34f,.27f),.18f,1.f);
         float tool=set.range(0,TAU);
         float pitch=set.range(-.019f,.021f);
@@ -422,13 +426,13 @@ struct Yard {
                     // The raised part is sat upon and the shelf behind
                     // takes sandals. Splay the face back into the earth
                     // below the projecting nose, leaving a rain shadow.
-                    float sag=.024f*hollow*eroded+.009f*split+.006f*fold*eroded;
+                    float sag=.018f*hollow*eroded+.006f*split+.004f*fold*eroded;
                     float shift=pitch*(2*t-1)+camber*4*t*(1-t)+sag;
                     brow+=shift;
                     edge=brow+cut;
-                    lip=.081f-.035f*wearLine+.01f*fold;
-                    round=clamp(round*(.51f+.76f*wearLine+.22f*fold),.012f,.083f);
-                    topFace-=sag+.011f*wearLine;
+                    lip=.085f-.037f*wearLine+.01f*fold;
+                    round=clamp(round*(.38f+1.01f*wearLine+.19f*fold),.008f,.084f);
+                    topFace-=sag+.007f*wearLine;
                     depth=.131f+.055f*wearLine-.017f*fold;
                     lower-=.061f;
                 }
@@ -461,21 +465,21 @@ struct Yard {
                 row[14]=p(back+heel,level-.091f+.006f*split);
                 row[15]=p(back+heel,lower);
                 if(hewn) {
-                    float backrest=run*widthRatio+band+.012f*fold;
-                    float dish=recess+.009f*fold*eroded+.011f*hollow;
+                    float backrest=run*widthRatio+band+.009f*fold;
+                    float dish=recess+.005f*fold*eroded+.011f*hollow;
                     float foot=level-dish;
                     row[2]=p(.051f+arris+.31f*front,y-h+.018f);
                     row[3]=p(brow+.064f+.22f*cut,topFace-depth-.011f);
                     row[4]=p(brow+.029f+.59f*cut,topFace-depth);
                     row[5]=p(edge-lip*.45f,topFace-depth*(.92f-.19f*wearLine));
                     row[6]=p(edge-lip*.53f,topFace-.85f*round-.13f*cut);
-                    row[7]=p(edge-lip*.42f+.27f*round,topFace-.26f*round-.16f*cut);
-                    row[8]=p(edge+.71f*round,topFace-.004f*split);
+                    row[7]=p(edge-lip*.48f+.21f*round,topFace-.29f*round-.12f*cut);
+                    row[8]=p(edge-lip*.32f+.68f*round,topFace-.003f*split);
                     float shoulder=std::max(edge+.72f*round+.038f,backrest);
                     float pad=std::max(edge+.71f*round+.018f,std::min(.237f,shoulder-.017f));
-                    row[9]=p(pad,level-.71f*polish-.018f*wearLine-.006f*fold);
-                    row[10]=p(shoulder,level-.011f*wearLine-.19f*polish);
-                    row[11]=p(shoulder+.058f+.021f*fold,foot+.008f*wearLine);
+                    row[9]=p(pad,level-.75f*polish-.011f*wearLine-.003f*fold);
+                    row[10]=p(shoulder,level-.007f*wearLine-.19f*polish);
+                    row[11]=p(shoulder+.062f+.013f*fold,foot+.008f*wearLine);
                     row[12]=p(run*.855f,foot-.012f*hollow);
                     row[13]=p(back-.034f,level-.73f*dish);
                     row[14]=p(back+heel,level-.137f);
@@ -488,45 +492,29 @@ struct Yard {
             }
             if(j>0) for(int i=0;i<N;++i) {
                 int k=(i+1)%N;
-                float value= i<2?.594f:i<4?.938f:i<6?.975f:
-                             i<8?1.064f:i<=9?1.009f:i<13?.941f:.73f;
-                if(j==1 || j==M) value*=.896f;
-                if(i==11 || i==12) value*=.736f+.274f*g.range(.72f,.93f);
-                if(i>=4 && i<=8) {
-                    float patina=saturate(.90f-rubbed+.11f*sinf(t*10+age)+.17f*traffic);
-                    value*=i==8?1.f-.11f*patina:.732f-.20f*patina;
-                    if(i==4) value*=.89f;
-                }
-                if(i==10 || i==11) value*=.92f+.116f*rubbed;
-                if(i==11 || i==12) value*=.96f+.083f*age;
-                if(!step) {
-                    // The convex arris is kept clean by use only in
-                    // patches. Wick soil into the hollow behind it.
-                    float patch=saturate(.29f+.76f*rubbed+.24f*fold-.41f*split-.34f*wearLine);
-                    if(i==2) value*=.76f+.21f*patch;
-                    if(i==3 || i==4) value*=.613f;
-                    if(i==5 || i==6 || i==7)
-                        value=.392f+.82f*patch+.109f*renewed;
-                    if(i==8) value*=.81f+.19f*patch+.099f*rubbed;
-                    if(i==9) value*=.98f+.119f*patch+.052f*fold;
-                    if(i==10) value*=.623f+.136f*patch;
-                    if(i==11 || i==12) value*=.627f+.235f*patch+.114f*renewed;
-                    if(i==13) value*=.56f;
-                }
-                if(i>=5 && i<=(hewn?9:8) && std::max(cut,prevCut)<.077f) {
-                    auto mat=tone(base,value);
-                    auto cap=[&](V3 n,int l) {return hewn && l>=9?normalize(n+Y*3):n;};
+                // Rub the arris, let dust collect low in the footwell.
+                // No transverse stripes or tints at the section cuts.
+                float value=i<2?.71f:i<5?.878f:i<10?1.f:i==10?.855f:i<13?.751f:.71f;
+                if(i==11 || i==12) value+=.027f*(g.unit()-.5f);
+                if(i>=5 && i<=7) value*=.968f+.052f*rubbed;
+                auto mat=tone(base,value);
+                if(i>=5 && i<=12 && std::max(cut,prevCut)<.083f) {
+                    auto cap=[&](V3 n,int l) {
+                        if(l==9) return normalize(n+Y*1.6f);
+                        if(l==10 || l==11) return normalize(n+Y*.52f);
+                        return n;
+                    };
                     auto a=cap(oldNormals[i],i),b=cap(normals[i],i);
                     auto c=cap(normals[k],k),d=cap(oldNormals[k],k);
-                    m.smooth(last[i],row[i],row[k],a,b,c,LIMESTONE,mat);
-                    m.smooth(last[i],row[k],last[k],a,c,d,LIMESTONE,mat);
-                } else m.quad(last[i],row[i],row[k],last[k],LIMESTONE,tone(base,value));
+                    m.smooth(last[i],row[i],row[k],a,b,c,stock,mat);
+                    m.smooth(last[i],row[k],last[k],a,c,d,stock,mat);
+                } else m.quad(last[i],row[i],row[k],last[k],stock,mat);
             }
             if(j==0 || j==M) {
                 V3 c=p(.49f*run,y-.58f*h);
                 for(int i=0;i<N;i++) {
                     int k=(i+1)%N;
-                    m.tri(c,j?row[k]:row[i],j?row[i]:row[k],LIMESTONE,tone(base,.83f));
+                    m.tri(c,j?row[k]:row[i],j?row[i]:row[k],stock,tone(base,.86f));
                 }
             }
             last=row;oldNormals=normals;prevCut=cut;
@@ -813,6 +801,46 @@ struct Yard {
         float leaned=high+ripple+.31f*aggregate(p,1.36f);
         return mix(bare-.31f,leaned,eased((fromRoots(p)-.9f)*.198f));
     }
+    // Rain moves fines into the spaces between the radiating roots.
+    // Preserve the original grade at the trunk axis. On a planted bench
+    // the seat is level. On the hill follow the local dip at each foot.
+    void rootBed(V3 centre,bool hillside,int site) {
+        Rng g(seed+16842+site);
+        Mesh fill;
+        constexpr int n=58,k=29;
+        std::array<V3,n> row{},prev{};
+        float phase=g.range(0,TAU),angle=g.range(0,TAU);
+        for(int j=0;j<=k;++j) {
+            for(int i=0;i<n;++i) {
+                float a=(i+g.range(-.176f,.18f))*TAU/n;
+                float d=(j+g.range(-.25f,.21f))/k;
+                float radius=.067f+.858f*d*(1+.056f*sinf(3*a+phase)+.051f*cosf(9*a));
+                V3 p=centre+V3{radius*cosf(a),0,radius*sinf(a)};
+                float base=hillside?bed(p):centre.y;
+                float ridge=.062f*sinf(4*a+phase+2*d)+.038f*cosf(7*a-angle);
+                float wash=.045f*aggregate(p,8.8f)+.027f*aggregate(p,20.1f);
+                float h=(.147f+ridge)*eased((radius-.06f)*5.7f)*(1-eased(d*1.12f));
+                h+=wash-.032f*(1-eased(d*10))-.086f*eased((d-.78f)*4.8f);
+                p.y=base+h;
+                row[i]=p;
+                if(h<.014f || radius<.253f) continue;
+                if(g.chance(.131f)) {
+                    float size=g.range(.012f,.046f);
+                    if(g.chance(.136f)) size=g.range(.052f,.112f);
+                    pebble(retaining,g,p-Y*.005f,size,0xbead97);
+                } else if(g.chance(.007f) && radius>.41f) {
+                    tuft(retaining,g,p-Y*.024f,g.range(.42f,1.43f));
+                }
+            }
+            if(j) for(int i=0;i<n;++i) {
+                int t=(i+1)%n;
+                float dust=.887f+.19f*aggregate(row[i],5.23f);
+                fill.quad(prev[i],prev[t],row[t],row[i],SOIL,tone(0xc2a78c,dust));
+            }
+            prev=row;
+        }
+        finish(retaining,std::move(fill));
+    }
     void shoulders(float side) {
         Rng g(seed+(side>0?9108:9109));
         auto point=[&](float r,float d){return arc(r,side*(wing(r)+d/r));};
@@ -882,12 +910,15 @@ struct Yard {
             previous=row;
         }
         finish(retaining,std::move(fill));
+        int site=side>0?5:0;
+        for(auto p:planting) rootBed(p,false,site++);
     }
     // The two short retaining walls start with a return facing the
     // entrance. Short headers run into the packed bank behind the face.
     // The longer front stretches tie those headers together.
     void returns(float side) {
         Rng g(seed+(side<0?3401:3402));
+        Rng set(seed+(side<0?25614:25615));
         auto line=[&](float x,float z){return V3{x*side,0,.22f+z+.07f*(x-bottom)};};
         auto back=[&](float z,float x){return V3{side*(bottom+.05f+x),0,z};};
         for(int j=0;j<4;j++) {
@@ -898,11 +929,32 @@ struct Yard {
             if(!(j%2)) {
                 auto p=line(bottom+.044f,.912f);
                 bond(retaining,g,p+Y*y,p+Y*y+X*side*1.171f,Z*.502f,.25f,.741f);
+            } else {
+                // Carry the ends of the long returns on both sides
+                // of the quoin. Stretchers alternate with headers.
+                auto p=line(bottom+.569f,.889f)+Y*(y-.003f);
+                bond(retaining,set,p,p+X*side*.717f,Z*.469f,.255f,.69f);
             }
+            auto backfill=line(bottom+.112f,.381f)+Y*y;
+            bond(retaining,set,backfill,backfill+side*X*.94f,Z*.484f,.25f,.52f);
             for(float x=start+1.04f;x<end-.26f;x+=1.73f) {
                 V3 p=line(x,.58f)+Y*y;
                 bond(retaining,g,p-X*.221f,p+X*.221f,Z*.63f,.243f,.78f);
             }
+        }
+        // Press a course of split footstones under the exposed corner.
+        // Shallow wedged stones in front retain earth at its bearing.
+        V3 edge=line(bottom+.016f,1.163f);
+        bond(retaining,set,edge-.176f*Y,edge+1.073f*side*X-.176f*Y,Z*.527f,.271f,.598f);
+        for(int i=0;i<3;i++) {
+            V3 a=edge+(.043f+.342f*i)*side*X+Z*.304f;
+            bond(retaining,set,a-.117f*Y,a-.117f*Y+.341f*side*X,
+                 Z*set.range(.197f,.304f),set.range(.178f,.229f),.607f);
+        }
+        for(int i=0;i<152;++i) {
+            V3 p=edge+side*X*set.range(-.074f,1.222f)+Z*set.range(.424f,.626f);
+            pebble(retaining,set,p,set.range(.012f,.068f),0xc9ae8d);
+            if(set.chance(.097f)) tuft(retaining,set,p-Y*.021f,set.range(.51f,1.16f));
         }
         // Rough battered apron stones sit in the compacted earth, with
         // washed fines and patches of grass along the lowest joint.
@@ -1117,28 +1169,43 @@ struct Yard {
         }
         finish(retaining,std::move(landing));
         tailings();
+        int site=12;
+        for(V3 p:{V3{42.12f,0,-18.75f},V3{39.55f,0,-25.08f}}) {
+            p.y=bed(p);
+            rootBed(p,true,site++);
+        }
     }
 
     // Open out from the cut stone throat onto the eroded soil. The
     // wash and its gravel use the same surface as the dance floor,
     // turning slightly towards the lower ground on either side.
+    static float washLine(float z,float side) {
+        return side*.091f*sinf(4.15f*z+.57f*side)*eased((z-2.01f)*2.08f);
+    }
     static float scour(float x,float z,float side,float rise,float& shade) {
-        float opened=eased((z-2.013f)*4.17f);
-        float slide=.096f*sinf(4.15f*z+.57f*side)*opened;
+        float opened=eased((z-1.82f)*2.32f);
+        float slide=washLine(z,side);
         float variation=aggregate({x,0,z},6.81f);
-        float fan=.33f+.121f*sinf(z*7.13f+side)+.107f*variation;
-        float width=mix(.33f,fan,opened);
+        float basin=eased((z-2.29f)*1.47f);
+        float fan=.304f+.137f*basin+.073f*sinf(z*7.13f+side)+.112f*variation;
+        float width=mix(.273f,fan,opened);
         float lateral=std::abs(x-slide);
-        float lip=eased((width+.098f-lateral)*6.49f);
-        float pool=eased((3.57f+.26f*variation-z)*3.41f);
-        float cut=eased(lateral*4.09f);
-        float fall=.009f*eased((z-1.94f)*.94f);
-        float ripple=aggregate({x,0,z},18.6f)*(.004f+.018f*cut);
-        float y=-.104f-fall+.055f*cut+ripple;
-        float reach=eased((z-2.001f)*21.64f);
+        float lip=eased((width+.104f-lateral)*3.89f);
+        float pool=eased((3.61f+.138f*variation-z)*2.97f);
+        // A straight palm-wide throat remains open past the end
+        // stone. Keep the first gravel either side of this line.
+        float track=eased((lateral-.059f)/(.062f+.134f*basin));
+        float cut=eased((lateral-.057f)/(.137f+.191f*basin));
+        float fall=.026f*saturate((z-2.002f)*1.36f);
+        float ripple=aggregate({x,0,z},18.6f)*(.023f*cut);
+        float y=-.090f-fall+.037f*cut+.016f*track+ripple;
+        float reach=eased((z-1.913f)*17.1f);
         float taper=lip*pool;
-        shade*=1-(.34f+.24f*(1-cut))*taper;
-        return mix(rise,mix(-.136f,y,reach),taper);
+        float ridge=saturate(1-sq((lateral-width)/.132f))*pool;
+        float tread=.012f*eased((z-.19f)*2.6f)*eased((1.83f-z)*2.36f);
+        shade*=1-(.263f+.465f*(1-track))*taper-.13f*ridge;
+        float heave=(.013f+.021f*variation)*ridge;
+        return mix(rise+heave-tread,mix(-.136f,y,reach),taper);
     }
 
     // A reamed gutter follows the toe of the earthwork. Its shallow
@@ -1158,33 +1225,53 @@ struct Yard {
                 float b=j==n-1?end:mix(start,end,(j+1+g.range(-.146f,.146f))/n);
                 constexpr float depth=.26f;
                 std::array<V3,16> last{};
-                Tint t=tone(0xdcd4c4,g.range(.67f,1.07f));
-                for(int l=0;l<=5;++l) {
-                    float angle=mix(a+.00022f,b-.00022f,l/5.f);
-                    float lip=.012f+(l==0 || l==5?-.012f:0);
+                Tint t=tone(0xf9f2de,g.range(.801f,1.02f));
+                // Each trough is hollowed from one length of the
+                // underlying bed. Water wears the shoulders unevenly
+                // as it descends. Leave solid seats for the flags.
+                float wear=g.range(.003f,.018f),nick=g.range(.1f,.91f);
+                float phase=g.range(-PI,PI);
+                constexpr int cuts=23;
+                for(int l=0;l<=cuts;++l) {
+                    float u=l/float(cuts);
+                    float angle=mix(a+.00022f,b-.00022f,u);
+                    float scar=.017f*sq(saturate(1-std::abs(u-nick)*7.67f));
+                    float wav=.005f*sinf(9*u+phase)+.002f*cosf(22*u);
+                    float lip=.013f-.61f*wear+wav-scar-(l==0 || l==cuts?.009f:0);
                     float fall=-.061f-.016f*std::abs(angle)/(PI*.5f);
                     auto p=[&](float offset,float y) {return arc(r+offset,angle,y);};
                     // Shallow slot under the crossing stones. Set the
                     // cover bearing well above the central invert.
-                    float sill=covered?-.038f:lip+.009f;
+                    float sill=covered?-.038f:lip-.006f;
                     std::array<V3,16> row={
-                        p(.0f,-depth),p(.0f,-.019f),p(.025f,lip),p(.116f,lip),
-                        p(.128f,sill),p(.212f,sill),p(.237f,sill-.011f),
-                        p(.281f,fall+.018f),p(.362f,fall),p(.482f,fall+.015f),
-                        p(.541f,sill-.011f),p(.556f,sill),p(.646f,sill),
-                        p(.669f,lip),p(.723f,lip),p(.731f,-depth)};
+                        p(.0f,-depth),p(.0f,-.024f),p(.025f+wav,lip-.002f),
+                        p(.112f+wav,lip),p(.129f,sill),p(.194f-wav-scar,sill),
+                        p(.226f-wav-scar,sill-.012f),p(.281f-scar,fall+.013f),
+                        p(.366f+wav,fall),p(.478f,fall+.013f),
+                        p(.539f+wav,sill-.013f),p(.579f+wav,sill),p(.646f,sill),
+                        p(.667f+wav,lip-.002f),p(.716f,lip-.008f),p(.731f,-depth)};
                     if(l) for(int i=0;i<16;i++) {
                         int k=(i+1)%16;
-                        trough.quad(last[i],row[i],row[k],last[k],LIMESTONE,
-                                    tone(t,i>=6&&i<=9?.49f:1));
+                        auto normal=[](const auto& r,int j) {
+                            auto across=normalize(r[j]-r[j-1])+normalize(r[j+1]-r[j]);
+                            auto line=normalize(cross(across,Y));
+                            return normalize(cross(line,across));
+                        };
+                        if(i>=2 && i<=12) {
+                            auto a=normal(last,i),b=normal(row,i);
+                            auto c=normal(row,k),d=normal(last,k);
+                            auto shade=tone(t,i==7 || i==8?.53f:i>=6&&i<=9?.77f:1);
+                            trough.smooth(last[i],row[i],row[k],a,b,c,CRAG,shade);
+                            trough.smooth(last[i],row[k],last[k],a,c,d,CRAG,shade);
+                        } else trough.quad(last[i],row[i],row[k],last[k],CRAG,t);
                     }
-                    if(l==0 || l==5) {
+                    if(l==0 || l==cuts) {
                         for(int i=0;i<14;i++) {
                             V3 a=row[i],b=row[i+1],c=a,d=b;
                             c.y=d.y=-depth;
                             if(i==0) continue;
-                            if(l==0) trough.quad(c,a,b,d,LIMESTONE,t);
-                            else trough.quad(c,d,b,a,LIMESTONE,t);
+                            if(l==0) trough.quad(c,a,b,d,CRAG,t);
+                            else trough.quad(c,d,b,a,CRAG,t);
                         }
                     }
                     last=row;
@@ -1192,7 +1279,7 @@ struct Yard {
                 if(covered) {
                     geo::slab(trough,arc(r+.128f,a+.00034f,.003f),arc(r+.128f,b-.00034f,.003f),
                         arc(r+.647f,b-.00034f,.003f),arc(r+.647f,a+.00034f,.003f),
-                        .041f,LIMESTONE,.008f,tone(t,.83f));
+                        .041f,CRAG,.011f,tone(t,.98f));
                 } else if(g.chance(.46f)) {
                     for(int k=0;k<15;k++) {
                         float z=g.range(a,b);
@@ -1204,7 +1291,7 @@ struct Yard {
                 }
                 geo::slab(trough,arc(13.002f,a+.00015f,.008f),arc(13.002f,b-.00015f,.008f),
                             arc(bottom+.06f,b-.00015f,.008f),arc(bottom+.06f,a+.00015f,.008f),
-                            .214f,LIMESTONE,.014f,t);
+                            .214f,CRAG,g.range(.009f,.023f),t);
                 a=b;
             }
             start=end;
@@ -1218,41 +1305,58 @@ struct Yard {
             float centre=side*12.638f;
             for(float sign:{-1,1}) {
                 float start=0;
-                for(float end:{.567f,1.376f,1.846f,2.124f}) {
+                for(float end:{.567f,1.376f,1.747f+g.range(-.11f,.11f),2.179f+g.range(-.117f,.061f)}) {
                     bool bridge=start==.567f;
-                    float height=end>1.85f?-.019f:.018f;
-                    float top=bridge?-.044f:height-.004f;
-                    geo::ashlar(trough,{centre+sign*.314f,(height-.174f)*.5f,(start+end)*.5f},
-                                {.182f,height+.174f,end-start},LIMESTONE,g.next(),.013f,0xb9a790);
-                    geo::ashlar(trough,{centre+sign*.177f,(top-.174f)*.5f,(start+end)*.5f},
-                                {.095f,.174f+top,end-start},LIMESTONE,g.next(),.007f,0x9e8e78);
+                    // Splay the two cheeks as their upper arrises
+                    // descend below the flanks of the scoured earth.
+                    auto ledge=[](float z){return .009f-.022f*eased(z*1.86f)
+                                                -.068f*eased((z-1.36f)*1.24f);};
+                    float dz=end-start;
+                    auto cheek=[&](float mid,float width,bool bearing){
+                        bool notch=bearing && bridge;
+                        float a=notch?-.053f:ledge(start),b=notch?-.053f:ledge(end);
+                        float h=.193f+(a+b)*.5f;
+                        float flare=.095f*sign*eased((end-1.78f)*3.11f);
+                        V3 origin{centre+sign*mid+flare*.5f,-.193f,(start+end)*.5f};
+                        Affine pose{X*width,Y*h,{flare,b-a,dz+.004f},origin};
+                        place(channel,rough[g.index(rough.size())],pose,
+                            tone(0xffecd8,g.range(.801f,.997f)),CRAG);
+                    };
+                    cheek(.314f,.188f,false);
+                    cheek(.175f,.095f,true);
                     start=end;
                 }
             }
-            auto slope=[](float z){return -.077f-.0063f*z-.012f*eased((z-1.73f)*5);};
+            auto slope=[](float z){return -.077f-.0048f*z;};
             for(int j=0;j<5;j++) {
                 float z=j*.402f;
                 auto p=[&](float x,float z){return V3{centre+x,slope(z),z};};
                 geo::slab(trough,p(-.156f,z),p(-.156f,z+.401f),p(.156f,z+.401f),p(.156f,z),
-                          .122f,LIMESTONE,.003f,tone(0x746458,g.range(.66f,.93f)));
+                          .122f,CRAG,.003f,tone(0xb9a99a,g.range(.57f,.78f)));
             }
             for(int j=0;j<2;j++)
-                geo::ashlar(trough,{centre,-.021f,.772f+.4f*j},{.435f,.046f,.394f},
-                            LIMESTONE,g.next(),.009f,j?0xb09a7e:0xa1927d);
+                place(channel,rough[g.index(rough.size())],
+                    translate({centre,-.054f,.772f+.4f*j})*scale({.438f,.044f,.399f}),
+                    j?0xe1d8cf:0xf3ebd1,CRAG);
+            // The last hollow retains a shallow lens after run-off.
+            // Bury the entire perimeter in the shoulders of the swale.
+            geo::slab(trough,{centre-.32f,-.105f,2.158f},{centre-.32f,-.105f,3.62f},
+                       {centre+.32f,-.105f,3.62f},{centre+.32f,-.105f,2.158f},
+                       .038f,WATER,.002f);
             // Silt and water leave a wandering bed tapering into
             // gravel. The slot remains open all the way past the stones.
             auto wash=[&](float x,float z) {
                 float shade=1;
                 return V3{centre+x,scour(x,z,side,0,shade),z};
             };
-            for(int i=0;i<564;i++) {
+            for(int i=0;i<692;i++) {
                 float z=g.range(2.057f,3.33f);
                 float flank=g.chance(.5f)?1:-1;
                 float x=flank*g.range(.024f,.355f);
                 auto a=wash(x,z);
-                if(a.y>-.047f) continue;
+                if(a.y>-.047f || std::abs(x-washLine(z,side))<.08f) continue;
                 float r=a.y<-.097f?g.range(.006f,.014f):g.range(.014f,.043f);
-                if(i<111 && std::abs(x)>.154f) r=g.range(.045f,.084f);
+                if(i<124 && std::abs(x-washLine(z,side))>.154f) r=g.range(.033f,.063f);
                 pebble(channel,g,a-Y*.0018f,r,a.y<-.097f?0x948777:0xb2ada0);
             }
             for(int i=0;i<108;i++) {
@@ -1519,6 +1623,21 @@ struct Yard {
                 h=highest(m.tris[id],p,h);
             return h;
         };
+        // Check the tessellated swale on either side, starting on
+        // the last stone at its actual elevation. Leave the silt
+        // pool below this course, with at least 8 mm standing depth.
+        for(float side:{-1,1}) {
+            float h=-.077f-.0048f*2.009f;
+            for(int j=0;j<=72;++j) {
+                float z=2.011f+.01f*j;
+                V3 p{side*12.638f+washLine(z,side),0,z};
+                float y=contact(p);
+                if(y>h+.00004f || y<-.119f)
+                    throw std::logic_error("theatre runnel blocked");
+                h=y;
+            }
+            if(h>-.113f) throw std::logic_error("theatre pool depth");
+        }
         // Pull up a broken patch, then walk some of it along a drag
         // line. Ground each flake on the actual mesh. Avoid the full
         // planted width of a performer and the clear drain slot.
