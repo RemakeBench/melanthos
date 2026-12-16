@@ -2,6 +2,7 @@
 #include "core.hpp"
 
 #include <filesystem>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -66,6 +67,12 @@ public:
     MeshId addMesh(std::string_view name,Mesh mesh);
     uint32_t place(MeshId mesh,const Affine& pose={},Mat mat=INHERIT,Tint color=WHITE,
                    const Motion& motion={},std::string_view label={});
+    // Attach or replace a copied mesh-local cycle. Supply at least two
+    // uniformly spaced samples, omitting the duplicate endpoint. hz > 0,
+    // phase in radians. The pose and its Motion carry the sampled object:
+    // world translation * pose * pivot rotation * cycle(t). Call build()
+    // or update() after edits. Keyframes must share the same handedness.
+    void animate(uint32_t placementId,std::span<const Affine> cycle,float hz,float phase=0);
     void addCamera(std::string_view name,const Camera& camera);
     const Camera* findCamera(std::string_view name) const;
     std::vector<InventoryItem> inventory() const;
@@ -96,6 +103,15 @@ private:
     std::vector<Shape> meshes_;
     std::vector<Placement> placements_;
     std::vector<Motion> motions_;
+    // Each moving placement owns one Motion. Only those indices need a
+    // cycle lookup, leaving static placements and their cache layout intact.
+    struct Cycle {
+        uint32_t motion;
+        float hz,phase;
+        std::vector<Affine> samples;
+    };
+    std::vector<Cycle> cycles_;
+    std::vector<uint32_t> cycleByMotion_;
     std::vector<std::string> labels_;
     std::unordered_map<std::string,uint32_t> lookup_;
     uint32_t intern(std::string_view label);

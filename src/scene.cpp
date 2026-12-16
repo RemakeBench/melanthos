@@ -159,6 +159,90 @@ bool validTriangle(V3 a,V3 b,V3 c,Mat mat) {
     return length2(cross(b-a,c-a))>1e-28f;
 }
 
+bool validCycle(std::span<const Affine> frames,float hz,float phase) {
+    if (frames.size()<2 || frames.size()>=NONE || !std::isfinite(hz*frames.size()) ||
+        hz<=0 || !std::isfinite(phase)) return false;
+    bool reflected=determinant(frames.front())<0;
+    for (const auto& a:frames) {
+        float d=determinant(a);
+        if (!finite(a.p) || !std::isfinite(d) || std::abs(d)<1e-20f ||
+            (d<0)!=reflected) return false;
+    }
+    return true;
+}
+
+// QR decomposition keeps shear and signed scale separate from rotation.
+// Interpolating the columns directly would collapse a half-turn at mid-stroke.
+struct Rotation {
+    V3 v;
+    float w;
+    Rotation unit() const {
+        float inv=1/std::sqrt(length2(v)+w*w);
+        return {v*inv,w*inv};
+    }
+    V3 apply(V3 p) const { return p+2*cross(v,cross(v,p)+w*p); }
+};
+
+Rotation orientation(V3 x,V3 y,V3 z) {
+    float trace=x.x+y.y+z.z;
+    if (trace>0)
+        return Rotation{{y.z-z.y,z.x-x.z,x.y-y.x},1+trace}.unit();
+    // Recover the largest quaternion component to handle half-turns.
+    V3 axis[]={x,y,z};
+    int i=x.x>=y.y && x.x>=z.z ? 0 : y.y>=z.z ? 1 : 2;
+    int j=(i+1)%3, k=(i+2)%3;
+    V3 v;
+    v[i]=1+2*axis[i][i]-trace;
+    v[j]=axis[i][j]+axis[j][i];
+    v[k]=axis[i][k]+axis[k][i];
+    return Rotation{v,axis[j][k]-axis[k][j]}.unit();
+}
+
+Rotation slerp(Rotation a,Rotation b,float t) {
+    float d=dot(a.v,b.v)+a.w*b.w;
+    if (d<0) { b={-b.v,-b.w}; d=-d; }
+    float u=1-t,v=t;
+    if (d<.9995f) {
+        float angle=std::acos(d);
+        u=std::sin(u*angle);
+        v=std::sin(v*angle);
+    }
+    return Rotation{a.v*u+b.v*v,a.w*u+b.w*v}.unit();
+}
+
+struct Frame {
+    Rotation rotation;
+    V3 x,y,z;
+};
+
+Frame decompose(const Affine& a) {
+    V3 x=normalize(a.x), z=normalize(cross(x,a.y)), y=cross(z,x);
+    return {orientation(x,y,z),{dot(x,a.x),0,0},{dot(x,a.y),dot(y,a.y),0},
+            {dot(x,a.z),dot(y,a.z),dot(z,a.z)}};
+}
+
+struct Segment {
+    const Affine& a;
+    const Affine& b;
+    float t;
+    V3 position() const { return mix(a.p,b.p,t); }
+    Affine pose() const {
+        if (t==0) return a;
+        if (t==1) return b;
+        Frame l=decompose(a), r=decompose(b);
+        Rotation q=slerp(l.rotation,r.rotation,t);
+        return {q.apply(mix(l.x,r.x,t)),q.apply(mix(l.y,r.y,t)),
+                q.apply(mix(l.z,r.z,t)),position()};
+    }
+};
+
+Segment segment(std::span<const Affine> frames,double turns) {
+    double sample=(turns-std::floor(turns))*frames.size();
+    size_t i=size_t(sample);
+    if (i==frames.size()) return {frames.front(),frames[1],0}; // rounded just below zero
+    return {frames[i],frames[(i+1)%frames.size()],float(sample-i)};
+}
+
 } // namespace
 
 void Mesh::tri(V3 a,V3 b,V3 c,Mat mat,Tint color) {
@@ -227,6 +311,26 @@ uint32_t Scene::place(MeshId mesh,const Affine& pose,Mat mat,Tint color,
     return id;
 }
 
+void Scene::animate(uint32_t placementId,std::span<const Affine> cycle,float hz,float phase) {
+    if (placementId>=placements_.size() || !validCycle(cycle,hz,phase))
+        throw std::invalid_argument("invalid placement or animation cycle");
+    auto& mid=placements_[placementId].motion;
+    if (mid==NONE) {
+        mid=indexOf(motions_.size());
+        motions_.emplace_back();
+    }
+    if (mid>=cycleByMotion_.size()) cycleByMotion_.resize(mid+1,NONE);
+    auto& slot=cycleByMotion_[mid];
+    Cycle copied{mid,hz,phase,{cycle.begin(),cycle.end()}};
+    if (slot==NONE) {
+        slot=indexOf(cycles_.size());
+        cycles_.push_back(std::move(copied));
+    } else cycles_[slot]=std::move(copied);
+    // Invalidate an already built scene even if the next update has the same time.
+    instances.clear();
+    tlas.clear();
+}
+
 Instance Scene::evaluate(uint32_t id,V3& lo,V3& hi) const {
     const Placement& item=placements_[id];
     const Shape& mesh=meshes_[item.mesh];
@@ -239,6 +343,24 @@ Instance Scene::evaluate(uint32_t id,V3& lo,V3& hi) const {
             a=a*translate(m.pivot)*rotate(m.axis,m.angle*wave)*translate(-m.pivot);
         a.p+=m.velocity*time+m.amplitude*wave;
         velocity=m.velocity+m.amplitude*(omega*cosf(arg));
+        if (item.motion<cycleByMotion_.size() && cycleByMotion_[item.motion]!=NONE) {
+            const Cycle& c=cycles_[cycleByMotion_[item.motion]];
+            double turns=double(time)*c.hz+double(c.phase)/TAU;
+            Segment keys=segment(c.samples,turns);
+            Affine local=keys.pose();
+            // The GPU accepts one world-space velocity. Average the local
+            // origin's travel across the shutter, including key crossings.
+            V3 v;
+            if (shutter>0) {
+                double half=.5*shutter*c.hz;
+                v=(segment(c.samples,turns+half).position()-
+                   segment(c.samples,turns-half).position())/shutter;
+            } else v=(keys.b.p-keys.a.p)*(c.hz*c.samples.size());
+            if (m.angle!=0)
+                v+=cross(normalize(m.axis),local.p-m.pivot)*(m.angle*omega*cosf(arg));
+            velocity+=vector(a,v);
+            a=a*local;
+        }
     }
     const Node& root=blas[mesh.root];
     V3 centre=point(a,(root.lo+root.hi)*.5f);
@@ -335,7 +457,7 @@ namespace {
 // Private cache on the render host. Use the native POD layout directly for
 // large arrays. Bump the version on any incompatible semantic or field change.
 constexpr uint64_t CACHE_MAGIC=0x53494c4f50485642ull;
-constexpr uint32_t CACHE_VERSION=2;
+constexpr uint32_t CACHE_VERSION=3;
 
 struct Writer {
     std::ofstream out;
@@ -418,6 +540,13 @@ void Scene::save(const std::filesystem::path& file) const {
             w.array(view.name);
             w.value(view.camera);
         }
+        w.value(indexOf(cycles_.size()));
+        for (const auto& c:cycles_) {
+            w.value(c.motion);
+            w.value(c.hz);
+            w.value(c.phase);
+            w.array(c.samples);
+        }
         w.value(CACHE_MAGIC);
         w.out.close();
         std::filesystem::rename(temp,file);
@@ -430,8 +559,12 @@ void Scene::save(const std::filesystem::path& file) const {
 
 Scene Scene::load(const std::filesystem::path& file) {
     Reader r(file);
-    r.require(r.value<uint64_t>()==CACHE_MAGIC && r.value<uint32_t>()==CACHE_VERSION &&
-              r.value<Mat>()==MAT_COUNT);
+    r.require(r.value<uint64_t>()==CACHE_MAGIC);
+    uint32_t version=r.value<uint32_t>();
+    Mat materials=r.value<Mat>();
+    // DRY_CLAY was appended after the earliest v2 caches were produced.
+    r.require((version==2 || version==CACHE_VERSION) &&
+              (materials==MAT_COUNT || (version==2 && materials==DRY_CLAY)));
     Scene s;
     s.time=r.value<float>();
     s.shutter=r.value<float>();
@@ -455,6 +588,22 @@ Scene Scene::load(const std::filesystem::path& file) {
     for (auto& view:s.cameras) {
         r.array(view.name);
         view.camera=r.value<Camera>();
+    }
+    if (version>=3) {
+        uint32_t count=r.count(4*sizeof(uint32_t)+2*sizeof(Affine));
+        r.require(count<=s.motions_.size());
+        if (count) s.cycleByMotion_.resize(s.motions_.size(),NONE);
+        s.cycles_.resize(count);
+        for (uint32_t i=0;i<count;++i) {
+            Cycle& c=s.cycles_[i];
+            c.motion=r.value<uint32_t>();
+            r.require(c.motion<s.motions_.size() && s.cycleByMotion_[c.motion]==NONE);
+            c.hz=r.value<float>();
+            c.phase=r.value<float>();
+            r.array(c.samples);
+            r.require(validCycle(c.samples,c.hz,c.phase));
+            s.cycleByMotion_[c.motion]=i;
+        }
     }
     r.require(r.value<uint64_t>()==CACHE_MAGIC && r.remaining==0 &&
               s.instances.size()==s.placements_.size() &&

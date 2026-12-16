@@ -2,9 +2,12 @@
 // unique synthetic triangles, 200k moving instances and one TLAS refit.
 #include "scene.hpp"
 
+#include <array>
 #include <chrono>
 #include <cstring>
+#include <fstream>
 #include <iostream>
+#include <limits>
 #include <random>
 #include <stdexcept>
 
@@ -131,6 +134,32 @@ bool identical(const std::vector<T>& a,const std::vector<T>& b) {
     return a.size()==b.size() && !std::memcmp(a.data(),b.data(),a.size()*sizeof(T));
 }
 
+// Version 2 ends with cameras immediately followed by the trailer. Make a
+// small v2 fixture by dropping v3's empty cycle table from a no-cycle scene.
+void legacyFixture(const std::filesystem::path& path) {
+    std::fstream file;
+    file.exceptions(std::ios::badbit | std::ios::failbit);
+    file.open(path,std::ios::binary | std::ios::in | std::ios::out);
+    uint32_t version;
+    file.seekg(sizeof(uint64_t));
+    file.read(reinterpret_cast<char*>(&version),sizeof(version));
+    require(version==3,"new saves must use version 3");
+    version=2;
+    file.seekp(sizeof(uint64_t));
+    file.write(reinterpret_cast<const char*>(&version),sizeof(version));
+    auto end=std::filesystem::file_size(path)-sizeof(uint32_t);
+    file.seekg(end-sizeof(uint64_t));
+    uint32_t count;
+    uint64_t trailer;
+    file.read(reinterpret_cast<char*>(&count),sizeof(count));
+    require(count==0,"expected empty cycle table");
+    file.read(reinterpret_cast<char*>(&trailer),sizeof(trailer));
+    file.seekp(end-sizeof(uint64_t));
+    file.write(reinterpret_cast<const char*>(&trailer),sizeof(trailer));
+    file.close();
+    std::filesystem::resize_file(path,end);
+}
+
 void check() {
     std::mt19937 gen(35);
     std::uniform_real_distribution<float> dist(-1,1);
@@ -187,6 +216,8 @@ void check() {
         std::chrono::steady_clock::now().time_since_epoch().count())+".bin");
     s.save(path);
     Scene loaded=Scene::load(path);
+    legacyFixture(path);
+    Scene legacy=Scene::load(path);
     std::filesystem::resize_file(path,std::filesystem::file_size(path)-1);
     bool rejected=false;
     try { Scene::load(path); }
@@ -201,11 +232,116 @@ void check() {
             identical(s.plumes,loaded.plumes) && identical(s.wakes,loaded.wakes),
             "cache data mismatch");
     loaded.update(-.5f,.03f);
+    legacy.update(-.5f,.03f);
+    require(identical(legacy.instances,loaded.instances) && identical(legacy.tlas,loaded.tlas) &&
+            identical(legacy.wakes,loaded.wakes),"version 2 motion compatibility");
     checkRays(loaded,sources,meshes);
     loaded.update(2.1f,.1f);
     require(identical(s.instances,loaded.instances) && identical(s.tlas,loaded.tlas),
             "non-deterministic time sampling");
     std::cout<<"BVH ok: 2304 world-space ray comparisons, 10000 normals, animated refit, cache\n";
+}
+
+const Instance& byId(const Scene& s,uint32_t id) {
+    for (const Instance& inst:s.instances) if (inst.id==id) return inst;
+    throw std::runtime_error("missing placement");
+}
+
+void nearPose(const Instance& inst,Affine expected) {
+    Affine a=inverse(inst.inv);
+    require(length(a.x-expected.x)<1e-5f && length(a.y-expected.y)<1e-5f &&
+            length(a.z-expected.z)<1e-5f && length(a.p-expected.p)<1e-5f,
+            "incorrect animation transform");
+}
+
+void checkCycles() {
+    Scene scene;
+    Mesh tri;
+    tri.tri({},{.12f,0,0},{0,.12f,0},WOOD);
+    MeshId mesh=scene.addMesh("cycle",std::move(tri));
+    scene.place(mesh,translate({20,0,0}));
+    Motion m{{1.2f,0,0},{0,.25f,0},.5f,.25f,{.25f,.2f,0},{1,0,0},.3f};
+    Affine rest=translate({5,1,0})*rotY(.3f)*scale({-2,1.25f,.5f});
+    uint32_t id=scene.place(mesh,rest,INHERIT,WHITE,m,"moving");
+    uint32_t other=scene.place(mesh,translate({-12,1,0}));
+
+    std::array<Affine,4> keys{Affine{},translate({2,0,0})*rotZ(.5f*PI),
+                             translate({2,2,0})*rotZ(PI),translate({0,2,0})*rotZ(-.5f*PI)};
+    auto reject=[&](uint32_t index,std::span<const Affine> samples,float hz,float phase=0) {
+        try { scene.animate(index,samples,hz,phase); }
+        catch (const std::invalid_argument&) { return; }
+        throw std::runtime_error("accepted invalid cycle");
+    };
+    float nan=std::numeric_limits<float>::quiet_NaN();
+    reject(NONE,keys,1);
+    reject(id,{},1);
+    reject(id,std::span(keys).first(1),1);
+    reject(id,keys,0);
+    reject(id,keys,-1);
+    reject(id,keys,std::numeric_limits<float>::infinity());
+    reject(id,keys,1,nan);
+    reject(id,std::array{Affine{},scale(0)},1);
+    reject(id,std::array{Affine{},scale({-1,1,1})},1);
+    reject(id,std::array{Affine{},translate({nan,0,0})},1);
+
+    // A cycle alone must drive update(), even for a placement that had no
+    // original Motion. Exercise replacement and same-time re-evaluation.
+    Scene simple;
+    auto simpleId=simple.place(simple.addMesh("simple",data(1)));
+    simple.build(0,0);
+    simple.animate(simpleId,keys,1);
+    simple.update(.125f,0);
+    nearPose(simple.instances.front(),translate({1,0,0})*rotZ(.25f*PI));
+    simple.animate(simpleId,keys,1,-.5f*PI);
+    simple.update(.125f,0);
+    nearPose(simple.instances.front(),translate({0,1,0})*rotZ(-.25f*PI));
+
+    // Mirrored shear and a full half-turn must retain an invertible frame.
+    Affine shear=scale({2,1,-1});
+    shear.y.x=.4f;
+    Affine flip{{-1,0,0},{0,-1,0},{0,0,1},{}};
+    scene.animate(other,std::array{shear,flip*shear},1);
+    scene.animate(id,keys,.5f,.5f*PI);
+    keys.fill(scale(0)); // the scene must own a copy
+    scene.build(-.25f,.125f);
+    nearPose(byId(scene,other),translate({-12,1,0})*rotZ(.5f*PI)*shear);
+
+    auto verify=[&](const Scene& s,V3 p,float angle,V3 derivative) {
+        float arg=PI*s.time+m.phase;
+        Affine carrier=rest*translate(m.pivot)*rotX(m.angle*std::sin(arg))*translate(-m.pivot);
+        carrier.p+=m.velocity*s.time+m.amplitude*std::sin(arg);
+        Affine a=carrier*translate(p)*rotZ(angle);
+        const Instance& inst=byId(s,id);
+        nearPose(inst,a);
+        V3 v=m.velocity+m.amplitude*(PI*std::cos(arg))+
+             vector(carrier,derivative+cross(m.axis,p-m.pivot)*(m.angle*PI*std::cos(arg)));
+        require(length(inst.velocity-v)<1e-5f,"cycle world velocity mismatch");
+        V3 n=normal(inverse(a),{0,0,1});
+        V3 centre=point(a,{.04f,.04f,0});
+        for (float dt:{-s.shutter*.5f,0.f,s.shutter*.5f}) {
+            Hit h=trace(s,{centre+v*dt+n,-n},dt);
+            require(h.id==id && std::abs(h.t-1)<1e-5f,"cycle lost shutter contact in TLAS");
+        }
+    };
+    verify(scene,{1,0,0},.25f*PI,{4,0,0});
+    auto path=std::filesystem::path("cycle_test_"+std::to_string(
+        std::chrono::steady_clock::now().time_since_epoch().count())+".bin");
+    scene.save(path);
+    Scene loaded=Scene::load(path);
+    std::filesystem::remove(path);
+    require(identical(scene.instances,loaded.instances),"lost cached animation pose");
+    loaded.update(-.75f,.125f);
+    verify(loaded,{0,1,0},-.25f*PI,{0,-4,0}); // last to first sample
+    loaded.update(-.5f,.125f);
+    verify(loaded,{},0,{2,-2,0}); // seam, velocity averages both segments
+    loaded.update(.25f,.125f);
+    verify(loaded,{2,1,0},.75f*PI,{0,4,0});
+    loaded.update(.75f,.125f);
+    verify(loaded,{1,2,0},1.25f*PI,{-4,0,0});
+    loaded.update(-.25f,.125f);
+    require(identical(scene.instances,loaded.instances) && identical(scene.tlas,loaded.tlas),
+            "non-deterministic cycle refit after reload");
+    std::cout<<"Cycles ok: v2/v3 cache, phase and wrap, carrier, reflection, 15 shutter contacts\n";
 }
 
 void stress() {
@@ -235,6 +371,7 @@ void stress() {
 int main(int argc,char** argv) {
     try {
         check();
+        checkCycles();
         if (argc>1 && std::string_view(argv[1])=="--stress") stress();
     } catch (const std::exception& e) {
         std::cerr<<"BVH test failed: "<<e.what()<<"\n";

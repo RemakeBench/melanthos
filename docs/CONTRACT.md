@@ -99,6 +99,15 @@ An optional fourth field, `Anchor::carrier`, holds the support's complete rigid 
 
 Use `geo::Rng` with a fixed seed per module and stable substreams per plot, row or assembly. Avoid time-dependent generation, unordered iteration and seeds derived from placement IDs. Use absolute time in seconds, stills at zero, frame time `frame/30.f`, centred full exposure 1/60 s. `Motion` applies a local pivot rotation, then a world translation. Match the velocity, oscillation and phase of attached parts. Keep ship wake origins at time zero. Check the swept volume against neighbours and camera paths.
 
+For articulated motion on a moving support, build local poses for one cycle and use [sampled animation](evidence/motion.md). Give all linked parts the same phase, expressed in radians, and frequency in cycles per second. Each key maps from the mesh's coordinates into the rest frame of its placement. The carrier moves this frame. Omitting the duplicated endpoint keeps the time step uniform across the seam.
+
+```cpp
+auto id = w.s.place(mesh, rest, INHERIT, WHITE, carrier, label);
+w.s.animate(id, keys, 1.f / 2.4f, phase);
+```
+
+The scene copies the keys and saves them in version 3 caches. Version 2 remains readable. Verify hand contacts and foot plants between key times and where the cycle wraps. Shutter blur tracks the velocity of the mesh origin. Position this origin near the moving mass. Orientation stays fixed during each exposure.
+
 Build each reusable `Mesh` near a local origin with CCW exterior winding, real material thickness and bevels where light catches. Model the fastenings, bearings, openings, support, wear and access needed for the object to function. Call `w.s.addMesh(label,std::move(mesh))` once per variant, then `w.s.place(id,pose,INHERIT,WHITE,motion,label)` as needed. Use `geo::batch` for small fixed repeats inside a shared assembly. A tint is a **linear** RGB multiplier. Leave scene-wide material response to look development.
 
 ## Site interfaces
