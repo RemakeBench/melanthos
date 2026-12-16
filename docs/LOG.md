@@ -1039,3 +1039,23 @@ Prioritise **the berthed trader, freight and coils**. Rub through paint into woo
 | Surface motion | time, all three sheets per pass | 4 | 4 | Patch and stripes follow cloth. Chips, eye, seams and pins travel together at 0, 0.47, 1.17 and 2.08 s. |
 
 Prioritise **the gripping hand, gathered sail and tied coils**. Relax the wrist angle, round the knuckles and compress skin under load. Gather thinner cloth into varied, layered pockets at the ties. Model the turning strands and show compression, crossing, finish and tail where the line bears on the steering block. Recheck these surfaces with the corresponding geometry. The sampled views leave shimmer, intervening motion, wetting under way, the changing grip and compression under a moving harness uncertain.
+
+## 38 · Steering and stroke
+
+**Minimum 3/5 clay, 2/5 final including water at the footrests.** The four revised assemblies score at least 3. A new judge saw all 19 [clay sheets](../out/scratch/galleys-r2/clay/) before the 19 [colour pairs](../out/scratch/galleys-r2/colour/), [comparison](../out/scratch/galleys-r2/comparison.png), two overviews and all eight references. See [camera key and times](evidence/galleys.md) and [inventory](../out/scratch/galleys-r2/labels.tsv). Revision `25b184d`. Prefix `galleys.`. The remaining four assemblies were covered in 11.
+
+| Label or test | Panels | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| rig | rig, cloth, port, native | 4 | 4 | Stayed mast, yard, tackle, stitched sail gathered and tied at ends. Swags and clean lines repeat. |
+| steering | steering, helm, contact | 4 | 4 | Paired blades in padded cheeks on outboard brackets. Pegs to curved tillers. Even wear under rope. |
+| rowers | rowers, posture, feet, native | 3 | 3 | Staggered seated crews. Stiff wrists and repeated faces, solid hems around thighs. |
+| shores | bare, pads, shores, ways | 4 | 4 | Lined pads support bilge on inclined struts with keyed and pegged ends. Similar abrasion on each. |
+| Stroke | drive, return, film | 3 | 3 | Catch, pull, lift, recovery and re-entry. Similar elbows and torso timing across the bank. |
+| Hull contact | helm, steering, pads | 4 | 4 | Steering cheeks against brackets, pads on planking. |
+| Seats and braces | bearings, posture, feet | 4 | 4 | Weight on pads, sandals stay behind brace. Toes obscured. |
+| Oar contact | rowers, bearings, drive, return | 4 | 4 | Hands around shaft, wrapped bearings and loops on rail. |
+| Slip contact | ways, shores, bare | 4 | 4 | Runners under bases, pegs and keys visible from below. |
+| Steering hand | contact 4, helm 4 | 4 | 4 | Thumb opposes fingers on grip between turns. |
+| Water at boards | feet, sole | 3 | 2 | Glossy surface crosses dry boards and foot brace at 1.8 s. |
+
+Prioritise **the leak, seated tunics and reach at the catch**. Exclude water inside moving strakes. Check all phases. Open the hems around bent legs with thin folds and distinct edges. Let the shoulders come forward over straighter arms, with variation in wrist angle and torso speed. The photographs show more localized wear, changes in line tension and compression of folded sail on 6. Continuous movement, hidden mast foot, far grip and every loaded pad remain uncertain.
