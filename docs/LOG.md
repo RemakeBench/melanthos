@@ -1565,3 +1565,27 @@ Prioritise **rock bearing, gateway entry and projecting corners**. Cut seats int
 | [7 Last sun](../out/scratch/director-r4/compare-7.png) | 4 | 4 | Theatre, roofs, port and sea follow in depth. The wall separates wooded slope from city. The nearest tower remains small. |
 
 The three concerns are **tower scale, extent of the left arc and overlap of two actors**. The judge estimates a tower occupying about 15% of image height against 30% in 7 and a stage starting at 38% of image width against 47% in 5. Going lower trades the view of the stage for a larger tower. Preserve the clear stage and right eave while reviewing the tower face in new light. Separate the performers without closing the gap between the two groups. The judge could not establish exact lenses or alternatives from these pictures. The [comparison of camera samples](../out/scratch/director-r4/identity.txt) verifies that the film path did not change.
+
+## 58 · Light through the olive and cloth
+
+**Minimum 3/5 in clay and final.** A fresh judge assessed all five neutral sheets in [lighting study 4](evidence/sky.md#round-4--the-painted-order-potters-stair-and-western-wall) before colour. Compare the [numbered views](../out/scratch/sky-r4/day.png), [pairs A](../out/scratch/sky-r4/pairs-a.png) and [B](../out/scratch/sky-r4/pairs-b.png), [cuts](../out/scratch/sky-r4/cuts.png), [witnesses](../out/scratch/sky-r4/witness.png), [cards](../out/scratch/sky-r4/card-day.png), [stair](../out/scratch/sky-r4/stair.png) and [native crops](../out/scratch/sky-r4/native.png). Both overview targets and all eight originals followed. The illumination in 508275e uses a shared sun for the first six views. These scores apply to light, depth and the response of surfaces to light.
+
+| Light | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| Morning 1 | 1, A1 | 4 | 4 | Sail over dark water, sparkle at right, receding ridges. Less differentiation inside port. |
+| Morning 2 | 2, A2, native 1L | 4 | 4 | Flutes turn, shafts shade wall, roof shades capitals. Less contrast on paving. |
+| Morning 3 | 3, A3, witness 1, native 2R | 4 | 4 | Cart, stoa and awning cast shadows. Bright flat sand. |
+| Morning 4 | 4, A4, stair, witness 3 | 4 | 3 | Broad purple bands under eaves and tree. Little definition at stair edges. |
+| Morning 5 | 5, B1 | 4 | 4 | Shadows connect to actors’ feet. Raking shadows on seats. Limited glints at sea. |
+| Morning 6 | 6, B2, native 1R | 3 | 3 | Peg and strake shadows. Little weight at the contacts beneath gear, figures, plank and hull. |
+| Gold 7 | 7, B3, 1296–1583, native 3R,4L | 4 | 3 | Glare at right, long post shadows. Orange fill reduces separation on roofs and tiers. |
+| Dusk 8 | 8, B4, 1584,1799, native 4R | 3 | 3 | Pink horizon behind dark spars, reflected streaks brighter than fires. Little spill on stone. |
+| Dawn | 0,215 | 3 | 3 | Warm sail and cool water. Neutral pass shows a higher sun. |
+| Noon | 576–1295 | 4 | 4 | Stable cart shade, feet planted, recesses at gate and court. Convincing bronze highlight. |
+| Haze | 1,4,5,7,8 | 3 | 3 | Blue between ridges. Midground town and cliff compress together. |
+| Cloud form | 648, native 2L | 4 | 4 | Irregular masses and fine streaks, soft grain. |
+| Cloud light | 648,1584,1799 | 4 | 4 | Lit tops, cool bases, pink edges at dusk. |
+| Cloth transmission | witness 1,2,4R, cards | 4 | 4 | Backlight through canopy and linen, darker hems and overlaps. |
+| Leaf transmission | witness 3, stair, cards | 4 | 3 | Broken shadows. Near leaves chalky or dark without much internal variation. |
+
+Prioritise **leaf transmission, morning 4 and morning 6**. Retain green in backlit undersides and inspect against the sun. Reduce mauve fill, preserve bright breaks in the canopy and strengthen relief across the stair. Recover close shadows around cargo, feet, plank and vessel, with caustics outside the shaded part of the shallows. The neutral pass at dawn and dusk uses the morning sun for modelling. Repeat the untextured inspection with time-specific light as well. No reversals seen within a move. These samples cannot verify precise sun vectors across views, continuous motion or cloud travel.
