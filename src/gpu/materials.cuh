@@ -478,8 +478,16 @@ DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instan
     bool dry=h.mat==DRY_CLAY, fired=h.mat==TERRACOTTA;
     V3 span=bounds?bounds->hi-bounds->lo:V3{};
     bool jar=fired && span.y>.24f && span.y>.87f*fmaxf(span.x,span.z);
+    // The transport amphora is .710 m high and .386 m across, before
+    // the placement scale. Other tall fired ware has its own treatment.
+    bool cargo=jar && fabsf(span.y-.710f)<.014f &&
+               fabsf(span.x-.386f)<.019f && fabsf(span.z-.386f)<.019f;
     float saltAir=jar?smoothStep(5.6f,2.75f,h.p.y):0;
     float batchKey=stock(inst);
+    // Kiln colour and accumulated wear vary independently. Retain both
+    // on a jar carried through a handoff or travelling on a rolling deck.
+    float firing=cargo && inst ? unit(hash32(inst->tint^0x4b1e85d3u)):.5f;
+    float trips=cargo && inst ? unit(hash32(inst->tint^0xdac98251u)):.5f;
     V3 p=h.local+V3(.714f,1.29f,-1.57f)*batchKey;
     Noise batch=field(p,5.71f,pixel);
     float kiln=batch.value-.5f;
@@ -487,7 +495,12 @@ DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instan
         // A pale fired core and iron-rich slip. Low, open tile courses
         // dry in the sun; tall thrown jars retain more mineral deposits.
         V3 tint=mix(h.tint,V3(luma(h.tint)),jar?.47f:.29f);
-        if(jar) {
+        if(cargo) {
+            V3 body=mix(V3(.502f,.207f,.127f),V3(.778f,.504f,.358f),firing);
+            V3 slip=mix(V3(.55f,.259f,.163f),V3(.701f,.407f,.272f),batchKey);
+            m.color=mix(body,slip,.279f)*tint*(1+.144f*kiln);
+            m.color*=mix(V3(1),V3(1.02f,1.067f,1.116f),saltAir);
+        } else if(jar) {
             m.color=mix(V3(.646f,.317f,.197f),V3(.641f,.361f,.244f),saltAir)*tint;
             m.color*=mix(V3(.989f,.928f,.894f),V3(1,1.04f,1.075f),batchKey)*(1+kiln*.147f);
         } else {
@@ -518,25 +531,67 @@ DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instan
         float base=smoothStep(.26f,.054f,level);
         float lip=smoothStep(.904f,.977f,level)*(.39f+.61f*up);
         float rub=smoothStep(.081f,.01f,fabsf(level-.518f));
+        // The two pulled straps rise clear of the .059 m neck. Respect
+        // their attachment to the thrown wall, with a burnished patch
+        // at thumb height. Little efflorescence survives frequent use.
+        V3 local=h.local;
+        float radius=sqrtf(sq(local.x)+sq(local.z));
+        float rim=.077f+.076f*smoothStep(.807f,.724f,y);
+        float strap=cargo?smoothStep(.728f,.777f,y)*smoothStep(rim-.009f,rim+.006f,radius):0;
+        float pinch=strap*smoothStep(.769f,.833f,level)*smoothStep(.962f,.887f,level);
+        float lash=(1-strap)*smoothStep(.046f,.009f,fabsf(level-.933f));
         Noise ridge=field(p*V3(.036f,1,.036f)+V3(.002f*red),79.f+batchKey*25,pixel);
         Noise score=field(p*V3(.029f,1,.029f)+V3(.0012f*(red+slip)),244.f,pixel);
         Noise drip=field(p*V3(1,.19f,1)+V3(.0028f*red),53.f,pixel);
         float thread=ridge.value-.5f, fine=score.value-.5f, wash=drip.value-.5f;
-        float line=thread+.37f*fine;
+        float line=(thread+.37f*fine)*(1-strap);
         float run=smoothStep(.012f,.313f,wash-.31f*red+.36f*slip);
-        float redSlip=smoothStep(-.016f,-.283f,.51f*kiln+.67f*red-.26f*wash+.311f*thread);
-        float abrasion=saturate(.59f*base+.68f*rub+.57f*lip+.198f*run);
-        float scatter=.64f*pit+.38f*slip+.32f*wash+.46f*fine+.138f*abrasion;
-        float loss=smoothStep(.189f,.301f,scatter+.064f*saltAir-.094f*batchKey);
-        float trace=smoothStep(.023f,.31f,salt*.53f+.41f*wash+.183f*abrasion);
+        float redSlip=smoothStep(-.016f,-.283f,.51f*kiln+.67f*red-.26f*wash+.311f*line);
         m.color*=mix(V3(1),V3(.869f,.743f,.714f),redSlip*.742f);
         m.color*=1+.133f*red+.103f*slip+.156f*pit+.153f*line-.105f*base+.14f*lip;
-        float layer=.086f*trace+.062f*run+.096f*abrasion+loss*(.361f+.281f*abrasion);
-        m.color=mix(m.color,V3(.746f,.606f,.489f),layer);
-        m.rough=clamp(.687f+.172f*trace-.17f*lip-.096f*rub-.07f*thread,.38f,.91f);
-        g+=ridge.grad*V3(.034f,.916f,.034f)+score.grad*V3(.021f,.831f,.021f);
+        g+=(ridge.grad*V3(.034f,.916f,.034f)+score.grad*V3(.021f,.831f,.021f))*(1-strap);
         g+=drip.grad*V3(.42f,.08f,.42f);
-        return modelGradient(inst,g*(.072f+.041f*loss));
+        if(!cargo) {
+            float abrasion=saturate(.59f*base+.68f*rub+.57f*lip+.198f*run);
+            float scatter=.64f*pit+.38f*slip+.32f*wash+.46f*fine+.138f*abrasion;
+            float loss=smoothStep(.189f,.301f,scatter+.064f*saltAir-.094f*batchKey);
+            float trace=smoothStep(.023f,.31f,salt*.53f+.41f*wash+.183f*abrasion);
+            float layer=.086f*trace+.062f*run+.096f*abrasion+loss*(.361f+.281f*abrasion);
+            m.color=mix(m.color,V3(.746f,.606f,.489f),layer);
+            m.rough=clamp(.687f+.172f*trace-.17f*lip-.096f*rub-.07f*thread,.38f,.91f);
+            return modelGradient(inst,g*(.072f+.041f*loss));
+        }
+        rub=smoothStep(.064f,.007f,fabsf(level-.531f))+
+            .64f*smoothStep(.041f,.007f,fabsf(level-.351f));
+        float abrasion=saturate(.49f*base+.76f*rub+.36f*lip+.42f*lash+.118f*run);
+        // Packing abrades the two ridges on the belly. Stacked cargo
+        // rubs along one shoulder and sea spray dries in isolated fans.
+        float a,b;
+        __sincosf(TAU*phase(7.61f*batchKey+firing),&a,&b);
+        float side=(a*local.x+b*local.z)/fmaxf(radius,.018f);
+        float mark=.601f+.174f*phase(4.85f*firing);
+        float drift=.083f*kiln+.042f*red+.013f*wash;
+        float shoulder=smoothStep(.184f,.018f,fabsf(level-mark+drift));
+        float fieldWear=saturate(.47f+.41f*side+.81f*kiln+.361f*red);
+        float use=.38f+.61f*trips;
+        float deposit=saturate(use*(.86f*abrasion+1.16f*shoulder*fieldWear)+.22f*saltAir*run);
+        float grit=.718f*pit+.467f*slip+.196f*wash+.382f*fine+.164f*red;
+        // Crystals in the spent slip break up its edge at close focus.
+        Noise fleck=field(p+V3(.0003f*pit),1151.f,pixel);
+        float crystal=fleck.value-.5f;
+        grit+=.522f*crystal;
+        float loss=smoothStep(.292f,.459f,grit+.222f*deposit+.081f*trips-.066f);
+        float trace=smoothStep(.036f,.37f,.51f*salt+.332f*wash+.24f*deposit);
+        float wheel=smoothStep(.177f,.351f,line+.096f*slip);
+        float contact=pinch*(.91f+.47f*wash+.34f*pit);
+        m.color*=mix(V3(1),V3(.744f,.675f,.623f),contact+.435f*lash);
+        m.color*=1+.126f*line+strap*(.09f*red+.155f*pit+.161f*wash);
+        float layer=.077f*trace+.037f*run+.083f*abrasion+.134f*wheel+loss*(.257f+.427f*deposit);
+        m.color=mix(m.color,V3(.77f,.655f,.526f),layer*(1-.758f*strap));
+        m.color*=1+crystal*(.167f+.246f*loss);
+        g+=fleck.grad*(.337f+.62f*loss);
+        m.rough=clamp(.646f+.161f*trace-.137f*lip-.118f*rub-.063f*line-.239f*pinch-.081f*lash,.338f,.91f);
+        return modelGradient(inst,g*(.072f+.041f*loss)*(1-.46f*pinch));
     }
     if(fired) {
         float deposit=salt-.058f*up;
@@ -866,29 +921,134 @@ DEV V3 timber(Material& m,const Surface& h,float pixel,bool detail,const Instanc
     return (X*g.x+Y*g.y+Z*g.z)*(1-.44f*rub);
 }
 
-// Shells and painted bands have local X upright and Y along the keel.
-// Unbend the sheer before cutting the wear field. It follows a strake
-// up to the stem, even where a single mesh contains both sides. Only
-// fresh wetting uses sea level. Salt scars and scrapes move with the wood.
+// The loom meshes start at the fulcrum and carry a .775 m paddle at
+// the positive end of Y. The last .75 m enters the water on each drive.
+// A thin specular film persists on the blade through the return while
+// broken rivulets end on the shaft. Use the current height of the toe
+// to drain the shoulder as it lifts, without restarting at a cycle seam.
+DEV V3 bladeFilm(Material& m,const Surface& h,const Instance* inst,float pixel,
+                 bool detail,float dip,float retained,float margin) {
+    float active=smoothStep(.27f,.109f,dip);
+    if(active<=0) return {};
+    V3 p=h.local+V3(.688f,.34f,-1.007f)*stock(inst);
+    Noise runoff=field(p*V3(1,.126f,1),41.f,pixel);
+    Noise amber=field(p+V3(.008f*(runoff.value-.5f)),12.f,pixel);
+    float a=runoff.value-.5f,b=amber.value-.5f;
+    float shoulder=dip+.14f*a+.053f*b;
+    float out=smoothStep(.088f,-.053f,shoulder);
+    float wet=saturate(out*retained+.262f*smoothStep(.16f,.31f,a-.7f*b));
+    wet*=smoothStep(.198f,.094f,shoulder);
+    wet=fmaxf(wet,smoothStep(.178f,.02f,h.p.y+.116f*a+.098f*b));
+    wet*=active;
+    float rubbed=smoothStep(.046f,.009f,margin+.039f*a)*active;
+    float film=smoothStep(.008f,.82f,wet);
+    m.color=mix(m.color,V3(.453f,.306f,.169f)*h.tint,.613f*rubbed);
+    m.color*=mix(V3(1),V3(.46f,.411f,.4f),wet)*(1+active*(.307f*a+.22f*b)+.131f*rubbed);
+    m.rough=clamp(mix(m.rough,.213f+.16f*a+.117f*b,film),.142f,.894f);
+    if(!detail) return {};
+    Noise runs=field(p*V3(1,.089f,1),187.f,pixel);
+    Noise drops=field(p+V3(.003f*a),156.f,pixel);
+    float bead=smoothStep(.231f,.364f,drops.value-.5f+.183f*a);
+    float streak=smoothStep(.043f,.281f,runs.value-.5f+.29f*a-.187f*b);
+    m.color*=1+wet*(.166f*streak+.131f*(runs.value-.5f)+.106f*bead);
+    m.rough+=wet*(.165f*streak-.046f*bead);
+    return modelGradient(inst,(runoff.grad*V3(.061f,.009f,.061f)+
+           runs.grad*V3(.083f,.008f,.083f)+drops.grad*(.41f*bead))*(active*(1-.49f*wet)));
+}
+
+// Both shell and paint mesh follow one of the two moulds in Lines.
+// The floor does not reach the water, nor the frame assembly the two
+// stem heads in this basis. Also excludes long unrelated roof timbers.
+DEV bool merchantPlate(V3 up,V3 span,const Node* bounds) {
+    bool large=fabsf(span.y-19.f)<.32f && fabsf(span.z-5.76f)<.42f;
+    bool small=fabsf(span.y-9.36f)<.21f && fabsf(span.z-2.72f)<.24f;
+    return up.x>.96f && (large || small) && bounds->lo.x<.11f &&
+           bounds->hi.x>.69f && bounds->lo.y<-.44f*span.y && bounds->hi.y>.44f*span.y;
+}
+
+// Shells and painted bands have Y along the keel. The merchant's local
+// X points up and the galley's points down, including her port reflection.
+// Detect their different sections and separate upper works before using
+// height. Only fresh wetting responds to the world water level.
 DEV V3 marineWear(Material& m,const Surface& h,float pixel,bool detail,
                   const Instance* inst,const Node* bounds) {
-    if(!bounds || !inst || h.p.y>3.8f) return {};
+    if(!bounds || !inst || h.p.y>7.f) return {};
     V3 span=bounds->hi-bounds->lo;
-    if(span.y<7 || span.z<1.9f || span.x<.051f*span.y || span.y<2*span.z) return {};
-    float t=clamp(h.local.y*2/span.y,-1.f,1.f);
-    float k=t*t,H=span.y/19;
-    V3 q=h.local;
-    q.x-=H*(.31f*k+(.82f-.12f*t)*sq(k*k));
+    if(span.y<1.f) return {};
+    V3 up=normalize(inst->inv.y);
+    if(span.y<8.4f) {
+        if((h.mat!=WOOD && h.mat!=DARK_WOOD) || h.p.y>1.16f) return {};
+        float reach=bounds->hi.y;
+        if(span.x<.137f && span.z>.174f && span.z<.203f &&
+           reach>3.f && reach<3.41f && bounds->lo.y<-1.18f) {
+            float d=reach-h.local.y;
+            if(d>1.08f) return {};
+            float toe=h.p.y+up.y*d-up.x*h.local.x-up.z*h.local.z;
+            float drain=smoothStep(.028f,.248f,toe);
+            float hold=1-.218f*drain*smoothStep(.109f,.814f,d);
+            return bladeFilm(m,h,inst,pixel,detail,d-.794f,hold,
+                             fminf(d,.094f-fabsf(h.local.z)));
+        }
+        // Two individually fitted quarter rudders on the galley, and
+        // the merchant pair batched in one slanted local stock frame.
+        bool steer=span.x<.32f && span.z>.46f && span.z<.524f && reach>4.3f &&
+                   reach<4.8f && up.y<-.82f && bounds->lo.y>0;
+        bool pair=span.x>3.1f && span.z>3.6f && bounds->hi.z<-1.27f &&
+                  bounds->lo.y>2.f && up.y>.68f && up.z>.482f;
+        if(!steer && !pair) return {};
+        float y=steer ? 3.211f-.881f*h.local.y :
+                        dot(h.local,V3(0,.803842f,.594843f));
+        return bladeFilm(m,h,inst,pixel,detail,y-.349f,.82f,
+                         steer?.245f-fabsf(h.local.z):.21f);
+    }
+    if(fabsf(up.x)<.96f || span.z<1.71f) return {};
+    // Each galley side spans the stem and the central run of strakes.
+    // Its separate deck and oar rails do not extend down to the keel.
+    bool galley=up.x<0 && span.y>33 && span.y<36 && span.z<2.25f &&
+                bounds->lo.y<-16.8f && bounds->hi.y>16.8f && bounds->hi.x>.82f;
+    bool trader=merchantPlate(up,span,bounds);
+    if(!galley && !trader) return {};
+    float orientation=signNZ(up.x);
+    float y=h.local.x*orientation;
+    float bank=signNZ(h.local.z);
+    float outward=dot(h.ng,normal(inst->inv,V3(0,0,bank)));
+    float hull=smoothStep(.078f,.43f,outward)*smoothStep(.938f,.45f,fabsf(h.ng.y));
+    if(hull<=0) return {};
+    bool small=span.y<13;
+    float H=small?.51f:1.f;
+    float length=galley?17.24f:small?4.68f:9.5f;
+    float t=clamp(h.local.y/length,-1.f,1.f),k=t*t;
+    bool livery=trader && bounds->lo.x>-.9f*H;
+    float rise,slope;
+    if(galley) {
+        float run=saturate((fabsf(h.local.y)-12.f)/5.24f);
+        float kick=run*run*(t<0?1.67f:1.082f);
+        rise=kick*run;
+        slope=3*kick*signNZ(t)/5.24f;
+    } else {
+        rise=H*(.31f*k+(.82f-.12f*t)*sq(k*k));
+        slope=H*t*(.62f+(6.56f-1.08f*t)*k*k*k)/length;
+    }
+    // Unbend plate scratches and salt along seams. The tide is measured
+    // before unbending so it cannot curve up onto a high stem.
+    V3 q={y-rise,h.local.y,h.local.z};
+    float v=q.x/H;
+    // The inset eye and its bedding share the livery mesh. Neither is
+    // an open plank seam. Keep deposits off its raised rim and pupil.
+    if(livery) {
+        float eye=smoothStep(.112f,.078f,fabsf(t-.778f))*smoothStep(.295f,.203f,fabsf(v-1.24f));
+        hull*=1-eye;
+        if(hull<=0) return {};
+    }
     V3 p=q+V3(1.138f,-.33f,2.37f)*stock(inst);
-    float hull=smoothStep(3.8f,2.7f,h.p.y);
     float broad=field(p*V3(1,.54f,.68f),2.37f,pixel).value-.5f;
     float drag=field(p*V3(1,.148f,.29f),11.1f,pixel).value-.5f;
-    float line=q.x+H*(.16f*broad+.127f*drag);
-    float tide=smoothStep(.52f,.074f,h.p.y+.32f*broad+.29f*drag);
+    float line=y+.154f*broad+.082f*drag;
+    float tide=smoothStep(.427f,.029f,h.p.y+.209f*broad+.247f*drag)*hull;
     bool paint=h.mat==RED_PAINT || h.mat==BLUE_PAINT || h.mat==PIGMENT;
     float wood=paint?0:smoothStep(.157f,.52f,luma(h.tint));
     float age=.7f*broad+.57f*drag;
-    float salt=smoothStep(.83f,.059f,line/H)*hull;
+    float salt=smoothStep(.643f,.038f,line/H)*hull;
     V3 g;
     if(detail) {
         Noise sand=field(p*V3(1,.174f,.43f)+V3(.004f*drag),68.f,pixel);
@@ -896,37 +1056,85 @@ DEV V3 marineWear(Material& m,const Surface& h,float pixel,bool detail,
         Noise run=field(p*V3(.136f,1,.49f)+V3(.0021f*broad),36.5f,pixel);
         float cut=sand.value-.5f,burr=flake.value-.5f,streak=run.value-.5f;
         // Capillary streaks down from fastenings at the frame stations.
-        float station=fabsf(t*16-roundf(t*16))*span.y/32;
-        float nail=smoothStep(.036f,.003f,station+.019f*streak)*smoothStep(.017f,.004f,pixel);
+        float pitch=galley?.858f:length/16;
+        float z=h.local.y+(galley?.012f:0);
+        float station=fabsf(z-pitch*roundf(z/pitch));
+        float nail=smoothStep(.064f,.007f,station+.037f*streak)*smoothStep(.05f,.006f,pixel);
+        float seam=galley?fminf(fabsf(v-.034f),fabsf(v-.254f)):
+                          fminf(fabsf(v),fminf(fabsf(v-.255f),fabsf(v-.48f)));
+        // Pitch and abraded arrises follow the upper merchant strakes
+        // above the two wales. Their spacing tightens near the rail.
+        if(trader && v>.51f) {
+            float u=clamp(roundf((v-.682f)*5.13f),0.f,6.f);
+            float top=u<2.5f?.682f+.199f*u:1.27f+.195f*(u-3);
+            seam=fminf(seam,fabsf(v-top));
+        }
+        float joint=smoothStep(.058f,.009f,seam+.024f*cut)*smoothStep(.053f,.007f,pixel);
         float stain=smoothStep(.025f,.243f,streak+.22f*broad+.34f*cut+.24f*nail);
-        float scrape=age+.72f*cut+.43f*burr+.183f*nail;
+        float scrape=age+.72f*cut+.43f*burr+.166f*nail+.09f*joint;
+        // Scratches cross the short painted sections. A thin residual
+        // coat at their overlaps wears through in feathered patches.
+        float band=livery?smoothStep(.324f,.141f,fabsf(v-.866f)):0;
+        float saltFlake=0;
+        if(band>0) {
+            float lap=fabsf(phase((t+.994f)*(13.f/1.988f)+.5f)-.5f);
+            float weak=smoothStep(.066f,.006f,lap+.022f*streak+.029f*cut+.03f*burr);
+            Noise chalk=field(p*V3(1,.642f,.632f),413.f,pixel);
+            float chip=chalk.value-.5f;
+            float relief=.62f*burr+.324f*chip+.332f*cut+.42f*streak+.3f*age;
+            saltFlake=smoothStep(.269f,.429f,relief+.17f*weak);
+            scrape+=band*(.234f*weak+.409f*chip+.09f*streak);
+        }
         float worn=smoothStep(.004f,.323f,scrape);
         float loss=smoothStep(.246f,.409f,scrape+.147f*cut+.052f*stain);
         float lip=smoothStep(.193f,.309f,scrape+.117f*cut)*(1-loss);
-        if(paint) {
+        if(h.mat==WET_ROCK) {
+            // Inlaid strips represent weed and encrustations on the
+            // livery mesh. Keep their pattern moving with the timber.
+            m.color*=V3(1.65f,1.39f,1.08f)*(1+.59f*streak+.28f*cut+.23f*burr);
+            m.rough=.651f+.162f*streak;
+        } else if(paint) {
             V3 under=mix(V3(.08f,.045f,.024f),V3(.262f,.176f,.083f),.5f+cut);
-            V3 faded=V3(1.172f,1.148f,1.074f)*(1+.269f*age+.199f*cut+.192f*burr);
+            V3 coat=galley?V3(1.071f,1.06f,1.037f):V3(1.59f,1.484f,1.344f);
+            V3 faded=coat*(1+.35f*age+.27f*cut+.219f*burr);
+            if(livery) {
+                V3 base=h.mat==PIGMENT?V3(.407f,.353f,.253f):V3(.243f,.035f,.017f);
+                if(h.mat==BLUE_PAINT) base=V3(.016f,.044f,.093f);
+                m.color=mix(m.color,base*untint(inst->tint),hull*band*.61f);
+            }
             m.color*=mix(V3(1),faded,hull);
-            m.color=mix(m.color,V3(.653f,.498f,.31f),.259f*lip*hull);
+            m.color=mix(m.color,V3(.687f,.549f,.36f),.337f*lip*hull);
             m.color=mix(m.color,under,loss*hull);
             m.rough=clamp(m.rough+hull*(-.137f+.136f*stain+.225f*loss),.31f,.82f);
         } else {
-            m.color=mix(m.color,V3(.469f,.303f,.161f)*h.tint,
-                        wood*(.109f+.252f*worn+.418f*loss+.254f*lip)*hull);
-            m.color*=1+hull*wood*(.408f+.612f*age+.209f*cut+.154f*lip);
+            float level=galley?.402f:1;
+            float scored=level*wood*hull*(.119f+.234f*worn+.437f*loss+.284f*lip);
+            V3 bare=galley?V3(.391f,.287f,.175f)*h.tint:
+                             V3(.508f,.331f,.181f)*mix(h.tint,V3(1),.319f);
+            m.color=mix(m.color,bare,scored);
+            m.color*=1+hull*wood*level*(.534f+.715f*age+.269f*cut+.154f*lip);
+            if(trader) m.color*=mix(V3(1),V3(1.297f,1.141f,.984f),hull*wood);
             m.rough-=.226f*wood*worn*hull;
         }
-        m.color*=mix(V3(1),V3(.586f,.492f,.437f),stain*hull*(.37f+.53f*nail));
-        float crust=salt*smoothStep(.147f,.326f,scrape+.416f*burr+.31f*streak);
-        m.color=mix(m.color,V3(.418f,.411f,.359f),crust*.641f);
+        float rust=stain*(.419f+.57f*nail);
+        m.color*=mix(V3(1),V3(.52f,.397f,.31f),rust*hull);
+        // Water drains through the seams. Pick out the scattered dry
+        // deposits along their lips and the splash at the lower wales.
+        float spray=saturate(salt+.31f*joint*trader*hull*wood);
+        float crust=spray*smoothStep(.135f,.347f,scrape+.39f*burr+.46f*streak+.118f*joint);
+        m.color=mix(m.color,V3(.51f,.424f,.289f),crust*(.458f+.269f*joint));
+        m.color=mix(m.color,V3(.542f,.462f,.321f),band*saltFlake*hull*.638f);
         g=sand.grad*V3(1,.174f,.43f)*(.099f+.37f*lip+.118f*loss)+
           flake.grad*(.11f+.168f*crust)+run.grad*V3(.012f,.055f,.032f);
-    } else if(!paint) m.color*=1+wood*(.44f+.44f*age)*hull;
-    float film=saturate(tide+hull*.423f*smoothStep(.093f,.353f,age));
-    float weed=salt*smoothStep(.27f,-.069f,line/H)*smoothStep(-.183f,.267f,age);
-    m.color*=mix(V3(1),V3(.473f,.703f,.511f),weed);
-    m.color*=mix(V3(1),V3(.611f,.716f,.823f),film);
-    m.rough=clamp(mix(m.rough,.221f+.178f*age,film),.147f,.935f);
+    } else if(!paint) m.color*=1+wood*(galley?.231f:.824f)*(1+.819f*age)*hull;
+    float film=saturate(tide+salt*.573f*smoothStep(.027f,.296f,age)*
+                              smoothStep(.91f,.14f,h.p.y));
+    float weed=salt*smoothStep(.221f,-.021f,line/H)*smoothStep(-.116f,.232f,age);
+    m.color*=mix(V3(1),V3(.615f,.704f,.448f),weed);
+    m.color*=mix(V3(1),V3(.689f,.707f,.714f),film);
+    m.rough=clamp(mix(m.rough,.19f+.152f*age,film),.132f,.935f);
+    g.y-=slope*g.x;
+    g.x*=orientation;
     return modelGradient(inst,g*(hull*(1-.476f*film)));
 }
 
@@ -1006,9 +1214,11 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
     m.color*=h.tint;
     V3 g;
     float tone=1;
+    bool inlay=h.mat==WET_ROCK && inst && bounds &&
+               merchantPlate(normalize(inst->inv.y),bounds->hi-bounds->lo,bounds);
     if(h.mat==SCRUB || h.mat==SOIL || h.mat==SAND) {
         g=groundSurface(m,h,footprint,detail);
-    } else if(h.mat==CRAG || h.mat==WET_ROCK) {
+    } else if(h.mat==CRAG || (h.mat==WET_ROCK && !inlay)) {
         g=bedrock(m,h,footprint,detail);
     } else if(h.mat==LIMESTONE || h.mat==MARBLE) {
         g=masonry(m,h,footprint,detail,inst,bounds);
@@ -1049,7 +1259,8 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
         }
         m.color*=mix(V3(.61f,.741f,.539f),V3(1.28f,1.13f,1.51f),growth);
     }
-    if(h.mat==WOOD || h.mat==DARK_WOOD || h.mat==PIGMENT || h.mat==RED_PAINT || h.mat==BLUE_PAINT)
+    if(h.mat==WOOD || h.mat==DARK_WOOD || h.mat==PIGMENT || h.mat==RED_PAINT ||
+       h.mat==BLUE_PAINT || inlay)
         g+=marineWear(m,h,footprint,detail,inst,bounds);
     if(detail) h.normal=perturb(h.normal,g,h.ng);
     m.color=clamp(m.color*tone,.003f,.954f);
