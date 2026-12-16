@@ -215,3 +215,119 @@ The [whole-frame statistics](../../out/scratch/vegetation-r2/stats.txt) pair all
 The tree that frames 7 is now the pine. Its fine needles cross a short stretch of the low tail of the island. Both higher crests and the bright water remain open. The reverse is darker than the target. In 4 the upper fork still leaves the top of the frame earlier than the reference branch. Look at the wash sheet to follow its full reach and the wind pairs to distinguish its shadow from the posts. Dark leaf interiors, wine-coloured fruit and the silvery undersides are easiest to separate in the close views. Individual olives are difficult to distinguish from the temple lens.
 
 The root test covers each trunk centre. It cannot establish every concealed contact. Close views show edges at some of the overlapping collars and at the cut lips, particularly where the plane divides and where the thinner right-hand fig leader turns. At the west terrace margin a green-to-earth material break crosses the ground in column panel 2. The wind pairs sample two instants and cannot establish smoothness between them.
+
+# Oil, fruit and shade · planting inspection 3
+
+The [clay sheets](../../out/scratch/vegetation-r3/clay/) and [colour sheets](../../out/scratch/vegetation-r3/colour/) show the complete city, including the revised workshops, houses, flanks of the crag and planted margins. This round covers all broadleaf trees and the contacts and movement of their crowns. The cypress and pine structures remain as in inspection 2. There are [twelve placement labels](../../out/scratch/vegetation-r3/labels.tsv) for the trees, with no unlabelled effects. Each includes all its stems, roots, fruit and moving shoots. Use the [view ledger](../../out/scratch/vegetation-r3/views.tsv) for exact lenses.
+
+## What changed
+
+The [builder](../../src/world/vegetation.cpp) traces a single continuous surface over the fluted rootstock, trunk and heavy branch forks of the wild, workshop, hillside, yard, lane, plane and fig trees. The pith follows a different line in each branch. Girth swells at the crotches and narrow ridges turn along the axis. The surface meets thinner roots which follow the individual fall lines, loose soil at their margins and basal shoots in the watered beds. At old wounds the outer lip rolls back over the radial cracks in the wood. Broken limbs in scrub are less regularly cut. The grove and precinct trees keep their original structure.
+
+The small half-moons at the old leaf seats have three bundle marks. Plane flower balls carry a dense cluster of seeds. The fig has a tapering neck and an eye in the gathered skin. Olive leaf pairs have a dark upper surface and a paler felt lining. The [material adjustment](../../src/gpu/materials.cuh) adds fine weathering to pale bark and more transmitted colour to the leaves. Check the nearby potted plants and conifers in the same light.
+
+Start in the yard under the new forks, then look down the narrow streets and the two sides of the market approach. The [tree survey](../../out/scratch/vegetation-r3/survey.txt) counts 39 tall olive crowns in the house courts. Five further sites tested in the first assembly remain fig beds because of adjacent porticos or upper rooms. There are 22 additional olive trees in thin cuts between buildings and public ways. The low branches were pruned for headroom. Three small groups of these trees are visible at the southern edge of the city. The pavement at Z = 135.2 is a flight of steps with no space for roots. The longer stretches of uninterrupted eaves between the market and the slips still need more planted yards. Twelve lower trees fill gaps near the theatre and along the west edge of the square.
+
+## Where to look
+
+Read across two panels and then down unless otherwise specified. For each broadleaf sheet the camera names are formed with the exact prefix below and the endings `-face`, `-oblique`, `-join`, `-fork`, `-detail`, `-cut`, in that order. The first two views show each tree in place. Look for the supporting bed and soil in panel 3, the split into the principal branches in 4, a fruit or seed beside its leaf in 5, and the healed pruning wound in 6.
+
+| Exact label | Camera prefix | Contact and use | Sheet and panel numbers | Numbered views |
+| --- | --- | --- | --- | --- |
+| `vegetation.plane` | vegetation-plane | Main fork and low spreading laterals shade the edge of the square. Follow the long thin seed stalk. | plane 1–6 | 1, 3, 7 |
+| `vegetation.fig` | vegetation-fig | A low fork and compact crown against a gallery wall, with large hanging fruit. | fig 1–6 | 1, 7 |
+| `vegetation.court` | vegetation-court | Asymmetric leaders above the street roof. Bark flares down into a stone ring. | court 1–6, bed 1–4 | 1, 7, 8 |
+| `vegetation.lane` | vegetation-lane | A high divided leader in a narrow soil strip. See the clearance below the crown by the steps and harbour. | lane 1–6, south 1–4 | 1, 7, 8 |
+| `vegetation.potter` | vegetation-potter | The western bough crosses the low parapet. The southern leader throws shade through its leaves and between them. | potter 1–6, wash 1–4, shadow, wind, leaf, cloth | 4 |
+| `vegetation.wild` | vegetation-wild | Low gnarled scrub, exposed roots, storm damage and irregular shoulders. | wild 1–6, theatre 1–3 | 1, 5, 7 |
+| `vegetation.hillside` | vegetation-hillside | A twisting mature limb extends over the west slope at the original overlook. | hillside 1–6, bough 2 | 7 vicinity |
+| `vegetation.grove` | vegetation-grove | Open centre of a farmed tree, with waxy fruiting sprays. | grove 1–6 | 1, 5 |
+| `vegetation.sacred` | vegetation-sacred | Point of attachment in a recessed bed and branch over the court. | sacred 1–6, passage 4–6 | 2 |
+| `vegetation.pine` | vegetation-pine | Umbrella crown on the west spur and fine outer shoots. | conifers 1–2, bough 1 | 6, 7 |
+| `vegetation.spire` | vegetation-spire | Thin cypress and short lateral growth. The northern group stays below the parapet in the reverse. | conifers 3–4, theatre 1–2 | 5, 7 |
+| `vegetation.column` | vegetation-column | Broader upright cypress among the softened margins. | conifers 5–6 | 1, 7 |
+
+| Sheet | Cameras from left to right, then down | Check |
+| --- | --- | --- |
+| coast | 1, 6, 7, 8 | Hills and branching silhouettes against roofs and water |
+| town | 2, 3, 4, 5 | Temple, market crossing, workshop sight line and edge of theatre |
+| skyline | 1, 7, 8 in a single column | Roofline, west spur, glint and eastern island |
+| south | vegetation-landing, vegetation-flank, vegetation-harbour, vegetation-east | Market steps, narrow cuts beside the slips, lower workshop and harbour |
+| theatre | vegetation-f1296, vegetation-f1314, vegetation-theatre, vegetation-town | Parapet, rear clusters and flanks of the hill |
+| wash | vegetation-post, vegetation-lead, vegetation-steps, vegetation-step-shade | Bough approaching the line, low fruit, high southern leader and projected shade |
+| cloth | cloth-stair-face, cloth-stair-bough, cloth-stair-reverse, cloth-stair-wind | Washing over the lane |
+| passage | vegetation-f432, vegetation-f504, vegetation-f575, vegetation-olive-projection, vegetation-f1152, vegetation-f1259 | Eye moving through the workshop and beside the temple |
+| bed | houses-garden-face, houses-garden-oblique, houses-garden-join, houses-garden-detail | Basal shoots beside soil and rim of the garden bed |
+| bough | vegetation-west, vegetation-cushion | Pine beside the eye of 7 and leaf seat on the veteran olive |
+| conifers | vegetation-pine-face, vegetation-pine-detail, vegetation-spire-face, vegetation-spire-detail, vegetation-column-face, vegetation-column-detail | Shared materials on earlier forms |
+| other | understory-sage-face, understory-caper-face, understory-vine-face, understory-mastic-detail | Shared materials in the beds and at the workshop |
+| shadow | 4 | Fixed street view |
+| wind | vegetation-step-shade | Moving patches of light over the stair |
+| leaf | vegetation-lead | Outer branches and tips |
+
+Read the final three sheets in time order at 0.24, 0.93, 1.62, 2.31, 3.00 and 3.69 s. All other views use time 0, including film camera positions. This isolates the camera change on those panels.
+
+## Contact measurements
+
+The [footing test](../../out/scratch/vegetation-r3/foot.txt) found support under all 1,949 trunk centres including 66 beds in the houses. The largest gap from an origin down to the receiving surface was 0.7 mm. All three roots over patches labelled `terrain.seabed` were on dry ground at 1.539 to 1.716 m above the water. A ray through the centre cannot prove every peripheral root contact.
+
+The [house test](../../out/scratch/vegetation-r3/court.txt) checks permanent wood, nearest cloth and nearby structures. The accompanying [survey](../../out/scratch/vegetation-r3/survey.txt) bounds the moving shoots, with the distance from each pivot and maximum wind angle. The 39 extended courts keep the upper crowns inside 2.50 m and lower ones inside 1.50 m below the 6.10 m threshold. The highest roof or fixture in the enlarged radius ends at 5.58 m or below to millimetre precision.
+
+The [lane test](../../out/scratch/vegetation-r3/lanes.txt) covers the 22 additional trees, including projecting roof corners and the unoccupied interval around each root. Cloth bounds include shutter motion and are sampled every 10 ms over 5.40 s, longer than the slowest household gust. The two nearest lines by plan distance lie well below the first projecting limbs. At the slips the highest cloth within 3.1 m is at 2.378 m above the soil, the first broad fork at 6.794 m. In the eastern cut the heights are 3.098 and 8.094 m. Samples cannot establish every intermediate position.
+
+At the workshop the [upper sprays](../../out/scratch/vegetation-r3/survey.txt) reach X = 100.806. Below Y = 25.05 the nearest edge stays at X = 102.707, and below Y = 24.60 it stays at X = 103.307. The south leader reaches Z = 19.743 above Y = 24.85. The roof and projecting wood below the new reach end by Y = 23.569, giving vertical clearance of at least 1.281 m. The fixed wood and moving shoot bounds stay at least 0.589 and 0.587 m respectively from the line and post centrelines. The checks use the post-to-post segment, extended vertically below the stated rope level for sag and the poles.
+
+The [shadow test](../../out/scratch/vegetation-r3/shade.txt) covers a 20 mm grid at X = 100.08…103.90, Z = 11.51…19.49. The lower half repeats the prior grid. At 0.24 s the workshop olive is the first hit on rays toward the centre of the sun at 13,052 of the original test points, previously 7,592. A further 5,233 hits fall between Z = 15.51 and 19.49. Over the five time intervals there are 34,922 changes between direct sun and this tree's shadow on the enlarged grid. A point may change more than once. The test concerns geometry. In the rendered images the finite disc of the sun softens the edges.
+
+In [the stair comparison](../../out/scratch/vegetation-r3/stair-comparison.png) the left panel is the original. The middle and right panels are the new shot in clay and colour. The [matched sample](../../out/scratch/vegetation-r3/crop.txt) measures 127.58 luma against 126.45 in the reference and 143.42 before the extra shade. The full image is still darker, 105.73 against 119.07. The roof line and cloth continue to cast straight shadows across the broken leaf shade.
+
+The [parapet check](../../out/scratch/vegetation-r3/sight.txt) reaches the revetment first on all 513 rays at each of seven positions from frame 1296 through 1314. The [pine placements](../../out/scratch/vegetation-r3/branch.txt) still frame the high western eye in shot 7. The [terrain check](../../out/scratch/vegetation-r3/terrain.txt) records first hits in shots 3, 4, 7 and at 1296.
+
+## Assembly and repeatability
+
+The final assembly uses all 19 modules and seed `0x4f4c45415f4145` for the planting. The [build record](../../out/scratch/vegetation-r3/survey.txt) has 30,784 meshes, 51,007,157 unique triangles, 1,957,170 placements and 84 lamps. Construction took 114.756 s on dev. Keep a copy of the renderer with its one scene cache.
+
+```sh
+ops/remote --noslot '
+set -e
+d=build/vegetation-r3
+o=out/scratch/vegetation-r3
+mkdir -p "$d" "$o"
+flock build/build.lock cmake --build build -j10
+cp build/render "$d/orbit"
+POLIS_BOTANY=1 "$d/orbit" --cache "$d/scene.bin" --inventory "$o/labels.tsv" \
+    --list-cameras "$o/views.tsv" 2>"$d/scene.log"
+grep -E "trees|Scene built|envelope|pruned|upper court|bole |theatre margin|olive bank|lane tree" \
+    "$d/scene.log" >"$o/survey.txt"
+for probe in foot court lanes shade
+do
+    g++ -std=c++20 -O3 -Isrc tests/vegetation_$probe.cpp build/libscene.a -o "$d/$probe"
+    "$d/$probe" "$d/scene.bin" >"$o/$probe.txt"
+done'
+```
+
+The director's [branch probe](../../out/scratch/director-r3/branch.cpp) and [sight probe](../../out/scratch/director-r3/sight.cpp) compile the same way with `build/libpipeline.a` before `build/libscene.a`. Pass the C++ source to the dev build directory as standard input, as the remote sync excludes the evidence directory. Use `build/terrain-r6/test --views build/vegetation-r3/scene.bin` for the [terrain check](terrain.md).
+
+For each graphics batch run `build/vegetation-r3/orbit --load build/vegetation-r3/scene.bin --quality preview --seed 42 --bounces 3` in a regular GPU slot. Include the comma-separated `--shot` list from the tables, `--w` for the width, `--spp`, `--exposure`, `--time` and a separate `--out` directory. Use `--clay` for the first pass. Default shutter 1/60 s, denoising on. Use `build/analyze sheet FILE COLUMNS WIDTH INPUTS...` after rendering.
+
+| Sheets | Resolution | Clay samples, EV | Colour samples, EV | Panel width |
+| --- | --- | --- | --- | --- |
+| Nine broadleaf sheets | 896 × 504 | 6, −0.70 | 12, 0 | 454 |
+| conifers, other | 896 × 504 | 6, −0.70 | 12, 0 | 376 |
+| bed, bough, passage | 896 × 504 | 6, −0.70 | 12, 0 | 440 |
+| south, theatre, wash | 896 × 504 | 6, −0.70 | 12, 0 | 468, 490, 454 |
+| Shaded studies below | 896 × 504 | 8, +0.47 | 16, +1.63 | As above |
+| coast, town | 1152 × 648 | 6, −0.68 | 14, 0 | 662 |
+| skyline, cloth | 1664 × 936 | 9, −0.68 | 18, 0 | 692, 402 |
+| shadow, wind, leaf | 928 × 522 | 8, −0.63 | 16, 0 | 458, 498, 444 |
+| stair-comparison | 1664 × 936 | 10, −0.68 | 18, 0 | 520 |
+
+The shaded studies are fig 1–5, wild 3–6, plane 5–6, potter 3–4, hillside 4, court 5–6, bough 2, conifers 2 and bed 3. The crop at the stair uses `build/analyze crop INPUT OUTPUT 794 754 520 178` on reference 4, and `869 707 520 178` on both shot 4 passes. The [reference pairs](../../out/scratch/vegetation-r3/compare.png) place the original on the left and the corresponding 1664 px colour skyline views on the right at 655 px per panel. There is no other crop or per-panel colour correction.
+
+## Comparison and limits
+
+From the sea the groups at the slips and flanking the market stair break the eaves in 1 and 8. The inland roofs still repeat in bands. The tall, narrow trunks in the streets carry their first forks above the balconies and washing. Some exposed trunks look straight at this distance. In 7 the close pine needles overlap the low tail of the island. The two crests and the bright path on the water remain visible. The foreground and hillside are still dark. [Mean luma at 1664 px](../../out/scratch/vegetation-r3/skyline.txt) is 98.14 against 100.28 in the original for 1, 92.45 against 112.00 for 7 and 76.39 against 73.60 for 8. The [second set of measurements](../../out/scratch/vegetation-r3/full.txt) covers all eight shots at 1152 px.
+
+In 4 the twig tips and shifting gaps in the shadow are easiest to follow in the [closer view of the steps](../../out/scratch/vegetation-r3/colour/wind.png). Movement in the [street view](../../out/scratch/vegetation-r3/colour/shadow.png) is subtle. The main limbs stay fixed. The six samples show changes in position, with no test of intermediate smoothness.
+
+In close views light comes through the lobes of the fig and catches the pale undersides of the workshop olive. The outer edges of some leaves, wound rims and roots still show facets, especially on the plane and the hillside olive. The wild fruit close-up shows grain on the leaves. The shared materials leave the potted herbs, vines and mastic green. The cone behind the cypress foliage is difficult to see in deep shade.
