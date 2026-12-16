@@ -128,3 +128,18 @@ The same early twelve-module cache as the gate inspection gives six views, numbe
 | 6 | 128.78 | 130.81 | 125.30 | 118.98 |
 
 In 4, median luma rises from 66 to 78 between morning and noon while the target is 117. The narrow workshop and entrance still need considerably more reflected light. The noon angle lights much of the stair but costs too much shadow detail on the ship in 6. Keep dawn for the opening of the film. For shared morning, try an intermediate southeast azimuth and elevation. Keep a distinct ground bounce in the street and preserve the direction of shadows through the change to noon.
+
+### Thirteen modules and the cut from cargo to clay
+
+The [first thirteen modules](../out/scratch/coord-city-a/labels.tsv) include the fitted cart, market and workshop. This scene predates the last small changes to two housing liners. See [clay A](../out/scratch/coord-city-a/clay-a.png) and [colour A](../out/scratch/coord-city-a/colour-a.png) for 1, 3, 5 and 7, [clay B](../out/scratch/coord-city-a/clay-b.png) and [colour B](../out/scratch/coord-city-a/colour-b.png) for 2, 4, 6 and 8. The views use the same preferred angles and settings as the eleven-module studies with the wider landfall substitution. [Timing](../out/scratch/coord-thirteen.log) includes a 35.943 s build of 23,608 meshes, 23,872,119 unique triangles and 1,044,225 placements. There are no lights yet. The A4500 took 1.292–2.340 s per colour panel including PNG. Check [statistics](../out/scratch/coord-city-a/stats.txt) again with trees.
+
+[Clay film samples](../out/scratch/coord-city-a/clay-cut.png) and [colour](../out/scratch/coord-city-a/colour-cut.png) are 1248 × 702, six samples at −0.85 EV and 20 at default, three bounces. Read across from frame 431 to 432, 503, 504, 575, 576, 612, 648 and 719. At the first cut each group of vessels is recognisable. The dominant rim in the workshop is higher and less distinct than the stopped transport jar. The direction of travel turns back to the street at 504. Both sails remain visible. The market canopy leaves the frame quickly, so make sure there is plenty of movement at the stalls and the crossing by frame 612. The [clearance report](../out/scratch/market-r1/checks.txt) includes every frame centre of this move.
+
+The [first match studies](../out/scratch/coord-city-a/match-clay.png) and [colour](../out/scratch/coord-city-a/match-colour.png) compare three pairs at 431 and 432. In the refined [rim studies](../out/scratch/coord-city-a/rim-clay.png) and [colour](../out/scratch/coord-city-a/rim-colour.png), use the **top pair**. The front jar mouths align within about 1% of the width and 2% of the height. The upper row gives room for the eye to see the change from plaited crate to drying board. The bottom row sacrifices the board. Maintain a small amount of motion and check focus at both ends of each move. A moving focus distance may help.
+
+| Frame | Eye | Aim | Vertical field | Focus | Aperture radius |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 431 | (136.8064,2.5316,169.65) | (132.51,2.13,168.37) | 9.9° | 4.65 m | 8.93 mm |
+| 432 | (101.1,23.5,7) | (103.588,22.405,9.995) | 11.5° | 3.84 m | 7.03 mm |
+
+The studies used 1152 × 648, three bounces, six samples at −0.6 EV for clay and 24 samples for colour. See the [camera inventory](../out/scratch/coord-city-a/views.tsv) for baseline framing and [sampleFilm](../src/world/cameras.cpp) for the centre velocities of the original moves. Keep wood and clay distinct in the shaded doorway.
