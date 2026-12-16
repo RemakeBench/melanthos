@@ -1925,3 +1925,25 @@ Prioritise **motion, rag and banner**. The tower hem falls toward the wall at 1.
 | court | court 1–6, roots 4, beds, shore 1–3 | 4 | 3 | Fruit tree in soil behind separate stones. Door, gallery and steps usable. Angular soil ledge, bright pink fruit and flat lime leaves. |
 
 Prioritise **lane, plane and court**. Change lean, taper, fork and spread among lane trees. Stagger and taper primary limbs into the plane. Join the soil across exposed roots, curve silver-backed leaves and vary ripeness. Wind pairs at zero and 1.67 s show a clear shift in plane leaves and seed head, small movement on the sacred olive and little visible travel on the lane or stair. The step shade belongs to the workshop tree. Washing is clear in wind 1–2 and passage 4 but exact ties and swept clearance are not measurable visually. City and passage preserve the theatre and shore sightlines. Crowns among roofs are sparser and rounder than in 1, 4, 5, 7 and 8. Less olive detail at 2. Market and quay remain clear as in 3 and 6.
+
+## 73 · What grows on the shelves and in the courts
+
+**Minimum 3/5 in clay and final.** A fresh judge inspected all twenty current [neutral sheets](../out/scratch/understory-r2/clay/) before [colour](../out/scratch/understory-r2/colour/), both boards and originals 1–8. See [sheet order](evidence/understory.md#reading-the-sheets), source 0556b08. Excludes scouts proof, water and edge. Prefix understory. All eleven [labels](../out/scratch/understory-r2/review-labels.tsv) seen. Read across each row.
+
+| Subject | Panels | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| soil | soil, beds, stock 1 | 3 | 3 | Pocket mounds with vines, grit, straw and grass. Angular flakes and white flecks over flat fields. |
+| leek | leek, parts 3, beds 3–4 | 4 | 4 | Overlapping basal sheaths, arching leaves and clusters of florets. Regular row. |
+| oats | oats, parts 2, stock 3 | 3 | 3 | Husk suspended from fine bent branch. Blunt tubular base, sharp elbows. |
+| vine | vine, stock 1 | 4 | 4 | Flared stock held against stake by three wraps and a binding turn. Smooth bark. |
+| shoots | shoots, stem 1–2 | 4 | 3 | Toothy blades, radial veins and curled tendrils over fruit. Flat green and repeated fan folds. |
+| grapes | grapes, stem 1,3 | 4 | 3 | Branching stalks enter each berry. Soft matte surface despite changing colour and marks. |
+| pot | pot, sage 3, town 1–2 | 4 | 4 | Weathered terracotta planter with attached handles, rolled lip, soil and ring foot on stone. |
+| sage | sage, stem 4 | 4 | 3 | Potted herb with paired leaves. Smooth thick stems, sharply folded violet petals. |
+| everlasting | everlasting, parts 1, stock 4, ledge, shore | 4 | 3 | Yellow bracts around disk, narrow leaves on spreading shrub. Stems enter continuous rock. |
+| caper | caper, parts 4, town 1 | 4 | 4 | Rounded leaves and white flowers with distinct filaments, runners trailing over rim. |
+| mastic | mastic, stock 2 | 3 | 3 | Scrub with berries and splayed angular base. Folded facets on leaflets. |
+
+**Motion minimum 3/5.** At 0, 0.58, 1.16 and 1.74 s the vine and stake stay planted while foliage shifts. Bunches barely move. Oats bend right and start to recover. Runners swing together. Flower heads travel, base outside frame. The [wind series](../out/scratch/understory-r2/colour/wind.png) predates the change to berry skin. Continuous motion and every attachment remain unverified.
+
+Prioritise **soil, oats and mastic**. Extend litter and mixed gravel through shallow furrows between plants. Separate sheathed tillers and round the bends towards the hanging seed heads. Taper woody bases into irregular soil at the stone and curve individual leaflets. Town 1 evokes 4, town 2 bare. Thinner growth than in 1, 3, 5 and 7. References 2, 6 and 8 give comparisons without matching views of a temple joint, quay and dusk planting.
