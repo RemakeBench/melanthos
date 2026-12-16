@@ -1,0 +1,140 @@
+# Melanthos world modules
+
+Use the [Tier 1 plan and sections](../refs/README.md) for dimensions, the [composition](COMPOSITION.md) for camera clearances and the eight photographs for appearance. Use [period notes](PERIOD.md) for construction and use. All scene assets originate in C++20. The build uses the standard library and CUDA only. References stay outside the renderer. Follow the [tools and compute rules](PROMPT.md) throughout.
+
+## Add a module
+
+Own `src/world/<name>.cpp` and `docs/evidence/<name>.md`. Put any private helpers in your own namespace or an anonymous namespace. The renderer directly links every `src/world/*.cpp` through CMake's configure-dependent glob. Declare a single registrar in that file. This example illustrates the interface and leaves the actual modelling to the builder.
+
+```cpp
+#include "world.hpp"
+#include "geom.hpp"
+
+namespace polis {
+namespace {
+void build(World& w) {
+    // Build reusable local meshes and place them through w.s.
+    // Publish finished support points in world coordinates.
+    w.anchors.push_back({"vendor", {-13,15,78}, PI/2});
+    w.occupy(-14,76,-11.5f,81);
+    w.view("market-stall-join", {-11,17,78}, {-12,17,78}, 36);
+}
+const WorldModule module{"market",80,build};
+} // namespace
+} // namespace polis
+```
+
+`buildWorld` registers the director's numbered views, then runs the requested modules by ascending order and, on ties, name. A missing `--only` selects the whole city. `--only terrain,harbour,ships` runs exactly those builders, once each, regardless of list order. Include any providers you need for a particular test. Unknown names, empty list elements and duplicate registrations are errors. `--benchmark` or `--only calibration` runs a separate synthetic scene.
+
+### Ownership and order
+
+| Order | Name | Builds and publishes |
+| ---: | --- | --- |
+| 10 | `terrain` | Bare land and seabed, sea interface, crag, public site cuts, ridges, islands, terraced fields with retaining work, farm road and planting rows. Owns `src/terrain.hpp`. |
+| 20 | `walls` | Land curtains, towers, land gates and freestanding harbour gate. Leave the inner quay open. |
+| 30 | `acropolis` | Summit curtain, court paving, gateway, sacred way from the agora edge, two shrines, altar and bronze votives. |
+| 35 | `temple` | Entire main temple, including its steps, roof, sculpture and painted work. |
+| 40 | `theatre` | Bowl, retaining structures, orchestra, aisles, side entrances, stage and seats. |
+| 50 | `agora` | Entire precinct surface, stoas, fountain house, waterworks, council house, stall sites. |
+| 60 | `harbour` | Quays, moles, slipways, sheds, cargo berth and decking, bollards, cargo, nets and quay awnings. |
+| 65 | `ships` | All vessels, fitted rigging, oars, sails, mooring lines to shore fixtures, gangways and wakes. |
+| 70 | `houses` | Plots, pads, homes, streets, market approach up from the harbour, potters' stair, doorstep display and garden sites. |
+| 80 | `market` | Agora stalls, goods, weighing gear and moving awnings. |
+| 90 | `vegetation` | Field crops, groves, vines, trees, courtyard plants, scrub and verge growth. |
+| 100 | `life` | People and carried loads, animals, birds, washing and banners. Coordinate poses with support owners. |
+| 110 | `effects` | Hearth and forge smoke, lamps, fire, supports and emitters at agreed sites. |
+
+The optional shared construction kit (`src/architecture.hpp`, `src/world/architecture.cpp`) supplies tiled roofs, shutters, doors and post assemblies. The props kit (`src/props.hpp`, `src/world/props.cpp`) supplies vessels, baskets, crates, sacks and dressing. Kit authors own their APIs. Libraries never register modules or place independent scenery. Consumers own locations, placement labels and inspection views for every kit asset used.
+
+The director owns `src/cameras.hpp`, `src/world/cameras.cpp` and `addCameras(Scene&)`. The geometry owner maintains `src/geom.hpp` and `src/world/geom.cpp`. The engine and integration owners handle `world.hpp/.cpp`, scene, core, GPU code, materials, CLI, CMake, final output and judging log. Agree changes at shared boundaries before modifying another owner's files.
+
+## Placement protocol
+
+One `polis::World` exists for one scene build. `w.s` is the shared `Scene&`. The driver builds the TLAS after all builders finish. The temporary placement records below support downstream assembly. Only the resulting scene, cameras, motions and labels live in the scene cache.
+
+- Use world metres with X east, Y up, −Z north. Plan pairs are (X,Z). Sea level is zero. `translate(p)*rotY(yaw)` takes local +Z toward +X at yaw π/2. Angles are radians except vertical camera FOV in degrees.
+- The terrain owner exposes `float polis::ground(float x,float z)` in `terrain.hpp`. It returns the bare bed including cuts and seabed, independent of whether `terrain` is selected. Use the same height function and breaklines for tessellation and queries. Sample contact points and both ends of long walls. Use published finished heights for feet, furniture and cargo.
+- Publish coarse rectangles with `w.occupy(xMin,zMin,xMax,zMax)`. `w.occupied(...)` tests positive-area overlap for a candidate rectangle. Edges may touch. Check the whole footprint including overhang and any required clearance. Break angled work into short spans. The list is linear, so reserve plots and structures at this scale and handle dense scattering locally. Intentional sites inside a reservation use specific anchors. Respect fixed reservations even when a neighbouring builder is omitted.
+- Append `Anchor{tag,p,yaw}` to `w.anchors` and `Path{tag,points,width}` to `w.paths`. Points are absolute, ordered along the route. Width is full usable width. Publish tread and landing heights at each level change. A washing line uses its two elevated fixings and width zero. The records are optional and repeatable. Iterate in publication order, skip missing tags and keep indices or copies if appending to the same vector.
+
+| Producer | Anchor or path tags | Meaning and consumer |
+| --- | --- | --- |
+| Terrain | paths `farm-road`, `olive-row`, `vine-row` | Surface centre lines for life and planting. Leave the road and paths between rows clear. |
+| Buildings, stairs, quays | paths `lane`, `steps`, `quay` | Centre lines on finished walking surfaces for life. |
+| Agora, market | anchors `stall`, `vendor`, `buyer` | Stall centre facing the aisle, then standing spots at actual feet facing the exchange. |
+| Theatre, buildings, ships | anchors `seat`, `person`, `porter` | Seat surface at the hips, or standing foot contact and facing. Agree ship motion for attached crew. |
+| Harbour | anchors `bollard` | Actual line attachment for ships, with a clear lead to deck. |
+| Houses, precincts | anchors `tree`, `pot`, paths `washing` | Root or soil height for vegetation and tether points for life. |
+| Buildings, quays | anchors `lamp`, `hearth`, `forge` | Support surface for a lamp, or origin of smoke at an open vent. |
+
+Use `geo::Rng` with a fixed seed per module and stable substreams per plot, row or assembly. Avoid time-dependent generation, unordered iteration and seeds derived from placement IDs. Use absolute time in seconds, stills at zero, frame time `frame/30.f`, centred full exposure 1/60 s. `Motion` applies a local pivot rotation, then a world translation. Match the velocity, oscillation and phase of attached parts. Keep ship wake origins at time zero. Check the swept volume against neighbours and camera paths.
+
+Build each reusable `Mesh` near a local origin with CCW exterior winding, real material thickness and bevels where light catches. Model the fastenings, bearings, openings, support, wear and access needed for the object to function. Call `w.s.addMesh(label,std::move(mesh))` once per variant, then `w.s.place(id,pose,INHERIT,WHITE,motion,label)` as needed. Use `geo::batch` for small fixed repeats inside a shared assembly. A tint is a **linear** RGB multiplier. Leave scene-wide material response to look development.
+
+## Site interfaces
+
+The [site plan](../refs/README.md) gives full profiles, counts and tolerances. All heights below refer to the **finished top**. Terrain keeps the bare bed 0.12 m lower under the flat court, agora, orchestra, apron, potters' stair and market approach, with deeper cuts for flights, seating, drainage and slips as needed. The receiving owner supplies the visible surface, fills under the steps and returns the exposed edges into the ground. Carry finished surfaces flush across ownership changes. Give each interface one top face.
+
+- **Terrain and walls.** Follow the Tier 1 wall polyline. Open the two land gates on Z = 48 and connect the west gate to the farm road. Place three layered northern ridges, nearest beyond Z = −650. Reserve rocky flanks beyond X = ±220 and islands near (−760,1700) and (470,2350). Align olive and vine rows with the worked terraces. At shot 7 keep the northwest terrace at (−264,−170) on Y = 123.3 with a west olive bough framing the eye at Y = 125. Check the actual mesh there.
+- **Summit and temple.** Reserve X = 22…140, Z = −126…−48 and 15–23 m of broken flanks. Court Y = 84. Recess the south curtain to Z = −63 from X = 55…104, return both ends and cap the inset at Y = 85. Match the market sightline cuts in the [site plan](../refs/README.md) in the rock. Centre the east-facing 50 × 22 m, 6 × 13 temple at (73,−91). Leave shot 2 open at (126,87.4,−54), altar near (110,−79) and votives near (101,−76) and (110,−84). The nearer votive offers a bowl toward the southeast at (101,86.1,−76).
+- **Sacred way.** The agora hands off at (34,42), Y = 15. Reserve X = 34…54, Z = 26…44 for the turn and two approach flights to (48,26), Y = 21. Keep X = 38…58, Z = −48…26 for the main stair, porch and returns. Use the [exact stair cut](../refs/README.md#stair-section), including the 0.5 m minimum clearance beneath the lower flight profile. Gate at (48,−48), east eave no farther than X = 54.5. Keep X = 46.8…49.2, Z = −64…−42 clear through the gate to Y = 89.
+- **Theatre.** Reserve X = −173…−81, Z = −91…−18. Centre (−127,−45), orchestra Y = 34, outer radius 42 m, upper seats Y = 49 and stage house near Z = −29. Cut the slope behind the seating. Check the northwest aisle near the shot 5 eye (−147,50.6,−81).
+- **Approach and agora.** Centre the 9 m wide rise on X = −10 from Z = 136, Y = 1.5 to Z = 82, Y = 15. The harbour gate at the south end clears 6 m across and 4.5 m above the way. The level agora spans X = −60…34 and Z = 14…82. Keep the north stoa's east passage and the centre open. Keep the central 3 m open to Z = 69, then follow the diagonal to (30,42).
+- **Market sightline.** At Z = 76…81 flank shot 3 with awnings. Left fabric spans X = −14…−11.5. The sightline to the frieze passes through (−8.1,18.2,78.3). Keep right fabric on X = −7.4…−5 with its inner eave at Y = 18.2, and right uprights at X ≥ −7.3 and Z ≥ 78.4. Low goods can extend to X = −8.5.
+- **Housing.** Aim for 250–290 occupied plots inside the walls, typically 12 × 13 m on a 14.5 × 15.5 m pitch. Reserve the 4 m stair at X = 100…104 from Z = 4…124. Check eye (101.2,23.65,7), the potter's recessed doorway by (104,10.5), display at the east edge near (103.6,9.7), overhead laundry at Z = 16 and donkey farther down at Z = 24. Keep the sightline to a sail near (102,200).
+- **Harbour.** Quay X = −150…150, Z = 136…150, Y = 1.5. Give the bank of sheds X = −145…−84, Z = 99…150. Cut the apron and ground to the parallel channels in the [slipway study](../refs/sea.md#camera-and-slipway-study). Use the Tier 1 mole centrelines and 9 m widths. Return cargo decking west from the east mole over X = 112…141, Z = 164…170 at quay height. Keep shot 6 clear at X = 136…140, Z = 168.7…169.8. Place a jar rack near (132.5,168.4), tie post at (133,169.6) and 18–20 m merchant hull centred (120,176), furled yard near Y = 8. Keep seabed and supporting piles clear of keel, steering gear and motion throughout the berth. Check hull clearance in section.
+- **Bay.** At time zero place the inbound merchant at (−32,350), heading (0.30,−0.954), sail 15–18 m wide on a 15–17 m mast. Start the eastbound trireme at (−86,210) moving 1.2 m/s. Clear the sightline near X = −72…−61, Z = 242…245. Frame shot 8 from (55,3.35,244) with edge boats near (41,236) and (58,229). Leave the water open towards (−0.42,−0.91).
+
+## Build, render and inspect
+
+Edit locally. Run all compilation, rendering and image processing through `ops/remote` on the pod. Every call syncs the project and retrieves `out/`. Renamed or deleted source files can leave stale copies on the pod. Check your own files there after a rename. Coordinate the shared build with the same lock. Use the first command on a fresh pod or to refresh configuration after additions, then the second for routine builds.
+
+```sh
+ops/remote --noslot 'mkdir -p build && flock build/build.lock cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release'
+ops/remote --noslot 'mkdir -p build && flock build/build.lock cmake --build build -j10'
+```
+
+Use a unique module and round directory. The example assumes the harbour builder registered the four named views. Substitute names from `--list-cameras`. The first call builds and caches a scene without rendering. Recreate that cache after any geometry, placement or camera change. Render clay first, then the identical selection in colour. For new rounds change the directory so old frames never enter the sheet.
+
+```sh
+ops/remote 'mkdir -p build/harbour-r1 out/scratch/harbour-r1 &&
+  ./build/render --only terrain,harbour,ships --cache build/harbour-r1/scene.bin \
+    --inventory out/scratch/harbour-r1/labels.tsv --list-cameras out/scratch/harbour-r1/views.tsv'
+
+ops/remote './build/render --load build/harbour-r1/scene.bin --quality preview --clay \
+  --shot harbour-berth-face,harbour-berth-oblique,harbour-berth-join,harbour-berth-detail \
+  --out build/harbour-r1/clay'
+
+ops/remote './build/render --load build/harbour-r1/scene.bin --quality preview \
+  --shot harbour-berth-face,harbour-berth-oblique,harbour-berth-join,harbour-berth-detail \
+  --out build/harbour-r1/colour &&
+  ./build/analyze sheet out/scratch/harbour-r1/berth.png 4 640 \
+    build/harbour-r1/clay/shot*.png build/harbour-r1/colour/shot*.png'
+
+ops/remote './build/render --load build/harbour-r1/scene.bin --shot 6 --compare \
+  --out build/harbour-r1/quay.png &&
+  ./build/analyze resize build/harbour-r1/quay.compare.png out/scratch/harbour-r1/compare.png 1600 &&
+  ./build/analyze stats refs/ref6.png build/harbour-r1/quay.png'
+```
+
+For the integrated comparison omit `--only` and rebuild the cache. Use `--quality draft` for exploratory views. For uncertain details retrieve a full panel or crop with `./build/analyze crop INPUT.png OUTPUT.png X Y WIDTH HEIGHT` on the pod, origin upper left. Inspect native pixels. Keep large originals and caches under `build/` on the pod and retain the relevant evidence under `out/` locally. Delete only your own stale pod artifacts after retrieval. A pod can disappear, so keep sources, settings and results needed to repeat a round in the project.
+
+### Resource envelope
+
+- The **entire city** starts with about 25 million unique triangles and fewer than 2 million placements. Effective triangles after instancing can be much higher. Check scene totals on stderr and counts by placement label in the inventory. Factor in TLAS, BLAS, normal buffers, temporary vectors, frame buffers and caches. Batch repeated parts by assembly before cutting detail.
+- The shared pod has about 31 GB of host memory and 20 GB of GPU memory across **all** active jobs. The three render slots are concurrency limits. Check `df -h .` and `nvidia-smi` on the pod. The initial volume is 60 GB. Coordinate large builds, full city caches and 4K renders to avoid overlapping peaks. Keep GPU jobs in regular slotted calls.
+- Check `cat ops/balance` locally. The $20 rental budget includes the final film and the guard stops the pod at $19.50 or after two hours without a remote call. Report measured frame costs, including output time, before committing to a final schedule.
+
+## Evidence and review
+
+Name placements `module.object` or `module.object.part`. A mesh name becomes the placement label by default. Explicitly label shared kit instances at the call site. Distinguish functional assemblies and variants that need separate inspection. The inventory groups equal labels and reports counts, effective triangles and world bounds including shutter motion.
+
+Register `module-object-face`, `-oblique`, `-join` and `-detail` via `w.view(name,eye,target,vfov,lighting)` for each inspection subject. Use the face to show the complete object in use, an oblique to explain depth and supports, a join to expose contact with its neighbour, and a close view to resolve fittings, wear and material thickness. Add angles for hidden parts and show movement at meaningful times. Keep people far enough away to judge pose, clothing and work without close-up faces. Use the same geometry and camera in both passes. A numbered view establishes context. It rarely resolves how a joint works.
+
+In `docs/evidence/<name>.md`, record round, build selection, seed, time, shutter, resolution, samples, camera list, inventory path and sheet order. Map every owned inventory label, including kit assets, to actual panels. Include effects without placement labels separately.
+
+| Inventory label | Object and use | Construction or contact to check | Camera names | Clay / colour paths and panels | Numbered context |
+| --- | --- | --- | --- | --- | --- |
+| One exact label per row | What bears a load or moves | Where pieces lock, bear or fasten | Exact names from camera TSV | Include crop coordinates if used | Shot and time |
+
+Check the sheets against both TSVs. The glob example sorts each row alphabetically by camera name. A tiny or hidden subject needs another view. The coordinator gives a fresh independent judge only the renders, references and rubric. Score each subject 0–5 for recognisability, construction and use. Clay limits the score, unseen assets fail, and the minimum sets the round score. Record every round and its worst three in `docs/LOG.md`. Builders revise and resubmit. At the stills gate all areas need at least 4 and the eight shots must match their references. Follow [PROMPT](PROMPT.md) and [CINEMATIC](CINEMATIC.md) for the eight 4K stills, status, original C++ score and scored preview animatic. Stop for operator approval before the full-resolution film.
