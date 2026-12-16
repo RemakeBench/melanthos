@@ -72,8 +72,8 @@ constexpr Move edit[]={
     {24,116.9f,6.55f,0,6,
         drift({137.7f,2.75f,169.65f},{136.8f,2.53f,169.65f},1,.5f),
         drift({132.34f,2.21f,168.33f},{132.51f,2.13f,168.37f},.8f,0),.15f},
-    // 7–10. Match clay lips. Let the empty stair disclose a loaded donkey,
-    // then leave the edge of the awning and enter the crowd's rhythm.
+    // 7–10. Match clay lips. Follow the stair down to a loaded donkey.
+    // Step between the stalls. Keep the cart and baskets on opposite sides.
     {28,100.55f,7.15f,0,4,
         drift({101.1f,23.5f,7},{101.57f,23.43f,7.25f},.35f,.9f),
         drift({103.588f,22.405f,9.995f},{103.66f,22.35f,10.38f},.1f,1),-.205f},
@@ -81,13 +81,14 @@ constexpr Move edit[]={
         drift({101.2f,23.65f,7},{101.95f,23.18f,8.6f},.35f,1),
         drift({110,18,39},{105,19.1f,35})},
     {40,22,8,7,10,
-        {{-10,16.65f,81.5f},{-10,16.85f,79},{-9.8f,17.45f,74},{-10.2f,17.1f,70}},
-        {{-7,24,31.5f},{-8,25,30},{-10,18,26},{-10.4f,16.4f,26}}},
-    // 11–14. The dance and its audience of rooftops. One silent beat
-    // with a stationary lens before the rising phrase.
-    {48,54,5.6f,28,10,
-        {{-135,45.5f,-70},{-139,46.3f,-69},{-142,47,-68},{-145,47.5f,-66}},
-        hold({-127,35.3f,-45})},
+        {{-10,16.65f,81.5f},{-9.85f,16.62f,81.12f},{-9.96f,16.37f,80.32f},{-10.22f,16.22f,79.79f}},
+        {{-7,24,31.5f},{-7.5f,24,33},{-9,21,43},{-10.6f,19.81f,53}}},
+    // 11–14. Pick up the crossing figures in front of the stone tiers.
+    // Travel along the stage, then look back across the same tiers to sea.
+    {48,33,6.3f,14,10,
+        {{-138.6f,37.4f,-36.14f},{-137.3f,37.76f,-35.79f},
+         {-135.9f,38.12f,-35.57f},{-134.65f,38.48f,-35.57f}},
+        drift({-127.48f,35.55f,-45},{-127.22f,35.35f,-45})},
     {55,25,8,44,10,
         drift({-147,50.6f,-81},{-155,68,-87},.9f,0),
         drift({-117,37,-46},{-80,27,-30},.75f,0)},
@@ -107,10 +108,11 @@ constexpr Move edit[]={
     {72,180,5.625f,0,10,
         drift({103.69f,85.948f,-74.14f},{103.46f,85.94f,-74.30f},1.25f,.05f),
         hold({100.98f,86.125f,-75.963f}),.009f},
-    // 19–22. Reverse at frame 1296. The curved line is now the port.
-    {88,24,11.5f,100,7,
-        {{-105,134,-160},{-141,140,-181},{-207,148,-181},{-233,147,-163}},
-        drift({-20,44,60},{-58,34,88},.9f,.45f)},
+    // 19–22. The sunlit theatre carries the continuous curve of the bowl.
+    // Back away from its rim as the harbour opens beyond the city.
+    {88,23.3f,11.5f,100,7,
+        {{-129.5f,97,-143},{-143,119,-156},{-199,148,-181},{-233,147,-163}},
+        {{-116,36.3f,-45},{-100,40,-9},{-39,42,66},{-58,34,88}}},
     // 23–25. The same linen is now gathered along the yard. The last
     // two beats keep the camera still while the reflections continue.
     {92,40,4,18,8,
@@ -162,7 +164,7 @@ void addCameras(Scene& scene) {
         lens({101.2f,23.65f,7},{110,18,39},32,11,6,4),
         lens({-141,48,-75.5f},{-121,35.5f,-41},focal(41.5f),8,18,5),
         lens({138,3.17f,168.9f},{113,1.84f,175.6f},focal(40.5f),8,10,6),
-        lens({-262,126.5f,-166},{-139,30,68},focal(53),11,100,7),
+        lens({-236,69,-104},{-69,-22,86},focal(53),11,42,7),
         lens(moleEye,moleAim,focal(41),8,55,8)
     };
     int index=1;
