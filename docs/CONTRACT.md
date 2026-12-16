@@ -174,6 +174,7 @@ All horizontal walking surfaces finish at Y = 1.50 m. A `bollard` point marks th
 | Quay craft | Leads on Z = 149.785 at X = −76, −64, −46, −35, −18, −5, 14, 26, 41, 52, 72, 83, 95, 106, 121 and 134. Leave open water between groups. |
 | Dusk boats | Left pair X = 45 and 50, right pair X = 59 and 67. Each lies on Z = 226 + (145 − X) × 24/102 − 4.29. Protect the moving lens and the opening between the spars. |
 | Quay lamps | Bases at Z = 149, X = −58, −24, 0, 32, 35, 58, 91 and 127. Deck light at (114.8,169), clear of the coil. Test post, rope and hull shadows on the water. |
+| Vessel repairs | Keep X = 97.7…102.6 and Z = 136.9…140 on the inner apron at Y = 1.50 for the small bronze workshop. The charcoal sits at (100,2.15,138.5). Leave clearance on the southeast side for an attendant at (100.86,1.50,139.21) facing −2.05 radians. Preserve a clear route out from the foot of the potters’ stair on the east side. |
 
 For slip index i = 0…5, local s = 3.1 + 6.2 i. Start at (−130,150), step s metres along (cos 15°,−sin 15°) then t horizontal metres along (sin 15°,cos 15°). The timberway is at Y = 0.05 − 0.085 t for −41 ≤ t ≤ 15. Leave the stop at −40.5 clear. Each bay has 5.64 m clear width. The middle run is 0.50 m wide with 5.90 m headroom. The two 0.34 m side runs lie 1.95 m either side of it, with at least 5.45 m headroom. Unstep the mast and ship long gear before hauling under the roof. Verify actual hull clearance and bearing from below.
 
