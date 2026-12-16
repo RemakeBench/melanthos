@@ -63,3 +63,63 @@ Court grade is Y 84 at the gateway, temple, both bronze bases and altar. Damaged
 The first clay silhouettes merged the switchbacks into a single flat tower. The next pass added battered buttresses, dark header courses, projection at each landing and plants in the sheltered offsets. A final check caught the closed outer lips above the discharge chutes. The open joins and end supports are visible in 12C–D and 12H. The corner courses of the inset now close the original opening at the return. The first lower flank rocks stretched into narrow spikes, so each stone now has its own height limit tied to its width. The altar gained broken pieces of fuel, split kindling, a wider soot wash and a scatter of spilled cinders. Extra wear and clusters of dry stems break up the flagstone grid. The west door camera moved off the shaft, and additional exposure resolves the dedications deep in the small shrines.
 
 Compared with [reference 2](../../refs/ref2.png), the four-module preview shows more sky, cooler stone and fewer deep shadows. Measured with `build/analyze stats`, full-frame luma was 143.98 ± 48.16 at the registered eye and 144.22 ± 48.48 at the alternative eye. Reference luma was 134.91 ± 54.62. Mean R−B was −5.99, +3.35 and +20.83 respectively. The olive, people, lamps and plume are still downstream work. Views 1, 3 and 8 give partial context with the rest of the city omitted. The prescribed transverse stair section makes the rise considerably steeper than the photographic sketches.
+
+# The sacred way and court · Round 2
+
+[Isolated inventory](../../out/scratch/acropolis-r2/isolated.tsv) · [Combined inventory](../../out/scratch/acropolis-r2/labels.tsv) · [Cameras](../../out/scratch/acropolis-r2/views.tsv) · [Clay](../../out/scratch/acropolis-r2/clay/) · [Colour](../../out/scratch/acropolis-r2/colour/)
+
+### Construction and clearances
+
+The six reversing runs keep the original 240 tread positions. Wider stone courses step back into the slope over angular rock benches. Inclined bedding and a second set of cracks run through these benches and the smaller exposed ribs. Short tilted stones fill the triangular joints under the rising bands. At each of the three lower rests and on the upper turns, scuppers now pass through the breastwork under stone lintels. The channel starts 11 mm below the flags and falls another 109 mm to the outer lip. The front and rear views in 14A–D show the uninterrupted opening. The approach meets the agora's paved eastern threshold at Y 15 in 1C and 14E.
+
+The return at the upper eastern corner has a shorter exposed rock bench. This was needed after eight new placements blocked the surveyed market ray. The terrain owner's [triangle test](../../tests/terrain.cpp) then reported zero terrain and zero other placements on the ray to (85,90,−80), no grade flags and no stair overlaps, with 431 points along the sacred way. Sheet 17 compares that corner. The gateway, flight lengths, landings, passage and all effect anchors retain the levels in round 1.
+
+The recessed parapet now lies along Z −69.25 between X 55 and 104. The two returns extend 21.25 m from Z −48. Its coping tops out at Y 85. The procession follows Z −71 on an uninterrupted strip of Y 84 flags behind the wall. The inset coping has a recessed bed through the joints. Older merlons have split courses, and small banks of grass follow the more weathered sections of the paving. The shrine walls have a solid backing behind the stone joints. The two handles of the krater end in riveted leaves.
+
+At the altar the ash mound reaches Y 85.190 at the centre. Fourteen partly burned pieces of wood surround a hollow for the flame roots. Fine dark cracks divide the flaking outer layers, with lighter ash on the raised edges. The tallest fragment reaches Y 85.251. The effects module adds live coals, light and smoke at the original (110,85.18,−79) anchor. Compare the same angles with and without the fire in sheets 7, 14 and 16.
+
+### Panel map
+
+Every number means the matching PNG under both pass directories. Read left to right across each row, then downward. Unless indicated otherwise, A–D are the first row and E–H the second. Each group of four with one stem uses the same suffixes in order, `-face`, `-oblique`, `-join`, `-detail`. Prefix the stems in the table with `acropolis-`, and the inventory labels with `acropolis.`.
+
+| Label | Stems | Panels | Context |
+| --- | --- | --- | --- |
+| approach | approach | 1A–D, 14E | 1, 3 |
+| stair | stair, flank, water | 1E–H, 12E–H, 14A–D | 1, 3, 8 |
+| turns | turns, gutters | 2A–D, 12A–D, 14F, 10A–C, 15A, 17B and D | 1, 3, 8 |
+| porch | porch | 2E–H, 8E | 1, 3, 8 |
+| court | court | 3A–D, 10F–H, 11A–C, 15B–D | 2 |
+| curtain | curtain, circuit | 3E–H, 7E–H, 13B–D, 15B–C | 1, 2, 3, 8 |
+| gateway | gateway, eaves | 4A–D, 8A–D, 8F, 10A–F | 1, 3, 8 |
+| leaves | leaves | 4E–H, 10D–E | 3, inside gateway |
+| west | west | 5A–D, 6A–B, 8G | 2 |
+| north | north | 5E–H, 6E–F, 8H | 2 |
+| tripod | tripod | 6A–D, 5D | 2, inside west shrine |
+| krater | krater | 6E–H, 5E | 2, inside north shrine |
+| altar | altar | 7A–D, 14G–H, 16A–F, 15D | 2 |
+
+| Panels | Cameras in order, adding `acropolis-` except for numbered views |
+| --- | --- |
+| 8E–H | shade-face, shade-oblique, shade-join, shade-detail |
+| 9A–D, two columns | 1, 2, 3, 8 |
+| 10A–H | film-1008, film-1038, film-1068, film-1080, film-1102, film-1113, film-1127, film-1151 |
+| 11A–D | film-1152, film-1220, film-1259, film-1260 |
+| 13A–D | olive-study, walk-head, walk-foot, walk-end. C uses the acropolis alone to see past the olive |
+| 14E–H | street, beds, flame, centre |
+| 15A–D, two columns | market, crest, procession, olive-study |
+| 16A–F, three columns | altar-face, altar-oblique, altar-join, altar-detail, flame, centre. Acropolis alone |
+| 17A–D, two columns | 3 before and after shortening the eastern rock bench, then market before and after |
+
+### Reproduction
+
+On the shared dev RTX A4500, build with `ops/remote` and `flock build/build.lock cmake --build build -j10`. Use `--only terrain,acropolis,agora,temple,sculpture,life,effects,vegetation` with `--cache build/acropolis-r2/scene --inventory out/scratch/acropolis-r2/labels.tsv --list-cameras out/scratch/acropolis-r2/views.tsv`. Sheet 16 and panel 13C use `--only acropolis --cache build/acropolis-r2/bare --inventory out/scratch/acropolis-r2/isolated.tsv`. The pre-trim comparison on 17A and C uses `build/acropolis-r2/before`.
+
+The eight modules use 20,665,657 unique triangles and 722,187 placements, including 95 people. The acropolis has 525 meshes, 918,884 unique triangles, 52,032 placements and 41,367,080 triangles after instancing. Its 13 rows match across both inventories. All 99 named acropolis cameras and the four numbered views appear in the 114 panels in each pass.
+
+Use `--quality preview --bounces 3 --w 1088` and leave denoising enabled. Set width 1536 for 9, 13A, 15 and 17. Both passes use seed 42, time 0 s and centred 1/60 s shutter. The film numbers select lens, pose and lighting samples. People, trees and fire remain at the still time. Use `--clay --spp 8 --exposure -0.69` then `--spp 14 --exposure 0` in colour. The earlier clay on 17A and C has 10 samples. Add 1.1 EV to each pass for 4E–H and 2.7 EV for 6A–H and 8G–H. With `build/analyze sheet` use 512 pixel panels except 768 on 9 and 15, 624 on 16 and 864 on 17. The numbered views show the selected modules only. The harbour, ships, housing, theatre, market stalls and other city modules are outside this test.
+
+### Visual comparison
+
+The [paired views](../../out/scratch/acropolis-r2/reference.png) put reference 1, 2, 3 and 8 on the left in that order, with the selected assembly on the right. Reproduce with `build/analyze sheet`, two columns of 720 pixels. Each right-hand source took 4.525, 4.293, 3.477 and 3.292 seconds respectively including PNG output under shared load.
+
+The reverse slopes are distinct against the rock in 2A–B, 10A and 17D. In the market view the stair still takes up much more of the hillside and masks more of the temple than in the reference. This follows the 42 m rise of the switchbacks over 24 m northwards. In 9B and 11A–C the olive takes up more of the left foreground than in reference 2. The study in 15D clears the rear corner and gives a longer view of the paving. It also reveals the return of the low parapet on the left. The paved forecourt has fewer dense weed patches than in the reference, particularly around the people and plinths. The lit coals are still angular at the closest inspection distance in 14H.
