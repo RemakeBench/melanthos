@@ -2327,3 +2327,35 @@ Prioritise **planting, spire and wind**. Bury tapering roots and blend mounds wi
 | Lamp paths | path E–F native E–F | 3 each | 3 each | Columns of gold remain aligned, with horizontal bands and less shoreline than 8. |
 
 Prioritise **submerged support, reflected colour and blade entry**. Include dry or sectioned pairs from the identical eyes to show the bottom, depth and bearings of the sleepers, rubble and shoal. Carry timber, stone and paint through the broken reflections, especially in 6 and 8. Break the abrupt diagonal at entry with local wrinkles and vary the distortion of the immersed blade. Pairs at 0 and 1.47 s and the sweep at .26 and .93 s show changes in levels and highlights. Continuity, long wakes and bobbing remain unverified. References 2–3 have no useful water and 4 supports distant colour only.
+
+## 91 · Hands and moving loads
+
+**Minimum 3/5 clay and final on cast subjects.** A fresh reviewer scored all thirteen [clay studies](../out/scratch/life-r4/clay/), [frames](../out/scratch/director-r5/frames-clay.png) and [details](../out/scratch/director-r5/detail-clay.png) before their matches in [colour](../out/scratch/life-r4/colour/), [frames](../out/scratch/director-r5/frames-colour.png) and [details](../out/scratch/director-r5/detail-colour.png), both target boards and refs 1–8. See the [guide](evidence/life.md#round-4--holding-weight-and-answering-the-call) for `a9a7727`. Scores refer to people and their contacts. Clay columns B, C, A separate body, contact and action. A dash means no independent motion or contact test in that row. Use the lowest tested component for each subject.
+
+| life subject | Panels | B | C | A | Clay | Final | Interpretation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| buyer | exchange A–I | 4 | 4 | 3 | 3 | 3 | Fruit supported beneath at 0 and 72. What follows the release is unclear. |
+| seller | exchange A–I | 4 | 4 | 4 | 4 | 4 | Upper fingers take the weight, return and open by 84. Reviewer read the roles in reverse. |
+| neighbours at home | home A–I | 4 | 4 | 4 | 4 | 4 | Knees straighten under basket, fingers under handle and other hand at rim. |
+| amphora | carriers A–C | 4 | 4 | — | 4 | 4 | Handles supported centrally on both forearms. |
+| water | carriers D–F | 4 | 4 | — | 4 | 4 | Wrist turned through handle and jar at hip. |
+| basket | carriers G–H | 4 | 3 | — | 3 | 3 | Bent trunk, thumb over fruit obscures grasp. |
+| porter | carriers G, I | 3 | 3 | — | 3 | 3 | Palm on high bundle tie, shoulder and balancing arm hidden. |
+| helm, helmsman | helms A–C, D–F | 4 | 4 | — | 4 each | 4 each | Braced stance around transverse tiller and forward reach with opposed thumb on serving. |
+| attendant | work A–F | 4 | 4 | 4 | 4 | 4 | Staggered feet, bent torso and changing grip drive poker. |
+| deckhand with coil | work G–I | 4 | 4 | — | 4 | 4 | Supports loops and controls single strand. |
+| deckhand hauling | line A–L | 3 | 3 | 3 | 3 | 3 | Braced feet, elbows rise above wrists with little visible counterweight. |
+| handler in square | lead A–C | 4 | 4 | — | 4 | 4 | Closed purchase at side. |
+| handler on stair | lead D–I | 4 | 4 | 3 | 3 | 3 | Grip holds despite changing slack, little shift of stance. |
+| walkers | walk A–F | 4 | 4 | 4 | 4 | 4 | Sandal lifts clear and reaches beyond hem. |
+| neighbours talking | walk G–I | 4 | 3 | 3 | 3 | 3 | Facing people gesture, obscured hands and different pairs. |
+| ascent | steps A–F | 4 | 4 | 4 | 4 | 4 | One planted sole while opposite foot clears edge. |
+| spectator | ranks A–F | 4 | 4 | 3 | 3 | 3 | Seated hip, feet and palms supported, only slight finger movement. |
+| walkers greeting | greeting A–B | 4 | 4 | 3 | 3 | 3 | Raised hand, other arm flexed, similar pose 24 s apart. |
+| leader | greeting C–D, rehearsal D–F | 4 | 4 | 4 | 4 | 4 | Palms rise, draw in at 747, extend again at 863. |
+| chorus | rehearsal A–I | 4 | 4 | 3 | 3 | 3 | Hands meet and knees move, responses and intervals regular. |
+| ensemble | cut A–B | 4 | — | 3 | 3 | 3 | Leader raises arm as outer group holds line. |
+
+Market activity is 4/4 in frames B, E–G and detail E. Rehearsal grouping is 3/3, leader 4/4 in C, H–J and detail C/F. Context alone has a **minimum 0/5** for cast visibility. Frames A/D and details A/B/D show no verifiable grips or people in the distance. Rear stage and temple visitors in the public panels resolve only to 1/1. Use dedicated views to assess those people. Cleaner hems, smooth skin and less weight shift than refs 3, 4 and 6. No continuous proof of a full gait cycle.
+
+Prioritise **hauling, exchange and chorus**. Lower elbows and shift the hips into the pull, let one hand slide as the other grips, and show the recovery. Distinguish the person testing the fruit from the one offering it. The [action](evidence/life.md#what-moved) ends in a return. A shot following the hand away should make this legible. Break the line into smaller uneven clusters and vary orientation, steps and response to the caller.
