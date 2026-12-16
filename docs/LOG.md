@@ -2299,3 +2299,31 @@ Prioritise **hearth flame, window lamp and basket grip**. Reveal the bed of coal
 | Wind | W rows 1–4 | 3 | 3 | Pine needles move across lens. Cypress shoots bend and return. Little movement visible across the crown of the lower western pine. |
 
 Prioritise **planting, spire and wind**. Bury tapering roots and blend mounds with the slope. Thicken low cover as in 1, 5, 7 and 8. Raise irregular sprays around the leader into a dark, compact taper as in 3 and 5. Hold a pine fork and tips in the same frame to see movement build with distance from the junction and lag between branches. The four times .24, .93, 1.62 and 2.31 s do not establish smoothness. Exact plan positions and hidden contacts unresolved. Street and quay planting outside this study.
+
+## 90 · Looking through the water
+
+**Minimum 0/5 for unseen submerged contacts, 3/5 across visible contacts and optics.** A fresh reviewer assessed ten [clay sheets](../out/scratch/sea-r7/clay/) before [colour](../out/scratch/sea-r7/colour/), both target boards and originals 1–8. The [guide](evidence/sea.md#round-7--harbour-contacts-and-reflections) maps the probes for `3769d5e` on the harbour cache. The neutral water is opaque. Three subjects shown under water in colour lacked corresponding clay detail in this set. Keep those zeros even where there is evidence of the bottom from another angle in 79. Scope `terrain.sea` contacts at the named objects.
+
+| Subject | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| Steps, armour, foot | arm A–C both times | 4 each | 4 each | Waves climb worn stone and break at different places between rocks supporting the wall. Foam moves over the ledges. |
+| Launch rails | slip A–B | 3 | 3 | Water crosses the timber grid at different levels. Broad streaks obscure joints. |
+| Underwater sleepers | slip C–D | 0 | 0 | Moving refraction over pegged grid in colour. Cross timbers concealed in clay. |
+| Quay | slip E–F | 4 | 4 | Wet block courses meet water convincingly. |
+| Submerged rubble | slip E–F | 0 | 0 | Pale stones appear only in colour. |
+| Moored hull at 6 | berth A | 4 | 4 | Vessel sits beside landing plank at the water. |
+| Shoal bottom | berth B | 0 | 0 | Caustics and rope shadow in colour. Ground invisible in clay. |
+| Steering sweep | berth C–D blade A–B immersion | 3 each | 3 each | Water crosses lashed shaft at different heights. Sharp line and dark stretched image below. |
+| Plank contact | berth E–F native C | 4 each | 3 each | Fastened planks at the waves. Nearly continuous black strip along waterline. |
+| Near, low and blue hull reflections | mirror A–C | 4 each | 3 each | Dark masses under hulls. Paint and strakes barely distinguishable. |
+| Quay reflection | mirror D | 4 | 3 | Lamp reads. Wall and hull merge horizontally. |
+| West, east, work | fleet A–C | 4 each | 4 each | Convincing draught with steering blades under the surface and displaced shadows. |
+| Fishing, quay11, quay14, quay12, quay13 | fleet D–H | 4 each | 4 each | Ripples around the boats by the wall, shadows vary with angle. |
+| Stair | fleet I | 4 | 4 | Water breaks against low strakes and blade. |
+| Inbound, roads, offing | fleet J–L | 3 each | 3 each | Similar white marks on three hulls. Little trailing motion compared with 1. |
+| Left and right in morning | tenders A–B | 4 each | 4 each | Distinct shadows on bottom. |
+| Left and right at dusk | tenders C–D | 4 each | 3 each | Sky patches under nets, limited wood reflections. |
+| Sky, daylight at 1 and 5, low sun at 7, dusk at 8 | path A–D native A–B D | 3 each | 3 each | Depth change and sparkle. Regular spacing and broad golden wash compared with 7. |
+| Lamp paths | path E–F native E–F | 3 each | 3 each | Columns of gold remain aligned, with horizontal bands and less shoreline than 8. |
+
+Prioritise **submerged support, reflected colour and blade entry**. Include dry or sectioned pairs from the identical eyes to show the bottom, depth and bearings of the sleepers, rubble and shoal. Carry timber, stone and paint through the broken reflections, especially in 6 and 8. Break the abrupt diagonal at entry with local wrinkles and vary the distortion of the immersed blade. Pairs at 0 and 1.47 s and the sweep at .26 and .93 s show changes in levels and highlights. Continuity, long wakes and bobbing remain unverified. References 2–3 have no useful water and 4 supports distant colour only.
