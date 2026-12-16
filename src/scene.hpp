@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -77,6 +78,14 @@ public:
     const Camera* findCamera(std::string_view name) const;
     std::vector<InventoryItem> inventory() const;
     size_t meshCount() const { return meshes_.size(); }
+    // Stable placement order, also available before the TLAS is built.
+    // The transform and velocity follow the current time and shutter.
+    uint32_t placementCount() const { return uint32_t(placements_.size()); }
+    Instance placementInstance(uint32_t id) const {
+        if (id>=placementCount()) throw std::out_of_range("placement id");
+        V3 lo,hi;
+        return evaluate(id,lo,hi);
+    }
     std::string_view label(uint32_t placementId) const;
 
     // Build TLAS after all placements, then update for each new frame. Times

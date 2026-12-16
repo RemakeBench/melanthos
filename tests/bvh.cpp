@@ -208,9 +208,26 @@ void check() {
     s.plumes.push_back({{1,2,3},4,{2,0,0},.1f});
     s.wakes.push_back({{4,0,-1},2.5f,{1,0,-.25f},10});
     s.wakes.push_back({{-7,0,9},3.5f,{-.5f,0,2},22});
+    require(s.placementCount()==sources.size(),"placement count before build");
+    std::vector<Instance> early;
+    for (uint32_t i=0;i<s.placementCount();++i) early.push_back(s.placementInstance(i));
+    bool outOfRange=false;
+    try { s.placementInstance(s.placementCount()); }
+    catch (const std::out_of_range&) { outOfRange=true; }
+    require(outOfRange,"unchecked placement id");
     s.build(0,.12f);
+    require(s.placementCount()==s.instances.size(),"placement count after build");
+    for (const auto& inst:s.instances) {
+        const Instance& first=early.at(inst.id);
+        require(first.id==inst.id && first.root==inst.root,"placement changed on TLAS build");
+    }
     checkRays(s,sources,meshes);
     s.update(2.1f,.1f);
+    for (const auto& inst:s.instances) {
+        Instance current=s.placementInstance(inst.id);
+        require(current.id==inst.id && current.root==inst.root &&
+                length(current.inv.p-inst.inv.p)<1e-6f,"placement query after motion");
+    }
     checkRays(s,sources,meshes);
     auto path=std::filesystem::path("bvh_test_"+std::to_string(
         std::chrono::steady_clock::now().time_since_epoch().count())+".bin");
