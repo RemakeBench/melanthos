@@ -57,7 +57,12 @@ DEV V3 scatter(Material m,const Surface& h,V3 v,Sampler& rng,int depth,V3& weigh
         return l;
     }
     bool back=choice>1-(1-p)*m.transmit;
-    V3 l=cosine(back?-h.normal:h.normal,u);
+    // A fraction of the sunlight passes straight through the dry film,
+    // softened by fine wrinkles. This also lets underlying veins and
+    // the edges of other layers show through a lifted membrane.
+    bool clear=back && h.mat==PEEL && choice>1-.36f*(1-p)*m.transmit;
+    V3 l=clear ? normalize(-v+localToWorld(-v,disk(u))*.051f)
+               : cosine(back?-h.normal:h.normal,u);
     weight*=m.color*((.958f*(1-m.metal))/(1-p));
     if((dot(h.ng,l)<0)!=back) weight=V3();
     return l;
@@ -205,6 +210,11 @@ DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Mater
     V3 l=sunSample(sky,rng);
     if(dot(h.ng,l)<=0 && m.transmit<=0) return fire;
     V3 f=directBsdf(m,h.normal,v,l);
+    if(h.mat==PEEL && m.transmit>0 && dot(h.ng,l)<0) {
+        // Backlit wrinkles scatter light preferentially forwards.
+        float aim=saturate(-dot(v,l));
+        f*=.57f+2.25f*sq(sq(sq(aim)));
+    }
     if(world.lightMode && (h.mat==BULB || h.mat==PEEL))
         return f*sky.direct*peelLight(world,h,l,dt)+fire;
     if(maxcomp(f)<1.e-6f || !visible(world,h,l,dt)) return fire;

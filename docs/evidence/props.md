@@ -254,3 +254,104 @@ ops/remote 'build/props-r4/render --load build/props-r4/kit.bin --quality previe
 The foreground table in Context a still leaves the middle lane clear and the summit visible above the right awning. The left, centre and right baskets in Market a separate the pomegranates, figs and onions. Market d shows raised flakes casting shadows across the smooth bulb. Green stems and pale tears read more clearly in direct light than on the shaded worktable in Handling c. The sharpest close views still show some steps in the green-to-purple transition. Stems and free peel tips can overlap deeper in the heap.
 
 The quay cases sit behind the jars in Context b, more obscured there than in the target. Landing a–b show the group on the stones. Repeated grip spacing remains visible side by side. The floor runners and the deck joint are clearer in Landing d. Joints a–c separate the wedged pin heads, the polished rope holes and the return of the grip through to its stopper knot. These stills show rest contacts. The construction test checks parent motion, including the rotation of a carried case, at 0 and 0.25 s.
+
+## Trial 5 · Fruit skins and carrying hardware
+
+[Round 33](../LOG.md#33--produce-and-the-new-carrying-case) requested light through onion skins, more variation in the rind and crown, and a continuous rope through a round bore. The [market](../../refs/ref3.png) and [quay](../../refs/ref6.png) are the composition references. Compare with the [earlier city](../../out/scratch/vegetation-r2/colour/town.png), its [coast](../../out/scratch/vegetation-r2/colour/coast.png) and the preceding [clay](../../out/scratch/props-r4/clay/) and [colour](../../out/scratch/props-r4/colour/) trials.
+
+### Construction and revisions
+
+* Each onion has a pinched neck with four inner folds and six curling outer leaves. Two overlapping pairs of torn membranes lift from the bulb. Their front and rear surfaces share smooth tangents across the tears. The main films measure 0.185 mm through the normal. Thin edges, gathered stalks, shoulder curls and fibrous heels remain geometry in clay.
+* The new BULB and PEEL materials sample the veins in the fruit's local frame. In colour, diffuse light and a narrower forward component pass through the dry outer film. Direct sunlight reaches a bulb through up to two additional overlapping membranes, with an amber attenuation for each. The ray crosses one film's exit surface at a time, checking both the material and the instance. Clay retains solid shadows.
+* Pomegranates have five to seven sepals. The six shapes vary the opening angle, curling direction, broken tips, ripening colours and the number and placement of stamens. The RIND material puts coarse changes of blush and bloom over finer russet flecks, dry spots and pores. The first trial had conspicuous pale patches on the red cheeks. The second reduced their area and contrast and broke up the broad stripes on the onions. The same seeded figs, baskets and packing positions remain.
+* Each peg has a tapered body, irregular facets, one sheared edge and an angled end. The new heads have no cuts across them. The carrying plank has round bores faced on both sides, with more wear at the lower exit. Three strands turn together through each grip, both bores and both overhand stoppers to the loose ends. Six turns of serving cover the high-wear portion near each bore.
+* The first stopper tail reversed some shading normals. A broader return curve fixed the bend. A later clearance check against the ship's packed wool led to flattening the knot against the end board. The new check measures a centred clear width of 426.555 mm between the grip fibres. The six-roll load has outer cores at ±142 mm and allowances of 71 mm for each radius including the tie. The [ship trial](../LOG.md#36--deck-cargo-and-the-dusk-boats) covers the packing itself.
+
+### Panel key
+
+Open the [clay sheets](../../out/scratch/props-r5/clay/) before the [colour sheets](../../out/scratch/props-r5/colour/). All pairs use the same framing. Read each sheet left to right, top row first. The [fixture inventory](../../out/scratch/props-r5/labels.tsv) and [camera table](../../out/scratch/props-r5/views.tsv) cover the first six sheets. The [city inventory](../../out/scratch/props-r5/city-labels.tsv) and [registered cameras](../../out/scratch/props-r5/city-views.tsv) cover the assembled views.
+
+| Sheet | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| food | food-a-face | food-b-above | food-c-bulb | food-d-rind |
+| harvest | harvest-a-film | harvest-b-bulb | harvest-c-calyx | harvest-d-skin |
+| film | film-a-fold | film-b-tip | film-c-crown | film-d-cheek |
+| case | case-a-face | case-b-above | case-c-join | case-d-cord |
+| joints | joints-a-corner | joints-b-bore | joints-c-knot | joints-d-skid |
+| detail | detail-a-pin | detail-b-rim | detail-c-loop | detail-d-turn |
+| market | market-fruit-face | market-fruit-join | market-basket-face | market-basket-detail |
+| stores | market-stores-face | market-stores-oblique | market-stores-join | market-stores-detail |
+| landing | harbour-crates-face | harbour-crates-oblique | harbour-crates-join | harbour-crates-detail |
+| deck | ships-crates-face | ships-crates-oblique | ships-crates-join | ships-crates-detail |
+| cargo | ships-case-face | ships-case-oblique | ships-case-join | ships-case-detail |
+| context | 3 | 6 | | |
+| loaded | Outer grip at the open ship case | Inner stopper beside red wool | | |
+
+| Label | Panels | Contact or surface to inspect |
+| --- | --- | --- |
+| props.onions | food A–C, harvest A–B, film A–B | Woven rim, root fibres, overlap at the shoulder and outer peel against sky |
+| props.pomegranates | food A–B and D, harvest C–D, film C–D | Faces next to the rim, stems, crown, pores, cork and rub marks |
+| props.crate | case A–D, joints A–D, detail A–D | Pegs and rails, serving and bore, return strands, stopper, runner |
+| fixture.stage | food A, case A, joints D | Basket bases and case feet on the floor |
+| market.onions | market A, B and D | Woven base over striped cloth on the trestle, peel and stems above |
+| market.pomegranates | market A and C | Low basket on the board beside the figs |
+| market.crates | stores A–D | Feet on the apron beside the bale, handle and inner knots |
+| harbour.crates | landing A–D | Grips, board ends and runners on jointed flags |
+| ships.crates | deck A–D, cargo A–D, loaded A–B | Pegs and grip, wool and lid, crosspieces and restraint at the deck |
+| market.figs | market A and C | Unchanged neighbour between the two revised baskets |
+
+Context A shows the stall against the market lane. In Context B jars fill the foreground and the quay cases are hard to distinguish. Use Landing to check their supports. The market and harbour still show open cases in this assembly. Their owners handle the new shore loads separately. The ship already carries open and closed packed cases.
+
+### Construction checks and cost
+
+The complete kit reuses 40 meshes with 497,416 unique triangles across 4,984 placements for seeds 0 through 23. After basket creation, the six bulbs add 63,072 triangles and the six pomegranates add 56,442. The case adds 48,382 across four grain orientations. For comparison the preceding trial used 491,688 triangles for all 17 families. The revised grip spans 740.552 mm. Overall case height is 459.504 mm and depth is 507.013 mm.
+
+The props and BVH tests passed. Besides reuse, the host checks cover shading normals, floor contact, basket clearance, the freight envelope, motion inherited from the parent and the new space for the rolls. The previous vegetation cache also loaded into the frozen renderer in 1.841 s with 27,898 meshes, 38,950,254 triangles and 1,689,667 placements. The additional palette entries follow DRY_CLAY. The reader accepts older v2 and v3 cache counts without changing the meanings of their existing materials.
+
+The focused cache contains 18 meshes, 227,784 triangles and 97 placements with no lamps. The city took 61.189 s to build on the development pod. It contains 27,944 meshes, 39,620,170 triangles, 1,690,570 placements and 84 lamps. A copy of the same executable handled both caches. All panels use the RTX A4500, seed 42, preview quality, two indirect bounces and the standard denoiser. The shutter spans 1/60 s centred on time zero. Inspection views use light 1. The numbered cameras retain lights 3 and 6.
+
+To reproduce, build under the shared lock, freeze the binaries, run the host tests and generate each cache once.
+
+```sh
+ops/remote --noslot 'mkdir -p build/props-r5 out/scratch/props-r5/{clay,colour} &&
+  flock build/build.lock cmake --build build -j10 &&
+  cp build/{render,props_test,analyze} build/props-r5 &&
+  ctest --test-dir build -R "bvh|props" --output-on-failure &&
+  build/props-r5/props_test &&
+  build/props-r5/props_test build/props-r5/kit.bin --cargo &&
+  build/props-r5/render --load build/props-r5/kit.bin \
+    --inventory out/scratch/props-r5/labels.tsv --list-cameras out/scratch/props-r5/views.tsv'
+ops/remote 'build/props-r5/render --cache build/props-r5/city.bin \
+    --inventory out/scratch/props-r5/city-labels.tsv --list-cameras out/scratch/props-r5/city-views.tsv'
+```
+
+Pass the camera names from the panel table as a comma-separated list per cache. Use this pattern for the fixture. For the city substitute `city.bin`, `--w 1152 --spp 12`, `town` in place of `kit` in the output path and 640 for the panel width. Give the city sheet inputs in table order. Repeat for colour without `--clay` and use `colour` as the output directory.
+
+```sh
+ops/remote 'build/props-r5/render --load build/props-r5/kit.bin --quality preview --w 1280 --spp 20 \
+    --shot detail-a-pin,detail-b-rim,detail-c-loop,detail-d-turn --clay \
+    --out build/props-r5/kit/clay &&
+  build/props-r5/analyze sheet out/scratch/props-r5/clay/detail.png 2 704 \
+    build/props-r5/kit/clay/shotdetail-*.png'
+```
+
+The renderer reported these batch times on the shared pod. They include image encoding. The two additional loaded-case views use separate processes and include repeated device setup.
+
+| Batch | Image size | Samples per pixel | Views | Clay | Colour |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Focused cache | 1280 × 720 | 20 | 24 | 17.151 s | 27.037 s |
+| Registered city views | 1152 × 648 | 12 | 22 | 24.214 s | 26.184 s |
+| Loaded case | 1152 × 648 | 12 | 2 | 7.897 s | 7.829 s |
+
+For the [loaded clay pair](../../out/scratch/props-r5/clay/loaded.png) and [matching colour pair](../../out/scratch/props-r5/colour/loaded.png), use the city commands with these two overrides. The first looks into the two bores. The second looks down between the wall and the end roll.
+
+```sh
+--shot ships-crates-detail --pos 123.076,1.826,178.166 --target 122.97,1.702,177.85 --vfov 31
+--shot ships-crates-detail --pos 122.951,1.947,177.79 --target 122.866,1.698,177.791 --vfov 25
+```
+
+### Observations
+
+Film A shows a darker fold through an illuminated flap, with a narrow warm rim against the sky. In Film B some tips remain angular and darker layers overlap in the heap. The bulbs show lengthwise veins most strongly near the specular highlights. Film C and D show the pore pattern, dry flecks, splitting cork, stamens and shadows cast by the sepals. The market view at the scale of camera 3 mostly resolves the colours and the outlines of the baskets.
+
+Joints B and C show the opening above each hanging grip, the turns of the serving and the loose ends on the inner wall. In Loaded B a narrow dark gap separates the overhand knot from the red roll and its tie. At this magnification the strands show some facets along the sharpest bends. Deck C and Cargo C show the lashing outside the case and its bearing on the chock. The restraint and case are static relative to one another in these views. This trial does not model a new load being packed or a grip under lifting tension.

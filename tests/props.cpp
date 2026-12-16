@@ -31,10 +31,18 @@ void check() {
         for(unsigned seed=0;seed<2;seed++) kit.place(item,{},name,seed);
         std::cout<<name<<" additional unique triangles "<<s.tris.size()-start<<"\n";
         int inverted=0;
+        float knotRoom=1.f;
         for(size_t i=start;i<s.tris.size();i++) {
             auto t=s.tris[i];
             V3 g=normalize(cross(t.e1,t.e2));
             require(length2(g)>.99f,"invalid triangle");
+            // Grip fibres live in case space. A packed row has cores
+            // at ±142 mm, with cloth and seizing reaching another 71.
+            if(item==Item::Crate && t.mat==ROPE) {
+                float side=t.a.x<0 ? -1.f:1.f;
+                for(auto p:{t.a,t.a+t.e1,t.a+t.e2})
+                    knotRoom=std::min(knotRoom,side*p.x);
+            }
             if(t.smooth==NONE) continue;
             auto n=s.smooth.at(t.smooth);
             if(dot(g,unpackNormal(n.a))<=0 || dot(g,unpackNormal(n.b))<=0 ||
@@ -43,6 +51,10 @@ void check() {
                     <<t.a.x<<" "<<t.a.y<<" "<<t.a.z<<"\n";
                 inverted++;
             }
+        }
+        if(item==Item::Crate) {
+            std::cout<<"clear width between stoppers "<<knotRoom*2<<" m\n";
+            require(knotRoom>.213f && knotRoom<.22f,"unexpected wool clearance");
         }
         require(!inverted,"inverted shading normal");
     }
@@ -114,7 +126,7 @@ void checkLeaningJars(const Scene& s) {
     }
 }
 
-void fixture(const char* file,bool goodsOnly) {
+void fixture(const char* file,bool goodsOnly,bool cargo) {
     Scene s;
     props::Kit kit(s);
     Mesh stage;
@@ -124,13 +136,13 @@ void fixture(const char* file,bool goodsOnly) {
     s.place(s.addMesh("fixture.stage",std::move(stage)));
     float x=0;
     auto add=[&](Item item,float u,float z,float yaw,unsigned seed,float lean=0.f) {
-        if(goodsOnly && (x<15 || x>25)) return;
+        if(goodsOnly && (x<(cargo ? 20:15) || x>25)) return;
         std::string label;
         for(auto [kind,name]:items) if(kind==item) label=std::string("props.")+name;
         kit.place(item,translate({x+u,lean ? .0045f:0.f,z})*rotX(lean)*rotY(yaw),label,seed);
     };
     auto view=[&](const char* name,V3 eye,V3 aim,float vfov) {
-        if(goodsOnly && (x<15 || x>25)) return;
+        if(goodsOnly && (x<(cargo ? 20:15) || x>25)) return;
         s.addCamera(name,{eye+V3{x,0,0},aim+V3{x,0,0},{0,1,0},vfov});
     };
     add(Item::Freight,-.74f,-.045f,-.42f,2);
@@ -191,9 +203,16 @@ void fixture(const char* file,bool goodsOnly) {
     view("food-b-above",{.14f,1.16f,.55f},{0,.11f,0},38);
     view("food-c-bulb",{-.31f,.614f,.549f},{-.29f,.231f,.036f},26);
     view("food-d-rind",{.31f,.614f,.549f},{.31f,.231f,.036f},26);
+    if(cargo) view("harvest-a-film",{-.711f,.386f,-.149f},{-.34f,.245f,-.038f},24);
     view("harvest-b-bulb",{-.45f,.574f,.229f},{-.335f,.235f,.048f},28);
     view("harvest-c-calyx",{.452f,.591f,.183f},{.368f,.255f,.039f},26);
     view("harvest-d-skin",{.646f,.493f,.094f},{.29f,.24f,-.056f},25);
+    if(cargo) {
+        view("film-a-fold",{-.587f,.244f,-.131f},{-.340f,.298f,-.051f},18);
+        view("film-b-tip",{-.48f,.413f,.086f},{-.31f,.277f,.043f},22);
+        view("film-c-crown",{.393f,.470f,.114f},{.367f,.298f,.031f},20);
+        view("film-d-cheek",{.549f,.419f,.094f},{.325f,.266f,-.025f},16);
+    }
 
     x=25;
     add(Item::Crate,-.325f,0,-.23f,4);
@@ -206,6 +225,16 @@ void fixture(const char* file,bool goodsOnly) {
     view("joints-b-bore",{.116f,.394f,.302f},{-.064f,.331f,.158f},27);
     view("joints-c-knot",{-.238f,.670f,.117f},{-.575f,.324f,-.048f},23);
     view("joints-d-skid",{-.745f,.092f,.444f},{-.576f,.073f,.142f},29);
+    if(cargo) {
+        Affine m=translate({-.325f,0,0})*rotY(-.23f);
+        auto detail=[&](const char* name,V3 eye,V3 target,float fov) {
+            view(name,point(m,eye),point(m,target),fov);
+        };
+        detail("detail-a-pin",{.124f,.478f,.424f},{.228f,.403f,.249f},29);
+        detail("detail-b-rim",{.415f,.372f,.154f},{.291f,.336f,.09f},29);
+        detail("detail-c-loop",{-.074f,.382f,.068f},{-.234f,.312f,.096f},38);
+        detail("detail-d-turn",{-.203f,.465f,.011f},{-.241f,.327f,.089f},27);
+    }
 
     x=30;
     add(Item::Sack,-.36f,0,-.27f,12);
@@ -226,5 +255,8 @@ void fixture(const char* file,bool goodsOnly) {
 
 int main(int argc,char** argv) {
     if(argc==1) check();
-    else fixture(argv[1],argc==3 && std::string_view(argv[2])=="--goods");
+    else {
+        std::string_view mode=argc==3 ? argv[2]:"";
+        fixture(argv[1],mode=="--goods" || mode=="--cargo",mode=="--cargo");
+    }
 }
