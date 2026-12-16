@@ -495,3 +495,48 @@ The [plane treatment](../../src/gpu/materials.cuh) selects a narrow green tint o
 ## Visual comparison and limits
 
 Against the [earlier daylight view](../../out/scratch/assembly60/pair-1.png) and [late waterfront](../../out/scratch/assembly60/pair-8.png), the staggered heads are easiest to see above the two gate approaches, especially in steps 3–5. The first low crowns break up the roof line and cast separate patches of shade across the flags. The longer runs of similar roof pitches remain visible at sea and from the [higher shoulder](../../out/scratch/assembly60/pair-7.png). The taller olive by the eastern stair is still slender below its first fork. Some fine roots have abrupt facets on the shaded side of the shore bed. The larger plane seed head sits in partial shadow even with the tighter and brighter view on fruit. The olive appears behind an overlapping stem on that sheet. The wind samples demonstrate the direction and extent of change at two times. They cannot establish continuity through every frame. The support test checks each trunk centre, leaving some buried root and stone contacts hidden.
+
+# Cypress and stone pine · planting inspection 6
+
+The three conifers share the same sweep and soil treatment across the map. Four stocks of spire, three of column and four of stone pine carry independent annual shoots. At both kinds of cypress the tip of the leader curves, successive laterals fork at changing heights and the shoots above their elbows break into overlapping pairs of keeled scales. Each woody cone carries twelve shields with thick, curved lips and a small raised boss. The stone pine sends several unequal forks out below the highest whorl. Its new needles emerge in pairs from a common sheath on each candle. The cones have 55 spoon scales spiralling up a spindle. The first trial left sharp points on the cypress shield edges and lost the pine cone in the needles. The revised shields have 24 samples around each of nine sections from the stalk to the boss. Finer secondary facets round the upper half of the leaf scales.
+
+Wind turns the whole terminal shoot about its living socket. The upper whorls take more of the gust, the sheltered courts less. Needles and scales ride their shoot. Heavy timber stays still. The rooted bole, collars, basal ribs, scored bark and earth disturbed by the buttresses use the existing broadleaf techniques. Roots on slopes take a separate affine tilt in the direction of the downhill fall under each root, with the inner attachment buried. The old lower pine on the spur keeps its location. The olive over the new higher eye is unchanged. For cypresses within five metres of this eye the placement step checks the full reach of moving shoots against a radius of 1.139 m, and for the domestic beds 1.473 m. The sweep includes the pivot radius multiplied by the full angular amplitude and the larger of horizontal and vertical growth.
+
+## Panel key
+
+Read the [clay sheets](../../out/scratch/vegetation-r6/clay/) first, then the [colour sheets](../../out/scratch/vegetation-r6/colour/). Read across rows in both sets. The [inventory](../../out/scratch/vegetation-r6/labels.tsv) and [lenses](../../out/scratch/vegetation-r6/views.tsv) come from the same assembly as the contact probes. The individual tree cameras use the prefix `vegetation-NAME-` with the name of the sheet.
+
+| Label | Sheet | Camera suffixes and use |
+| --- | --- | --- |
+| `vegetation.spire` | spire | 1–2 face and oblique in the paved court, 3–4 join and fork, 5–6 junction and foot from the other side, 7–8 cut and detail |
+| `vegetation.column` | column | Same order on sloping ground by the west gate |
+| `vegetation.pine` | pine | Same order for the grove on the western slope |
+| Planting, edges and sightlines | city | 1–4 stills 1, 5, 7 and 8, 5–6 `vegetation-f1296` and `vegetation-f1314`, 7–8 `vegetation-theatre` and `vegetation-town` |
+| Shoot movement | wind | Rows 1–3 `vegetation-pine-spray`, `vegetation-spire-spray`, `vegetation-column-spray`, row 4 `vegetation-west` for the lower western pine in the landscape. Columns hold time at 0.24, 0.93, 1.62 and 2.31 s. |
+
+## Contacts and camera registration
+
+The [assembly survey](../../out/scratch/vegetation-r6/survey.txt) records 131 spires, 103 columns and 483 pines. New planting comprises 18 spires between terraces and at the ends of housing strips, plus 32 stone pines in seven hillside groups. Four outer roots on the unused ledge behind the theatre now step off the old rank, with two shorter columns among the spires. The four protected cypresses keep their original roots and height caps.
+
+* [Root seats](../../out/scratch/vegetation-r6/vegetation_foot.txt) record 2,020 supported trunk centres with at most 0.6 mm from origin down to soil. The three shore origins above the `terrain.seabed` mesh sit at 1.7155, 1.5389 and 1.6292 m above sea level. The plane bark selector catches zero faces outside the plane.
+* [Upper courts](../../out/scratch/vegetation-r6/vegetation_court.txt) and [street contacts](../../out/scratch/vegetation-r6/vegetation_lanes.txt) give 62 of 62 and 22 of 22 clear. At the workshop the permanent bough has 0.5897 m to the line and posts. These tests address the widened olive envelopes. The site selection for added cypresses tests the soil gap, nearby reservations, property limits and slope. It does not test every leaf against every roof edge.
+* [Theatre](../../out/scratch/vegetation-r6/sight_check.txt) gives 9,747 first hits on the revetment over frames 1296–1314, with largest registration error 0.173 px. The [temple](../../out/scratch/vegetation-r6/acropolis_check.txt) stays visible across 3,024 rays. The [high olive](../../out/scratch/vegetation-r6/vegetation_spur.txt) leaves the glint and western island windows clear at seven times. Both islands and the stage remain visible from 7.
+
+## Reproduction
+
+Build with `flock build/build.lock cmake --build build -j10` and copy the renderer to `build/vegetation-r6/orbit`. In a CPU session set `d=build/vegetation-r6`, `o=out/scratch/vegetation-r6`, then run `POLIS_HOUSES_BED=1 POLIS_BOTANY=1 "$d/orbit" --cache "$d/scene.bin" --inventory "$o/labels.tsv" --list-cameras "$o/views.tsv"`. The full build took 144.737 s. The six checks above take the cache as their only argument and use executable names matching the text files. They ran consecutively in 96 seconds.
+
+In a graphics slot use `"$d/orbit" --load "$d/scene.bin" --quality preview --seed 42 --bounces 3` with comma-separated camera names after `--shot`, `--w`, `--spp`, `--exposure`, `--time` and `--out` set for each batch. Use `--clay` on the first pass. Denoising is on with a 1/60 s shutter. Time is zero except on wind. Assemble with `build/analyze sheet OUTPUT COLUMNS WIDTH INPUTS...`. Use two columns at 354 px on trees, two at 422 px on city and four at 222 px on wind.
+
+| Shots | Raster | Clay spp and exposure | Colour spp and exposure |
+| --- | --- | --- | --- |
+| City, all 1–2, spire 3–6 | 772 × 434 | 7, −0.59 | 12, +0.06 |
+| Other tree panels except pine 8 | 772 × 434 | 10, −0.13 | 18, +0.79 |
+| Wind | 568 × 320 | 7, −0.21 | 11, +0.36 |
+| Pine 8 | 720 × 405 | 10, +0.91 | 22, +2.86 |
+
+Pine 8 uses the `vegetation-pine-detail` lens with `--pos -239.220627,29.104572,42.318642 --target -239.367920,29.104572,42.318642 --vfov 59`. Rays out from the first cone still met a dense tangle of needles. The lower cone shows the scales, stalk and needle section on the same tree. [Clay](../../out/scratch/vegetation-r6/clay-times.txt) and [colour](../../out/scratch/vegetation-r6/colour-times.txt) logs include scene loads for each batch. The second clay batch includes the original obstructed angle. [Final clay](../../out/scratch/vegetation-r6/cone-clay.txt) and [final colour](../../out/scratch/vegetation-r6/cone-colour.txt) on pine 8 took 6.654 and 8.529 seconds.
+
+## Comparison and limits
+
+Compared with the daylight [coast](../../out/scratch/assembly85/pair-1.png) and [dusk](../../out/scratch/assembly85/pair-8.png), the additional spires reach above the house fronts at the west return and beyond the theatre. Long runs of roofs are still exposed between groups of trees. The [performance](../../out/scratch/assembly85/pair-5.png) keeps the opening beyond the seats on the left. The [western view](../../out/scratch/assembly85/pair-7.png) retains the illuminated olive and both island summits. On the western slope the column cone and back of the trunk are in shadow, and some narrow laterals show their section. The root clods on the pine have sharp edges on the sunny side. The joint view from below the pine looks along one arm. The needle and scale motion is pronounced close to the camera and subtle across the whole western tree. The four wind samples cannot show continuity between times.
