@@ -924,12 +924,19 @@ void outcrops(const Rocks& rocks) {
             rocks.lay(g,"terrain.hills.lenses",pose);
         }
     }
-    for(int i=0;i<4600;i++) {
-        float x=g.range(-301,-216),z=g.range(-211,-73);
-        if(hypotf(x+264,z+170)<9 || worked(x,z)) continue;
+    // A broken seam daylights on the steep shoulder above the theatre.
+    // Follow the fold into the next valley, dwindling toward the soil.
+    for(int i=0;i<11400;i++) {
+        float x=g.range(-358,-214),z=g.range(-248,-28);
+        float r=hypotf(x+264,z+170);
+        if(r<4 || worked(x,z)) continue;
+        float u=(z+138)*.0125f,v=(x+263-21*u)*.0202f;
         float q=fbm(x*.14f,z*.106f);
-        float a=g.range(.25f,1.84f)*(.66f+.55f*q);
-        float y=ground(x,z),r=hypotf(x+264,z+170);
+        float taper=step(1.45f,.46f,hypotf(u,v)+.29f*noise(.066f*x,.058f*z));
+        taper*=step(-214,-237,x)*step(4,17,r)*step(-.57f,.32f,noise(.045f*x,.059f*z)+.35f*q);
+        if(!g.chance(taper)) continue;
+        float a=g.range(.25f,1.84f)*(.66f+.55f*q)*(.38f+.86f*taper);
+        float y=ground(x,z);
         if(y+1.54f*a>124-.57f*r && (x>-264 || z>-170)) continue;
         Affine pose=translate({x,y,z})*rotY(-.42f+q*.51f)*rotZ(-.43f+q*.25f)
                    *scale({a*1.3f,a*g.range(.49f,1.65f),a*.73f});
