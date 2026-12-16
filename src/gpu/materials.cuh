@@ -53,16 +53,82 @@ DEV V3 perturb(V3 n,V3 g,V3 ng) {
     return dot(ng,perturbed)>.11f?perturbed:n;
 }
 
+// Oblique solid-noise lattices avoid axis-aligned squares on flat ground
+// and walls. The reflection is its own transpose for transforming slopes.
+DEV V3 skew(V3 p) { return p-V3((p.x+p.y+p.z)*(2.f/3.f)); }
+DEV Noise field(V3 p,float frequency,float pixel) {
+    float pass=smoothStep(1.05f,.16f,pixel*frequency);
+    if(pass<=0) return {.5f,{}};
+    Noise a=noiseGrad(skew(p)*frequency+V3(2.84f,7.15f,-.59f));
+    return {.5f+(a.value-.5f)*pass,skew(a.grad)*pass};
+}
+
+// Small stones pressed into the dusty top layer. Let their denser,
+// dark collars and worn pale crowns vanish together at a distance.
+DEV V3 gravel(Material& m,V3 p,float pixel,float density) {
+    if(pixel>.16f) return {};
+    Noise a=field(p,8.9f,pixel);
+    Noise b=field(p+V3(.007f*a.value),54.f,pixel);
+    Noise c=field(p,138.f,pixel);
+    float hump=b.value+.23f*(a.value-.5f)+.42f*(c.value-.5f);
+    float rim=smoothStep(.72f,.82f,hump)*density;
+    float stone=smoothStep(.80f,.88f,hump)*density;
+    float powder=(c.value-.5f)*.75f+(b.value-.5f)*.52f+(a.value-.5f)*.32f;
+    m.color*=1+powder-.32f*rim;
+    m.color=mix(m.color,V3(.264f,.194f,.123f)*(1+powder),stone*.58f);
+    return a.grad*.21f+b.grad*(.31f+.83f*rim*(1-stone))+c.grad*.33f;
+}
+
+// Bedrock, ochre scree and low evergreen cover, in world metres. Vary
+// growing conditions across catchments and down to individual bushes.
+DEV V3 hillside(Material& m,const Surface& h,float pixel,bool detail) {
+    V3 p=h.p;
+    float inland=smoothStep(360,850,-p.z);
+    float high=smoothStep(208,474,p.y);
+    float salt=1-smoothStep(.8f,5.7f,p.y);
+    float south=h.normal.z+.33f*h.normal.x;
+    float drainage=fractal(p*.0087f,3)-.5f;
+    V3 q=p+V3(18,-7,24)*drainage;
+    Noise ledge=field(q,.068f,pixel);
+    float beds=ledge.value-.5f;
+    Noise patch=field(p+V3(-2,1,3)*beds,.317f,pixel);
+    Noise bush=detail?field(p+V3(patch.value*.43f),1.42f,pixel):Noise{.5f,{}};
+    float broken=(patch.value-.5f)*.54f+(bush.value-.5f)*.3f;
+    float exposure=1-h.normal.y+.12f*high+.36f*salt+.25f*drainage+.42f*beds;
+    float bare=smoothStep(.27f,.47f,exposure+broken*.81f);
+    float cover=smoothStep(-.126f,.144f,.127f-.116f*south-.26f*salt+
+        .73f*drainage-.46f*beds+broken*1.41f-.07f*high);
+    float dry=saturate(.25f+.37f*south-.67f*drainage+.92f*beds+.7f*broken);
+    V3 shrub=mix(V3(.036f,.042f,.015f),V3(.131f,.116f,.039f),dry);
+    V3 dirt=mix(V3(.171f,.105f,.046f),V3(.316f,.213f,.088f),dry);
+    V3 stone=V3(.268f,.187f,.117f)*(.94f+.74f*beds+.99f*broken);
+    V3 color=mix(mix(dirt,shrub,cover),stone,bare);
+    float foliage=cover*(1-bare);
+    // Deep, wooded ranges. Atmospheric extinction and in-scatter are
+    // applied separately to all surfaces by the integrator.
+    m.color=color*h.tint*(1-inland*.62f);
+    if(!detail) return {};
+    Noise grain=field(p,6.2f,pixel);
+    float v=bush.value-.5f;
+    m.color*=1+v*(.56f+1.02f*foliage)+(grain.value-.5f)*.61f;
+    m.rough-=.09f*bare;
+    V3 fine=gravel(m,p,pixel,.66f+.34f*bare);
+    return ledge.grad*.28f+patch.grad*.39f+bush.grad*(.48f+.37f*foliage)+grain.grad*.32f+fine;
+}
+
 // World projection for building materials, model projection for moving
 // objects. Roll off fine noise as one pixel approaches the feature size.
-__device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail,bool clay) {
+__device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail,bool clay,
+                                          const Affine* inv=nullptr) {
     if(clay) return {V3(.48f),.84f};
     Material m=palette(h.mat);
     m.color*=h.tint;
     V3 p=h.p;
     V3 g;
     float tone=1;
-    if(h.mat>=SOIL && h.mat<=CERAMIC) {
+    if(h.mat==SCRUB) {
+        g=hillside(m,h,footprint,detail);
+    } else if(h.mat>=SOIL && h.mat<=CERAMIC) {
         bool rock=h.mat==CRAG || h.mat==WET_ROCK;
         bool loose=h.mat<=SCRUB;
         bool polished=h.mat==MARBLE||h.mat==CERAMIC;

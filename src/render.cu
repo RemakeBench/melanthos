@@ -77,7 +77,7 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
             if(fresnel<.0002f) break;
             continue;
         }
-        Material m=evaluate(h,footprint,depth==0,clay);
+        Material m=evaluate(h,footprint,depth==0,clay,&world.instances[hit.instance].inv);
         if(dot(h.normal,ray.d)>.0f) h.normal=h.ng;
         if(primary) {
             result.depth=1/fmaxf(.01f,hit.t);
