@@ -269,3 +269,20 @@ The [clay check](../out/scratch/coord-inset/clay.png) and [colour check](../out/
 The bottom panels check the new apron and processional walk from (76,105,−36) toward (77,82,−70), field 39°, and (98,85.67,−71.4) toward (73,85.13,−71), field 50°. The [trial](../out/scratch/coord-inset/labels.tsv) uses terrain, acropolis, temple, sculpture, agora, market and life. It includes 115 people. Unbuilt areas are outside the test. All panels use seed 42, time zero, centred 1/60 s, three indirect bounces, seven samples at −0.85 EV in clay and 18 at 0 EV in colour. The four views use 1824 × 1026. The crop uses 682 × 490 at (1110,0) of 1792 × 1008.
 
 The [support check](../tests/terrain.cpp) measured the approach and the court at 125 mm intervals, including the floor under the moving procession. The ray to Y = 90 clears both the rock and the finished parapet. Keep the section as built, check it again in the complete assembly and leave the rest of the sacred way in place.
+
+### The east mole at blue hour
+
+The first study shows both spars in [panel 1](../out/scratch/coord-night/colour.png). The tips of the bows fall at 30% and 70% of the width. The [second study](../out/scratch/coord-night-b/colour.png) opens a wider passage and increases the scale of the waterfront. Both use 35,523,052 triangles and 84 lamps. For a third study compare the [clay](../out/scratch/coord-night-c/clay.png), [colour](../out/scratch/coord-night-c/colour.png) and [measurements](../out/scratch/coord-night-c/stats.txt). The second cache has 35,838,874 triangles, 1,585,549 placements and a new face to the zigzag stair. All panels use the lighting and focus of shot 8, at time zero, 1280 × 720, centred 1/60 s shutter, seed 42, three indirect bounces, 6 samples at −0.72 EV for clay and 17 at 0 EV in colour.
+
+| Third study | Eye | Aim | Vertical field |
+| --- | --- | --- | ---: |
+| 1 | (53.3,3.35,242.6) | (14,6,145) | 41.5° |
+| **2** | **(54.1,3.50,242.3)** | **(11,6.35,145)** | **41°** |
+| 3 | (54.2,3.43,242.5) | (14,7,145) | 40.5° |
+| 4 | (54.72,3.68,243) | (12,7,145) | 43° |
+| 5 | (52,3.55,243) | (10,7,145) | 44.5° |
+| 6 | (53.6,3.65,242.45) | (14,5.85,145) | 39° |
+
+Use panel 2 for the next pass at still 8 and the held shot at the end of the film. The two stems fall at 20% and 77%, the quay at 58% of the height. Move the left boat on its moorings to bring back the mast visible on the left of panel 5. Try centring it at (42,0,232.6), turning to E − 0.34 rad so the bow still comes towards the mole. Watch the new lead angles at the two bitts and clear them throughout the camera move. Bring out the weight of the net and individual timbers, including the coils and baskets that catch the last light. The temple reads small from here. Keep the sky dark enough behind it for the pale columns to catch the eye.
+
+With lamps in place, panel 2 measures 65.91 mean and 55 median luma against 73.60 and 67 in the target. The 75th percentile is 78 against 106. Mean R−B is −25.85 against −15.99 and mean saturation is 39.01% against 31.69%. The emphasis belongs on the walls and lap of the water beneath them. Recover the texture and warmth of the stone and lime in twilight. Keep the broken streaks of light from the braziers. Check whether the angular rock shelves can recede into air a little earlier on the left.
