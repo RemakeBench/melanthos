@@ -374,3 +374,24 @@ Address **shadow fill, haze and cloud structure**. Recover open-sky midtones in 
 | quay.roof | roof | 4 | 4 | Overlapping pans, covers and capped ridge above rafters and edge boards. Similar wear. |
 
 Prioritise **timber, rings and footing**. Give boards, locking bar and braces individual directional fibres, checks and handling wear. Forge a broader transition at the ring, expose plate fastenings and show contact with the banner staff. Fit lower masonry to the rock and vary damage by exposure. Keep the rings at the measured attachment centres for the cloth module.
+
+## 14 · Hillside theatre
+
+**Minimum 3/5.** A fresh judge assessed all twelve `theatre.*` labels from [clay](../out/scratch/theatre-r1/clay/) and [combined clay](../out/scratch/coord-civic/clay.png) before the matching [colour](../out/scratch/theatre-r1/colour/) and [combined colour](../out/scratch/coord-civic/colour.png) views. Coverage included the interior fittings, rim, both target sheets and all eight references. The isolated views use the revised retaining wall. The earlier civic frame shows the harbour relationship. [Panel map](evidence/theatre.md), [inventory](../out/scratch/theatre-r1/labels.tsv), geometry `4e3ffdd`. Read across then down.
+
+| Label | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| benches | seating 1–4, rim | 4 | 3 | Rounded stone edges and butt joints form tiers. Faces undulate, seams gape and blocks alternate pink and yellow. |
+| aisles | seating 5–8 | 4 | 4 | Worn intermediate steps carry spectators down between tiers. |
+| revetment | retaining 1–4, connections 1–2 | 3 | 3 | Stepped walls retain the bank and carry a capped walk. Bulging faces repeat over open joints. |
+| drain | access 1–4, connections 4 | 4 | 3 | Bridges carry aisles across a channel to a pocket. Abrupt end with no clear outlet. |
+| orchestra | retaining 5–8, context 4–6 | 3 | 3 | Packed performance floor with edge gravel. Uniform centre. |
+| platform | stage 1–4 | 4 | 3 | Staggered deck on joists over masonry. Dark bands obscure board joints. |
+| stair | stage 5–8 | 4 | 4 | Paired treads fixed to sloping stringers on stone shoes. |
+| parodoi | access 5–8 | 3 | 3 | Paved side entries under end bays with low walls. Thin flag edges and abrupt approaches. |
+| doors | building 5–8, interior 1–3 | 4 | 4 | Open leaf, paired planks and straps, ring pulls and sliding bar in keepers control entry. |
+| skene | building 1–4, connections 3, 7 | 3 | 3 | Framed room with high vents. Plaster flakes look flat and the base forms a sawtooth. |
+| porch | roof 1–4 | 4 | 4 | Pegged knees transfer load from front beam to posts on stepped shoes. Bearing below is hidden. |
+| roof | roof 5–8, connections 7–8 | 4 | 4 | Gable frames and rafters support pans, covers and ridge. Saturated straight runs. |
+
+Rework the **orchestra, benches and stage house**. Model scuffs, traffic, embedded rubble, local wear and grit, simplify broad slopes on bearing faces and expose the backing and returns of damaged plaster. Refit the wall beds, drainage outlet and outer approaches. Check timber and limestone in the common material review and assess the shade over the stage with performers present.
