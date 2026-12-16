@@ -289,3 +289,110 @@ done
 ```
 
 The remaining images in the [inspection folder](../../out/scratch/sea-r3/) are development comparisons. The final pairs are the ones linked in the preceding tables. The earlier `first` pair shows the shelf quartet at 0 and 0.9 s before revising the caustics. The `caustic` pair shows 6, shoal detail, galley blades and cape. The `probe` pair shows 1, 6, 7, 8, both armour views, sleeper and stair after introducing the blade pressure. The `turn` pair shows 1, 6, 7, 8, blades, stern, shoal detail and join before the final glint adjustment. Three additional colour diagnostics show the first before/after comparison in `base`, earlier 1 and 7 crops in `glint` and 1, 6 and 7 in `turn-crops`. The separate `before.log` and `first.log` came from shared inspection runs on the older camera cache. Use the paired test logs above for cost.
+
+## Round 4 · Water against moving hulls
+
+The [galley floor comparison](../../out/scratch/sea-r4/colour/sole.png) isolates the problem from round 38 of the log. At 1.8 s the old wave surface crossed the floor to the right of the footrest and behind both sandals. The second panel shows the same floor, light, feet and camera with the water stopped inside the hull. Pegs and seams remain visible on both sides.
+
+The [wave intersection](../../src/gpu/swell.cuh) now checks the point of convergence against the six plank edges, narrowing ends and keel rise of the [revised hull](galleys.md#round-2-inspection-map). For an eastbound galley the origin is 16.446 m ahead of the stern wake, positive X is forward and positive Z is starboard. Advance the origin by 1.2 m/s at the ray time. Inside the 54 mm planking, the cut ends 19 mm short of the outer face after the taper. It begins at Y .026 m and extends into the raised ends to 25 mm below the sloping sole. A rejected crossing preserves the original solid intersection. The exterior swell continues through the same interval. The five wake records, proxy volume and cache format stay unchanged.
+
+The four travelling merchants use the published [velocity, beam and stern](ships.md#motion-and-timing). Forward follows velocity. The roll is ±.021 radians at .157 Hz with ±46 mm heave at unit scale. The waterline fits the narrowing section at the working draft and rounds the post. Each boat pushes up a low crest even at manoeuvring speed. Cross waves vary its height and position along the shoulder. The narrower galley has a separate entry based on the rising shoe. The trailing crests, transverse waves and pressure behind each quarter blade move the actual interface in both passes. The [colour pass](../../src/gpu/sea.cuh) stretches broken foam along the flow. Thin bubble edges lose contrast below one pixel. The brighter part dies away sooner at lower speeds while the reflecting slopes continue downstream.
+
+Both galley steering blades follow the stock from (−14.12,3.211,±1.526) to (−16.19,−.772,±2.385). At mean water their centres lie .657 m forward of the wake origin at ±2.219 m. Each sheds a separate curling disturbance. The 170 moving oars use the three [blade paths](galleys.md#blade-contact-lower-to-upper) and the same time offset as the rowers, in radians. The period is 2.4 s, or 72 frames. With station index i, zero-based tier k and bank d = ±1, the angle is 2πt/2.4 + .0017i + .007d + .029 sin(3.1i + 5.2k + 1.33d). Pressure follows the submerged edge. Short wakes persist after the blade leaves the water. Three impulses per stroke at −1.27, .22 and 1.41 radians model entry, pull and lift. The last fades over 2.05 s. This is an analytic approximation with drifting rings, without a stored flow history. The actual oar keys interpolate between the 72 stored positions.
+
+### Panel guide
+
+All pairs below show `terrain.sea`. It is the only inventory label for this surface. Displacement, pressure, steering eddies and foam are evaluated at render time. The adjacent labels identify the moving contacts. Read left to right, then down. For the merchant sheets the order is `ships.inbound`, `ships.stair`, `ships.roads`, `ships.offing`. The first three also use `ships.rudders`.
+
+| Subject | Order or camera | Matched passes |
+| --- | --- | --- |
+| Four speeds and trailing wake lengths | Four above-water views in merchant order, time zero | [Wide clay](../../out/scratch/sea-r4/clay/wide.png) · [colour](../../out/scratch/sea-r4/colour/wide.png) |
+| Stern pressure and bow shoulders | One merchant per row, stern left and bow right at zero | [Ships clay](../../out/scratch/sea-r4/clay/ships.png) · [colour](../../out/scratch/sea-r4/colour/ships.png) |
+| Steering oar joins and water rising against the stems | Same order at .9 s except stair at 4 s | [Details clay](../../out/scratch/sea-r4/clay/details.png) · [colour](../../out/scratch/sea-r4/colour/details.png) |
+| Low views on the two shaded stems | Stair at 0 and 1.8 s, offing at 0 and 1.5 s | [Stems clay](../../out/scratch/sea-r4/clay/stems.png) · [colour](../../out/scratch/sea-r4/colour/stems.png) |
+| `galleys.hull`, `galleys.steering`, `galleys.oars` | galleys-hull-wake and stern oblique, bow from both banks, galleys-oars-face and galleys-oars-oblique, port drive and starboard recovery | [Galley clay](../../out/scratch/sea-r4/clay/galley.png) · [colour](../../out/scratch/sea-r4/colour/galley.png) |
+| `galleys.steering` downstream rolls | Both blades, starboard close, port close. Left 0 s, right .9 s with the eye following the ship | [Rudders clay](../../out/scratch/sea-r4/clay/rudders.png) · [colour](../../out/scratch/sea-r4/colour/rudders.png) |
+| `galleys.hull`, `galleys.banks`, `galleys.rowers` at the footrest | galleys-feet-6 at 1.8 s, crop 1088 × 418 from (170,302). Before above, final below | [Sole clay](../../out/scratch/sea-r4/clay/sole.png) · [colour](../../out/scratch/sea-r4/colour/sole.png) |
+| Lower floor and rowers over the entire cycle | galleys-feet-0 through 7 then galleys-bottom-0 through 7. Each group starts at 0 s and advances .3 s per panel | [Feet clay](../../out/scratch/sea-r4/clay/feet.png) · [colour](../../out/scratch/sea-r4/colour/feet.png) |
+| `galleys.oars` close, then `galleys.rowers` at the same times | galleys-blades-0 through 7 and galleys-backs-0 through 7. Same .3 s intervals | [Blades clay](../../out/scratch/sea-r4/clay/blades.png) · [colour](../../out/scratch/sea-r4/colour/blades.png) and [backs clay](../../out/scratch/sea-r4/clay/backs.png) · [colour](../../out/scratch/sea-r4/colour/backs.png) |
+| Blade wash through the film stroke, fixed eye | galleys-oars-cycle at 9.6, 10.2, 10.5, 10.8, 11.4 and 11.96666667 s. Follow the water left by the previous blade during recovery | [Close clay](../../out/scratch/sea-r4/clay/live.png) · [colour](../../out/scratch/sea-r4/colour/live.png) |
+| Assembled city and merchant at approach | galleys-film-288, 306, 324, 342, 359 at frame/30 s, followed by numbered shot 1 at 0 s | [Context clay](../../out/scratch/sea-r4/clay/film.png) · [colour](../../out/scratch/sea-r4/colour/film.png) |
+| Native stern and wake | Shot 1 at 0 s, 1216 × 610 from (344,1550) | [Native clay](../../out/scratch/sea-r4/clay/native.png) · [colour](../../out/scratch/sea-r4/colour/native.png) |
+| Other visible soles and decks | ships-manifest-inbound, stair, roads and offing at zero. Then ships-left-detail, ships-right-detail, ships-fishing-detail, ships-work-detail, ships-seats-face, ships-seats-join, ships-tender-join and ships-hitch-face at 1.8 s | [Decks clay](../../out/scratch/sea-r4/clay/decks.png) · [colour](../../out/scratch/sea-r4/colour/decks.png) |
+
+### Capture and reproduction
+
+The [harbour inventory](../../out/scratch/galleys-r2/harbour.tsv) and [named views](../../out/scratch/galleys-r2/hviews.tsv) correspond to `build/galleys-r2/harbour.bin`, containing terrain, harbour, ships, galleys and life. For the context and native views use `build/galleys-r2/city.bin` with the [city inventory](../../out/scratch/galleys-r2/labels.tsv) and [cameras](../../out/scratch/galleys-r2/views.tsv). These are the same scene files as the original leak test. Both precede the small upper steering grip adjustment described in the galley evidence. The stock and blades are identical.
+
+On the development pod, `build/sea-r4/fine` is the final renderer, SHA-256 `0bbf99ca1cb62e9db9a073579f7fe185572341474862be2673c270ba8435d417`. The earlier executables in that directory are `before` for the original sole, `cut` for the isolated floor correction and `render` for the eight stationary oar positions before refining the stern foam. Use `fine` for the final matched views, including the second sole panel, the live stroke and assembled shots. The floor series used `cut` and the stationary blades and backs used `render`. The final colour change affects the hull and rudder foam. The oar pressure and release calculations are identical to those in the stationary blade series.
+
+Each pair uses seed 42, two indirect bounces, the default denoiser and clay first. Exposure is −.70 EV in clay and 0 EV in colour except the high exposure inside the hull. The shutter is centred, 1/60 s or zero for stationary checks. Use the registered optics unless the table below gives a custom lens. The [photograph comparison](../../out/scratch/sea-r4/ref.png) places reference 1 at left and the assembled shot at right.
+
+| Sheets | Source resolution | Samples per pixel, clay / colour | Shutter |
+| --- | --- | --- | --- |
+| Wide, ships, details, stems, galley, rudders | 1088 × 612 | 9 / 14 | 1/60 |
+| Sole and feet | 1280 × 720 | 9 / 15 at +.95 / +2.02 EV | 0 |
+| Blades and backs | 1152 × 648 | 9 / 15 | 0 |
+| Decks | 928 × 522 | 9 / 14 | 0 |
+| Live | 1152 × 648 | 9 / 15 | 1/60 |
+| Film | 1440 × 810 | 9 / 15 | 1/60 |
+| Native | 3840 × 2160 | 9 / 16 | 1/60 |
+
+For each override use shot 1 lighting and zero aperture. Columns after the name are `--pos`, `--target`, `--vfov` and `--time`. The names follow the panel order in each group. All coordinates are metres. For galley and rudders only the custom cameras are listed, with the remaining registered views given in the panel guide.
+
+```text
+Wide
+in   -30,24,387       -37,2.4,360        43 0
+st   116,10,230       102,2,220.5        48 0
+rd   -74,23,649       -84,2.1,623        43 0
+of   140,25,612       123,2.27,585.4     43 0
+Ships
+is   -31,9.4,373.5    -35.2,0,360        36 0
+ib   -21.4,6.5,336.9  -28.3,.15,342.9    36 0
+ss   108.4,2.4,228.9  103.9,.15,226.8    28 0
+sb   105.6,1.9,211.2  101.7,0,211.3      31 0
+rs   -78.7,8.9,635.3  -83.6,0,623.8      36 0
+rb   -74.8,5.9,600.2  -79.4,0,607.6      36 0
+os   133.6,9.6,596.6  124,0,586.5        36 0
+ob   122.4,5.8,559.7  118,0,568          36 0
+Details
+idt  -31,2.4,363      -34,.08,358.8      38 .9
+ibd  -24.4,.85,339.1  -28.3,.056,340.45  28 .9
+sdt  108.1,2,227.8    104,.07,226.5      35 4
+sbd  104.4,.64,208.1  100.67,.09,209.77  26 4
+rdt  -80.5,2.61,625.8 -82.6,.09,622      34 .9
+rbd  -76,.77,604      -80.08,.12,605.58  27 .9
+odt  126,2.68,588     123,.12,585.1      38 .9
+obd  120.4,.87,564.5  116.96,.08,566.37  29 .9
+Stems
+sa   102.37,.48,206.44 100.69,.08,210    22 0
+sah  102.37,.48,206.44 100.69,.08,210    22 1.8
+oa   118.87,.65,562.84 116.8,.09,566.4   24 0
+oah  118.24,.65,560.995 116.17,.09,564.555 24 1.5
+Galley
+gs  -108.4,3.6,214.23 -102.8,.04,210     35 0
+gb  -66.8,.88,213.82  -69.5,.06,210      30 0
+gbo -72.22,1.21,205.64 -69.42,.08,209.28 31 .9
+gp  -83.25,1.6,202.593 -84.959,0,205.295 30 0
+go  -82.97,1.5,217.4  -84.65,.09,214.7   28 1.2
+Rudders
+ga  -109,4.17,209.7   -103.9,.06,210     37 0
+gad -107.92,4.17,209.7 -102.82,.06,210   37 .9
+gr  -104.4,1.08,214   -102.35,.06,212.35 29 0
+grd -103.32,1.08,214  -101.27,.06,212.35 29 .9
+gl  -104.41,1.19,205.96 -102.36,0,207.67 29 0
+gld -103.33,1.19,205.96 -101.28,0,207.67 29 .9
+```
+
+### Cost and limits
+
+The [previous](../../out/scratch/sea-r4/before.log) and [current](../../out/scratch/sea-r4/fine.log) builds traced the same city on the RTX A4500 at 1280 × 720, 8 samples, seed 42, two indirect bounces and time 0. The GPU process list was empty before, between and after the runs. The four views together took 2.994 and 3.042 seconds to trace, a 1.6% increase in this pair. The [native clay](../../out/scratch/sea-r4/clay/native.log) and [native colour](../../out/scratch/sea-r4/colour/native.log) runs of shot 1 took 6.657 and 22.267 seconds including PNG encoding.
+
+| View | Previous trace, s | Final trace, s |
+| --- | ---: | ---: |
+| 1 | 1.183 | 1.202 |
+| 6 | .548 | .553 |
+| galleys-hull-wake | .389 | .403 |
+| galleys-blades-0 | .874 | .884 |
+
+In the first pass the three faster stern trails had broad pale patches. The final native crop shows thinner, torn strands separated by dark water. At the smaller film inspection size those lines blend together sooner. The slow stair stem stays mostly in sail shadow. The pressure rise is easiest to see in silhouette in the first row of stems. The stationary and film checks sample the stroke at selected instants and cannot establish flicker between samples. The visible decks and open tender boards stay dry in the checks. Beneath the sealed merchant decks the sea still intersects the hidden bilges, as noted in the [ship construction checks](ships.md). The low galley sole is the only interior cut in this pass.
