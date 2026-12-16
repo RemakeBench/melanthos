@@ -250,6 +250,7 @@ struct Renderer::Impl {
     Device<Lamp> lamps;
     Device<Plume> plumes;
     Device<Wake> wakes;
+    Device<float> shelf;
     Device<Pixel> film;
     Device<Signal> a,b;
     Device<V3> sky;
@@ -289,6 +290,24 @@ Renderer::Renderer(const Scene& scene) : impl_(std::make_unique<Impl>()) {
     std::fprintf(stderr,"Timber %zu pieces, %zu panels, %zu pulls, %.1f MiB in %.3f s\n",
                  stock.pieces.size(),stock.panels,stock.pulls,bytes/1048576.,seconds);
     update(scene);
+    // Static soundings survive refits and changing cameras. Skip dry
+    // sections and the small calibration tank.
+    if(r.world.seaInstance!=NONE) {
+        const Node& proxy=scene.blas[scene.instances[r.world.seaInstance].root];
+        if(proxy.hi.z>445) {
+            constexpr size_t count=3*CHART_N;
+            Device<float> raw;
+            dim3 block(16,8),grid(CHART_W/16,CHART_H/8,3);
+            auto before=std::chrono::steady_clock::now();
+            soundings<<<grid,block>>>(r.world,raw.reserve(count));
+            check(cudaGetLastError(),"shore soundings");
+            filterShelf<<<grid,block>>>(raw.ptr,r.shelf.reserve(count));
+            check(cudaDeviceSynchronize(),"shore filter");
+            r.world.shelf=r.shelf.ptr;
+            std::fprintf(stderr,"Sea shelf %.1f MiB in %.3f s\n",count*sizeof(float)/1048576.,
+                         std::chrono::duration<double>(std::chrono::steady_clock::now()-before).count());
+        }
+    }
 }
 Renderer::~Renderer()=default;
 

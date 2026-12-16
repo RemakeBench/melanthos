@@ -20,6 +20,7 @@ struct World {
     float time,shutter;
     int lightMode; // 0 clay (show the flame shapes), 1 daylight, 2 lamps alight
     uint32_t seaInstance,seaTriangle; // analytic interface over the SEA proxy, NONE for dry scenes
+    const float* shelf; // smoothed shoaling potential, static terrain and breakwaters
 };
 
 constexpr float INF=1.e20f;

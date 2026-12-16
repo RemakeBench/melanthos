@@ -481,3 +481,66 @@ A short dark line in the first high and low clay views came from clipping the ra
 At the fixed cameras the last blades pass the lens between frames 342 and 359. Waves are still spreading into the free water behind them. The narrow pressure rise at the shaded steering blade reads best in stern row 4, while the slow coastwise boat leaves a much smaller wave between its blades. The unblurred drainage views resolve streams and individual drops. The same details become difficult to separate at the frame distance and normal shutter. Pressure, entrainment and drop release are analytic approximations. Individual drops disappear beneath the first visible wave and do not drive a second simulation of spray at impact. The close views sample specific instants and cannot establish continuity between all frames.
 
 The reference approach has broader broken water and more concentrated light to the right. The reference berth has stronger yellow-green transmitted light and finer caustics. Those wider sea, bed and quay interactions and the stationary craft remain separate work.
+
+## Round 6 · Shoaling, moving shorelines and underwater light
+
+### Inspection order
+
+Open all clay sheets first, followed by the colour sheets in the same order. Panels run across, then down. The [assembled inventory](../../out/scratch/effects-r2/labels.tsv) and [lenses](../../out/scratch/effects-r2/views.tsv) are shared with the effects pass. Every wet view uses `terrain.sea`. Prefix the named terrain cameras with `terrain-`.
+
+| Subject and labels | Camera order and time in seconds | Panels |
+| --- | --- | --- |
+| Dry section through `terrain.seabed` and `terrain.seabed.rubble` | Row 1 seabed-face, oblique, join. Row 2 shoal-face, join, detail | [Clay](../../out/scratch/sea-r6/clay/dry.png) · [Colour](../../out/scratch/sea-r6/colour/dry.png) |
+| The same bed seen through the assembled water, including the berth `ships.berth` | Same six cameras. The wet clay shows opaque relief. Compare the lower right group of stones in dry and wet colour | [Clay](../../out/scratch/sea-r6/clay/wet.png) · [Colour](../../out/scratch/sea-r6/colour/wet.png) |
+| Exposed and sheltered water | Low stationary lenses outside the mole, then inside the bay, at 0 and 1.36 | [Clay](../../out/scratch/sea-r6/clay/eye.png) · [Colour](../../out/scratch/sea-r6/colour/eye.png) |
+| Approach, mouth and coast | Row 1 sea-face, oblique, detail. Row 2 headlands-detail, east-join, west-join. Island shelf and cape labels below | [Clay](../../out/scratch/sea-r6/clay/landfall.png) · [Colour](../../out/scratch/sea-r6/colour/landfall.png) |
+| Run-up at `terrain.east-island`, `terrain.west-island`, `terrain.headlands`, their respective `.beds`, and the basin end of `harbour.slip` | One subject per row. Lip-face, shelf-oblique, lip-detail, shelf-detail. Each fixed row at 0, .94 and 1.83 | [Clay](../../out/scratch/sea-r6/clay/wash.png) · [Colour](../../out/scratch/sea-r6/colour/wash.png) |
+| Side views of the east island, west island and cape | Lip-oblique, lip-join and shelf-face. Fixed pairs at 0 and 1.42 | [Clay](../../out/scratch/sea-r6/clay/across.png) · [Colour](../../out/scratch/sea-r6/colour/across.png) |
+| Steps, armour and distortion over the rails, `harbour.moles`, `harbour.armour` and `harbour.slip` | Harbour cameras `harbour-moles-stair`, `harbour-armour-foot` and `harbour-slip-sleeper`. Fixed pairs at 0 and 1.42. The slip here is fully submerged | [Clay](../../out/scratch/sea-r6/clay/through.png) · [Colour](../../out/scratch/sea-r6/colour/through.png) |
+| Refraction over rubble, moving light and shadow | Shoal-detail, then seabed-join. Each fixed row at 0, .94 and 1.83 | [Clay](../../out/scratch/sea-r6/clay/light.png) · [Colour](../../out/scratch/sea-r6/colour/light.png) |
+| Assembled city | Views 1, 4, 5, 6, 7 and 8 in order. Inspect outer water to mouth, distant cobalt, island horizon, berth and steering blade, low sun and lamp paths | [Clay](../../out/scratch/sea-r6/clay/sky.png) · [Colour](../../out/scratch/sea-r6/colour/sky.png) |
+| Outer glints and dusk ripples | Unscaled 818 × 178 crops from the same 960-wide numbered views 1 and 8 at (100,326) and (70,317) | [Clay](../../out/scratch/sea-r6/clay/near.png) · [Colour](../../out/scratch/sea-r6/colour/near.png) |
+
+The film scene here is `build/effects-r2/scene.bin` with 62,309,485 unique triangles, 2,034,179 instances and 87 lamps. The frozen renderer `build/sea-r6/locked` has SHA-256 prefix `6812885c54024879`. The earlier terrain-only section uses `POLIS_DRY_BED=1`, `--only terrain`, `build/sea-r6/section` and `build/sea-r6/dry.bin`. Its [inventory](../../out/scratch/sea-r6/dry.tsv) and [camera table](../../out/scratch/sea-r6/dry-views.tsv) exclude the port and ships. It isolates the submerged geometry, so expect different occlusion from buildings and vessels in wet views.
+
+All sheets use 960 × 540 sources at seed 42 with two indirect bounces, a centred 1/60 s shutter and time zero unless specified above. Clay uses 8 samples at −.70 EV. Colour uses 13 samples at 0 EV, or 12 in the exposed section. The two custom eyes use `--shot 1 --aperture 0` with
+
+```
+--pos 8,1.68,365 --target -13,.26,341 --vfov 16.7
+--pos -48,.76,193 --target -29,.055,166 --vfov 16.2
+```
+
+### Construction
+
+A static depth survey now runs once on the GPU when the city loads. Vertical rays pick out rock, sand and masonry from the actual assembly. A two-scale filter turns the upper 5.17 m of the bed into a smooth field around ledges. Three 1536 × 768 grids cover the main approach and the islands. A quadratic spline supplies both the field and its derivative at every water crossing. The survey survives camera changes and moving instance refits. Dry sections and the small test tank skip this allocation.
+
+The two longest waves cross at wavelengths of about 35 and 27 m. Three shorter trains slow, turn and steepen towards the rapid rise in bed height. Their derivatives contribute to geometric normals and intersections, including in clay. A returning train comes back across the incoming wave above the shallows. Inside the arms less long swell survives, with a short wind sea still running. The same pressure trains, rowing and drainage functions from round 5 ride the new surface. The existing safety limit on the height field remains ±.57 m.
+
+At the waterline a second ray checks the individual stone under the surface. The local tilt towards the shelf, the level and the rock normal drive the wash. The leading foam, the lacy return and the deeper breaking patches follow different parts of the wave. They move and break up over exposed shelves. The solver approximates shoaling and return waves analytically. It does not carry a volume of air or track individual bubbles over time.
+
+The camera ray now bends through the incident facet before the correction used for grazing reflections. The sun ray bends separately, using an estimate of the long wave at the point where it crosses the surface. On its way from the floor it tests the submerged segment and then the sunward segment above the surface. Fine folds of light vary in strength with the local packet, optical depth and footprint. A short visibility ray into the upper hemisphere darkens crevices under rubble. The suspended sediment term fades toward the deep channel and in low light. These are local estimates of scattering and optical concentration. The solar crossing uses four dominant modes and does not solve an exact path through the entire spectrum.
+
+### Timing
+
+The [effects build](../../out/scratch/sea-r6/bench-night.log) and [water revision](../../out/scratch/sea-r6/bench-locked.log) ran on an RTX A4500, with an empty GPU process list before, between and after. The tests used the same full cache at .85 s with 1248 × 702 output, 8 samples, two bounces and seed 42. Times are trace seconds. This single pair includes three views concentrating on the oars and wake and cannot predict the total film time.
+
+| View | Effects build | Water revision |
+| --- | ---: | ---: |
+| 1 | 1.142 | 1.139 |
+| 7 | 1.802 | 1.813 |
+| 6 | .540 | .563 |
+| 8 | 1.105 | 1.116 |
+| terrain-sea-face | .167 | .175 |
+| terrain-shelf-oblique | .577 | .609 |
+| galleys-oars-cycle | 1.011 | 1.044 |
+| galleys-hull-oblique | .944 | .983 |
+| galleys-hull-wake | .418 | .513 |
+| Total | 7.706 | 7.955 |
+
+The increase across the nine views was 3.2%. The most expensive change was the close wake. The primary kernel used 168 registers in both binaries, with the per-thread stack changing from 1248 to 1256 bytes. Survey and filtering took .020 s at startup, with 13.5 MiB retained and another 13.5 MiB used temporarily.
+
+### What to check in motion
+
+In the first side pair the foam crosses the ledge at left and recedes, exposing its face. In the third row a crest curls past the lower corner of the foreground stone. In the three-time cape row of the wash sheet the wet pocket below the large rock opens to the right. The stationary rail ends distort differently at each instant. The moving dark line across the berth rubble is much narrower than the shade under the hull. Small light fragments remain on the sunlit sand and disappear under the hull. The previous bright loops were especially visible over the sand at this angle.
+
+Compare the left panels of the original [approach](../../out/scratch/assembly60/pair-1.png), [berth](../../out/scratch/assembly60/pair-6.png) and [dusk](../../out/scratch/assembly60/pair-8.png) pairs with the new sky and near sheets. The distinction between the deep foreground and the lighter entrance is clearer. The target still has a stronger concentration of glints on the right and a broader, whiter stern trail. At dusk the lamp marks stay visible through the shorter ripples, though the middle of the foreground is softer and less sharply patterned than the target. The steering blade still has a hard edge from the berth angle. These stills sample specific wave phases. They cannot establish uninterrupted foam or glint motion between samples.

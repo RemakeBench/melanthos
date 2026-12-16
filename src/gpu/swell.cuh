@@ -4,9 +4,47 @@
 
 namespace polis::gpu {
 
-// The harmonic sum is bounded by 0.328 m, or 0.402 m with crest
-// sharpening. Allow an additional 0.168 m for the vessel pressure trains.
+// Limit even a coincident shoaling crest and wake to the proxy bounds.
 constexpr float SEA_EXCURSION=.57f;
+
+// Local soundings of the headlands and harbour, and each of the two
+// detached islands. No survey is needed out in deep water.
+constexpr int CHART_W=1536,CHART_H=768,CHART_N=CHART_W*CHART_H;
+struct Chart {
+    float west,north,dx,dz;
+    DEV Chart(int t) : west(t==0?-456.f:(t==1?-1104.f:-112.f)),
+        north(t==0?61.f:(t==1?1490.f:2070.f)),
+        dx(t==0?.625f:(t==1?.5f:.75f)),dz(t==2?.75f:.5f) {}
+};
+
+struct Shelf { float shallow; V3 inward; };
+// Quadratic B-spline over the smoothed bed. Its analytic derivatives
+// continuously orient the refracted fronts across the sounding grid.
+DEV Shelf shelfAt(const World& world,V3 p) {
+    if(!world.shelf || p.z<61 || (p.z>445 && p.z<1490) || p.z>2646) return {};
+    int tile=p.z<445?0:(p.z<2070?1:2);
+    Chart c(tile);
+    float u=(p.x-c.west)/c.dx,v=(p.z-c.north)/c.dz;
+    int i=__float2int_rn(u),j=__float2int_rn(v);
+    if(i<1 || i>=CHART_W-1 || j<1 || j>=CHART_H-1) return {};
+    const float* q=world.shelf+tile*CHART_N+j*CHART_W+i;
+    if(*q<.00002f) return {};
+    u-=i; v-=j;
+    float a=.5f*sq(.5f-u),b=.5f*sq(.5f+u);
+    float m=.5f*sq(.5f-v),n=.5f*sq(.5f+v);
+    float h[3],dd[3];
+    #pragma unroll
+    for(int k=0;k<3;++k) {
+        const float* row=q+(k-1)*CHART_W;
+        float l=row[-1]-row[0],r=row[1]-row[0];
+        h[k]=row[0]+l*a+r*b;
+        dd[k]=l*(u-.5f)+r*(u+.5f);
+    }
+    float left=h[0]-h[1],right=h[2]-h[1];
+    float sx=dd[0]*m+dd[1]*(1-m-n)+dd[2]*n;
+    float sz=(v-.5f)*left+(v+.5f)*right;
+    return {h[1]+left*m+right*n,V3(sx/c.dx,0,sz/c.dz)};
+}
 
 // Height and its two analytic derivatives. This is the geometry shared by
 // clay, transmission, reflection, shadow and path rays. Shorter waves ride
@@ -21,6 +59,21 @@ struct Swell {
         __sincosf(kx*p.x+kz*p.z+offset-omega*time,&s,&c);
         height+=amplitude*s;
         gradient+=V3(kx,0,kz)*(amplitude*c);
+    }
+
+    // Increasing phase towards the shoal turns each front towards the
+    // local depth contour, slows it and tightens its leading face.
+    DEV void refract(V3 p,float time,float kx,float kz,float amplitude,float offset,
+                     Shelf bed,float delay,float gain) {
+        float phase=kx*p.x+kz*p.z+offset-sqrtf(9.81f*sqrtf(kx*kx+kz*kz))*time;
+        float s,c;
+        __sincosf(phase+delay*bed.shallow,&s,&c);
+        float front=s+.19f*bed.shallow*(s*s-c*c+.93f*s*c);
+        float slope=c+.19f*bed.shallow*(4*s*c+.93f*(c*c-s*s));
+        float amplify=1+gain*bed.shallow;
+        height+=amplitude*amplify*front;
+        gradient+=(V3(kx,0,kz)+bed.inward*delay)*(amplitude*amplify*slope);
+        gradient+=bed.inward*(amplitude*(gain*front+amplify*.19f*(s*s-c*c+.93f*s*c)));
     }
 };
 
@@ -472,13 +525,17 @@ DEV uint32_t wakeCandidates(const World& world,V3 origin,V3 d,float length,float
 
 DEV Swell swellAt(const World& world,V3 p,float time,uint32_t mask) {
     Swell sea;
-    // Crossing groups from offshore, with shorter, oblique return trains.
-    // Wavelengths 1.05 to 18 m. Their phases are absolute world phases.
-    sea.gravity(p,time,-.152f,-.316f,.086f,1.37f);
-    sea.gravity(p,time, .219f,-.427f,.062f,4.14f);
-    sea.gravity(p,time,-.504f,-.516f,.042f,5.01f);
+    Shelf bed=shelfAt(world,p);
+    // Principal long swells, crossed and out of phase. Nearby frequencies
+    // separate slowly, so high rollers travel together in unequal sets.
+    sea.gravity(p,time,-.083f,-.157f,.071f,1.74f);
+    sea.gravity(p,time, .125f,-.196f,.051f,4.19f);
+    sea.refract(p,time,-.152f,-.316f,.108f,1.37f,bed,2.63f,.28f);
+    sea.refract(p,time, .219f,-.427f,.081f,4.14f,bed,3.87f,.42f);
+    sea.gravity(p,time,-.226f,-.381f,.046f,4.81f);
+    sea.refract(p,time,-.504f,-.516f,.052f,5.01f,bed,4.28f,.49f);
     sea.gravity(p,time, .892f,-.144f,.038f,2.53f);
-    sea.gravity(p,time,-.035f,-1.22f,.032f,.571f);
+    sea.gravity(p,time,-.035f,-1.22f,.037f,.571f);
     sea.gravity(p,time,-1.37f, .734f,.021f,3.99f);
     sea.gravity(p,time,-.707f,-2.02f,.019f,2.98f);
     sea.gravity(p,time, 2.27f,-1.68f,.013f,4.75f);
@@ -488,13 +545,25 @@ DEV Swell swellAt(const World& world,V3 p,float time,uint32_t mask) {
     float open=smoothStep(173,130,fabsf(p.x));
     float leeMouth=smoothStep(294,229,p.z);
     float leeQuay=.61f+.39f*smoothStep(244,181,p.z);
-    float exposure=1-.748f*open*leeMouth*leeQuay;
+    float exposure=1-.807f*open*leeMouth*leeQuay;
     float sx=easeDerivative(173,130,fabsf(p.x))*signNZ(p.x)*leeMouth*leeQuay;
     float sz=open*(easeDerivative(294,229,p.z)*leeQuay+.39f*leeMouth*easeDerivative(244,181,p.z));
-    sea.gradient*=exposure*(1+1.48f*sea.height);
-    sea.height+=.74f*(sq(sea.height)-.009f);
-    sea.gradient-=V3(sx,0,sz)*(.748f*sea.height);
+    sea.gradient*=exposure*(1+1.61f*sea.height);
+    sea.height+=.805f*(sq(sea.height)-.018f);
+    sea.gradient-=V3(sx,0,sz)*(.807f*sea.height);
     sea.height*=exposure;
+    // Short wind waves grow even inside the arms. On the rock apron
+    // the reflected packet returns seaward through the incoming swell.
+    sea.gravity(p,time,-1.08f,-3.91f,.0127f,3.46f);
+    sea.gravity(p,time, 4.71f,-2.71f,.0093f,.77f);
+    sea.gravity(p,time, .48f,-8.23f,.0062f,5.46f);
+    if(bed.shallow>.00002f) {
+        Swell rebound;
+        rebound.refract(p,time, .47f,1.64f,.039f,3.21f,bed,-3.95f,.56f);
+        rebound.refract(p,time,-1.04f,2.61f,.018f,.73f,bed,-4.83f,.37f);
+        sea.height+=bed.shallow*rebound.height;
+        sea.gradient+=rebound.gradient*bed.shallow+bed.inward*rebound.height;
+    }
     while(mask) {
         int i=__ffs(mask)-1;
         mask&=mask-1;

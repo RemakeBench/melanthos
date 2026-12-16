@@ -80,8 +80,9 @@ enum Query { CLOSEST, ANY_SOLID, OPAQUE_ONLY, BEHIND_FIRE, UNDER_SEA };
 // fissures of a coal are opaque and remain visible through this layer.
 DEV bool flameGas(const Tri& t) {return t.mat==EMITTER && t.tint==WHITE;}
 
-// Parameter t is in world metres in both hierarchies. A single copy of
-// traversal is shared by paths, visibility tests and refracted floor rays.
+// Parameter t is in world metres in both hierarchies. The extra instantiation
+// for static soundings leaves camera and shadow traversal unchanged.
+template<bool Survey=false>
 __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop=INF,Query query=CLOSEST) {
     Hit result{stop,0,0,NONE,NONE};
     if(!world.tlas) return result;
@@ -91,6 +92,7 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
         for(;i<end;++i) {
             if(i==world.seaInstance) continue;
             const Instance& inst=world.instances[i];
+            if constexpr(Survey) if(length2(inst.velocity)>0) continue;
             Ray local{point(inst.inv,ray.o-dt*inst.velocity),vector(inst.inv,ray.d)};
             // Keep the origin near the local mesh. This limits cancellation
             // on centimetre-scale geometry in distant parts of the frame.
@@ -107,6 +109,11 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
             while(bot.leaf(world.blas,local.o,result.t,j,last)) {
                 for(;j<last;++j) {
                     const Tri& t=world.tris[j];
+                    if constexpr(Survey) {
+                        Mat m=inst.mat==INHERIT?t.mat:inst.mat;
+                        if(m!=SAND && m!=LIMESTONE && m!=SOIL && m!=WET_ROCK &&
+                           m!=SCRUB && m!=CRAG) continue;
+                    }
                     if(query==BEHIND_FIRE) {
                         if(flameGas(t)) continue;
                     } else if(query==ANY_SOLID || query==OPAQUE_ONLY) {
@@ -124,7 +131,7 @@ __device__ __noinline__ Hit trace(const World& world,Ray ray,float dt,float stop
         if(!top.pop(result.t)) break;
     }
     float endY=ray.o.y+result.t*ray.d.y;
-    if(world.seaInstance!=NONE && query!=OPAQUE_ONLY && query!=UNDER_SEA &&
+    if(!Survey && world.seaInstance!=NONE && query!=OPAQUE_ONLY && query!=UNDER_SEA &&
        fminf(ray.o.y,endY)<=SEA_EXCURSION && fmaxf(ray.o.y,endY)>=-SEA_EXCURSION &&
        seaCrossing(world,ray,top.invD,dt,result.t,result.u,result.v)) {
         result.instance=world.seaInstance;
