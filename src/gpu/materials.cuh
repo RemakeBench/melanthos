@@ -125,7 +125,7 @@ DEV V3 masonry(Material& m,const Surface& h,float pixel,bool detail) {
     float base=ledge?.39f:1.47f;
     Noise mass=field(p,base,pixel);
     float warm=mass.value-.5f;
-    if(ledge && p.y<.72f) {
+    if(wet || (ledge && p.y<.72f)) {
         float wash=.263f+.146f*warm+.211f*(field(p,7.97f,pixel).value-.5f);
         float water=smoothStep(wash+.124f,wash-.047f,p.y);
         m.color*=wet?mix(1.56f,.79f,water):mix(1.f,.336f,water);
@@ -345,6 +345,67 @@ DEV V3 metalwork(Material& m,const Surface& h,float pixel,bool detail,const Inst
     return modelGradient(inst,hammer.grad*.076f+spot.grad*(.081f+.24f*oxide));
 }
 
+// Alternate the raised thread at crossings. Weight the three projections
+// by their alignment to the cloth, including folded hems and curved sacks.
+DEV void weave(Material& m,V3& g,const Surface& h,V3 p,float pixel,const Instance* inst) {
+    float pitch=h.mat==SAIL?.0036f:.00245f;
+    float pass=smoothStep(.96f,.174f,pixel/pitch);
+    if(pass<=0) return;
+    V3 w=inst?vector(inst->inv,h.normal):h.normal;
+    w=w*w;
+    w=w*w/fmaxf(dot(w,w),1.e-8f);
+    V3 a=p*(PI/pitch),s,c;
+    __sincosf(a.x,&s.x,&c.x);
+    __sincosf(a.y,&s.y,&c.y);
+    __sincosf(a.z,&s.z,&c.z);
+    V3 rise=c*V3(c.z*w.y-c.y*w.z,c.x*w.z-c.z*w.x,c.y*w.x-c.x*w.y);
+    V3 amount=(V3(1)-w+rise)*.5f;
+    float yarn=dot(amount,V3(1)-2*s*s);
+    m.color*=1+(.264f*yarn-.032f)*pass;
+    m.transmit*=1-.64f*yarn*pass;
+    g+=s*c*amount*(-.83f*pass);
+}
+
+DEV V3 textile(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
+    bool rope=h.mat==ROPE, sail=h.mat==SAIL;
+    V3 p=h.local+V3(.69f,.741f,.36f)*stock(inst);
+    Noise age=field(p,rope?19.f:4.43f,pixel);
+    float fold=age.value-.5f;
+    m.color*=.957f+.26f*fold;
+    if(!detail) return {};
+    Noise stain=field(p+V3(.017f*fold),rope?56.f:17.7f,pixel);
+    Noise slub=field(p,rope?233.f:103.f,pixel);
+    Noise fibre=field(p,776.f,pixel);
+    float dust=stain.value-.5f, tuft=slub.value-.5f, hair=fibre.value-.5f;
+    float dirty=smoothStep(-.104f,-.315f,.7f*fold+.59f*dust+.41f*tuft+.22f*hair+.037f*h.normal.y);
+    m.color*=mix(V3(1),V3(.845f,.798f,.715f),dirty);
+    m.color*=1+.14f*dust+.231f*tuft+.32f*hair;
+    m.rough=clamp(m.rough-.124f+.076f*dirty+.078f*tuft,.58f,.94f);
+    V3 g=stain.grad*.065f+slub.grad*.099f+fibre.grad*.19f;
+    if(pixel<.00065f) {
+        Noise nap=field(p+V3(.00036f*hair),1860.f,pixel);
+        m.color*=1+(nap.value-.5f)*(rope?.49f:.31f);
+        g+=nap.grad*.176f;
+    }
+    if(rope) {
+        // Geometry supplies the laid strands. A fine oblique binder
+        // and shorter pale fibres run over each in an unbroken pattern.
+        float pass=smoothStep(.0041f,.00073f,pixel);
+        float a=TAU*(dot(p,V3(128.f,103.f,-87.f))+.336f*dust+.153f*tuft);
+        float s,c;
+        __sincosf(a,&s,&c);
+        float braid=.52f-sq(.5f+.5f*s);
+        m.color*=1+pass*(.56f*braid+.25f*tuft+.41f*hair);
+        m.rough=clamp(m.rough-pass*.22f*braid,.48f,.97f);
+        g+=V3(.714f,.564f,-.481f)*(-.58f*pass*c*(1+s));
+    } else {
+        V3 warp=p+V3(.0057f*fold,-.0021f*dust,.0037f*fold)+V3(.0004f*tuft);
+        weave(m,g,h,warp,pixel,inst);
+        m.transmit*=1+(sail?.37f:.27f)*fold-.28f*dirty;
+    }
+    return modelGradient(inst,g);
+}
+
 DEV V3 timber(Material& m,const Surface& h,float pixel,bool detail,const Instance* inst) {
     float seed=stock(inst);
     V3 p=h.local;
@@ -382,6 +443,12 @@ DEV V3 timber(Material& m,const Surface& h,float pixel,bool detail,const Instanc
     tone*=1-side*(.48f*split+.33f*checks);
     V3 g=(cut.grad*.166f+fibre.grad*(.25f+.28f*split)+splinter.grad*.195f)
           *V3(side,.068f*side,side)+gouge.grad*.071f+pore.grad*.12f;
+    if(pixel<.00082f) {
+        Noise husk=field((q+V3(.00068f*(s+wear)))*V3(1,.123f,1),1471.f,pixel);
+        Noise grit=field(p,2146.f,pixel);
+        tone+=.37f*(husk.value-.5f)+.286f*(grit.value-.5f);
+        g+=husk.grad*V3(.162f,.016f,.162f)+grit.grad*.103f;
+    }
 
     // Irregular annual increments continue from the end into the side
     // grain. Radial splits narrow toward the heart of the tree.
@@ -430,7 +497,7 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
         g=pottery(m,h,footprint,detail,inst);
     } else if(h.mat==WOOD || h.mat==DARK_WOOD) {
         g=timber(m,h,footprint,detail,inst);
-    } else if(h.mat==BARK || h.mat==ROPE) {
+    } else if(h.mat==BARK) {
         V3 q=h.local*V3(9.4f,1.23f,8.7f);
         q.z+=stock(inst)*17.f;
         float figure=noise(q);
@@ -445,10 +512,8 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
         }
     } else if(h.mat==BRONZE || h.mat==IRON || h.mat==GOLD) {
         g=metalwork(m,h,footprint,detail,inst);
-    } else if(detail && (h.mat==SAIL||h.mat==FABRIC)) {
-        float t=smoothStep(.0031f,.0005f,footprint);
-        V3 q=h.local*1940;
-        tone+=.18f*(noise(h.local*3.2f)-.5f)+t*.066f*sinf(q.x+q.z)*sinf(q.y);
+    } else if(h.mat==SAIL || h.mat==FABRIC || h.mat==ROPE) {
+        g=textile(m,h,footprint,detail,inst);
     } else if(h.mat==LEAF || h.mat==GRASS) {
         float growth=noise(h.local*V3(4.3f,.78f,4.8f));
         m.color*=mix(V3(.61f,.741f,.539f),V3(1.28f,1.13f,1.51f),growth);
