@@ -14,14 +14,14 @@ Time zero, zero camera velocity. Each view uses its own numbered lighting preset
 | [2 Painted eaves](../refs/ref2.png) | (123,88.1,−57) | (96,90.4,−80) | 35.079 mm | 32.200° | f/8 | 39 |
 | [3 Market day](../refs/ref3.png) | (−10,16.65,81.5) | (−7,24,31.5) | 22 mm | 49.426° | f/11 | 5 |
 | [4 Potters’ stair](../refs/ref4.png) | (101.2,23.65,7) | (110,18,39) | 32 mm | 35.115° | f/11 | 6 |
-| [5 Before the chorus](../refs/ref5.png) | (−141,48,−75.5) | (−121,35.5,−41) | 26.724 mm | 41.500° | f/8 | 18 |
+| [5 Before the chorus](../refs/ref5.png) | (−135.4,44.45,−72.25) | (−120.7,33.7,−38) | 25.060 mm | 44.000° | f/11 | 13 |
 | [6 Unloading](../refs/ref6.png) | (138,3.17,168.9) | (113,1.84,175.6) | 27.445 mm | 40.500° | f/8 | 10 |
-| [7 Last sun](../refs/ref7.png) | (−236,69,−104) | (−69,−22,86) | 20.308 mm | 53.000° | f/11 | 42 |
+| [7 Last sun](../refs/ref7.png) | (−235.77,105.6,−160.19) | (−124,−10,96) | 21.713 mm | 50.000° | f/11 | 80 |
 | [8 Lights on the mole](../refs/ref8.png) | (54.1,3.50,242.3) | (11,6.35,145) | 27.081 mm | 41.000° | f/8 | 55 |
 
 ### Frame checks
 
-Pairs below are projected fractions from left and top. For a point expressed as right, up and forward distances in camera space, use x = 0.5 + f × right / (36 × forward) and y = 0.5 − f × up / (20.25 × forward). Compare [projected landmarks](../out/scratch/director-r2/projection.txt) and the [revised view 7](../out/scratch/director-r3/projection.txt) with their [visible silhouettes](evidence/director.md). Projection alone cannot establish visibility.
+Pairs below are projected fractions from left and top. For a point expressed as right, up and forward distances in camera space, use x = 0.5 + f × right / (36 × forward) and y = 0.5 − f × up / (20.25 × forward). Compare [projected landmarks](../out/scratch/director-r2/projection.txt) and the [new sightlines for 5 and 7](../out/scratch/director-r4/ground.txt) with their [visible silhouettes](evidence/director.md). Projection alone cannot establish visibility.
 
 | View | Where to look | Perspective and priority |
 | --- | --- | --- |
@@ -29,9 +29,9 @@ Pairs below are projected fractions from left and top. For a point expressed as 
 | 2 | West foot of long side (.08,.71), southeast corner (.54,.82), east roof ornament (.73,.04), altar foot (.84,.91) | The near corner divides the two faces. Count 13 flank and six end columns including shared corners. Keep the top palmette and the altar within the crop. |
 | 3 | Left goods (.22,.79), stoa east foot (.79,.69), stair porch (.82,.38), gateway roof (.72,.06), east frieze (.80,.17) | The high gateway overlaps the western temple. The inset curtain reveals the eastern painted band. The stair starts outside the right edge. |
 | 4 | Door sill (.14,.84), shelf (.08,.73), donkey feet (.72,.64), sail head (.74,.32) | Looking slightly east of south puts the potter’s workshop in the left foreground. The gap between roofs admits the sail beyond the handler. |
-| 5 | Orchestra (.57,.62), roof centre (.68,.32), stage ends near x .47 and .95 | Stepped aisles interrupt the sweep of dressed stone. Keep the orchestra below the stage roof with a narrow strip of sky over the sea. |
+| 5 | Orchestra (.57,.59), roof centre (.65,.28), outer dancer (.44,.48), leader (.67,.53), island (.62,.16) | Look diagonally across the seat fronts and down a radial aisle. Keep both groups in the sun with daylight through the two stage ends. Leave a band of blue between the ridge and island. |
 | 6 | Near end of hull (.12,.87), yard (.41,.08), tie post (.57,.77), jars (.78,.67), sheds x .76–.81 | At over 200 m and partly hidden by rigging the slips are small. Show the shed mouths square on in the oar shot. |
-| 7 | Tower crown (.43,.63), foot (.44,.83), orchestra (.30,.45), wall bend (.74,.43), mouth x .53–.63, eastern island (.78,.17) | Follow the near wall toward the bay. The upper seats show at left, the near lip hides part of the orchestra. Keeping the tower large and the theatre in frame puts the western island outside at x 1.42. |
+| 7 | Near tower (.34,.77), bend tower (.55,.71), orchestra (.30,.56), stage roof (.34,.49), mouth x .39–.49, eastern island (.59,.10) | Follow the wall from tower to tower. The higher eye sees the rehearsal and stage above the parapet. The western island enters at the right edge, its centre outside at x 1.02. |
 | 8 | Bow tips near x .20 and .77, quay step (.36,.56), temple ridge x .81–.95 | The camera sees along the east mole. The tips of the high spars fall outside the frame. Keep the left end of the furled yard and the lamps’ broken reflections across the open centre. |
 
 ## Builder clearances
@@ -55,8 +55,10 @@ Pairs below are projected fractions from left and top. For a point expressed as 
 ### Theatre, terrain, planting, acropolis and temple
 
 - Two spaced rehearsal groups around (−127,34,−45) anchor the close theatre shot. The [twelve marks](evidence/life.md#staging) set the floor height at their feet. Leave room along the stage front from (−138.6,37.4,−36.14) to (−134.65,38.48,−35.57). Watch the eaves above the eastern end of this track. Keep a band of seating behind the raised hands. The second move lifts from (−147,50.6,−81) to (−155,68,−87). Keep its view of the stage corners clear.
-- Frame the western slope from (−236,69,−104), beside the pine rooted at (−237.55,60.39,−98.05). Keep that bough on the right margin, clear of both moles. Preserve the sightline to the tower at (−211,52,−82). The higher olive terrace at (−264,−170) is behind the camera.
-- Keep the curve of the upper theatre parapet open from (−129.5,97,−143) through (−132.51,101.2,−145.57). At Z −92.5 the four cypresses at X −128, −119, −111 and −147 have height limits of 7, 7.5, 8.6 and 9 m respectively. Allow for tip motion. Check [first hits](../out/scratch/director-r3/sight.txt) before changing the planting.
+- Still 5 is a separate eye above the seats at (−135.4,44.45,−72.25). Leave the view from there to the outer performer at (−119.64,35.5,−42.74) clear, and keep the two side passages visible. The nearest bench is 1.11 m from the lens.
+- Frame the western slope from (−235.77,105.6,−160.19). Keep the cypress at (−237.546,99.447,−158.864) clear of the lens. Its nearest tips currently leave 0.81 m. Protect the sightlines to the gallery at (−187,53,−103.7), the deck at (−211,52,−82) and the orchestra floor between the stone tiers.
+- **Proposed olive, pending a planting test.** The [surface survey](../out/scratch/director-r4/ground.txt) gives (−240,100.28,−154) for the root. Try a 6 m tree reaching Y 106.3 with 3.9 m of eastward spread and 2.7 m to either side along Z. Put a branch near (−237.25,105.35,−154) and sprays near (−236.4,105.55,−154). Keep the tips south of Z −157, leave an opening for the glint at x .88–1, y .20–.42 and check both islands. Recheck the camera clearance and the entire reverse after planting.
+- Keep the curve of the upper theatre parapet open from (−129.5,97,−143) through (−132.51,101.2,−145.57). At Z −92.5 the four cypresses at X −128, −119, −111 and −147 have height limits of 7, 7.5, 8.6 and 9 m respectively. Allow for tip motion. Repeat the [sightline test](../tests/sight.cpp) on the assembled city after changes. See the [baseline](../out/scratch/director-r4/sight.txt).
 - Observe the [recess and rock cut](../refs/README.md#south-curtain--market-sightline-refinement). From the market to (85,90,−80) the ray passes Y 85.12 at Z −69.25. The inset parapet at Y 85 leaves a narrow window. Keep it free of shrubs and dedications. The gateway eave ends at X 54.5. Keep the procession on the court side of the parapet at Z −71, X 64…87.
 - Reserve X 46.8…49.2 from Z −42 through −64 up to Y 89 for the rising move. Carry the final approach on the specified return flights. The lens crosses X 48, Z −48 near Y 86.2. Keep processional figures to the sides, clear of the passage. Protect the view of the long colonnade from inside the gateway.
 - The eastern court camera travels from the still 2 eye through (117.09,87.11,−64.36) to (113.1,86.05,−68.8). Keep the olive at the left edge on entry. Keep the altar near (110,−79), with low coals and a thin smoke thread. Votives at (101,−76) and (110,−84) should separate against the pale steps. Turn the first offering bowl southeast toward the lens, around (101,86.1,−76). Keep its rim clear from (103.69,85.948,−74.14) through (103.46,85.94,−74.30). Avoid a live face in this close shot.
