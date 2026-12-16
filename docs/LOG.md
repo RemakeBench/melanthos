@@ -1019,3 +1019,23 @@ Prioritise **planting, courtyard olives and the slope cypress**. Break the line 
 | Attachment continuity | contact, helms | 4 | 4 | Ties, lead and sail wraps hold at 216, 1655 and 1799. |
 
 Prioritise **the berthed trader, freight and coils**. Rub through paint into wood around the pins, blade and edges and vary the salt and wet band on the lower hull. Test the new shared timber response here. Fit and secure the wide group of jars in braced compartments. Give the group a different distribution in each hold. Separate the turns on the horn, smooth the tight bends and show the end passing through the hank. Add fixed views across a roll and vessel transit. These pictures leave hidden stowage, submerged structure and contact between samples uncertain.
+
+## 37 · Stone, timber, weave and skin
+
+**Minimum 3/5 in clay and final.** The fresh reviewer locked geometry caps on 19 sheets of [city objects](../out/scratch/surfaces-r3/clay/), [deck fittings](../out/scratch/surfaces-r3/deck-grey/) and [motion](../out/scratch/surfaces-r3/time/) before inspecting the 19 [colour](../out/scratch/surfaces-r3/colour/) and [deck](../out/scratch/surfaces-r3/deck-colour/) counterparts including motion. All twelve [native crop sheets](../out/scratch/surfaces-r3/native/) followed, scoring the right panel only, along with both overviews and all eight original references. S stands for survey, P for port. A to D read across the rows. See the [application guide](evidence/surfaces.md) for the two frozen assemblies and the baseline control. Revision `da1c261`.
+
+| Surface | Panels | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| Marine timber | S1 D, P1 C, P2 D, P3 C | 4 | 4 | Distinct hull and deck, bent strakes and projecting wales with pins and applied eye. |
+| Paint and splash zone | paint, city-6 | 4 | 3 | Stepped paint, long triangular cuts and a sudden change in wear. Few deposits in seams around blue-black lower planks. |
+| Timber seats and fittings | S2 B–C, P2 B, S3 B,D, S5 C, ships-work-detail | 3 | 3 | Pegged trestles show end grain. Thwarts span the ribs but bear little wear. Boxlike steering support under loops. |
+| Limestone seats and paving | S4 B,D, S5 A,B,D, city-5, lip, theatre-benches-rim | 4 | 4 | Deep joints, worn flags and grit, wet quay base. Pale bevels recur and broad quay is clean. |
+| Marble | S6, context1 B, temple-order-oblique | 4 | 4 | Flutes continue over dressed drums into capital and abacus. Fine warm veins. Dark even joints and little abrasion at ridges. |
+| Fired clay | S3 C, S7, S10 D, P3 A, ships-film-431 | 4 | 3 | Heavy lip with plug, loops, wicker and supporting rings. Strong black finish and wheel lines. Much the same pale bloom on shoulders and handles of transport jars. |
+| Linen and sailcloth | S8–9, city-4, cloth-mantle-detail, S2 D, P2 C | 3 | 3 | Repairs, thread crossings, doubling and transmitted light. Angular mantle edge and sawtooth shading at gathered sail. |
+| Rope | P1 A–B, P3 B, S2 C–D, S7 B | 3 | 3 | Laid main line, regular ribbed coils with little flattening. Load path through the two loose steering loops unclear. |
+| Skin | S10 D, S11 A, P3 D, life-helmsman-detail | 3 | 3 | Grip on steering bar and handle. Warm mottling over flat knuckles and bent wrist, little pressure change. S10 B blurred. |
+| Coat | S11 A–D | 3 | 3 | Short hair under panniers, longer neck and beard on goats. Isolated spikes and parallel blades, little compression. |
+| Surface motion | time, all three sheets per pass | 4 | 4 | Patch and stripes follow cloth. Chips, eye, seams and pins travel together at 0, 0.47, 1.17 and 2.08 s. |
+
+Prioritise **the gripping hand, gathered sail and tied coils**. Relax the wrist angle, round the knuckles and compress skin under load. Gather thinner cloth into varied, layered pockets at the ties. Model the turning strands and show compression, crossing, finish and tail where the line bears on the steering block. Recheck these surfaces with the corresponding geometry. The sampled views leave shimmer, intervening motion, wetting under way, the changing grip and compression under a moving harness uncertain.
