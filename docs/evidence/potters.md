@@ -103,3 +103,73 @@ The sheet names and panel indices below resolve to exact camera names in the tab
 ## Comparison and remaining assembly
 
 The [comparison](../../out/scratch/potters-r1/comparison.png) places reference 4 at left. The [measurements](../../out/scratch/potters-r1/statistics.txt) show that the shaded lane is darker than the target. Mean luma is 90.20 against 119.07, median 67 against 117 and p95 209 against 217. Lowering the first garden terrace brought direct light across the stair. A wider single door folded back to the near side reveals the shelves. The open sail remains visible at all three sampled downhill poses. Recheck the light and this sightline with the olive, herbs, people, washing, donkey and smoke in place. Those modules are absent from this inspection.
+
+## Round 2 · The potters at work
+
+The [clay](../../out/scratch/potters-r2/clay/) and [colour](../../out/scratch/potters-r2/colour/) inspections include the full city. Read the four panels of each inspection sheet across the top row, then across the bottom. The filename stem is the subject in the [camera list](../../out/scratch/potters-r2/views.tsv). For example, the four panels of `yard.png` are `potters-yard-face`, `potters-yard-oblique`, `potters-yard-join` and `potters-yard-detail`. This naming and order applies to both passes of every four-panel sheet. The two `lane` views at the top reproduce the wide and joint views of ground inspection 47. The bottom pair looks into the verge below the workshop.
+
+### Continuity
+
+A comparison of the pre- and post-build [anchor surveys](../../out/scratch/potters-r2/anchors.txt) found all 40 district anchors unchanged to 0.1 mm and the recorded yaws unchanged to 0.001 radian. The post sections, peg levels, drying board, matched jar foot, threshold opening and door swings are the same. The longer westward reach of the olive above Y 25.05 follows the [current district clearances](../CONTRACT.md#plants-line-and-animals-on-the-potters-stair). The pad for the pack animal remains at 19.36. The grade survey still checks every drop, the crossing and the house terraces.
+
+The stair now has packed earth behind a continuous stone nose on each drop. Wear follows two tracks. Each slab has its own gridded upper surface and a chipped edge. The backs of the joints are packed below the walking line. The bed meets the north pinch of the crossing at Y 17.50. The longer lateral approaches have exposed earth behind their two terminal courses. In the yards the earth rises alongside the cheek walls, with angular chips, broken pottery and swept fines concentrated around footings and thresholds. The two tints `0x9f999d` and `0xcbb294` identify the sloping prepared soils for the lane shader. They replace the unit-block test.
+
+At the workshop a worn lime layer shows beneath the ochre and the return runs behind the jamb. The broad leaf opens into the room. The paired pointed jars are pressed into two differently sized saddles with reed lining, side stones and shoulder pads against the masonry. The kit's underlying wet shapes retain their open mouths and grips. Variants of the section, thumb pressure and blade marks change the drying vessels. A blade and wet slip sit beside the wheel, with trimmings on its head. The well has a separate lining, water level and stone collar. Lapped tiles discharge to packed shingle. The kiln and hearth use tapered radial stones and beds of fuel. The two lighted hearth views include the assembled fire.
+
+### Reading the inventory
+
+The [inventory](../../out/scratch/potters-r2/labels.tsv) uses the exact labels below. The common context is [shot 4 in clay](../../out/scratch/potters-r2/clay/4.png) and [shot 4 in colour](../../out/scratch/potters-r2/colour/4.png), at 0 s. The aerial `homes` panels run downhill from the first houses to the harbour. The courts are behind the street façades. The `poses` panels correspond to `potters-film-431`, `potters-film-432`, `potters-film-503`, `potters-film-504`, `potters-film-540` and `potters-film-575` in three rows of two. Use the upper row for the cargo cut, the middle row for the widening view from the board to the street and the last row for the moving camera below the olive. These are samples of contact and movement at six times.
+
+| Inventory label | Contact or use | Matched sheets and panels |
+| --- | --- | --- |
+| potters.stair | Dished nosings, embankment and exposed routes | stair 1–4, lane 1–4, way 1–3, beds 1–2, poses 4–6 |
+| potters.grit | Graduated rubble underfoot, broken fired clay, smaller grains in joints | lane 1–4, stair 3–4, way 4 |
+| potters.crossing | Central landing, stepped approaches, eastern and western joins | cross 1–4, ends 3–4, beds 3–4 |
+| potters.yard | Rises and wear beneath gallery, indoor and outdoor transitions | yard 1–4, court 2–3, workshop 1–2, meal 1–3, fire 1 |
+| potters.retaining | Filled cheek walls, bond at terrace ends and the verge | post 1–3, port 1–4, lane 3–4, stair 3 |
+| potters.threshold | Side backing and repairs at the shop, court, doors and display | shop 1–3, stair 3, court 1–3, yard 2–4, port 3–4 |
+| potters.shutters | Working straps, pivots and dressed sill | shutter 1–4, shop 1–2 |
+| potters.render | Ragged foot of the wash, older base, breaks at the lintel | shop 1–4, post 3, shutter 1–2, port 3–4 |
+| potters.socle | Stone bond, jamb end and rubble packed into joints | shop 2–3, jars 1–2, charge 3–4, post 3 |
+| potters.wall | Coarser core, worn returns on both faces, room depth | shop 1–4, door 1–3, workshop 1–2, yard 1–2 |
+| potters.doors | Swing into the shop, wear at sill, strike plate and ring | shop 1–4, door 1–4, way 3 |
+| potters.tiles | Roof ridges, pans and exposed ends | roof 1–4, homes 1–4 |
+| potters.gallery | Supported gallery roof over the courtyard steps | court 1–4, yard 1–2 |
+| potters.loft | Landing and projecting upper porch | loft 1–4, stairs 2–4 |
+| potters.flight | Bearers, handrail and feet of the stair | stairs 1–4, loft 2–4 |
+| potters.wheel | Socket, foot, wheelhead, cut clay and unfinished bowl | wheel 1–4, workshop 1–2 |
+| potters.basin | Wet level, timber blade, clearance at the wheel | brush 1–4, wheel 1–2 |
+| potters.stool | Seating and leg joints | wheel 2, meal 1–3 |
+| potters.rack | Drying shelves, brace and lip | workshop 1–4 |
+| potters.unfired | Foot rings, powder, blade cuts and paired handles | board 1–2 and 4, workshop 2–3, sales 1–2 and 4, poses 2–3 |
+| potters.trestle | Joined stand and bracing, clay carried onto boards | board 1–3, sales 1–3 |
+| potters.amphora | Fitted pointed toes, shoulder stops and open mouths | jars 1–4, charge 3–4, shop 1–2 |
+| potters.laundry | Post sockets, lower tensioning turns, peg and line | post 1–4, wash 1–4, poses 4–6 |
+| potters.herbs | Filled handled tubs and occupied coping | plant 1–4, post 1–2 |
+| potters.tableware | Serving and drawing vessels in the court | meal 2 and 4, well 1–2 |
+| potters.hearth | Stone ring and three fired clay rests, cold and lit | fire 1–4, charge 1–2 |
+| potters.wood | Split billets across embers and beneath the fire mouth | fire 1–4, charge 1–2, kiln 1–3 |
+| potters.cistern | Collar, waterline and outlet through the wall | well 1–4, soak 4 |
+| potters.drain | Joints, supports and receiving bed | well 1–3, soak 1–3 |
+| potters.kiln | Stepped brick dome, chamber and open throat | kiln 1–4 |
+
+### Reproduction
+
+Use the [locked build](../CONTRACT.md#build-render-and-inspect), then copy `build/render` to `build/potters-r2/render` on dev. Build the complete scene at time 0 with `--cache build/potters-r2/scene.bin --inventory out/scratch/potters-r2/labels.tsv --list-cameras out/scratch/potters-r2/views.tsv`. District seed `0x79d362ca`. The district alone uses 2,896 meshes, 2,005,290 unique triangles and 110,942 placements. The cache includes all modules at this point in the joint build. It has 29,867 meshes, 45,976,098 unique triangles, 1,920,952 placements and 84 lamps.
+
+Run `build/potters-r2/render --load build/potters-r2/scene.bin --quality preview --w 1088 --h 612 --bounces 3` with comma-separated camera names in the order above. Set `--clay --spp 10` for the first pass. Set `--spp 14` for colour. Use sample seed 42, centred shutter 1/60 s, default denoising and the lighting in the view table. Clay uses morning light. The table gives the `--exposure` values in EV for each group. Use `build/analyze sheet OUTPUT.png 2 470` with the four individual files in panel order.
+
+| Subjects | Clay | Colour |
+| --- | ---: | ---: |
+| stair, way, cross, ends, beds, port, homes, lane, roof, fire, kiln, well, soak, post, wash, plant | −0.68 | 0 |
+| charge, shop, board, jars, shutter, loft, sales, court, stairs, meal | +0.57 | +1.1 |
+| door, yard | +1.96 | +2.43 |
+| workshop, wheel, brush | +3.39 | +4.3 |
+
+Use 1664 × 936 at 10 and 18 spp for shot 4 and resize to 1360 px wide. The [comparison](../../out/scratch/potters-r2/comparison.png) uses the same render with the original at left. The six pose renders use 1280 × 720 at 10 and 16 spp, with `--time` set to 14.366667, 14.4, 16.766667, 16.8, 18 and 19.166667 s. Assemble them two across at 700 px panel width. Shot 4 and all poses use −0.68 EV for clay and 0 EV for colour. Other settings as above.
+
+The [native samples](../../out/scratch/potters-r2/surface.png) repeat the lane comparison in inspection 47. Crop 520 × 178 at (794,754) in the original and (869,707) in shot 4 before resizing. The [measurements](../../out/scratch/potters-r2/statistics.txt) cover both whole images first and then their two crops.
+
+Mean luma on the lane is 143.42 against 126.45 in the reference. The sunlit strip still needs more broken shade, particularly over the tread edges. The whole frame averages 109.24 against 119.07, so dimming the entire view would widen that difference. The upper houses, open shop and interior shelves remain visible in shot 4. Both sails clear the rooflines in all three sampled downhill views. The jar handles stay in view on both sides of the cut.
+
+The new yard surface meets the step in `yard 4`. The earlier overhanging patch at that corner is gone. The bare verge beside the stones still has abrupt earthen faces in `way 4` and `port 3–4`. Some longer stretches of broken render show a repeating wave. The reed saddles obscure the very tips of the jars. The six film samples test individual instants only.
