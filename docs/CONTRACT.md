@@ -84,7 +84,7 @@ One `polis::World` exists for one scene build. `w.s` is the shared `Scene&`. The
 | Agora, market | anchors `stall`, `vendor`, `buyer` | Stall centre facing the aisle, then standing spots at actual feet facing the exchange. |
 | Theatre, buildings, ships | anchors `seat`, `person`, `porter` | Seat surface at the hips, or standing foot contact and facing. Agree ship motion for attached crew. |
 | Harbour | anchors `bollard` | Actual line attachment for ships, with a clear lead to deck. |
-| Houses, precincts | anchors `tree`, `tree-court` | Tree root centres at finished soil height. Keep courtyard crowns within 1.5 m of their centres. |
+| Houses, precincts | anchors `tree`, `tree-court` | Tree root centres at finished soil height. Keep courtyard crowns within 1.5 m of their centres except for the high boughs specified below. |
 | Vegetation | anchors `tree-root` | Actual trunk centres at ground level. Avoid the root flares when placing vines, pots and movement paths. |
 | Houses, precincts | anchors `pot`, `planter` | The first gives soil height in an existing vessel. At the second supply both vessel and plant on the pavement. |
 | Houses, workshops | paths `washing` | Two elevated attachment points on opposite supports. Cloth supplies line, fittings and laundry. |
@@ -236,6 +236,8 @@ Check the sheets against both TSVs. The glob example sorts each row alphabetical
 ### Plants, line and animals on the potters’ stair
 
 Keep the olive rooted at (105.73,20.374,15.554) within its 4.27 × 4.09 m court. The high sprays of this `tree-court` may reach X = 100.8 above Y = 25.05 if they stay at least 0.50 m from the drying line throughout the wind cycle. Between Y = 24.6 and 25.05 the overhang may reach X = 102.7, below that height X = 103.3. Let the crown cross the upper left of shot 4 without obscuring the sail. Copings have 0.39 m available for planters. Keep bases within 0.34 m diameter.
+
+In selected residential courts an olive can spread out above the roofs. Beyond 8.5 m above the root bed allow up to 2.5 m in radius. Check the high limbs and leaves against both this house and its neighbours, including the moving laundry. Keep the lower branches inside the usual 1.5 m radius.
 
 The two 111 × 103 mm posts at X = 99.902 and 104.098 carry the wash line at Y = 24.40, Z = 16.35. Tie round both. Concentrate the laundry at X = 102.4…103.84 and check both the still and the moving eye below it. The donkey stands at (101.55,19.36,24), yaw 0.08 radians on a level pad X = 100…104, Z = 22.1…26.1. Leave room on the east side for the handler. The other donkey is in the market, clear of the [exchange positions](evidence/market.md#people-and-passage).
 
