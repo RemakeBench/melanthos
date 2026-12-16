@@ -2155,3 +2155,34 @@ Prioritise **workboat, furl and freight**. Shape the stop around the shaft and r
 | orchestra at outlet | drain 1D 2A–D | 3 | 3 | Packed earth runs over masonry into muddy channel. Gravel in two clear rows, abrupt end to damp patch. |
 
 Prioritise **revetment, aisles and soil at the outlet**. Expose different bedding planes and shelves on the back above town. Bury the short root toes and carry finer branches around stones. Keep flat planes and sharper edges on the steps with shallow wear in the traffic line and less regular chips. Break the gravel into irregular fans with variable burial and moisture as in 3 and 5. Still 5 and 864 clearly show seating, access and orchestra, though the foreground has little fine pitting. Still 7 at zero and frames 1296, 1314 and 1512 show a clear bowl on a high bank above the roofs. The last bronze frame 1295 offers no theatre detail. Continuous travel, flow, hidden joints and gradient cannot be established from these panels. Separately, each open outlet passed 73 height probes in code.
+
+## 84 · Workshop, crossing and wash
+
+**Minimum 3/5 clay and final.** Independent fresh judge. All twelve [clay sheets](../out/scratch/potters-r3/clay/) before the [colour sheets](../out/scratch/potters-r3/colour/), [ground comparison](../out/scratch/potters-r3/surface.png), both target boards and references 1–8. Reference 4 gives the closest street. Compare wear and soil also to 2, 3, 5 and 6. See [guide](evidence/potters.md#round-3--surfaces-and-working-contacts) for `e3fef76`. Prefix `potters.`. Read panels across then down.
+
+| Label | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| stair | stairs 1–6 feet 1–4 | 4 | 4 | Individual hewn steps descend through the lane. Deep treads, some angular bevels. |
+| grit | stairs 3–8 crossing 3–4 feet 7–10 surface | 3 | 3 | Fragments lie under risers and at edges in discrete piles around a smooth path. |
+| crossing | crossing 1–4 7–8 | 3 | 3 | Paved side street meets shallow risers. Sudden grid. |
+| yard | loading 5–8 water 5–8 | 3 | 3 | Mottled soil around stairs, posts and channel. Little trace of traffic. |
+| retaining | walls 1–3 6–7 stairs 7–8 | 4 | 4 | Coursed retaining wall and thick cap carry post shoes. Dark basal slot. |
+| threshold | shop 1–3 walls 3–4 loading 6–8 | 4 | 4 | Built-up stone meets raised sill and floor. Several similar corner cuts. |
+| socle | walls 3–7 shop 2 loading 5–8 | 4 | 4 | Exposed courses support plaster. More evenly dressed than 4. |
+| render | walls 1 3–8 shop 1–4 | 4 | 3 | Thick coating breaks away to masonry in repetitive angular lines and patches. |
+| wall | shop 1–4 walls 3–6 loading 5–6 | 4 | 4 | Deep reveals and square returns carry eaves and timber heads. |
+| shutters | walls 5 8 shop 1 8 | 4 | 4 | Battened boards fastened over sills within the opening. |
+| doors | shop 1–4 wheel 5–8 | 4 | 4 | Braced leaf with edge pivot at jamb. Light leaks underneath. |
+| unfired | jars 1–4 shop 5–7 cut 2 | 4 | 3 | Rolled lips, applied handles, hollow forms with ring feet. Facets, stepped bands and a bump inside the neck. Firing state unclear. |
+| trestle | shop 5–6 jars 1 3 | 4 | 4 | Splayed legs with braces and low stretcher carry planks. Pots seated. |
+| amphora | walls 5–6 shop 1–2 | 3 | 3 | Tapered handled storage pair in small seats. Side restraint unclear. |
+| laundry | walls 1–2 feet 1–2 still 4 | 4 | 4 | Braced and lashed supports for sagging clothesline and folded cloth. Distant attachment. |
+| basin | wheel 2–4 | 4 | 4 | Bowl with thick rim holds slip and bound brush across edge. |
+| wheel | wheel 1–4 | 3 | 3 | Centred pot on throwing disk above plinth. Axle and turning clearance hard to see. |
+| kiln | fires 1–4 loading 1–4 | 4 | 4 | Corbelled vented dome, firehole, lintel and slotted radial bed carry pots above fire. Clean exterior. |
+| hearth | fires 5–8 | 3 | 3 | Coals and crossed sticks in stone ring. Three faceted flared rests appear loose and alike. |
+| wood | fires 1–3 5–8 | 3 | 3 | Split logs stacked and extending into firebox and above coals. Repeated straight cuts, little gradient of char. |
+| cistern | water 1–6 8 | 3 | 3 | Crossbar and line suspend pail inside lined reservoir. Pole looks loose and inner outlet looks dry despite flow. |
+| drain | water 5–8 | 4 | 3 | Spout feeds clay sections laid on stone to rubble end. Limited wetness or visible flow downstream. |
+
+Prioritise **cistern, grit and crossing**. Seat the pole and clarify the relationship between outlet and water level. Trace dampness through the last joint. Bed fines and chips in shallow depressions crossing the walked centre. Vary crowns and stagger joints, bury edges against the steps. The cut at 431–432 reads as a match on vessels. The lane and laundry remain clear at 504 and 575. A hoof moves while the handler stays planted. Continuous sliding and cloth response remain unknown. Separate studies cover people, animals, freight and concealed parts.
