@@ -641,6 +641,12 @@ __device__ __noinline__ Material evaluate(Surface& h,float footprint,bool detail
         g=textile(m,h,footprint,detail,inst);
     } else if(h.mat==LEAF || h.mat==GRASS) {
         float growth=noise(h.local*V3(4.3f,.78f,4.8f));
+        // Silvery felt on the underside of a turned olive blade. Reserve
+        // the high-blue tint range, keeping neutral and green leaves intact.
+        if(h.mat==LEAF && h.tint.z>.8f) {
+            float felt=smoothStep(.8f,.975f,h.tint.z)*smoothStep(.003f,.091f,h.tint.z-h.tint.y);
+            m.color+=V3(.118f,.103f,.159f)*felt;
+        }
         m.color*=mix(V3(.61f,.741f,.539f),V3(1.28f,1.13f,1.51f),growth);
     }
     if(detail) h.normal=perturb(h.normal,g,h.ng);
