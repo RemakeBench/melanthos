@@ -1538,3 +1538,19 @@ Prioritise **hillside, orchestra and drain**. Carry the rear grade farther up th
 | Wind and shade | leaf, wind, shadow 1–6, stair crop | 4 | 4 | Twig tips move against roofs and shade moves across stone. Softer dapple than in 4. |
 
 Prioritise **lane, sacred and planting**. Vary taper, lean and the height and breadth of the forks. Leave clear headroom. Stagger and blend the sacred olive's collars and carry the ridges through the trunk. Increase the number of broad crowns among the lower houses, heave the soil and gather grit near roots. Compare 1, 3, 5, 6 and 8 for the mass of low trees, and 2, 4 and 7 for the relief of bark and silver leaf. The six timed samples span 0.24 to 3.69 seconds. They cannot establish smoothness between frames or every hidden connection.
+
+## 56 · Crossings and offerings
+
+**Minimum 3/5 in clay and final. All three rebuilt inventory groups reach 4.** A new judge saw all eight [neutral sheets](../out/scratch/acropolis-r3/clay/) and then [colour](../out/scratch/acropolis-r3/colour/), both overviews and all eight originals. See the [panel key](evidence/acropolis.md#the-sacred-way-and-court--round-3) for 149aabf. Prefix acropolis. Window shows time zero and 23.47 s. The two film angles at the end of rock use time zero. The [full-city test](../out/scratch/acropolis-r3/access.txt) of 793ff8a found foliage on 464 of 3,024 sampled rays. No obstruction by acropolis geometry. All 1,200 vertical probes located a tread within tolerance.
+
+| Subject | Panels | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| approach | approach A–H | 4 | 4 | Paved turn serves wide flights, jointed rises, sloped copings and coursed supports. Similar crisp edges. |
+| turns | turns A–H, rock A–F, window A–B | 4 | 4 | Stepped retaining masonry with paved returns, capped parapets and projecting drains. Regular corners. |
+| altar | altar A–H, fuel A–H, views B | 4 | 4 | Segmented foot on flags, mouldings and chipped tray contain ash, split wood and coals. Soot forms a broad stripe and losses show facets. |
+| Rock bearing | approach F–G, turns E–H, rock C–D, window A–B | 3 | 3 | Some outcrops project through curbs, other slopes hide courses at the bearing. |
+| Main stair connection | approach A–B,G–H, rock E | 4 | 4 | Paving reaches occupied stair across full width. Porch obscures start of next turn. |
+| Visibility through gateway | crossing A–F | 4 | 4 | Leaves open to temple in every sample. More of court revealed from 1063 to 1068. |
+| Last turn and gateway landing | rock G–H, crossing A–F | 4 | 3 | Courses support upper landing. Parapet masks lateral entry and connection to last tread. |
+
+Prioritise **rock bearing, gateway entry and projecting corners**. Cut seats into the outcrop, pull rock away from the inner curb and expose the supporting steps. Show the route from final rise through the gateway from ground level in one view, including the end of the parapet. Vary the corners and concentrate wear at joints, drain mouths and step centres. The stair is steeper and more exposed than 1, 3 and 8, the altar less finely weathered than 2. The judge saw one pedestrian change position at the window. Continuous access, hidden bearings and motion between samples remain open.
