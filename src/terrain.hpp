@@ -1,6 +1,15 @@
 #pragma once
+#include "core.hpp"
 
 namespace polis {
+
+// Shared by the earthen cut, wheel grooves and the weathered verge.
+HD float farmRoadZ(float x) {
+    float s=-201.134f-x;
+    float a=saturate((s-2)/58),b=saturate((s-227)/343);
+    return 48+a*a*(3-2*a)*(11*sinf(s*.038f)+.056f*s-2.5f*sinf(s*.074f))
+             -b*b*(3-2*b)*94;
+}
 
 // Height on the actual triangles of bare earth, in metres. Available even
 // without --only terrain. Excludes loose rocks, terrace facing and gravel.
