@@ -1,0 +1,1324 @@
+// Round ships, the coastwise fleet and the fish quay of Melanthos.
+// Hull axes in the mould loft: +Z forward, +X to port, Y=0 at the waterline.
+// Dimensions here are metres. Torques on all attached parts are resolved
+// into their own rest frames before the scene compiles its instance lists.
+#include "world.hpp"
+#include "geom.hpp"
+#include "terrain.hpp"
+#include "props.hpp"
+#include "cameras.hpp"
+
+#include <array>
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <map>
+
+namespace polis {
+namespace {
+using geo::Rng;
+using geo::Knot;
+using geo::beam;
+using geo::post;
+using geo::block;
+using geo::tube;
+using geo::rope;
+using geo::ellipsoid;
+using props::Item;
+constexpr V3 X(1,0,0),Y(0,1,0),Z(0,0,1);
+constexpr Tint tar=0x242c35, hemp=0x706765, flax=0xfcecd4;
+constexpr float deck=1.38f; // finished cargo floor
+constexpr uint32_t seed=0x596f8cb3;
+
+Tint tone(Tint c,float f) { return tint(untint(c)*f); }
+float sq(float v) { return v*v; }
+Affine along(V3 p,V3 axis,V3 guide=Z) {
+    V3 y=normalize(axis),x=normalize(cross(y,guide));
+    if(length2(x)<.9f) x=normalize(cross(y,X));
+    return {x,y,cross(x,y),p};
+}
+Motion toChild(Motion m,const Affine& child) {
+    Affine inv=inverse(child);
+    m.pivot=point(inv,m.pivot);
+    m.axis=normalize(vector(inv,m.axis));
+    return m;
+}
+
+// Rectangular stock cut to varying dimensions on a run of moulds. Keep the
+// corners distinct, fair the length of the plank between stations. The same
+// loft handles bent frames, the rabbet, the scarfed keel and the blade edges.
+using Ring=std::array<V3,8>;
+Ring cut(V3 p,V3 u,V3 v,float b) {
+    V3 a=normalize(u)*b,d=normalize(v)*b;
+    return {p-u-v+a,p+u-v-a,p+u-v+d,p+u+v-d,p+u+v-a,p-u+v+a,p-u+v-d,p-u-v+d};
+}
+void loft(Mesh& m,std::vector<Ring> rings,Mat mat,Tint c) {
+    auto& r=rings.front();
+    if(dot(cross(r[1]-r[0],r[3]-r[1]),rings[1][0]-r[0])<0)
+        for(auto& ring:rings) std::reverse(ring.begin(),ring.end());
+    int end=int(rings.size())-1;
+    for(int j=0;j<8;++j) {
+        int k=(j+1)%8;
+        auto n=[&](int i,int a) {
+            V3 t=rings[std::min(end,i+1)][a]-rings[std::max(i-1,0)][a];
+            return normalize(cross(rings[i][k]-rings[i][j],t));
+        };
+        for(int i=0;i<end;i++) {
+            auto& s=rings[i]; auto& p=rings[i+1];
+            m.smooth(s[j],s[k],p[k],n(i,j),n(i,k),n(i+1,k),mat,c);
+            m.smooth(s[j],p[k],p[j],n(i,j),n(i+1,k),n(i+1,j),mat,c);
+        }
+    }
+    for(int i=1;i<7;++i) {
+        m.tri(r[0],r[i+1],r[i],mat,c);
+        auto& a=rings.back(); m.tri(a[0],a[i],a[i+1],mat,c);
+    }
+}
+template<class F>
+void sweep(Mesh& m,F f,int count,Mat mat,Tint c) {
+    std::vector<Ring> r;
+    for(int i=0;i<=count;i++) r.push_back(f(float(i)/count));
+    loft(m,std::move(r),mat,c);
+}
+template<class F>
+void cord(Mesh& m,F p,int n,float r,Mat mat=ROPE,Tint c=hemp,int sides=6) {
+    std::vector<Knot> k;
+    for(int i=0;i<=n;i++) k.push_back({p(float(i)/n),r});
+    tube(m,k,mat,sides,c);
+}
+// Three laid strands. The pitch is taken in metres, so short bights do not
+// grow a higher turn count when they move closer to the eye.
+void hawser(Mesh& m,V3 a,V3 b,float r,float sag,Tint c) {
+    Affine f=along(a,b-a,Y);
+    float turns=length(b-a)/(r*9.7f);
+    for(int i=0;i<3;i++) cord(m,[&](float t) {
+        float s=TAU*(turns*t+i/3.f);
+        return mix(a,b,t)-Y*(sag*4*t*(1-t))+(cosf(s)*f.x+sinf(s)*f.z)*(.483f*r);
+    },int(turns*9)+2,r*.539f,ROPE,tone(c,1-.068f*i));
+}
+void seize(Mesh& m,V3 p,V3 axis,float R,float r,int turns,Tint c=hemp) {
+    Affine f=along(p,axis);
+    cord(m,[&](float t){
+        float a=TAU*t*turns;
+        return point(f,{R*cosf(a),2.01f*r*turns*(t-.5f),R*sinf(a)});
+    },turns*13,r,ROPE,c);
+}
+void pin(Mesh& m,V3 p,V3 dir,float r,Tint c=0x504840,Mat mat=WOOD) {
+    post(m,p-normalize(dir)*r*1.4f,p+normalize(dir)*r*.42f,r*1.08f,r,mat,7,.0027f,c);
+}
+void peg(Mesh& m,V3 p,V3 dir,float r,Tint c) {
+    post(m,p-normalize(dir)*r*1.75f,p+normalize(dir)*r*.55f,r,r*.93f,DARK_WOOD,6,0,c);
+}
+
+// The sections are interpolated at the seams. The fuller garboards of
+// the merchant protect the breadth of the hold. Curvature at the ends
+// leaves continuous wood behind the narrowing plank hood ends.
+struct Lines {
+    bool small=false;
+    float L() const { return small?4.68f:9.50f; }
+    float B() const { return small?1.36f:2.88f; }
+    float H() const { return small?.51f:1.f; }
+    float gauge() const { return small?.043f:.087f; }
+    float rise(float t) const {
+        float k=t*t;
+        return .31f*k+(.82f-.12f*t)*sq(k*k);
+    }
+    V3 at(float t,float q,int side=1) const {
+        constexpr float ht[]={-1.32f,-1.245f,-1.08f,-.86f,-.58f,-.27f,.001f,.255f,.48f,
+                              .682f,.88f,1.08f,1.27f,1.465f,1.66f,1.845f};
+        constexpr float wd[]={0,.16f,.343f,.53f,.678f,.801f,.889f,.945f,.976f,.993f,1,
+                              1,.996f,.99f,.981f,.968f};
+        int i=std::min(14,int(q));
+        float y=mix(ht[i],ht[i+1],q-i),v=mix(wd[i],wd[i+1],q-i);
+        float k=t*t,a=k*k;
+        float hull=(1-(small?.69f:.44f)*k-(small?.31f:.56f)*a);
+        float x=(gauge()*.86f+(B()-gauge()*.86f)*hull*v);
+        y+=mix(1.70f*a*a,rise(t),saturate(q/11.f));
+        return {x*side,H()*y,L()*t};
+    }
+    V3 outside(float t,float q,int side=1) const {
+        V3 u=at(t+.0004f,q)-at(t-.0004f,q);
+        V3 v=at(t,std::min(15.f,q+.25f))-at(t,std::max(0.f,q-.25f));
+        V3 n=normalize(cross(v,u)); n.x*=side;
+        return n;
+    }
+    // At the sharp ends sink the hood into the post instead of extruding
+    // around the corner. The keel runs on the same lowest seam.
+    V3 out(float t,float q,int side=1) const {
+        V3 s=outside(t,q,side); s.z=0;
+        return normalize(s);
+    }
+    V3 rim(float t,int s) const {return at(t,15,s)+Y*(.113f*H());}
+    void sides(Mesh& shell,bool portage,Rng& rng) const {
+        float g=gauge();
+        for(int s:{-1,1}) {
+            // Stop two upper planks and the cap at the cargo landing.
+            auto gate=[&](int i){return s==-1 && portage && i>=12;};
+            const float aft=-4.82f/L(),fore=-3.18f/L();
+            for(int i=0;i<15;i++) {
+                float seam=rng.range(-.22f,.22f);
+                std::vector<float> ends={-1,-.61f+.44f*seam,seam,.64f+.4f*seam,1};
+                if(gate(i)) ends={-1,-.73f,aft,fore,.2f+.35f*seam,.66f,1};
+                else if(i==12 && !small) ends={-1,-.75f,-.42f,.14f,.78f,1};
+                for(size_t j=1;j<ends.size();++j) {
+                    if(gate(i)&&j==3) continue;
+                    float a=ends[j-1],b=ends[j];
+                    Tint c=tone(i<6?0x435452:(i<8?0x696964:0xeaf2ff),rng.range(.69f,1.03f));
+                    int n=std::max(4,int(37*(b-a)));
+                    sweep(shell,[&](float u){
+                        float t=mix(a+.00011f,b-.00011f,u);
+                        V3 low=at(t,i,s),top=at(t,i+1,s),d=out(t,i+.5f,s);
+                        return cut((low+top)*.5f-d*g*.47f,d*(g*.53f),(top-low)*.499f,g*.142f);
+                    },n,DARK_WOOD,c);
+                    if(i==0) continue;
+                    // Dark recessed seam caulking.
+                    sweep(shell,[&](float u){
+                        float t=mix(a,b,u); V3 d=out(t,i,s),v=at(t,i+.4f,s)-at(t,i-.4f,s);
+                        return cut(at(t,i,s)-d*.307f*g,d*(.345f*g),normalize(v)*(.21f*g),.0013f);
+                    },n,DARK_WOOD,tar);
+                }
+            }
+            for(int i:{0,1,2}) {
+                if(small&&i==1) continue;
+                bool split=gate(15)&&i>0;
+                float q=i==0?8.55f:(i==1?13.f:15.f);
+                float d=i==2?.23f:(i==1?.118f:.142f),h=i==2?.155f:(i==1?.094f:.117f);
+                for(int j=0;j<=(split?1:0);j++) {
+                    float a=j?fore:-1,b=(split&&!j)?aft:1;
+                    sweep(shell,[&](float u){
+                        float t=mix(a,b,u); V3 p=at(t,q,s);
+                        return cut(p+V3{s*(i==2?-.049f:.039f),i==2?.039f:0.f,0}*H(),
+                                   X*(d*.5f*H()),Y*(h*.5f*H()),.021f*H());
+                    },std::max(12,int(41*(b-a))),DARK_WOOD,i==2?0xb6cadd:0x545e74);
+                }
+            }
+            for(int j=-15;j<=15;++j) {
+                float t=j/16.f;
+                int n=gate(15)&&t>aft&&t<fore ? 12:15;
+                for(int i=4;i<=n;i++) {
+                    if(i==13&&!small) continue;
+                    float q=i-.5f+rng.range(-.143f,.143f);
+                    V3 p=at(t,q,s),v=outside(t,q,s);
+                    peg(shell,p,v,.024f*H(),rng.chance(.31f)?0xefecda:0x485566);
+                }
+                if(n==15) pin(shell,rim(t,s)-X*(s*.026f*H()),Y,.021f*H());
+            }
+            // Rail laps strapped down over the seams. Keep a walkable
+            // opening at the landing and leave the steering thwarts bare.
+            for(int k:{-13,-11,-8,-5,-2,1,4,7,10,13}) {
+                float t=k/16.f;
+                if(gate(15)&&t>aft-.028f&&t<fore+.028f) continue;
+                V3 p=at(t,15,s);
+                float h=H();
+                V3 d=normalize(at(t+.01f,15,s)-at(t-.01f,15,s));
+                V3 o=normalize(cross(Y,d))*s;
+                V3 a=p+X*(s*.033f*h);
+                beam(shell,a+Y*(.114f*h),a-Y*(.292f*h),.095f*h,.089f*h,DARK_WOOD,
+                     .012f*h,0x786f63,o);
+                V3 base=a+o*(.045f*h);
+                pin(shell,base-Y*.214f*h,o,.023f*h,0x82898c,BRONZE);
+                beam(shell,base+Y*.124f*h,base-X*(s*.226f*h)+Y*.124f*h,
+                     .104f*h,.03f*h,BRONZE,.008f*h,0xad9d8d);
+                pin(shell,base+Y*.141f*h-X*(s*.142f*h),Y,.021f*h);
+            }
+        }
+        sweep(shell,[&](float u){
+            float t=2*u-1;
+            return cut(at(t,0)*V3{0,1,1}-Y*(.023f*H()),X*(.134f*H()),Y*(.14f*H()),.026f*H());
+        },84,DARK_WOOD,0x3e4f5a);
+    }
+    void returns(Mesh& stem) const {
+        for(int s:{-1,1}) {
+            float h=H();
+            V3 foot=at(s,0)*V3{0,1,1},head=at(s,15)*V3{0,1,1};
+            std::vector<Ring> r;
+            for(int i=0;i<=9;i++){
+                float f=float(i)/9;
+                V3 p=mix(foot-Y*(.17f*h),head,f);
+                p.z+=s*h*(.015f+.022f*f);
+                r.push_back(cut(p,X*((.18f-.026f*f)*h),Z*(.19f*h),.026f*h));
+            }
+            // The high afterpost and a lower eye-bearing bow each turn
+            // back on themselves. Tangent and taper vary round the scroll.
+            float rise=s<0?1.23f:1.f;
+            auto hook=[&](float a){
+                return head+V3{0,rise*sinf(a),s*(.037f-.508f*(1-cosf(a)))}*h;
+            };
+            for(int i=1;i<=21;i++) {
+                float f=i/21.f,a=f*1.956f;
+                V3 d=normalize(hook(a+.001f)-hook(a-.001f));
+                r.push_back(cut(hook(a),X*((.154f-.055f*f)*h),
+                              cross(X,d)*((.19f-.092f*f)*h),.022f*h));
+            }
+            loft(stem,r,DARK_WOOD,0x897270);
+            V3 cap=hook(1.956f);
+            ellipsoid(stem,cap,{.106f*h,.112f*h,.114f*h},DARK_WOOD,13,7,0x78584f);
+            for(int side:{-1,1}) {
+                sweep(stem,[&](float u){
+                    float a=.07f+u*1.8f,f=a/1.956f;
+                    V3 d=normalize(hook(a+.001f)-hook(a-.001f));
+                    return cut(hook(a)+X*(side*(.154f-.055f*f)*h),X*(.007f*h),
+                               cross(X,d)*((.138f-.07f*f)*h),.002f*h);
+                },21,RED_PAINT,0xbccdff);
+                for(int i=0;i<6;i++) {
+                    float f=.095f+i*.16f;
+                    pin(stem,mix(foot,head,f)+X*(side*(.18f-.026f*f)*h),X*side,.027f*h);
+                }
+            }
+            seize(stem,head+Y*(.086f*h),Y,.215f*h,.018f*h,3);
+            V3 knee=foot+Z*(s*.174f*h);
+            sweep(stem,[&](float u){
+                V3 p=mix(knee,head+Z*(s*.221f*h),u);
+                return cut(p,X*((.124f+.027f*u)*h),Z*(.042f*h),.014f*h);
+            },10,DARK_WOOD,0x72513f);
+            for(float f:{.13f,.35f,.56f,.75f,.925f}) {
+                V3 p=mix(knee,head+Z*(s*.221f*h),f)+Z*(s*.043f*h);
+                pin(stem,p,Z*s,.025f*h,0x838787,BRONZE);
+            }
+            // A tapered shoe returns onto the foremost keel timbers.
+            sweep(stem,[&](float u){
+                float t=s*(.867f+.133f*u);
+                V3 p=at(t,0)*V3{0,1,1};
+                return cut(p-Y*.054f*h,X*((.141f+.036f*u)*h),Y*(.117f*h),.018f*h);
+            },11,DARK_WOOD,0x54625c);
+            // A grown knee carries each rail into the hooked post.
+            for(int side:{-1,1}) sweep(stem,[&](float u){
+                float t=s*(.785f+.215f*u);
+                V3 p=at(t,15,side)+Y*(.48f*h*u*u);
+                return cut(p,X*(.076f*h),Y*((.07f+.225f*u*u)*h),.014f*h);
+            },14,DARK_WOOD,0x92a0b8);
+        }
+    }
+    void frames(Mesh& ribs,bool portage) const {
+        float g=gauge(),h=H();
+        for(int i=-15;i<=15;i++) {
+            float t=i/16.f,z=t*L();
+            for(int s:{-1,1}) {
+                int n=portage&&s==-1&&z<-3.18f&&z>-4.82f ? 12:15;
+                sweep(ribs,[&](float u){
+                    float q=n*u;
+                    V3 d=out(t,q,s),p=at(t,q,s);
+                    return cut(p-d*(1.67f*g),Z*(.07f*h),d*(.86f*g),.013f*h);
+                },n,DARK_WOOD,i%3?0x93a8bd:0xd2c8b9);
+            }
+            if(abs(i)<15 && (!small || i%5==0)) {
+                float y=small?.319f:deck-.089f;
+                float a=at(t,small?8.f:12.f).x-g;
+                beam(ribs,{-a,y-.08f*h,z},{a,y-.08f*h,z},.135f*h,.166f*h,WOOD,.015f*h,0x6f695d);
+            }
+            if(abs(i)<13) {
+                float y=at(t,0).y;
+                block(ribs,{0,y+.171f*h,z},{.62f*h,.16f*h,.144f*h},DARK_WOOD,.02f*h);
+            }
+        }
+        float z=small?3.5f:7.22f;
+        beam(ribs,{0,-1.05f*h,-z},{0,-1.05f*h,z},.235f*h,.25f*h,DARK_WOOD,.024f*h,0x69605e);
+        if(small) {
+            for(int i=-3;i<=3;i++) {
+                float x=i*.208f;
+                float end=std::abs(i)==3?2.62f:3.14f;
+                block(ribs,{x,-.251f,0},{.205f,.052f,2*end},WOOD,.009f,0x8a8077);
+            }
+            for(int i:{-10,-5,0,5,10}) {
+                float t=i/16.f,a=at(t,9).x-.053f,z=t*L();
+                block(ribs,{0,.361f,z},{2*a,.09f,.483f},WOOD,.012f,0xc5c1ad);
+                for(int s:{-1,1}) {
+                    pin(ribs,{s*(a-.123f),.406f,z},Y,.015f);
+                    beam(ribs,{s*a*.66f,-.32f,z},{s*a*.85f,.32f,z},.062f,.091f,DARK_WOOD);
+                }
+            }
+            for(int i=-8;i<=8;i+=2) {
+                float t=i/16.f,y=at(t,2).y+.07f;
+                block(ribs,{0,y*.5f-.138f,L()*t},{1.184f,-.272f-y,.082f},DARK_WOOD,.009f);
+            }
+            for(int s:{-1,1}) {
+                float t=s*.625f;
+                block(ribs,{0,-.349f,t*L()},{.856f,.149f,.107f},DARK_WOOD,.011f);
+            }
+            // Raise the working sole above the bilge and the fixed sea
+            // level, leaving the earlier limber boards on the floors.
+            // Edge width follows the inside of the hull at this height.
+            auto beamAt=[&](float t) {
+                float low=0,high=8;
+                for(int j=0;j<14;++j) {
+                    float q=(low+high)*.5f;
+                    if(at(t,q).y<.073f) low=q; else high=q;
+                }
+                return at(t,high).x-.023f;
+            };
+            for(int s:{-1,1}) {
+                for(int i=-5;i<=5;++i) {
+                    float z=i*L()/8;
+                    block(ribs,{s*.35f,-.11f,z},{.094f,.24f,.094f},DARK_WOOD,.006f);
+                }
+                block(ribs,{s*.35f,.021f,0},{.124f,.046f,7.39f},DARK_WOOD,.006f);
+            }
+            for(int i=-32;i<32;++i) {
+                float t=(i+.5f)*.0305f;
+                Tint c=i%3?0x918278:0xab9684;
+                sweep(ribs,[&](float u){
+                    float p=t+(u-.5f)*.0305f;
+                    return cut({0,.068f,p*L()},X*beamAt(p),Y*.025f,.005f);
+                },3,WOOD,c);
+                for(int s:{-1,1}) pin(ribs,{s*std::min(.35f,beamAt(t)*.67f),.093f,t*L()},Y,.009f);
+                block(ribs,{0,.093f,(t+.01525f)*L()},{1.94f*beamAt(t+.01525f),.002f,.004f},DARK_WOOD,0,tar);
+            }
+        }
+    }
+    void livery(Mesh& m,Rng& rng,bool indigo) const {
+        float h=H();
+        for(int side:{-1,1}) {
+            auto surface=[&](float t,float q,float d) {
+                return at(t,q,side)+out(t,q,side)*(d*h);
+            };
+            for(int b=0;b<3;++b) {
+                const float limits[]={9.09f,9.5f,10.51f,10.91f};
+                float low=limits[b],high=limits[b+1];
+                for(int k=0;k<13;k++) {
+                    float start=-.994f+1.988f*k/13;
+                    std::vector<V3> grid;
+                    for(int j=0;j<3;j++) for(int i=0;i<=10;i++) {
+                        float t=start+(side==1?10-i:i)*(1.988f/130);
+                        float q=mix(low,high,j*.5f)+rng.range(-.022f,.022f);
+                        if(j!=1&&rng.chance(.12f)) q+=rng.unit()*(1-j)*(b==1?.25f:.125f);
+                        grid.push_back(surface(t,q,.0084f));
+                    }
+                    geo::sheet(m,11,3,grid,.006f*h,b==1?(indigo?BLUE_PAINT:RED_PAINT):PIGMENT,
+                               tone(b==1?0xa4aaaf:(indigo?0xb79b72:0xdbc9b4),rng.range(.58f,.83f)));
+                }
+            }
+            // Alkali blossom on the wet seams and exposed wood in the
+            // pigment. Patches lie on the same changing mould as the planks.
+            for(int k=0;k<800;k++) {
+                float t=rng.range(-.96f,.96f),q=rng.range(9.1f,10.9f);
+                bool algae=k<470;
+                if(algae) q=5.9f+.25f*sinf(12*t)-5*sq(sq(t*t))+rng.range(-.52f,.82f);
+                q=std::max(1.03f,q);
+                float w=rng.range(.001f,.013f),dh=rng.range(.015f,.16f);
+                V3 p=surface(t,q,algae?.007f:.010f);
+                V3 u=(at(t+w,q,side)-at(t-w,q,side))*.47f,v=at(t,q+dh,side)-at(t,q,side);
+                V3 a=p-u*.49f,b=p+v,c=p+u,d=p-v*.69f;
+                Mat mat=algae?WET_ROCK:DARK_WOOD;
+                Tint color=algae?tone(0x5ea184,rng.range(.35f,1)):tone(0xc9dcfa,rng.range(.48f,1));
+                if(side<0) std::swap(a,c);
+                m.quad(a,b,c,d,mat,color);
+            }
+            // Tektaş Burnu inspired stone eye in a bedding of pitch.
+            V3 o=surface(.793f,11.76f,.008f),n=outside(.793f,11.76f,side);
+            Mesh eye;
+            ellipsoid(eye,{},V3(.375f,.218f,.056f)*h,DARK_WOOD,20,8,tar);
+            ellipsoid(eye,Z*(.025f*h),V3(.305f,.176f,.052f)*h,MARBLE,24,8,0xe5e6ca);
+            post(eye,Z*(.072f*h),Z*(.082f*h),.114f*h,.11f*h,RED_PAINT,20,.003f*h);
+            post(eye,Z*(.08f*h),Z*(.087f*h),.086f*h,.08f*h,DARK_WOOD,20,.003f*h,tar);
+            pin(eye,Z*(.086f*h),Z,.026f*h,0xdaddcf,BRONZE);
+            V3 x=normalize(cross(Y,n));
+            geo::append(m,eye,{x,cross(n,x),n,o});
+        }
+    }
+    void flooring(Mesh& m,bool portage,Rng& rng) const {
+        // Butt joints stand on deck beams at z = 9.5 * n/16.
+        float dz=L()/16;
+        auto end=[&](float x,int s) {
+            float a=0,b=1;
+            for(int i=0;i<14;i++) {
+                float t=(a+b)*.5f;
+                if(at(s*t,12).x>x+.135f) a=t; else b=t;
+            }
+            return s*std::min(8.98f,L()*a);
+        };
+        for(int i=-10;i<=10;i++) {
+            float x=i*.25f;
+            float a=end(fabsf(x),-1),b=end(fabsf(x),1);
+            int cuts=int(ceilf((b-a)/6));
+            for(int j=1;j<=cuts;j++) {
+                float z=j==cuts?b:roundf((mix(a,b,1.f/(cuts-j+1))+.49f*(i%2))/dz)*dz;
+                if(z<=a+.07f) continue;
+                Tint c=tone(0xdce4e7,rng.range(.56f,.97f));
+                block(m,{x,deck-.043f,(z+a)*.5f},{.247f,.086f,z-a-.004f},WOOD,.009f,c);
+                for(int k=-14;k<=14;k+=2) if(dz*k>a+.05f&&dz*k<z-.05f)
+                    peg(m,{x,deck,dz*k},Y,.014f,0x616a72);
+                for(float q:{a+.054f,z-.054f}) for(float f:{-.064f,.064f})
+                    peg(m,{x+f,deck,q},Y,.015f,0x525565);
+                a=z;
+            }
+        }
+        for(int s:{-1,1}) {
+            // Shelf clamps follow the bilge under the outside deck edges.
+            sweep(m,[&](float u) {
+                float z=mix(-8.95f,8.95f,u);
+                return cut({at(z/L(),11,s).x-s*.19f,deck-.145f,z},X*.103f,Y*.078f,.011f);
+            },50,DARK_WOOD,0x81889a);
+            for(float t:{-.825f,.834f}) {
+                float a=fabsf(at(t,14).x);
+                block(m,{s*a*.47f,deck+.16f,t*L()},{a*.91f,.088f,.368f},WOOD,.012f,0xbab5a5);
+                for(float f:{.22f,.76f}){
+                    float x=s*a*f;
+                    block(m,{x,deck+.059f,t*L()},{.125f,.118f,.306f},DARK_WOOD,.011f);
+                    pin(m,{x,deck+.202f,t*L()},Y,.018f);
+                }
+            }
+        }
+        if(portage) for(float z:{-4.81f,-3.19f}) {
+            float x=at(z/L(),12,-1).x;
+            block(m,{x+.073f,1.72f,z},{.22f,.911f,.157f},DARK_WOOD,.028f,0xb4b1bd);
+            pin(m,{x-.037f,1.71f,z},-X,.028f);
+            seize(m,{x+.073f,2.053f,z},Y,.142f,.014f,3);
+        }
+        // Framed hold cover. The raised battens take a cargo rack, the
+        // lifting eyes on the end boards remain accessible.
+        for(int s:{-1,1}) {
+            block(m,{1.05f*s,deck+.102f,2.75f},{.126f,.21f,2.63f},DARK_WOOD,.012f);
+            block(m,{0,deck+.102f,2.75f+1.25f*s},{2.f,.21f,.127f},DARK_WOOD,.012f);
+            for(float x:{-.87f,.87f}) {
+                float z=2.75f+1.25f*s;
+                cord(m,[&](float u){return V3{x+.102f*cosf(PI*u),deck+.21f+.094f*sinf(PI*u),z};},
+                     9,.017f,ROPE,hemp);
+                for(int f:{-1,1}) pin(m,{x+f*.10f,deck+.211f,z},Y,.027f,WHITE,BRONZE);
+            }
+        }
+        for(int i=-4;i<=4;i++) {
+            block(m,{i*.218f,deck+.181f,2.75f},{.216f,.09f,2.46f},WOOD,.01f,tone(0xdfdbc9,rng.range(.6f,.9f)));
+            for(int s:{-1,1}) pin(m,{i*.218f,deck+.225f,2.75f+s*1.176f},Y,.011f);
+        }
+        for(float z:{1.623f,3.877f}) block(m,{0,deck+.285f,z},{1.97f,.12f,.084f},WOOD);
+        for(float x:{-.952f,.952f}) block(m,{x,deck+.285f,2.75f},{.084f,.12f,2.21f},WOOD);
+        // Belay the bales separately from the amphora rack. The short
+        // boards against the feet take the first sideways thrust.
+        for(int s:{-1,1}) {
+            block(m,{1.486f+s*.681f,deck+.045f,-1.81f},{.063f,.09f,1.48f},DARK_WOOD,.009f);
+            for(float z:{-2.04f,-1.56f}) {
+                V3 eye={1.486f+s*.676f,deck+.118f,z};
+                cord(m,[&](float u){
+                    return eye+Y*(.076f*sinf(PI*u)-.034f)+Z*(.054f*cosf(PI*u));
+                },10,.014f,BRONZE,0xb39770);
+                for(int k:{-1,1}) pin(m,eye+V3{0,-.029f,.059f*k},Y,.017f);
+                seize(m,eye+Y*.027f,Z,.026f,.011f,3);
+            }
+        }
+        for(float z:{-2.04f,-1.56f}) {
+            tube(m,{{{.81f,deck+.155f,z},.014f},{{.887f,deck+.331f,z},.014f},
+                    {{1.19f,deck+.609f,z},.014f},{{1.271f,deck+.656f,z},.014f},
+                    {{1.68f,deck+.656f,z},.014f},{{1.75f,deck+.616f,z},.014f},
+                    {{2.09f,deck+.321f,z},.014f},{{2.162f,deck+.155f,z},.014f}},ROPE,8,0xc5986a);
+        }
+    }
+    V3 bitt(float t,int s) const {
+        V3 p=rim(t,s);
+        return p+V3{-s*.103f,.13f,0}*H();
+    }
+    void fittings(Mesh& m) const {
+        float h=H();
+        for(int s:{-1,1}) for(float t:{-.855f,-.582f,-.277f,.157f,.42f,.74f,.886f}) {
+            V3 p=bitt(t,s);
+            block(m,p-Y*(.331f*h),V3{.171f,1.051f,.17f}*h,DARK_WOOD,.021f*h,0xaba698);
+            post(m,p+V3{0,.096f,-.246f}*h,p+V3{0,.096f,.246f}*h,.046f*h,.046f*h,WOOD,10,.009f*h,0xbdb6ae);
+            pin(m,p-Y*(.223f*h)+X*(s*.155f*h),X*s,.024f*h);
+            seize(m,p,Y,.115f*h,.022f*h,3,0xb29e80);
+        }
+    }
+    void rudders(Mesh& m,bool alongside) const {
+        // An aftermost thwart carries a pair of projecting bearings. Each
+        // broad leaf is built up on a long stock, with an inboard tiller.
+        float h=H(),z=-.812f*L(),w=at(-.812f,15).x;
+        float top=rim(-.812f,1).y+.126f*h;
+        beam(m,{-w-.486f*h,top,z},{w+.486f*h,top,z},.174f*h,.207f*h,DARK_WOOD,.018f*h);
+        for(int s:{-1,1}) {
+            V3 p={s*(w+.32f*h),top,z-.19f*h};
+            for(int k:{-1,1}) {
+                V3 stop=p+V3{k*.151f,0,.097f}*h;
+                block(m,stop,V3{.097f,.294f,.26f}*h,DARK_WOOD,.016f*h);
+                for(float f:{-.075f,.075f}) pin(m,stop+V3{k*.044f,f,0}*h,X*k,.018f*h,0xa49374,BRONZE);
+            }
+            // Ship just the quay-side steering oar while unloading.
+            if(alongside && s==1) continue;
+            V3 v=normalize(V3{-s*.153f,1,.74f}),u=normalize(cross(v,Z));
+            V3 a=p+v*(.97f*h),b=p-v*((top+.934f*h)/v.y);
+            V3 g=normalize(cross(X,v));
+            post(m,b,a,.062f*h,.088f*h,WOOD,16,.012f*h,0xc0b1a5);
+            sweep(m,[&](float t){
+                float width=(.134f+.214f*powf(sinf(t*2.41f+.12f),.72f))*(1-.435f*t);
+                return cut(mix(b-v*(.17f*h),b+v*(1.88f*h),t),g*(width*h),u*((.036f+.017f*t)*h),.016f*h);
+            },17,WOOD,0xa3a6aa);
+            for(float f:{.056f,.21f,.6f,1.122f}) {
+                pin(m,b+v*(f*h)+u*(s*.059f*h),u*s,.022f*h,0x958678,BRONZE);
+            }
+            seize(m,p,v,.097f*h,.023f*h,6);
+            for(int k:{-1,1}) {
+                V3 bight=p+X*(k*.144f*h);
+                cord(m,[&](float t){return bight+h*V3{0,.189f*sinf(TAU*t),.127f+.256f*cosf(TAU*t)};},27,.021f*h);
+                cord(m,[&](float t){
+                    return p+h*V3{k*.149f*cosf(TAU*t),k*.046f,.037f+.162f*sinf(TAU*t)};
+                },24,.024f*h);
+            }
+            V3 grip=a-v*(.211f*h);
+            post(m,grip+X*(s*.232f*h),grip-X*(s*1.41f*h),.057f*h,.04f*h,WOOD,12,.009f*h);
+            seize(m,grip-v*(.106f*h),v,.097f*h,.019f*h,4);
+            seize(m,grip+v*(.073f*h),v,.094f*h,.015f*h,2);
+            seize(m,grip-X*(s*1.29f*h),X,.05f*h,.012f*h,5);
+            pin(m,grip+Z*(.085f*h),Z,.027f*h);
+        }
+    }
+};
+
+// Lift and shroud tackle. The sheave is captive between the cheeks. A
+// continuous grommet passes over the crown and back round the lower hook.
+void tackle(Mesh& m,V3 a,V3 b,float h,float radius) {
+    V3 y=normalize(a-b);
+    V3 z=normalize(cross(y,X));
+    if(length2(z)<.91f) z=normalize(cross(y,Z));
+    V3 x=cross(y,z);
+    for(int s:{-1,1}) {
+        V3 p=s==1?a:b;
+        for(int j:{-1,1}) {
+            V3 c=p+z*(j*.056f*h);
+            sweep(m,[&](float t){
+                float w=.091f*sqrtf(1-sq(1.89f*(t-.5f)));
+                return cut(c+y*((t-.5f)*.294f*h),x*(w*h),z*(.022f*h),.007f*h);
+            },9,WOOD,0xcbad85);
+        }
+        post(m,p-z*(.029f*h),p+z*(.029f*h),.063f*h,.063f*h,DARK_WOOD,13,.008f*h,0x665241);
+        post(m,p-z*(.091f*h),p+z*(.091f*h),.016f*h,.016f*h,BRONZE,9,.002f*h);
+        for(int j:{-1,1}) {
+            V3 q=p+y*(j*.098f*h);
+            block(m,q,V3{.045f,.041f,.042f}*h,WOOD,.008f,0xb5bbbf);
+        }
+        cord(m,[&](float u) {
+            float f=u*TAU;
+            return p+(x*(.082f*sinf(f))+y*(s*(.072f+.157f*cosf(f))))*h;
+        },21,radius*.8f);
+        seize(m,p+y*(s*.169f*h),y,.043f*h,.011f*h,3);
+    }
+    for(int j:{-1,1}) rope(m,a+x*(j*.069f*h),b+x*(j*.069f*h),radius*.68f,.004f*h,ROPE,4,7,hemp);
+    for(int j:{-1,1}) {
+        V3 p=j==1?a:b;
+        cord(m,[&](float u){return p+h*.069f*(x*cosf(PI*u)+y*(j*sinf(PI*u)));},9,radius*.68f);
+    }
+}
+
+struct Rig {
+    Lines hull;
+    bool set;
+    float half,top,yardH,swing;
+    float h() const {return hull.H();}
+    V3 spar(float u) const {
+        return V3{0,yardH,.385f*h()}+vector(rotY(swing),{u*half,.084f*h()*u,0});
+    }
+    V3 axis() const { return normalize(spar(1)-spar(-1)); }
+    V3 normal() const {return normalize(cross(axis(),Y));}
+    void mast(Mesh& m) const {
+        float g=h(),floor=hull.small?.406f:deck;
+        V3 heel=Y*floor;
+        post(m,Y*(-.95f*g),Y*top,.218f*g,.107f*g,WOOD,23,.018f*g,0x827263);
+        // Heel mortise in the keelson. Opposed cheeks take the thrust,
+        // transverse shoulders and trenails restrain the step fore and aft.
+        block(m,Y*(-.915f*g),V3{.744f,.103f,1.42f}*g,DARK_WOOD,.013f*g,0xb69d88);
+        for(int k:{-1,1}) {
+            block(m,V3{k*.282f,-.77f,0}*g,V3{.153f,.214f,1.11f}*g,WOOD,.018f*g,0xaf9487);
+            block(m,V3{0,-.762f,k*.274f}*g,V3{.428f,.219f,.141f}*g,WOOD,.013f*g,0x978f7b);
+            for(int j:{-1,1})
+                pin(m,V3{k*.283f,-.663f,j*.421f}*g,Y,.038f*g,0x766151);
+        }
+        for(int s:{-1,1}) {
+            // Partners and ledges locked across the deck, with fitted wedges.
+            block(m,heel+X*(s*.294f*g)+Y*(.123f*g),V3{.182f,.246f,.912f}*g,WOOD,.017f*g,0x9f9287);
+            block(m,heel+Z*(s*.31f*g)+Y*(.108f*g),V3{.448f,.216f,.189f}*g,DARK_WOOD,.015f*g);
+            for(int k:{-1,1}) {
+                pin(m,heel+V3{.29f*s,.246f,.36f*k}*g,Y,.03f*g,0xa9b29a,BRONZE);
+            }
+            beam(m,heel+V3{.84f*s,0,0}*g,heel+V3{.18f*s,.62f,0}*g,.162f*g,.14f*g,
+                 DARK_WOOD,.017f*g,0xb6b1a6);
+            pin(m,heel+V3{.36f*s,.43f,-.08f}*g,-Z,.022f*g);
+        }
+        for(float f:{.35f,.689f,1.242f}) seize(m,heel+Y*(f*g),Y,.211f*g,.022f*g,f<1?4:2);
+        for(float f:{.192f,.357f,.581f,.832f,1.124f}) seize(m,Y*(top-f*g),Y,.128f*g,.021f*g,3);
+        post(m,Y*(top-.11f*g),Y*(top+.108f*g),.144f*g,.134f*g,WOOD,16,.024f*g,0xb69c7a);
+        // The lower ends of the shrouds terminate in pairs of stropped
+        // blocks. The tails are turned back down and close seized.
+        for(int s:{-1,1}) for(int i=0;i<(hull.small?2:3);i++) {
+            float t=i==0?-.582f:(i==1?-.277f:.157f);
+            // On the downwind quarter a forward shroud would chafe the
+            // bellying canvas. Bring the leg to the aftermost bitt.
+            if(set&&i==2) t=-.855f;
+            V3 p=hull.bitt(t,s),q=Y*(top-(.37f+.226f*i)*g)+X*(s*.123f*g);
+            V3 d=normalize(q-p);
+            float v=1.12f+.345f*i;
+            if(i==1) v+=.22f*s;
+            V3 a=p+d*((v+1.01f)*g),b=p+d*(v*g);
+            rope(m,q,a+d*(.21f*g),.027f*g,.066f*g,ROPE,15,8,0x51443a);
+            rope(m,b-d*(.212f*g),p,.029f*g,.022f*g,ROPE,8,7,0x635247);
+            tackle(m,a,b,g,.023f*g);
+            V3 tail=p+d*(v*.83f*g)+Z*(.086f*g);
+            rope(m,a-X*(.049f*g),tail,.012f*g,.024f*g,ROPE,8,5,hemp);
+            rope(m,tail,p+Z*(.076f*g),.012f*g,.03f*g);
+            seize(m,p+d*(.31f*g),d,.037f*g,.011f*g,4);
+        }
+        for(int s:{-1,1}) {
+            V3 p=hull.at(s,15)*V3{0,1,1}+Y*(.114f*g);
+            V3 q=Y*(top-.205f*g)+Z*(s*.114f*g);
+            rope(m,p,q,.024f*g,.076f*g,ROPE,17,7,0x594533);
+            seize(m,p+normalize(q-p)*(.57f*g),q-p,.034f*g,.014f*g,5);
+        }
+    }
+    void yard(Mesh& m) const {
+        float g=h();
+        for(int s:{-1,1}) {
+            // Pair of crossed, scarfed fir poles.
+            post(m,spar(-s*.122f)+Y*(s*.072f*g),spar(s),.12f*g,.061f*g,WOOD,16,.011f*g,0x9a806e);
+            for(float f:{.043f,.092f,.135f,.274f,.55f,.818f,.923f,.96f}){
+                float r=f<.12f?.173f:mix(.122f,.068f,f);
+                seize(m,spar(s*f)+Y*(s*.072f*g*(1-f)),axis(),r*g,.016f*g,f<.12f?4:3);
+            }
+            V3 p=spar(s*.923f),q=Y*(top-.314f*g);
+            rope(m,p,q,.02f*g,.126f*g,ROPE,18,7,hemp);
+            V3 b=hull.bitt(-.855f,s),v=normalize(p-b);
+            float slack=.144f*g;
+            V3 a=p-.41f*g*v,d=a-.564f*g*v;
+            rope(m,p,a+.214f*g*v,.019f*g,.017f*g);
+            tackle(m,a,d,g,.021f*g);
+            rope(m,d-v*.21f*g,b,.017f*g,slack,ROPE,19,7,0x866950);
+            rope(m,spar(s*.148f),q-Y*.346f*g,.034f*g,.038f*g,ROPE,12,8,0x6a5143);
+            rope(m,q-Y*.346f*g,hull.bitt(.157f,s),.019f*g,.061f*g,ROPE,16,7,0x926341);
+        }
+        float radius=.218f-.111f*(yardH+.95f*g)/(top+.95f*g);
+        seize(m,Y*yardH,Y,(radius+.02f)*g,.026f*g,5);
+        // Parrel circles both the mast and the doubled centre of the yard.
+        for(float d:{-.081f,0.f,.081f})
+            cord(m,[&](float f){
+                float a=TAU*f;
+                return V3{0,yardH+d*g,0}+g*(axis()*(.24f*cosf(a))+Z*(.162f+.378f*sinf(a)));
+            },27,.032f*g,ROPE,0x977054,8);
+    }
+    V3 canvas(float u,float v) const {
+        // u runs across the yard, v from head to foot. The cloth is cut
+        // narrower at the foot. Each long cloth balloons between seams,
+        // with smaller bias creases growing from the two lower cringles.
+        float f=1-u*u,w=sinf(PI*v),k=sinf(PI*(u+1)*9);
+        float draught=1.38f*w*(1-.65f*u*u)+v*(.94f*f-.138f*u);
+        float valley=.033f*k*k*(.44f+w);
+        float pull=.075f*sinf(46*u-14*v+3*w)*sq(v)*(.23f+u*u);
+        float ripple=.049f*sinf(41*v-6*u)*powf(fabsf(u),5.f)*w;
+        return spar(.927f*u*(1-.182f*v)) - Y*(.113f+v*(10.3f-.88f*f+.17f*u)+.035f*k*k*v)
+            +normal()*(draught+valley+pull+ripple+.047f*sin(17*u+2*v)*w)
+            +axis()*(.32f*w*(1-.67f*u*u));
+    }
+    void linen(Mesh& cloth) const {
+        Rng rng(seed+821);
+        auto piece=[&](float u0,float u1,float v0,float v1,int cols,int rows,Tint c,float offset) {
+            std::vector<V3> grid;
+            for(int j=0;j<=rows;j++) for(int i=0;i<=cols;i++) {
+                float u=mix(u0,u1,float(i)/cols),v=mix(v0,v1,float(j)/rows);
+                grid.push_back(canvas(u,v)+normal()*offset);
+            }
+            geo::sheet(cloth,cols+1,rows+1,grid,.0042f,SAIL,c);
+        };
+        for(int i=0;i<18;i++) {
+            float u=i/9.f-1,b=(i+1)/9.f-1;
+            piece(u,b,0,1,8,40,tone(flax,rng.range(.815f,1.f)),0);
+            cord(cloth,[&](float t){return canvas(u,t);},40,.018f,SAIL,0x9e856c);
+            if(i%2==0) piece(u,u+.0048f,0,1,1,40,0xb69670,-.007f);
+        }
+        for(int j=0;j<5;j++) {
+            float v=j/4.f;
+            cord(cloth,[&](float u){return canvas(2*u-1,v);},144,j==4?.028f:.018f,SAIL,0x9c7c54);
+        }
+        for(int s:{-1,1}) {
+            piece(s*.980f,s*.996f,0,1,2,40,0xb1642f,.007f*s);
+            cord(cloth,[&](float t){return canvas(s,t);},40,.032f,ROPE,0xb49261,8);
+            V3 clew=canvas(s,1);
+            seize(cloth,clew+Y*.081f,Y,.073f,.018f,5);
+            ellipsoid(cloth,clew,{.102f,.122f,.098f},ROPE,11,6,0xa58870);
+        }
+        piece(-1,1,.979f,.992f,144,1,0xda955a,-.007f);
+        for(int i=0;i<=18;i++) {
+            float u=i/9.f-1;
+            V3 p=spar(u*.927f);
+            float r=fabsf(u)<.14f?.201f:mix(.167f,.144f,fabsf(u));
+            cord(cloth,[&](float f){
+                float a=f*2*TAU;
+                return p+axis()*(.075f*(f-.5f))+Y*(r*sinf(a)-.056f)+normal()*(.126f*cosf(a));
+            },28,.017f,ROPE,hemp);
+        }
+    }
+    void sheets(Mesh& clews) const {
+        for(int s:{-1,1}) {
+            V3 p=canvas(s,1),b=hull.bitt(-.582f,s),d=normalize(b-p);
+            V3 a=p+d*.362f,t=p+d*1.314f;
+            rope(clews,p,a-d*.19f,.027f,.021f);
+            tackle(clews,t,a,1,.025f);
+            rope(clews,t+d*.212f,b,.022f,.118f,ROPE,19,7,0x876c53);
+        }
+    }
+    void brails(Mesh& m) const {
+        for(int s:{-1,1}) {
+            // Brails rise on the windward face. Small eyes on the seams
+            // hold them to the changing camber of the sail.
+            for(int i:{2,5,8}) {
+                float u=s*i/9.f;
+                cord(m,[&](float v){return canvas(u,v)-normal()*.034f;},40,.016f,ROPE,0x8f775d);
+                for(float v:{.25f,.5f,.75f,1.f}) {
+                    V3 c=canvas(u,v)-normal()*.02f;
+                    cord(m,[&](float t){
+                        float a=t*TAU;
+                        return c+axis()*(.051f*sinf(a))+normal()*(.042f*cosf(a));
+                    },10,.009f,ROPE,hemp,5);
+                }
+            }
+        }
+    }
+    // Lowered yard in port. Between consecutive gaskets the bundled sail
+    // hangs in deep scallops. A series of alternate bias folds turns over
+    // the lower edge. Keep the bundle closed through both tucked ends.
+    void furl(Mesh& m) const {
+        float g=h();
+        int n=hull.small?6:9;
+        Rng rng(seed+523);
+        constexpr int rows=48;
+        std::vector<float> stations;
+        for(int i=0;i<=n;i++)
+            stations.push_back(mix(-.909f,.909f,float(i)/n)+(i&&i<n?rng.range(-.059f,.059f):0));
+        for(int i=1;i<=n;i++) {
+            float a=stations[i-1],b=stations[i];
+            float sag=rng.range(.72f,1.21f)*sqrtf((b-a)*n*.55f);
+            float phase=rng.range(-PI,PI);
+            auto at=[&](float u,float v) {
+                float x=mix(a,b,u),p=powf(fmaxf(0,sinf(PI*u)),.68f);
+                float k=TAU*v;
+                float r=.72f+.28f*(1-x*x);
+                float crease=p*(.069f*sinf(5*k+phase-4*u)+.031f*sinf(10*k+7*u)+.02f*sinf(16*k-7*u+phase));
+                float t=r*p*sag;
+                float y=-(.216f+.355f*t)+(.118f+.317f*t+crease)*cosf(k);
+                float d=(.103f+.133f*t+crease)*sinf(k)+.065f*p*sinf(u*TAU+phase);
+                return spar(x)+(Y*y+normal()*d)*g;
+            };
+            // Two faces meet round the foot. No cut edges along the bottom.
+            std::vector<V3> grid;
+            for(int j=0;j<=rows;j++) for(int k=0;k<=23;k++)
+                grid.push_back(at(k/23.f,j/float(rows)));
+            geo::sheet(m,24,rows+1,grid,.005f*g,SAIL,tone(flax,rng.range(.805f,1)));
+            for(float v:{.333f,.675f}) {
+                cord(m,[&](float u){return at(u,v+.057f*sinf(u*PI));},23,.019f*g,SAIL,0xbb824c);
+            }
+        }
+        for(float x:stations) {
+            V3 p=spar(x);
+            ellipsoid(m,p-Y*(.215f*g),V3{.057f,.123f,.106f}*g,SAIL,11,6,flax);
+            int wraps=rng.chance(.38f)?4:3;
+            float bias=rng.range(-.11f,.11f);
+            float high=fabsf(x)<.12f?.198f:.135f-.061f*fabsf(x)+signNZ(x)*.067f*(1-fabsf(x));
+            cord(m,[&](float f){
+                float a=f*TAU*wraps;
+                return p+g*(Y*mix(-.348f,high,.5f+.5f*cosf(a))+normal()*(.129f*sinf(a))
+                          +axis()*(.043f*wraps*(f-.5f)+bias*cosf(a)));
+            },16*wraps,.022f*g,ROPE,0x917856,7);
+            V3 knot=p-Y*(.357f*g);
+            seize(m,knot,Y,.049f*g,.014f*g,3);
+            for(int s:{-1,1}) {
+                float l=rng.range(.113f,.408f);
+                cord(m,[&](float u){
+                    return knot+g*(Y*(-u*l)+axis()*(s*(.017f+.038f*u))+normal()*(.032f*sinf(5*u)));
+                },8,.014f*g,ROPE,0x65513d);
+            }
+        }
+    }
+};
+
+Mesh gangway() {
+    // Hinge end bears on the 1.38 m deck. A shoe under the other end
+    // sits on the 1.50 m quay. Guard cleats limit sideways travel.
+    Mesh m; Rng rng(seed+140);
+    float x0=-2.05f,x1=-7.24f;
+    auto p=[&](float u){return V3{mix(x0,x1,u),mix(1.38f,1.535f,u),-4};};
+    for(float z:{-.468f,-.12f,.12f,.468f}) {
+        beam(m,p(0)+Z*z+Y*.069f,p(1)+Z*z+Y*.069f,.123f,.142f,DARK_WOOD,.015f,0xb9aaa2);
+    }
+    // Tapered bedding fills the slope from the quay arris.
+    sweep(m,[&](float u){
+        float x=-6.481f-.756f*u,y=1.513f+.023f*u;
+        return cut({x,(y+1.499f)*.5f,-4},Y*((y-1.499f)*.5f),Z*.547f,.001f);
+    },4,WOOD,0x83715b);
+    for(int i=0;i<25;i++) {
+        float t=(i+.5f)/25.f;
+        V3 q=p(t)+Y*.173f;
+        float w=rng.range(.563f,.596f);
+        beam(m,q-Z*w,q+Z*w,.202f,.071f,WOOD,.008f,tone(0xf6ede2,rng.range(.62f,.91f)));
+        for(int j:{-1,1}) pin(m,q+Z*(j*.47f)+Y*.036f,Y,.015f);
+        if(i%4==2) block(m,q+Y*.049f,{.058f,.032f,1.117f},DARK_WOOD,.008f,0xccbd98);
+    }
+    for(float t:{.078f,.91f}) {
+        for(int s:{-1,1}) {
+            V3 q=p(t)+Z*(s*.51f)+Y*.121f;
+            cord(m,[&](float v){
+                float a=v*TAU*3;
+                return q+V3{.072f*(v-.5f),.128f*cosf(a),.133f*sinf(a)};
+            },45,.014f);
+        }
+    }
+    return m;
+}
+
+Mesh net(const Lines& l) {
+    // Gathered trammel net with folded selvedges and a line of corks.
+    Mesh m;
+    auto at=[&](float u,float v) {
+        float t=mix(.219f,.587f,u);
+        V3 p=l.rim(t,1);
+        float pleat=.036f*sinf(32*u+8*v)+.038f*sinf(9*u-4*v);
+        float b=saturate(v*3.4f);
+        p.x+=mix(-.185f,.145f,b)+pleat;
+        p.y+=.005f+.034f*sinf(PI*b)-saturate((v-.29f)*1.408f)*(.503f+.192f*sinf(PI*u)+.124f*sinf(16*u));
+        p.z+=.071f*sinf(v*5+3*u)+.081f*v*sinf(17*u);
+        return p;
+    };
+    for(int j=0;j<=22;j++) {
+        cord(m,[&](float t){return at(t,j/22.f);},40,j&&j!=22?.0037f:.012f,ROPE,0xbfa97c,5);
+    }
+    for(int j=0;j<=34;j++) {
+        cord(m,[&](float t){return at(j/34.f,t);},22,.0048f,ROPE,0xac8f65,5);
+        for(float v:{.263f,.994f}) if(!(j%4))
+            ellipsoid(m,at(j/34.f,v),{.024f,.024f,.052f},v<.5f?WOOD:WET_ROCK,9,5,0xd9c594);
+    }
+    return m;
+}
+
+Mesh coils(const Lines& l) {
+    Mesh m;
+    float h=l.H();
+    for(int s:{-1,1}) {
+        float t=s<0?.42f:-.277f;
+        V3 q=l.bitt(t,s);
+        for(int k=0;k<6;k++) {
+            V3 p=q+V3{s*(.227f+.031f*k),-.425f,0}*h;
+            cord(m,[&](float u){
+                float a=u*TAU;
+                return p+V3{-.082f*s*cosf(a),(.468f+.012f*k)*cosf(a),.139f*sinf(a)}*h;
+            },36,.022f*h,ROPE,tone(0xd6a574,.96f-.049f*k),9);
+        }
+        seize(m,q+V3{.258f*s,-.155f,0}*h,Y,.145f*h,.017f*h,3);
+        cord(m,[&](float t){
+            float a=t*TAU*2;
+            return q+V3{s*(.103f+.208f*cosf(a)),.031f+.093f*cosf(a),.087f*sinf(a)+.071f*(t-.5f)}*h;
+        },42,.019f*h,ROPE,0xbda371,8);
+        cord(m,[&](float u){return q+h*V3{.246f*s*sinf(u*PI*.54f),-.164f*u-.78f*u*u,.055f*cosf(7*u)};},17,.023f*h);
+    }
+    return m;
+}
+
+// A sculling pair stowed against the thwarts in the open boats.
+Mesh sweeps() {
+    Mesh m;
+    for(int s:{-1,1}) {
+        V3 p{s*.687f,.462f,-.73f};
+        post(m,p-Z*1.57f,p+Z*1.53f,.034f,.046f,WOOD,12,.005f,0xc19d7f);
+        post(m,p+Z*1.47f,p+Z*1.77f,.033f,.028f,WOOD,10,.008f);
+        sweep(m,[&](float u){
+            float w=.057f+.075f*sinf(u*PI);
+            return cut(p-Z*(1.288f+.892f*u),X*w,Y*.024f,.011f);
+        },8,WOOD,0xbda486);
+        seize(m,p+Z*.74f,Z,.053f,.012f,5);
+        V3 q=Lines{true}.rim(-.31f,s);
+        post(m,q-Y*.08f,q+Y*.136f,.029f,.025f,DARK_WOOD,10,.006f);
+        seize(m,q+Y*.056f,Y,.035f,.009f,4);
+    }
+    return m;
+}
+
+struct Launch {
+    std::string name;
+    int type; // setting sail, landing, moored, fishing, low yard, unrigged
+    V3 harbour;
+    float yaw,scale;
+    V3 velocity;
+    V3 leadA{},leadB{};
+    Tint tint=WHITE;
+    bool small() const {return type>=3;}
+    bool underWay() const {return length2(velocity)>0;}
+    Affine parent() const {return translate(harbour)*rotY(yaw)*polis::scale(scale);}
+    Lines form() const {return {small()};}
+    Rig sailplan() const {
+        if(name=="roads") return {{false},true,9.13f,16.14f,14.39f,.59f};
+        if(name=="offing") return {{false},true,8.92f,16.11f,14.22f,.384f};
+        if(type==0) return {{false},true,9.53f,16.63f,14.78f,.747f};
+        if(type==1) return {{false},false,7.66f,14.6f,7.92f,.158f};
+        if(type==2) return {{false},false,7.68f,13.48f,7.78f,-.38f};
+        if(type==3) return {{true},false,3.82f,7.73f,5.84f,-.18f};
+        return {{true},false,3.77f,6.84f,3.76f,.26f};
+    }
+    Motion roll() const {
+        Motion m;
+        m.velocity=velocity;
+        m.axis=Z;
+        if(underWay()) {
+            m.amplitude=Y*(.046f*scale);
+            m.hz=.157f+.003f*type;
+            m.angle=.021f;
+            m.pivot=Y*1.19f;
+        } else {
+            // Rock about the working side. This keeps the landing and
+            // belaying points on the engaged side of the hull.
+            float sign=point(inverse(parent()),leadA).x>0 ? 1.f:-1.f;
+            m.pivot={sign*(small()?.926f:2.05f),small()?1.088f:1.72f,0};
+            m.hz=.144f+.003f*fabsf(sinf(harbour.x))*15;
+            m.angle=type==1?.0057f:(small()?.015f:.008f);
+            m.phase=type==1?0:harbour.x*.6642f;
+        }
+        return m;
+    }
+};
+// Optional dry-dock survey. Enclose every vertex at both extremes of
+// rocking and include the sagitta between them. The interval length is
+// 2*angle, so R*angle^2/2 bounds departure from the chord.
+struct Extent {
+    V3 lo{1e5f},hi{-1e5f};
+    void add(V3 p) {lo=minv(lo,p);hi=maxv(hi,p);}
+    float distance(const Extent& b) const {
+        return length(maxv(V3{},maxv(lo-b.hi,b.lo-hi)));
+    }
+    Extent offset(V3 p) const {return {lo+p,hi+p};}
+};
+struct Survey {
+    Extent full,low;
+    float mole=1e5f;
+    void record(const std::vector<V3>& samples,Affine pose,Motion m) {
+        for(float k:{-1.f,1.f}) {
+            Affine transform=translate(m.amplitude*k)*pose*translate(m.pivot)
+                             *rotate(m.axis,m.angle*k)*translate(-m.pivot);
+            for(auto p:samples) {
+                V3 q=point(transform,p);
+                constexpr float pad=.008f; // R < 20 m, angle < .025
+                full.add(q-V3(pad)); full.add(q+V3(pad));
+                if(q.y<5.23f) {
+                    low.add(q-V3(pad)); low.add(q+V3(pad));
+                }
+                // Measured normal to the inside face of the east arm.
+                mole=std::min(mole,dot(V3{145,0,226}-q,normalize(V3{24,0,102}))-4.5f-pad);
+            }
+        }
+    }
+};
+struct Part { MeshId id; Affine basis; std::vector<V3> vertices; };
+struct Fleet {
+    World& w;
+    props::Kit kit;
+    std::map<std::string,Part> stocks;
+    std::vector<Launch> list;
+    bool audit=std::getenv("POLIS_SHIPS_AUDIT")!=nullptr;
+    std::vector<Survey> survey;
+    explicit Fleet(World& world):w(world),kit(w.s){}
+    void plans() {
+        constexpr float E=PI*.5f,W=-E;
+        auto quay=[](float x){return V3{x,1.91f,149.785f};};
+        auto dusk=[](float x){return V3{x,1.91f,226.f+(145-x)*24/102-4.29f};};
+        auto runner=[&](std::string name,V3 p,V3 v,float size,Tint tone) {
+            list.push_back({name,0,p,atan2f(v.x,v.z),size,v,{},{},tone});
+        };
+        runner("inbound",{-32,0,350},{.45f,0,-1.43f},1,WHITE);
+        runner("stair",{102,0,218.2f},{-.036f,0,-.204f},.88f,0xffdfc6);
+        runner("roads",{-82,0,614},{.18f,0,-1.05f},.89f,0xe7f4ff);
+        runner("offing",{120,0,576},{-.42f,0,-1.23f},1.04f,0xffdecb);
+        list.push_back({"berth",1,{120,0,176},W-.092f,1,{},{133,1.91f,169.785f},{112.65f,1.91f,169.785f}});
+        list.push_back({"west",2,{-40.5f,0,156.56f},E-.065f,.845f,{},quay(-46),quay(-35),0xd2dbdf});
+        list.push_back({"east",2,{77.5f,0,156.89f},W+.051f,.77f,{},quay(72),quay(83),0xdcd0bb});
+        list.push_back({"left",3,{41,0,236},E+.211f,1.25f,{},dusk(45),dusk(50),0xceccc5});
+        list.push_back({"right",4,{58.29f,0,229.7f},W-.149f,1.17f,{},dusk(59),dusk(67),0xedc797});
+        list.push_back({"fishing",3,{-70,0,155.47f},W+.13f,.98f,{},quay(-76),quay(-64),0xe9ede3});
+        list.push_back({"work",5,{-11.24f,0,157.21f},E+.046f,.91f,{},quay(-18),quay(-5)});
+        list.push_back({"fishing",4,{19.61f,0,155.86f},E-.12f,1.06f,{},quay(14),quay(26),0xe3bfb6});
+        list.push_back({"work",5,{46.38f,0,153.86f},W+.052f,.83f,{},quay(41),quay(52),0xc5c2ba});
+        list.push_back({"work",5,{100.77f,0,153.49f},E+.124f,.933f,{},quay(95),quay(106),0xe0e7de});
+        list.push_back({"fishing",3,{127.92f,0,155.81f},W-.082f,1.15f,{},quay(121),quay(134)});
+    }
+    template<class F>
+    void make(const Launch& b,std::string key,std::string label,V3 grain,F create,Tint c=WHITE,bool loose=false) {
+        auto found=stocks.find(key);
+        if(found==stocks.end()) {
+            Affine basis=along({},grain);
+            Mesh m,t;
+            create(m);
+            geo::append(t,m,inverse(basis));
+            auto id=w.s.addMesh("ships."+key,std::move(t));
+            found=stocks.try_emplace(key,Part{id,basis,{}}).first;
+            if(audit) for(auto& t:m.tris) {
+                auto& v=found->second.vertices;
+                v.push_back(t.a); v.push_back(t.a+t.e1); v.push_back(t.a+t.e2);
+            }
+        }
+        auto& part=found->second;
+        Motion m=b.roll();
+        if(loose) {
+            // Add pitch around the actual yard to the same wave phase.
+            // First-order screw sum. At full deflection the head moves
+            // under 1 mm against its lashings. The 35 mm foot excursion
+            // is taken up in the two deep cringles.
+            Rig r=b.sailplan();
+            V3 a=r.axis()*.0034f;
+            V3 total=m.axis*m.angle+a;
+            m.amplitude+=vector(b.parent(),cross(a,m.pivot-r.spar(0)));
+            m.angle=length(total);
+            m.axis=normalize(total);
+        }
+        if(audit) survey.back().record(part.vertices,b.parent(),m);
+        w.s.place(part.id,b.parent()*part.basis,INHERIT,c,toChild(m,part.basis),"ships."+label);
+    }
+    void launch(const Launch& b) {
+        if(audit) survey.emplace_back();
+        Lines l=b.form();
+        Rig rig=b.sailplan();
+        bool small=l.small,port=b.type==1;
+        std::string size=small?"boat":"ship",shell=port?"landing":size,id=std::to_string(b.type);
+        if(b.name=="roads"||b.name=="offing") id=b.name;
+        Rng rng(seed+102*b.type);
+        make(b,shell+"shell",b.name,Z,[&](Mesh& m){l.sides(m,port,rng);},b.tint);
+        make(b,shell+"frames",b.name,Y,[&](Mesh& m){l.frames(m,port);l.returns(m);l.fittings(m);},b.tint);
+        bool indigo=b.type==4||b.name=="west"||b.name=="roads";
+        make(b,size+(indigo?"blue":"paint"),b.name,Z,[&](Mesh& m){l.livery(m,rng,indigo);},b.tint);
+        if(small) {
+            make(b,"sweeps",b.name,Z,[&](Mesh& m){m=sweeps();});
+            if(b.type!=5 || b.harbour.x>35)
+                make(b,"net","net",Z,[&](Mesh& m){m=net(l);});
+        } else {
+            make(b,shell+"floor",b.name,Z,[&](Mesh& m){l.flooring(m,port,rng);},b.tint);
+            make(b,shell+"rudders","rudders",Y-Z*.74f,[&](Mesh& m){l.rudders(m,port);},b.tint);
+        }
+        make(b,size+"coils","coils",Y,[&](Mesh& m){m=coils(l);},b.tint);
+        if(b.type!=5) {
+            make(b,"mast"+id,b.name,Y,[&](Mesh& m){rig.mast(m);},b.tint);
+            make(b,"spar"+id,b.name,rig.axis(),[&](Mesh& m){rig.yard(m);},b.tint);
+            if(rig.set) {
+                make(b,"cloth"+id,"canvas",Y,[&](Mesh& m){rig.linen(m);rig.brails(m);},b.tint,true);
+                make(b,"clews"+id,"canvas",Y,[&](Mesh& m){rig.sheets(m);},b.tint);
+            } else {
+                make(b,"brails"+id,"furl",rig.axis(),[&](Mesh& m){rig.furl(m);},b.tint);
+            }
+        }
+        if(port) {
+            Mesh m=gangway(),t;
+            Affine f=along({},Z);
+            geo::append(t,m,inverse(f));
+            w.s.place(w.s.addMesh("ships.plank",std::move(t)),b.parent()*f);
+        }
+        if(!b.underWay()) tie(b);
+        else {
+            // Aftermost crossing of the keel stock and still water.
+            float stern=-l.L()*powf((1.32f+.163f)/1.70f,.125f);
+            w.s.wakes.push_back({point(b.parent(),Z*stern),2*l.B()*b.scale,b.velocity,
+                                 b.name=="stair"?2.54f:std::min(49.f,34.f*length(b.velocity))});
+        }
+        loads(b);
+    }
+    void report() {
+        std::cerr<<"ship\tx0\tz0\tx1\tz1\tmast\tseparation\tgalleySweep\tberthShelf\tsteps"
+                    "\tquay\teastArm\tminDepthMargin\tminCamera\n";
+        for(size_t i=0;i<survey.size();i++) {
+            auto& b=list[i]; auto& a=survey[i];
+            float separation=1e5f,galley=1e5f,pier=1e5f,steps=1e5f,apron=1e5f;
+            float depth=1e5f,camera=1e5f;
+            auto reserve=[](float x,float z,float x2,float z2){
+                return Extent{{x,-5,z},{x2,5.1f,z2}};
+            };
+            for(int frame=0;frame<=FILM_FRAMES;frame++) {
+                float t=frame/float(FILM_FPS);
+                auto full=a.full.offset(b.velocity*t),low=a.low.offset(b.velocity*t);
+                for(size_t k=0;k<list.size();k++) if(i!=k)
+                    separation=std::min(separation,full.distance(survey[k].full.offset(list[k].velocity*t)));
+                galley=std::min(galley,full.distance(reserve(-115,195,12,225)));
+                pier=std::min(pier,low.distance(reserve(112,164,141,170)));
+                apron=std::min(apron,low.distance(reserve(-150,136,150,150)));
+                for(float x:{-10.f,62.f})
+                    steps=std::min(steps,low.distance(reserve(x-2.13f,150,x+2.13f,154)));
+                if(frame<FILM_FRAMES) {
+                    V3 q=sampleFilm(frame).eye;
+                    camera=std::min(camera,full.distance({q,q}));
+                }
+                if(frame==0) for(int index=1;index<=8;index++) {
+                    V3 q=w.s.findCamera(std::to_string(index))->eye;
+                    camera=std::min(camera,full.distance({q,q}));
+                }
+                // Stationary boats use the same XZ envelope throughout.
+                // Test a conservative box reaching the lowest stock at
+                // every point under the low envelope. Move in 1 s steps.
+                if(frame%30 || (frame>0&&!b.underWay())) continue;
+                for(int u=0;u<=9;u++) for(int v=0;v<=13;v++)
+                    depth=std::min(depth,low.lo.y-ground(mix(low.lo.x,low.hi.x,u/9.f),
+                                                        mix(low.lo.z,low.hi.z,v/13.f)));
+            }
+            std::cerr<<b.name<<'\t'<<a.full.lo.x<<'\t'<<a.full.lo.z<<'\t'<<a.full.hi.x<<'\t'
+                     <<a.full.hi.z<<'\t'<<a.full.hi.y<<'\t'<<separation<<'\t'<<galley<<'\t'
+                     <<pier<<'\t'<<steps<<'\t'<<apron<<'\t';
+            if(b.name=="left"||b.name=="right"||b.name=="stair") std::cerr<<a.mole;
+            else std::cerr<<"-";
+            std::cerr<<'\t'<<depth<<'\t'<<camera<<'\n';
+        }
+        for(auto& wake:w.s.wakes)
+            std::cerr<<"Wake "<<wake.stern.x<<","<<wake.stern.z<<" width "<<wake.width
+                     <<" velocity "<<wake.velocity.x<<","<<wake.velocity.z<<" length "<<wake.length<<"\n";
+    }
+    void tie(const Launch& b) {
+        Mesh m;
+        Affine f=b.parent(),back=inverse(f);
+        V3 a=b.leadA,d=b.leadB;
+        if(point(back,a).z>point(back,d).z) std::swap(a,d);
+        for(int k:{0,1}) {
+            V3 target=k?d:a;
+            for(const auto& fix:w.anchors) {
+                if(fix.tag=="bollard" && length(fix.p-target)<.03f) {target=fix.p;break;}
+            }
+            V3 p=point(back,target);
+            int side=p.x<0?-1:1;
+            float t=k?.74f:-.582f;
+            if(b.name=="left") t=k?.886f:-.277f;
+            V3 bitt=b.form().bitt(t,side);
+            V3 fair=bitt+X*(side*.111f*b.form().H());
+            float sag=b.type==1?(k?.46f:.158f):(.15f+.052f*k);
+            hawser(m,p,fair,.025f/b.scale,sag/b.scale,0xe7d3c1);
+            // Centre the turns on the loaded line, tangent to its sag.
+            float u=.208f/(b.scale*length(p-fair)),drop=4*sag/b.scale;
+            V3 stop=mix(fair,p,u)-Y*(drop*u*(1-u));
+            V3 tangent=p-fair-Y*(drop*(1-2*u));
+            seize(m,stop,tangent,.027f/b.scale,.0065f/b.scale,6,0x9f805f);
+        }
+        w.s.place(w.s.addMesh("ships.hawsers",std::move(m)),f);
+    }
+    void loads(const Launch& b) {
+        Affine f=b.parent();
+        Motion roll=b.roll();
+        Rng rng(seed+uint32_t((b.harbour.x+222)*1100));
+        auto load=[&](Item item,V3 p,float yaw,std::string label){
+            Affine a=translate(p)*rotY(yaw);
+            kit.place(item,f*a,"ships."+label,rng.next(),toChild(roll,a));
+        };
+        auto hand=[&](float x,float z,float yaw) {
+            Motion m=roll;
+            m.axis=normalize(vector(f,m.axis));
+            m.pivot=point(f,m.pivot);
+            w.anchors.push_back({b.underWay()?"crew-inbound":"person",point(f,{x,deck,z}),b.yaw+yaw,m});
+        };
+        if(b.small()) {
+            for(float z:{-1.4625f,1.4625f}) {
+                Item item=z<0?Item::Basket:Item::Freight;
+                float y=.406f;
+                if(b.type==5) item=Item::Basket;
+                load(item,{0,y,z},rng.range(-.52f,.51f),item==Item::Basket?"baskets":"freight");
+            }
+            return;
+        }
+        // Transport jars stand on their reed collars below the retaining
+        // battens. The hand-off lane (-4) and foredeck remain clear.
+        for(int j=0;j<4;j++) for(int i=0;i<4;i++) {
+            if(!b.underWay()&&i==0&&j<3) continue;
+            load(Item::Freight,{(i-1.5f)*.451f,deck+.226f,2.75f+(j-1.5f)*.492f},
+                 rng.range(-PI,PI),"freight");
+        }
+        for(int i=0;i<3;i++) for(int j=0;j<2;j++)
+            load(Item::Bale,{1.18f+.639f*j,deck,-2.285f+i*.47f},rng.range(-.048f,.048f),"bales");
+        for(int j=0;j<2;j++) load(Item::Bale,{1.47f,deck+.325f,-2.02f+j*.48f},.032f,"bales");
+        for(int j=0;j<3;j++) load(Item::Freight,{-1.379f,deck,-2.23f+j*.48f},rng.range(-1.5f,1.5f),"freight");
+        load(Item::Basket,{1.59f,deck,-4.506f},.44f,"baskets");
+        load(Item::Basket,{-1.26f,deck,-.42f},-.325f,"baskets");
+        for(float z:{-3.11f,-5.51f}) load(Item::Crate,{1.28f,deck,z},.031f,"crates");
+        if(b.underWay()) {
+            hand(-.54f,-5.92f,.24f);
+            hand(.41f,-.985f,-1.09f);
+            hand(-.099f,5.39f,.12f);
+        } else if(b.type==1) {
+            hand(.138f,-4.55f,-1.26f);
+            hand(-1.44f,2.87f,1.48f);
+        }
+    }
+    void cameras() {
+        auto vis=[&](const std::string& subject,const std::string& suffix,V3 e,V3 p,float f){
+            w.view("ships-"+subject+"-"+suffix,e,p,f);
+        };
+        std::vector<std::string> labels;
+        for(auto& b:list) {
+            if(std::find(labels.begin(),labels.end(),b.name)!=labels.end()) continue;
+            labels.push_back(b.name);
+            Affine f=b.parent();
+            auto view=[&](std::string s,V3 e,V3 p,float angle){vis(b.name,s,point(f,e),point(f,p),angle);};
+            if(!b.small()) {
+                float sign=b.type==2&&b.yaw>0?-1.f:1.f;
+                if(b.type==0) {
+                    float x=b.name=="inbound"?-13:(b.name=="stair"?-7:(b.name=="roads"?-22:-3));
+                    view("face",{x,7.4f,-26},{0,7.66f,0},42);
+                    view("oblique",{18.4f,14,20.83f},{0,7.5f,0},46);
+                    view("join",{-3.93f,4.25f,-10.57f},{-.95f,2.23f,-6.36f},36);
+                } else {
+                    view("face",{sign*23,8.4f,-17},{0,7.81f,0},41);
+                    view("oblique",{-sign*16.1f,12.2f,19.5f},{0,7.58f,0},48);
+                    view("join",{-3.5f*sign,3.623f,-8.44f},{-.916f*sign,1.97f,-5},35);
+                }
+                view("detail",{-4,2,8.18f},{-1.32f,1.626f,7.5f},29);
+            } else {
+                int s=point(inverse(f),b.leadA).x>0?-1:1;
+                float y=b.type==5?.88f:3.5f;
+                view("face",{s*13.6f,4.4f,-6},{0,y,0},b.type==5?25:39);
+                view("oblique",{s*5.7f,6.1f,6},{0,1.21f,0},43);
+                view("join",{s*-3.f,2.3f,-4.41f},{s*-.95f,.912f,-2.35f},29);
+                view("detail",{s*1.32f,1.59f,-1.263f},{0,.49f,-.04f},37);
+            }
+        }
+        using V=V3;
+        auto set=[&](std::string name,int boat,V a,V b,V c,V d,V e,V f,V g,V i, V3 angles,float detail){
+            Affine pose=boat<0 ? Affine{} : list.at(boat).parent();
+            auto v=[&](const char* s,V3 eye,V3 p,float fov){vis(name,s,point(pose,eye),point(pose,p),fov);};
+            v("face",a,b,angles.x);v("oblique",c,d,angles.y);v("join",e,f,angles.z);v("detail",g,i,detail);
+        };
+        set("plank",-1,{128,3.65f,171},{124,1.59f,171},{125,5.1f,168.3f},{124,1.38f,171.48f},
+            {125.89f,1.88f,172.17f},{124,1.45f,173.74f},{124.82f,2,168.17f},{124.22f,1.59f,169.13f},{42,44,27},33);
+        set("hawsers",-1,{133,4.43f,174},{129.1f,1.94f,171.6f},{125.4f,5.62f,169.2f},{129.77f,2,171.83f},
+            {132.12f,2.4f,169.37f},{133,1.92f,169.77f},{126.16f,2.55f,172.75f},{125.59f,2.22f,173.68f},{47,46,32},34);
+        set("rudders",4,{-6,2.43f,-8.5f},{-2.08f,1.64f,-8.1f},{-5.12f,4.73f,-10.59f},{-2,1.45f,-8.2f},
+            {-3.16f,3.41f,-8.84f},{-1.67f,2.52f,-7.9f},{-2.38f,3.64f,-7.89f},{-1.51f,3.13f,-7.38f},{53,47,26},28);
+        set("coils",4,{-5,.921f,4},{-2.51f,1.77f,4},{-4.13f,2.53f,2},{-2.56f,1.77f,4},
+            {-2.62f,2.97f,4.81f},{-2.51f,2.115f,4},{-3.37f,2.29f,4},{-2.677f,2.05f,4},{32,33,30},28);
+        set("furl",4,{0,8.4f,-19},{0,7.66f,0},{-10,8.99f,-8.09f},{-2,7.71f,0},
+            {.11f,8.512f,-2.1f},{0,7.93f,0},{-2.65f,7.42f,-1.684f},{-2.41f,7.63f,.841f},{29,34,41},34);
+        set("canvas",0,{-13,9,-15},{0,9,0},{14,10,-17},{0,9.2f,0},
+            {2,15.9f,-1.85f},{0,14.64f,.21f},{6.17f,5.317f,-7.14f},{5.18f,4.44f,-4.64f},{39,38,33},42);
+        set("net",7,{3.39f,.74f,1.96f},{1.22f,.654f,1.77f},{2.24f,2.1f,.49f},{1.29f,.922f,1.91f},
+            {.61f,1.62f,2},{1.182f,1.016f,2},{1.704f,.631f,2.23f},{1.244f,.692f,1.965f},{41,41,28},34);
+        set("freight",4,{.35f,3.81f,5.46f},{0,2,2.75f},{2.14f,2.95f,4.74f},{0,1.81f,2.75f},
+            {-1.25f,1.857f,3.73f},{-.363f,1.685f,3.46f},{.58f,2.96f,1.14f},{.28f,2.211f,1.93f},{41,33,35},31);
+        set("bales",4,{-.72f,2.77f,-2.13f},{1.51f,1.749f,-1.764f},{2.68f,3.058f,-3.24f},{1.48f,1.69f,-1.778f},
+            {.51f,1.843f,-2.81f},{1.185f,1.45f,-2.33f},{1.33f,2.692f,-2.52f},{1.47f,2.018f,-1.928f},{27,36,29},26);
+        set("baskets",7,{0,1.071f,-2.51f},{0,.534f,-1.462f},{-.742f,1.25f,-2.02f},{0,.534f,-1.462f},
+            {.162f,.571f,-2.09f},{0,.448f,-1.462f},{.462f,1.007f,-1.795f},{.082f,.591f,-1.429f},{33,31,29},34);
+        set("crates",4,{1.06f,2.157f,-4.41f},{1.28f,1.64f,-3.11f},{.21f,2.527f,-4.113f},{1.39f,1.63f,-3.11f},
+            {.69f,1.54f,-3.876f},{1.02f,1.417f,-3.27f},{1.94f,2.164f,-3.619f},{1.53f,1.762f,-3.22f},{32,36,25},34);
+        vis("fleet","face",{59,39,346},{0,4,179},36);
+        vis("fleet","oblique",{-154,55,267},{14,3,171},39);
+        vis("fleet","join",{80,5,199},{58,2,230},30);
+        vis("fleet","detail",{128,2.45f,168.91f},{121,1.81f,173.61f},38);
+        set("below",4,{-17,-3,-1},{0,.75f,0},{-11,-4,-13},{0,.04f,0},
+            {-3.9f,-1.9f,-11.85f},{-.53f,-.43f,-8.88f},{-1.1f,-2.77f,1.17f},{0,-1.41f,1.5f},
+            {40,34,34},27);
+        set("hold",4,{.7f,1.21f,2},{-.96f,-.17f,.13f},{-.07f,-.12f,2.81f},{-1.2f,.31f,-.24f},
+            {-.32f,-.18f,.914f},{0,-.935f,.14f},{-1.28f,.48f,1.21f},{-2.69f,.655f,1.192f},
+            {53,49,42},45);
+        set("tackle",4,{-4.91f,3.57f,-4.35f},{-1.943f,3.87f,-4.58f},
+            {-2.85f,4.44f,-5.96f},{-1.99f,3.83f,-4.83f},
+            {-.73f,14.078f,-1.43f},{0,13.928f,0},
+            {-2.719f,4.43f,-4.51f},{-1.881f,4.156f,-4.654f},{40,53,43},35);
+        // Reverse sides of the two remaining fishing boats and both
+        // remaining tenders, including the landward purchase of the lines.
+        for(int i:{11,12,13,14}) {
+            auto& b=list[i];
+            auto p=b.harbour;
+            std::string n="quay"+std::to_string(i);
+            V3 station=i==14?V3{-7.6f,5.16f,9.65f}:V3{4.4f,5.2f,13};
+            vis(n,"face",p+station,p+Y*(b.type==5?.95f:3.95f),b.type==5?24:50);
+            vis(n,"join",p+V3{-6.2f,3.18f,-5.01f},p+V3{-2,.93f,-1.58f},36);
+        }
+        for(int i:{0,115,215,216,244,287,360,431,504,575,864,990,1296,1583,1584,1618,1655,1656,1764,1799})
+            w.s.addCamera("ships-film-"+std::to_string(i),sampleFilm(i));
+    }
+};
+void buildShips(World& w) {
+    Fleet boats(w);
+    boats.plans();
+    for(auto& b:boats.list) boats.launch(b);
+    if(boats.audit) boats.report();
+    boats.cameras();
+}
+const WorldModule ships{"ships",65,buildShips};
+} // namespace
+} // namespace polis
