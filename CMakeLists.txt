@@ -56,3 +56,8 @@ add_executable(sight_check tests/sight.cpp)
 target_link_libraries(sight_check PRIVATE pipeline)
 add_executable(acropolis_check tests/acropolis.cpp)
 target_link_libraries(acropolis_check PRIVATE pipeline)
+# Compare plant contacts against the same assembled cache as the moving eye.
+foreach(site foot court lanes shade spur)
+    add_executable(vegetation_${site} tests/vegetation_${site}.cpp)
+    target_link_libraries(vegetation_${site} PRIVATE pipeline)
+endforeach()
