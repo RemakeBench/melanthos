@@ -13,6 +13,7 @@
 
 using namespace polis;
 namespace {
+constexpr V3 westRoot{-224.29f,67.75005f,-116.88f};
 struct Bounds {
     V3 lo,hi;
     bool overlap(const Bounds& b) const {
@@ -115,6 +116,13 @@ int footing(const char* cache) {
 }
 void inspect(World& w) {
     const auto& s=w.s;
+    const auto* square=s.findCamera("3");
+    const auto* hill=s.findCamera("7");
+    if(!square||!hill) {
+        std::fprintf(stderr,"missing registered market or hill still\n");
+        ++faults;
+        return;
+    }
     auto& prior=*precinct;
     // Record the survey independently of placements. Changes to retaining
     // stones or cut edges must preserve the agricultural and urban beds.
@@ -202,7 +210,11 @@ void inspect(World& w) {
     int stone=0,plots=0,routes=0,fixtures=0,stair=0,terrain=0,masonry=0;
     int intrusions=0,berth=0,proud=0,pine=0,road=0,market=0,olives=0;
     float highest=0;
-    const V3 eye{-10,16.65f,81.5f},target{85,90,-80};
+    // The western olive now grips the sloping stone ledge above the soil.
+    // Survey its 420 mm square collar at 30 mm intervals. The exposed rock
+    // spans Y 67.484..68.076, so test the centre separately to 35 mm.
+    bool seated[15][15]{};
+    const V3 eye=square->eye,target{85,90,-80};
     for(uint32_t id=0;id<s.placementCount();id++) {
         auto label=s.label(id);
         auto instance=s.placementInstance(id);
@@ -218,8 +230,20 @@ void inspect(World& w) {
         if(!land || length2(inv.p)==0) continue;
         auto box=transform(s.blas[instance.root],frame);
         if(box.overlap({{-238.1f,59.8f,-98.6f},{-237,65,-97.5f}})) ++pine;
-        if(box.overlap({{62.01f,69.51f,-43.27f},{63.22f,72,-42.06f}}) ||
-           box.overlap({{-240.21f,100.34f,-154.21f},{-239.79f,104,-153.79f}})) ++olives;
+        if(box.overlap({{62.01f,69.51f,-43.27f},{63.22f,72,-42.06f}})) ++olives;
+        if(box.overlap({westRoot+V3{-.21f,-.35f,-.21f},westRoot+V3{.21f,3.72f,.21f}})) {
+            bool ledge=label=="terrain.hills.lenses";
+            for(int x=-7;x<=7;x++)for(int z=-7;z<=7;z++) {
+                V3 p=westRoot+V3{x*.03f,0,z*.03f};
+                float band=x==0&&z==0?.035f:.35f;
+                if(ledge && crosses(s,instance.root,point(inv,p+V3{0,band,0}),
+                                      vector(inv,V3{0,-2*band,0})))
+                    seated[x+7][z+7]=true;
+                float base=ledge?band:.06f;
+                if(crosses(s,instance.root,point(inv,p+V3{0,base,0}),
+                           vector(inv,V3{0,3.72f-base,0}))) ++olives;
+            }
+        }
         if(box.overlap({{-939,-2,-81},{-193,138,117}}) && label!="terrain.road.gravel") {
             for(float x=box.lo.x;x<=box.hi.x+.125f;x+=.125f) {
                 float centre=farmRoadZ(x);
@@ -281,18 +305,21 @@ void inspect(World& w) {
     float passage=-1e6f;
     for(float z=1376;z<=1460;z+=4) for(float x=-2016;x<=-404;x+=4)
         passage=std::max(passage,ground(x,z));
-    float root=ground(-237.55f,-98.05f),lookout=ground(-235.77f,-160.19f);
+    float root=ground(-237.55f,-98.05f),lookout=ground(hill->eye.x,hill->eye.z);
     std::printf("Pine seat %.4f m, %d stone bounds across trunk, shot 7 eye height above grade %.4f m\n",
-                root,pine,105.6f-lookout);
-    float west=ground(-240,-154),east=ground(62.6177f,-42.6618f);
-    std::printf("Olive seats west %.4f m and east %.4f m, %d stone bounds at trunks\n",west,east,olives);
+                root,pine,hill->eye.y-lookout);
+    float west=westRoot.y,east=ground(62.6177f,-42.6618f);
+    int missing=0;
+    for(auto& row:seated)for(bool hit:row)missing+=!hit;
+    std::printf("Olive seats west %.4f m and east %.4f m, %d stone intrusions, "
+                "%d/225 unsupported ledge samples\n",west,east,olives,missing);
     std::printf("%d rock or wall bounds in the 3.2 m farm road\n",road);
     std::printf("%d stone bounds intrude onto the market pad\n",market);
     std::printf("West passage least sampled depth %.4f m, 4 m grid across X -2016..-404, Z 1376..1460\n",
                 -passage);
     faults=plots+routes+fixtures+plateau+grades+stair+intrusions+berth+proud+terrain+masonry+
-           pine+road+market+(passage>-3)+(lookout>=105.6f)+olives+cheeks+fringe+
-           (fabsf(west-100.28f)>.035f)+(fabsf(east-69.5155f)>.035f);
+           pine+road+market+(passage>-3)+(lookout>=hill->eye.y)+olives+cheeks+fringe+
+           missing+(fabsf(east-69.5155f)>.035f);
 }
 const WorldModule verify{"test",72,inspect};
 
@@ -429,7 +456,7 @@ int roots(const char* cache) {
         ++trees;
         V3 p=inverse(i.inv).p;
         plant_test::Ray ray{p+V3{0,3,0},{.00001f,-1,.00001f}};
-        bool collar=(std::abs(p.x+240)<.1f && std::abs(p.z+154)<.1f) ||
+        bool collar=(std::abs(p.x-westRoot.x)<.1f && std::abs(p.z-westRoot.z)<.1f) ||
                     (std::abs(p.x-62.6177f)<.1f && std::abs(p.z+42.6618f)<.1f) ||
                     (std::abs(p.x+237.55f)<.1f && std::abs(p.z+98.05f)<.1f);
         ray.cast(s,[collar](auto name){

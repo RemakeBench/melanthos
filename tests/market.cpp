@@ -90,6 +90,7 @@ bool attachment(Scene& scene,const std::set<uint32_t>& red,const std::set<uint32
 }
 
 struct Measurement {
+    V3 eye{};
     float outerLeft=-1.e6f,outerRight=1.e6f,hand=1.e6f;
     Bounds cart,red,blue;
     V3 tread[2]{V3(1.e6f),V3(1.e6f)};
@@ -164,7 +165,6 @@ struct Measurement {
             V3 a=point(pose,t.a),b=a+vector(pose,t.e1),c=a+vector(pose,t.e2);
             corner(a);corner(b);corner(c);
             float d=1;
-            V3 eye{-10,16.65f,81.5f};
             if(ray(eye,V3{85,95,-80}-eye,a,b,c,d))++hits;
             d=1;
             if(ray(eye,V3{85,90,-80}-eye,a,b,c,d))++lowerHits;
@@ -200,7 +200,10 @@ struct Measurement {
 int main(int argc,char** argv){
     if(argc!=2){std::fprintf(stderr,"usage: market_check scene.bin\n");return 2;}
     Scene scene=Scene::load(argv[1]);
+    const auto* view=scene.findCamera("3");
+    if(!view){std::fprintf(stderr,"missing registered market still\n");return 2;}
     Measurement result;
+    result.eye=view->eye;
     scene.time=0;
     scene.shutter=FILM_SHUTTER;
     result.baskets(scene);

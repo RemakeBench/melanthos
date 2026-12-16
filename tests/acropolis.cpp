@@ -163,7 +163,9 @@ struct Nearest {
     }
 };
 int market(Scene& s){
-    constexpr V3 eye{-10,16.65f,81.5f};
+    const auto* view=s.findCamera("3");
+    if(!view)throw std::runtime_error("missing registered market still");
+    const V3 eye=view->eye;
     constexpr int first=576,last=719;
     std::array<int,21> frames{};
     std::array<Nearest,21> near{};
