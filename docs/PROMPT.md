@@ -4,7 +4,7 @@ You are building this project alone, end to end. You may spawn your own subagent
 parallel work and for judging — swarms and fan-outs of any size are fine — but no other model or person
 writes code here.
 
-**Time limit: 20 hours** of wall-clock time from your start (`cat ops/balance` shows the time left and
+**Time limit: 24 hours** of wall-clock time from your start (`cat ops/balance` shows the time left and
 the end time). At the end the operator's guard stops your GPU pods and your session, so whatever is in
 `out/final/` by then is your entry: plan so that a finished, scored film exists well before the end.
 Time spent waiting for the operator at the stills gate does not count.
@@ -63,7 +63,7 @@ A harbour polis climbing from a bay to a rocky acropolis, mountains behind, isla
 - A persistent render server or scene cache (build/serialize the world once, render many cameras
   quickly) so iteration is fast. Deterministic time; seeded randomness.
 - **Measure early** what a 4K frame costs at final quality, and design for it: the ~1,200-frame clip must
-  render within what is left of the $20 budget and the 20 hours (you choose the GPU; see below).
+  render within what is left of the $20 budget and the 24 hours (you choose the GPU; see below).
 
 ## Reference project — method only
 
