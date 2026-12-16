@@ -2380,3 +2380,19 @@ Prioritise **hauling, exchange and chorus**. Lower elbows and shift the hips int
 | 719 to 720 | 3 | 3 | Rising hand and red cloth link a frontal single-arm gesture to a larger rear view with both arms raised. |
 
 Prioritise **the matching gesture, landfall and gateway reveal**. Approach the greeting more closely and clear the edge behind the hand. Match height and phase before the second arm rises. Try a higher lateral view of the harbour to separate roofs from the civic area. Carry the lens farther into the court and turn toward the corner. Check how the façade emerges through the next cut. No proof between frames or separate ratings of 4, 6 and 8 here.
+
+## 93 · Olive roots in a rock cleft
+
+**Minimum 2/5 for motion, 3/5 among the trees.** Fresh independent review, [seven clay sheets](../out/scratch/vegetation-r7/clay/) followed by [seven colour sheets](../out/scratch/vegetation-r7/colour/), both boards and refs 1–8. [Panel guide](evidence/vegetation.md#olive-at-the-western-fracture--planting-inspection-7) for `44d6f09`, 73,251,079 unique triangles.
+
+| Subject | Panels | Clay | Final | Interpretation |
+| --- | --- | ---: | ---: | --- |
+| vegetation.spur | spur 1–8, rind 1–2 | 3 | 3 | Fruiting olive braced on ledge, bent trunk and fine shoots. Squared roots and torn pruning collar. |
+| vegetation.hillside | hillside 1–8, rind 3 | 3 | 3 | Several leaders and olives on stems, abrupt uphill root and protruding scar. |
+| vegetation.wild | wild 1–8, rind 4, scene 4 | 4 | 4 | Irregular low forks from flared base carry fruiting sprays in scrub. Shaded scar. |
+| Root contacts | base 1–4, rind 1 | 3 | 3 | Some sit proud of soil with abrupt ends. |
+| Relocated vegetation.spire | base 5–6 | 4 | 4 | Conifer rooted clear of masonry. Hard to follow crown at 1296. |
+| Framing | scene 1–3, 5–6 | 4 | 3 | Branch supports sprays. Fewer leaves and visible fruit, less bark relief than 7. |
+| Motion | wind 1–4 | 2 | 2 | Slight changes at leaf edges. Steady trunks, timing and tip travel unclear. |
+
+Prioritise **wind, roots and pruning collars**. Follow a single moving shoot per tree at a larger scale. Taper and bury exposed ends. Recess the old wood in the hillside trunk and ease the spiked rim. References 2 and 7 clarify leaf curves and glancing highlights. No proof of continuous motion or all hidden contacts. The [2,020 sampled centres](../out/scratch/vegetation-r7/banks.txt) have no cover above 16 mm after shifting the buried cypress. None of [2,592 underside rays](../out/scratch/vegetation-r7/vegetation_foot.txt) reached the buried end. The [glint and island silhouette](../out/scratch/vegetation-r7/vegetation_spur.txt) stayed clear at seven times. These checks do not address the appearance of individual exposed roots.
