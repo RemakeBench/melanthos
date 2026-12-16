@@ -1493,3 +1493,27 @@ Prioritise **gateway, socle and plot variation**. Bed the ramp shoulders in rubb
 | Stripe motion | 10I–L | 3 | 3 | Left flap down at 612, up at 648 and down at 719. Little deformation inside panel. |
 
 Prioritise **stripe, madder and linen**. Take folds out from the fastenings. Lag the movement in smaller curls at the hem and preserve the attachment. Vary the thickness and pitch of yarns, thin the panel gradually and cluster broken warp. Check rail clearance at 612. Turn the folds back, offset the stack and show bearing under ties and at the board edge. The stalls and goods are legible against 3 but less dense, with regular fabric, smoother wood and brighter ceramics. Compare 4 and 6 as well. Some vessel identities depend on several angles. Samples at 576, 612, 648 and 719 leave intervening contact and timing unverified.
+
+## 54 · Weight on the hillside
+
+**Minimum 3/5 clay and final.** An independent judge inspected the 15 [clay sheets](../out/scratch/theatre-r3/clay/) before the 15 [colour sheets](../out/scratch/theatre-r3/colour/), both overview targets and all eight originals. Read numbers across then down. The [twelve labels](../out/scratch/theatre-r3/labels.tsv) have prefix theatre. See [map](evidence/theatre.md#round-3--weight-on-the-hillside) for 7ae3f6c and [timed poses](../out/scratch/theatre-r3/frames.in).
+
+| Subject | Panels | Clay | Final | Appearance and use |
+| --- | --- | ---: | ---: | --- |
+| benches | stone 3–8, 5 | 4 | 3 | Curved blocks with ledges and worn noses. Similar pale outlines flatten the near courses. |
+| aisles | steps 1–5 | 4 | 4 | Shallow dished steps divide wedges and join paving. |
+| revetment | earth 2–5,8, ends 1–4 | 4 | 4 | Bank supported by offset courses with sloping caps. A few wide joints. |
+| drain | steps 6–8, crossing 5–7 | 3 | 3 | Open runnel crossed on slabs. Rubble at outlet with little sign of fall beyond. |
+| orchestra | floor 1–7, crossing 1–4 | 3 | 3 | Beaten performance area with impressions. Angular scatter and streaks obscure foot wear. |
+| platform | support 2–8 | 4 | 4 | Boards and joists over stone with heavier members at posts. Dark regular vents. |
+| stair | frame 1–4 | 4 | 4 | Fastened boards on notched stringers from pads to stage. |
+| parodoi | ends 5–8, floor 8 | 4 | 4 | Side approaches between low walls and posts with stone steps. |
+| skene | house 1–4, tiles 8 | 4 | 4 | Plaster on framing with high vents and chipped base. Similar broad stains. |
+| doors | house 5–8 | 4 | 4 | Barred paired leaves, sills and pull rings. Visible clearance at opening. |
+| porch | frame 5–8, crossing 8 | 4 | 4 | Braced posts with pegs on stepped feet under eaves. |
+| roof | tiles 2–8 | 4 | 4 | Lapped pans and covers, ridge, rafters and gable ties. Even weathering. |
+| Hillside bearing | earth 1–3,6, ends 1,4,7, motion 11–12 | 3 | 3 | Earth meets wall but steep isolated mound and pointed sides still leave bowl perched. |
+| Actor contact | feet 1–4, support 8, motion 2–9 | 4 | 4 | Seated feet rest on lower row. Planted foot alternates beneath dancers at 720, 784 and 856. |
+| Match 1295 → 1296 | motion 10–12 | 4 | 4 | Golden arc, span and position correspond despite smaller opening in parapet. |
+
+Prioritise **hillside, orchestra and drain**. Carry the rear grade farther up the seating, broaden the ends and vary the exposed height of the walls as in 1. In 7 the wall hides the orchestra and stage. Reduce sharp stones and streaks through the middle of 5 and intensify wear at the turns. Recess the crossings and expose a lower discharge past the rubble. The performance and routes read from 5 and frames 720–1007. Other views support the material comparison. The samples leave continuous movement, concealed foundations and the discharge beyond the outlet uncertain.
