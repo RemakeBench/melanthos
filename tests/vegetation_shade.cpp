@@ -1,12 +1,12 @@
 #include "vegetation_ray.hpp"
+#include "gpu/daylight.hpp"
 using namespace polis;
 
 int main(int argc,char** argv) {
     if(argc!=2) {std::puts("usage: vegetation_shade SCENE.bin");return 2;}
     auto s=Scene::load(argv[1]);
     std::vector<int> before;
-    // Centre of the sun disc in skyPreset(4) in src/gpu/sky.cuh.
-    V3 towardSun=normalize(V3(.712f,.945f,.342f)),down{1.e-6f,-1,1.e-6f};
+    V3 towardSun=morningSun(),down{1.e-6f,-1,1.e-6f};
     auto all=[](auto){return true;};
     int changed=0;
     int frame=0;

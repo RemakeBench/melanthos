@@ -1,6 +1,7 @@
 #pragma once
 
 #include "trace.cuh"
+#include "daylight.hpp"
 
 namespace polis::gpu {
 
@@ -16,15 +17,15 @@ struct Sky {
 };
 
 HD Sky skyPreset(int id,const V3* table,float time) {
-    if(id==10) return {normalize(V3(.22f,.91f,.373f)),{4.48f,3.96f,3.32f},
+    if(id==10) return {normalize(V3(.302f,.91f,.347f)),{4.84f,4.13f,3.36f},
                        {.142f,.204f,.34f},{.30f,.553f,.93f},id,table,time};
     if(id==9) return {normalize(V3(.98f,.182f,.18f)),{3.02f,1.44f,.60f},
                       {.163f,.148f,.18f},{.343f,.281f,.305f},id,table,time};
     if(id==8) return {normalize(V3(-.96f,-.061f,-.264f)),V3(),
                       {.104f,.096f,.125f},{.054f,.088f,.162f},id,table,time};
-    if(id==7) return {normalize(V3(-.325f,.285f,.95f)),{4.03f,2.23f,.885f},
-                      {.16f,.151f,.177f},{.218f,.239f,.302f},id,table,time};
-    return {normalize(V3(.712f,.945f,.342f)),{4.15f,3.11f,2.17f},
+    if(id==7) return {normalize(V3(-.412f,.398f,.911f)),{4.24f,2.16f,.628f},
+                      {.178f,.154f,.17f},{.202f,.222f,.29f},id,table,time};
+    return {morningSun(),{4.92f,3.64f,2.53f},
             {.202f,.251f,.311f},{.26f,.394f,.645f},id,table,time};
 }
 
@@ -106,8 +107,10 @@ __global__ void prepareSky(Sky sky,V3* table) {
             value+=V3(.72f,.255f,.05f)*(__expf(-elev*5)*fifth(saturate(az)));
             if(sky.preset==9)
                 value+=V3(.21f,.035f,.031f)*__expf(-elev*2.8f)*(.68f+.32f*az);
-            else
+            else {
                 value+=V3(1.31f,.51f,.052f)*(solarGlare(az)*__expf(-elev*3.9f));
+                value+=V3(.118f,.075f,.016f)*smoothStep(.248f,.705f,elev);
+            }
         } else {
             float arc=smoothStep(.92f,.14f,elev);
             value*=V3(1.12f,1.21f,1.42f)+V3(.21f,.42f,1.02f)*arc;
@@ -115,7 +118,8 @@ __global__ void prepareSky(Sky sky,V3* table) {
             // Close to the sea, long paths collect the paler, nearly
             // neutral component scattered by salt aerosol.
             value+=V3(.141f,.176f,.326f)*smoothStep(.284f,.049f,elev);
-            value+=V3(.217f,.215f,.11f)*smoothStep(.35f,.70f,elev);
+            value+=V3(.143f,.128f,.053f)*smoothStep(.35f,.70f,elev);
+            value+=V3(.36f,.306f,.234f)*solarGlare(dot(d,sun));
         }
     }
     table[x+y*SKY_W]=value;
@@ -128,6 +132,12 @@ DEV V3 skyColor(const Sky& sky,V3 d,float altitude=0) {
     int i=min(int(x),SKY_W-2), j=min(int(y),SKY_H-2);
     const V3* p=sky.table+i+j*SKY_W;
     V3 radiance=mix(mix(p[0],p[1],x-i),mix(p[SKY_W],p[SKY_W+1],x-i),y-j);
+    if(sky.preset==7) {
+        // The western bank still sees the sun. Its broad amber return
+        // reaches into faces that receive no direct light.
+        float west=saturate(dot(d,V3(-.719f,.504f,-.478f)));
+        radiance+=V3(1.35f,.899f,.535f)*(fifth(west)*smoothStep(.035f,.26f,d.y));
+    }
     if(sky.preset==8) {
         // A bank of high cloud to the southwest still catches low
         // amber light above the shaded sea. Broad enough to wrap onto
@@ -234,13 +244,13 @@ __device__ __noinline__ V3 clouds(const Sky& sky,Ray ray,V3 clear,bool detailed,
     V3 wind(5.1f,.17f,1.56f);
     constexpr V3 scale(.00086f,.00128f,.00127f);
     V3 base=(ray.o+t*ray.d-wind*sky.time)*scale+V3(5.02f,1.73f,-2.19f);
-    float thickness=dusk?142.f:284.f;
+    float thickness=dusk?142.f:356.f;
     float path=thickness/(y+t/6371000);
     V3 shear(.20f,0,.09f);
     V3 span=(ray.d*path-shear*thickness)*scale;
     V3 sun=(sky.sun-shear*sky.sun.y)*scale;
     float slope=sky.sun.y/thickness;
-    float threshold=dusk?.461f:.789f;
+    float threshold=dusk?.461f:.732f;
     int steps=detailed?32:1;
     float through=1;
     V3 source;
@@ -251,7 +261,7 @@ __device__ __noinline__ V3 clouds(const Sky& sky,Ray ray,V3 clear,bool detailed,
         V3 p=base+span*z;
         float density=cloudMass(p,z,threshold,detailed);
         if(density<=0) continue;
-        float alpha=1-__expf(-density*((dusk?.011f:.0042f)*path/steps));
+        float alpha=1-__expf(-density*((dusk?.011f:.0067f)*path/steps));
         float tau=density;
         if(detailed) {
             tau=.56f*cloudMass(p+sun*27,z+slope*27,threshold,false)
@@ -261,7 +271,7 @@ __device__ __noinline__ V3 clouds(const Sky& sky,Ray ray,V3 clear,bool detailed,
         float lit=__expf(-tau);
         V3 light=dusk ? V3(.022f,.031f,.065f)*(.87f+.53f*z)+
                         V3(.261f,.094f,.047f)*(sq(saturate(mu))*lit*(.63f+.53f*z))
-                      : sky.ambient*(.81f+.64f*z)+sky.direct*(.041f+.185f*lit);
+                      : sky.ambient*(.66f+.85f*z)+sky.direct*(.021f+.292f*lit);
         source+=light*(alpha*through);
         through*=1-alpha;
         if(through<.018f) break;
@@ -290,6 +300,7 @@ DEV V3 environment(const Sky& sky,Ray ray,bool detailed,const Sampler& rng) {
 __device__ __noinline__ V3 seaBounce(const Sky& sky,const Surface& h,V3 d,float fresnel) {
     V3 reflection=reflectRay(d,h.ng);
     V3 below=sky.ambient*V3(.14f,.28f,.39f);
+    below+=sky.direct*(saturate(sky.sun.y)*V3(.012f,.049f,.066f));
     if(reflection.y<=0) return below;
     return mix(below,skyColor(sky,reflection),fresnel);
 }

@@ -11,6 +11,25 @@ DEV V3 schlick(V3 f0,float vh) {
 DEV V3 specularColor(Material m) {
     return mix(V3(.034f),m.color,m.metal);
 }
+// A portion of the light goes through a thin coloured layer only once.
+// The square root approximates this shorter absorption path compared
+// with the normal diffuse return. Keep the albedo bounded, and sample
+// the same split for the direct light and indirect transport.
+DEV float sheetFraction(Material m,Mat mat) {
+    if(mat!=FABRIC) return m.transmit;
+    return fminf(.5f,m.transmit*(1+.52f*smoothStep(.18f,.64f,luma(m.color))));
+}
+DEV V3 sheetTint(V3 color,Mat mat) {
+    if(mat!=FABRIC && mat!=LEAF && mat!=GRASS) return color;
+    V3 c=clamp(color,0,1);
+    float fraction=mat==FABRIC?.30f*smoothStep(.03f,.38f,luma(c)):.45f;
+    return mix(c,V3(sqrtf(c.x),sqrtf(c.y),sqrtf(c.z)),fraction);
+}
+DEV Material thinLayer(Material m,Mat mat,bool back) {
+    m.transmit=sheetFraction(m,mat);
+    if(back) m.color=sheetTint(m.color,mat);
+    return m;
+}
 DEV float smith(float nv,float a2) {
     return 2*nv/(nv+sqrtf(nv*nv*(1-a2)+a2));
 }
@@ -56,13 +75,14 @@ DEV V3 scatter(Material m,const Surface& h,V3 v,Sampler& rng,int depth,V3& weigh
         else weight*=schlick(specularColor(m),dot(micro,v))*(smith(nl,alpha*alpha)/p);
         return l;
     }
-    bool back=choice>1-(1-p)*m.transmit;
+    bool back=choice>1-(1-p)*sheetFraction(m,h.mat);
     // A fraction of the sunlight passes straight through the dry film,
     // softened by fine wrinkles. This also lets underlying veins and
     // the edges of other layers show through a lifted membrane.
     bool clear=back && h.mat==PEEL && choice>1-.36f*(1-p)*m.transmit;
     V3 l=clear ? normalize(-v+localToWorld(-v,disk(u))*.051f)
                : cosine(back?-h.normal:h.normal,u);
+    if(back) m.color=sheetTint(m.color,h.mat);
     weight*=m.color*((.958f*(1-m.metal))/(1-p));
     if((dot(h.ng,l)<0)!=back) weight=V3();
     return l;
@@ -164,7 +184,8 @@ __device__ __noinline__ V3 lampLight(const World& world,const Surface& h,V3 v,Ma
     delta+=localToWorld(normalize(delta),jitter);
     float r=length(delta);
     V3 l=delta/fmaxf(r,1.e-5f);
-    V3 brdf=water?glossy(h.normal,v,l,.052f,V3(.0204f)):directBsdf(m,h.normal,v,l);
+    V3 brdf=water?glossy(h.normal,v,l,.052f,V3(.0204f))
+                  :directBsdf(thinLayer(m,h.mat,dot(h.normal,l)<0),h.normal,v,l);
     if(!visible(world,h,l,dt,r-.6f*a.radius)) return V3();
     float power=flicker(a.pos,world.time+dt);
     if(day) power*=a.pad*smoothStep(3.5f,2.5f,r);
@@ -209,7 +230,7 @@ DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Mater
         fire=lampLight(world,h,v,m,rng,dt,false);
     V3 l=sunSample(sky,rng);
     if(dot(h.ng,l)<=0 && m.transmit<=0) return fire;
-    V3 f=directBsdf(m,h.normal,v,l);
+    V3 f=directBsdf(thinLayer(m,h.mat,dot(h.normal,l)<0),h.normal,v,l);
     if(h.mat==PEEL && m.transmit>0 && dot(h.ng,l)<0) {
         // Backlit wrinkles scatter light preferentially forwards.
         float aim=saturate(-dot(v,l));
