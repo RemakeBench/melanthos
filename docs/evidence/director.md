@@ -1,5 +1,81 @@
 # Camera checks on the assembled city
 
+## Round 5 · Bringing the crossing closer
+
+Read [clay](../../out/scratch/director-r5/frames-clay.png) and [detail clay](../../out/scratch/director-r5/detail-clay.png) before [colour](../../out/scratch/director-r5/frames-colour.png) and [detail colour](../../out/scratch/director-r5/detail-colour.png). Each full sheet has six rows of two panels. The details are unscaled 272 × 184 crops of the 1280 × 720 tests. The first hill panel records a failed planting and remains here as a control.
+
+**For still 7, review the replacement [clay](../../out/scratch/director-r5/seven-clay.png) and [colour](../../out/scratch/director-r5/seven-colour.png).** The olive now frames the right edge. Fine sprays touch the island silhouette. The bright path across the water stays open. Compared with the [reference](../../refs/ref7.png) the tower is left of centre, the face remains in shade, and the intervening houses obscure more of the rehearsal.
+
+| Row | Left | Right | What changes from assembly 85 |
+| --- | --- | --- | --- |
+| 1 | Still [1](../../refs/ref1.png) | Still [3](../../refs/ref3.png) | In the [harbour](../../out/scratch/assembly85/pair-1.png) the eye advances 24 m and drops 7 m. The projected mast span grows from .208 to .249 of frame height. The tip and yard clear the masonry. At the [square](../../out/scratch/assembly85/pair-3.png), baskets and madder fringe take more space. The cart stays visible. The right canopy largely leaves the crop. The upper landing still hides the western temple. |
+| 2 | Still [5](../../refs/ref5.png) | Still [7](../../refs/ref7.png) before the corrected olive | [Theatre](../../out/scratch/assembly85/pair-5.png) seat fronts run deeper across the left half. The island separates from the stage roof, whose right end leaves frame. Some dancers still overlap. In the [reverse](../../out/scratch/assembly85/pair-7.png) the camera descends 31.1 m. The tower at x .34 gains a full outside face. A pine overlaps the next tower. The pale seating and stage roof remain in view, while the revetment now hides the orchestra floor. |
+| 3 | 576 | 648 | Compare [the middle of the entry](../../out/scratch/union85/colour-a.png), bottom left. At 648 the lens is 0.429 m farther west and 0.162 m farther forward. The wheel and baskets still bracket the crossing. |
+| 4 | 719 | 720 | Pick up the raised right hand over madder cloth against the lighter awning. The answer is higher and larger. Mean luma [changes](../../out/scratch/director-r5/stats.txt) from 121.83 to 123.30. The camera at 719 differs by 0.132 mm at the eye and 720 is identical. |
+| 5 | 792 | 864 | See the second group and seated observers on the higher steps. The stage move and first rising position stay fixed. Compare the former [rehearsal](../../out/scratch/union85/colour-a.png) and [lift](../../out/scratch/union85/colour-b.png). |
+| 6 | 1068 | 1102 | Compare the [rail](../../out/scratch/union85/colour-b.png), top right. The eye rises 0.324 m at 1068, reducing the blurred stone at the base. At 1080 it is 0.35 m higher, moving horizontally. The aim is unchanged. The painted long side opens through the passage. |
+
+Detail rows follow the same column order as rows 1, 2 and 4 of the full sheets. The upper-left corners are (192,372) and (805,41) for mast and summit, (580,255) and (207,168) for the answering group and far seats, then (424,339) and (424,330) for the two gestures.
+
+### How the positions were chosen
+
+The angle sheets use the vegetation round 6 assembly at time zero. Read across four columns except the last sheet, which has three. Each input file records the view label, frame, preset, eye, aim, full vertical field, focus and lens radius. A negative frame selects the corresponding cached view. Letter groups A, C, E and G refer to 1, 3, 5 and 7.
+
+| Trial and inputs | Clay | Colour | Coverage and result |
+| --- | --- | --- | --- |
+| [Trial](../../out/scratch/director-r5/trial.in) | [448 px](../../out/scratch/director-r5/trial-clay.png) | [6 samples](../../out/scratch/director-r5/trial-colour.png) | A00–03, C00–07, E00–11, G00–11. Compare each first view against the ship size, produce, seat curvature and towers. |
+| [Select](../../out/scratch/director-r5/select.in) | [512 px](../../out/scratch/director-r5/select-clay.png) | [7 samples](../../out/scratch/director-r5/select-colour.png) | A04–07, C08–11, E12–19, G12–23. Chose C10 for the woven fringe, fruit and sightline. E17 preserves the radial aisle and both groups. Small shifts around the original hill olive left the tower too far away. |
+| [Line](../../out/scratch/director-r5/line.in) | [448 px](../../out/scratch/director-r5/line-clay.png) | [6 samples](../../out/scratch/director-r5/line-colour.png) | C12–15, G24–35. Moving several stalls east reveals a longer temple band but loses the goods, the cart and the 719 approach. Moving west encounters trees and walls. Lowering the hill eye makes the parapet and tower distinct. |
+| [Wall](../../out/scratch/director-r5/wall.in) | [480 px](../../out/scratch/director-r5/wall-clay.png) | [7 samples](../../out/scratch/director-r5/wall-colour.png) | A08–11, G36–47. A10 keeps the wake and a band of blue above the mast. G45 makes room for another framing tree. |
+| [Edge](../../out/scratch/director-r5/edge.in) | [448 px](../../out/scratch/director-r5/edge-clay.png) | [6 samples](../../out/scratch/director-r5/edge-colour.png) | G48–53. G48 lifts 1.7 m above G45 for more visible tiers while retaining a reachable bough. |
+
+### Registration and clearance
+
+The [frozen input record](../../out/scratch/director-r5/inputs.txt) and [cache report](../../out/scratch/director-r5/build.log) identify the first round 5 assembly. It built in 138.888 s with 71,532,125 unique triangles, 2,272,314 placements, 317 people and 87 lamps. [Numbered views](../../out/scratch/director-r5/views.tsv) use the actual cached registration. A [separate comparison](../../out/scratch/director-r5/check.cpp) with the preceding camera source found changes in stills 1, 3, 5 and 7 and 287 film poses, all within 576–719 and 1008–1151. [First hits and projections](../../out/scratch/director-r5/check.log) include the stage roof, leader and outer chorus member, both painted and lower points at the summit, tower gallery and eastern island. Screen coordinates behind the lens have negative depth.
+
+- The [shutter test](../../out/scratch/director-r5/director.log) checked eight stills and all 1,800 shutter centres in 8 min 39.47 s on the frozen assembly. The smallest clearance after lens and motion allowance was 0.7587 m at the theatre rim on frame 864. The revised market and gateway moves cleared 0.9586 and 1.3930 m respectively. The [rim test](../../out/scratch/director-r5/sight_check.log) found 9,747 hits on 9,747 samples. Largest discrepancy at the 21 marks was 0.173 px at 4K. Both cameras and their velocities at 1295 and 1296 remained exactly equal to the preceding edit.
+- The [market](../../out/scratch/director-r5/market_check.log), [acropolis](../../out/scratch/director-r5/acropolis_check.log) and [terrain](../../out/scratch/director-r5/terrain.txt) tests now use the registered still 3 eye. The former two completed in 40.21 and 51.31 s. No fabric hit either endpoint. All 3,024 fixed-eye summit rays over 144 frames and all 18 through the moving gateway cleared. The terrain survey reads the registered hill eye, 11.6192 m above the underlying slope.
+- A [second test](../../out/scratch/director-r5/moving.cpp) follows the actual eye at every frame from 576 through 719. All 3,024 [moving-eye rays](../../out/scratch/director-r5/moving.log) to Y 90–95 cleared on vegetation round 7 in 44.94 s. At 648 this places the eye at (−10.385,16.48,80.53875).
+- The first olive at (−223.54,−116.88) grew from the hillside at Y 62.99 under a stone whose top was Y 68.22. The [branch test](../../out/scratch/director-r5/spur-first.log) failed at every time. The [new ledge](../../out/scratch/director-r5/ledge.txt) is 0.75 m west. The [survey](../../out/scratch/director-r5/ledge.cpp) sampled it at 30 mm intervals on both axes. Rows run west to east, columns north to south. The terrain check now requires contact on all 225 points of the 420 mm square, with the central 35 mm tolerance unchanged. The collar follows rock varying from Y 67.484 to 68.076. It reserves ±350 mm vertically around the Y 67.75005 seat away from the centre and rejects stone through the trunk above that band.
+- The replacement uses `build/vegetation-r7/scene.bin` and the [same camera](../../out/scratch/director-r5/seven.txt) on the frozen probe. [Clay and colour](../../out/scratch/director-r5/seven.log) took 1.08 and 3.27 s. See the [projected marks](../../out/scratch/director-r5/seven-check.log), [first hits](../../out/scratch/director-r5/seven-views.log) and [colour measurements](../../out/scratch/director-r5/seven.stats). The [root survey](../../out/scratch/director-r5/seven-roots.log) found 0.01 mm of ledge over the new olive origin. It also detected one unrelated failure among 2,020 bases. The terrain at (−159.57,−92.73) stood 479.77 mm above a cypress origin. This was sent to the vegetation builder for correction. The 25 mm rejection limit remains in place.
+
+### Repeating the tests
+
+All traces use the same [probe](../../out/scratch/director-r3/probe.cpp), seed 42, three bounces, denoising and a centred 1/60 s shutter. Clay uses six samples at −0.75 EV before colour at 0 EV. The [first pass](../../out/scratch/director-r5/interrupted.log) ended after the four colour stills. The [retry](../../out/scratch/director-r5/traces.log) repeated both passes for all eight timed frames in 38.58 s. [Still poses](../../out/scratch/director-r5/poses.txt) and [timed poses](../../out/scratch/director-r5/retry.txt) include velocities. The reconstruction below uses the current planting. Keep the original `build/director-r5` binaries and cache together on dev for the failed branch comparison.
+
+```sh
+POD=dev ops/remote --noslot '
+  set -e
+  b=build/director-repeat
+  mkdir -p "$b"
+  flock build/build.lock cmake --build build -j10
+  POLIS_LIFE_CONTACTS=1 POLIS_BOTANY=1 POLIS_HOUSES_BED=1 build/render \
+    --cache "$b/city.bin" --inventory "$b/labels.tsv" --list-cameras "$b/views.tsv"
+  for x in director_check market_check acropolis_check sight_check vegetation_spur
+  do build/$x "$b/city.bin"
+  done
+  d=build/CMakeFiles/render.dir/src
+  flock build/build.lock c++ -O2 -Wall -Wextra -std=c++20 -Isrc tests/terrain.cpp \
+    $d/world.cpp.o $d/calibration.cpp.o \
+    $d/world/{terrain,houses,potters,acropolis,props,architecture,geom}.cpp.o \
+    build/libpipeline.a build/libscene.a -o "$b/terrain"
+  "$b/terrain"
+  "$b/terrain" --roots "$b/city.bin"
+  "$b/terrain" --views "$b/city.bin"
+  g++ -O3 -std=c++20 -Isrc -Itests out/scratch/director-r5/moving.cpp \
+    src/world/cameras.cpp build/libscene.a -o "$b/moving"
+  "$b/moving" "$b/city.bin"
+  g++ -O3 -std=c++20 -Isrc out/scratch/director-r3/probe.cpp \
+    src/world/cameras.cpp build/lib{pipeline,scene,images}.a \
+    -L/usr/local/cuda/targets/x86_64-linux/lib -lcudadevrt -lcudart_static \
+    -lrt -lpthread -ldl -o "$b/current"
+'
+POD=dev ops/remote '
+  b=build/director-repeat
+  "$b/current" "$b/city.bin" "$b/final" 1280 14 <out/scratch/director-r5/frames.in
+'
+```
+
 ## Round 4 · Seeing the rehearsal from two distances
 
 Stills 5 and 7 in `9f99b2e` use the [theatre assembly](theatre.md#round-3--weight-on-the-hillside). All 19 modules share one cache, `build/theatre-r3/city.bin`, with 30,784 meshes, 51,005,757 triangles, 1,957,179 placements and 84 lamps. The [inventory](../../out/scratch/theatre-r3/labels.tsv) is unchanged. The [pose log](../../out/scratch/director-r4/native.txt) gives the two new eyes, targets and lenses. The [exact comparison](../../out/scratch/director-r4/identity.txt) against the previous registration found the other six stills and all 1,800 film cameras identical, including velocity, lighting and focus. The [score](../../audio/score_map.md) and rehearsal marks stay fixed.
