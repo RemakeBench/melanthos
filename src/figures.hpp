@@ -1,0 +1,755 @@
+#pragma once
+
+// Melanthos, the living cast. Coordinates in the figure's own frame, +Z out
+// through the chest, +X its left. Section tables are surveyed in millimetres.
+#include "geom.hpp"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <map>
+
+namespace polis::cast {
+using geo::Rng;
+using geo::Knot;
+using geo::tube;
+constexpr V3 X{1,0,0},Y{0,1,0},Z{0,0,1};
+constexpr uint64_t seed=0x75a8cb416feull;
+constexpr Tint hide=0x765b52, edge=0xa9907e;
+constexpr V3 mm(float x,float y,float z){return {x*.001f,y*.001f,z*.001f};}
+inline float sinus(float t){return sinf(PI*t);}
+inline float sq(float v){return v*v;}
+inline float cubic(float v){v=saturate(v);return v*v*(3-2*v);}
+inline float bump(float x){return expf(-sq(x));}
+inline Tint tone(Tint c,float amount){return tint(untint(c)*amount);}
+inline float fade(float x,float a,float b){return cubic((x-a)/(b-a));}
+inline V3 inPlane(V3 p,V3 norm){return normalize(p-norm*dot(p,norm));}
+inline V3 radial(float a){return {sinf(a),0,cosf(a)};}
+
+// Smooth sampled rings. The derivatives are computed on the unsplit surface,
+// before the reverse wall and turned edges of a garment are added.
+struct Net {
+    int cols, rows;
+    bool wrap;
+    std::vector<V3> pos,norm;
+    Net(int n,int m,bool loop=true) : cols(n),rows(m),wrap(loop),pos(n*m),norm(n*m){}
+    int at(int i,int j) const{
+        return std::clamp(j,0,rows-1)*cols+(wrap?(i+cols)%cols:std::clamp(i,0,cols-1));
+    }
+    V3& operator()(int i,int j){return pos[at(i,j)];}
+    V3 n(int i,int j)const{return norm[at(i,j)];}
+    void slopes(){
+        for(int j=0;j<rows;j++)for(int i=0;i<cols;i++){
+            V3 a=(*this)(i,j);
+            V3 di=normalize((*this)(i+1,j)-a)+normalize(a-(*this)(i-1,j));
+            V3 dj=normalize((*this)(i,j+1)-a)+normalize(a-(*this)(i,j-1));
+            norm[at(i,j)]=normalize(cross(di,dj));
+        }
+    }
+    template<class Dye>
+    void dress(Mesh& mesh,Mat material,Dye dye,float thickness=0){
+        slopes();
+        for(int j=0;j<rows-1;j++)for(int i=0;i<cols-!wrap;i++){
+            int a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),d=at(i,j+1);
+            Tint t=dye(i,j);
+            auto tri=[&](int u,int v,int w){
+                mesh.smooth(pos[u],pos[v],pos[w],norm[u],norm[v],norm[w],material,t);
+            };
+            if((i+j)&1){tri(a,b,c);tri(a,c,d);}else{tri(d,a,b);tri(d,b,c);}
+            if(thickness>0){
+                auto back=[&](int k){return pos[k]-norm[k]*thickness;};
+                auto selvedge=[&](int u,int v){
+                    mesh.quad(pos[u],back(u),back(v),pos[v],material,tone(t,.82f));
+                };
+                mesh.smooth(back(b),back(a),back(d),-norm[b],-norm[a],-norm[d],material,t);
+                mesh.smooth(back(b),back(d),back(c),-norm[b],-norm[d],-norm[c],material,t);
+                if(!j)selvedge(a,b);
+                if(j==rows-2)selvedge(c,d);
+                if(!wrap&&!i)selvedge(d,a);
+                if(!wrap&&i==cols-2)selvedge(b,c);
+            }
+        }
+    }
+    void close(Mesh& m,Mat material,Tint t=WHITE){
+        dress(m,material,[&](int,int){return t;});
+        for(int j:{0,rows-1}){
+            V3 middle;
+            for(int i=0;i<cols;i++)middle+=(*this)(i,j)/float(cols);
+            for(int i=0;i<cols;i++){
+                V3 a=(*this)(i,j),b=(*this)(i+1,j);
+                if(!j)std::swap(a,b);
+                m.tri(middle,a,b,material,t);
+            }
+        }
+    }
+    void stitch(Mesh& m,int row,float radius,Tint t,Mat mat=FABRIC,int sides=6,float lift=0){
+        std::vector<Knot> line;
+        for(int i=0;i<cols+int(wrap);i++)
+            line.push_back({(*this)(i,row)+n(i,row)*lift,radius});
+        tube(m,line,mat,sides,t);
+    }
+};
+
+// The five values give station, transverse radii and the drift of the two
+// centres. A Catmull interpolation is limited to the section interval.
+struct Cut { float h,a,b,dz=0,dx=0; };
+template<class Warp>
+Net carve(int n,std::initializer_list<Cut> profile,Warp warp,int subdivisions=2){
+    int last=int(profile.size())-1;
+    Net net(n,last*subdivisions+1);
+    auto at=[&](int i){return profile.begin()[std::clamp(i,0,last)];};
+    for(int j=0;j<net.rows;j++){
+        int k=std::min(j/subdivisions,last-1);
+        float u=float(j-k*subdivisions)/subdivisions;
+        Cut a=at(k-1),b=at(k),c=at(k+1),d=at(k+2);
+        auto spline=[&](float Cut::*member){
+            float p=a.*member,q=b.*member,r=c.*member,s=d.*member;
+            return mix(q,r,u)+.5f*u*(1-u)*mix(2*q-p-r,2*r-q-s,u);
+        };
+        float h=mix(b.h,c.h,u),rx=spline(&Cut::a),rz=spline(&Cut::b);
+        for(int i=0;i<n;i++){
+            float t=TAU*i/n;
+            V3 p=mm(spline(&Cut::dx)+rx*sinf(t),h,spline(&Cut::dz)+rz*cosf(t));
+            net(i,j)=warp(p,t);
+        }
+    }
+    return net;
+}
+void shape(Mesh& m,int n,std::initializer_list<Cut> profile,Mat mat,Tint c=WHITE,int divisions=2,
+           Affine frame={}){
+    auto a=carve(n,profile,[&](V3 p,float){return point(frame,p);},divisions);
+    a.close(m,mat,c);
+}
+template<class F>
+void curve(Mesh& m,int k,Mat mat,Tint c,F f,int sides=8){
+    std::vector<Knot> a;
+    for(int i=0;i<=k;i++)a.push_back(f(float(i)/k));
+    tube(m,a,mat,sides,c);
+}
+inline V3 bezier(V3 a,V3 b,V3 c,V3 d,float t){
+    float u=1-t;
+    return a*(u*u*u)+b*(3*u*u*t)+c*(3*u*t*t)+d*(t*t*t);
+}
+void draw(Mesh& m,V3 a,V3 b,V3 c,V3 d,float w0,float w1,Mat mat,Tint t=WHITE,int samples=9,int sides=8){
+    curve(m,samples,mat,t,[&](float u){return Knot{bezier(a,b,c,d,u),mix(w0,w1,cubic(u))};},sides);
+}
+
+// Axial length 311, 251, 429 and 416, respectively. The radius and drift
+// of the posterior surfaces reverse at the elbows and knees. Side is baked
+// before instancing to keep tendon and thumb placement unambiguous.
+enum Limb {Arm,Fore,Thigh,Calf,WalkingCalf,Wrist};
+Mesh anatomy(Limb l,int side){
+    Mesh m;
+    auto contour=[&](std::initializer_list<Cut> cuts){
+        auto s=carve(24,cuts,[&](V3 p,float a){
+            float h=p.y,z=cosf(a),x=sinf(a);
+            if(l==Arm){
+                p.x+=side*(.007f*bump((h-.04f)/.047f)+.004f*bump((h-.195f)/.073f));
+                p.z+=.006f*bump((h-.156f)/.072f)*z*z*z;
+                p.z-=.005f*bump((h-.31f)/.019f)*sq(std::min(0.f,z));
+            }
+            if(l==Fore){
+                p.x+=side*(.008f*bump((h-.071f)/.068f)-.003f*bump((h-.206f)/.039f));
+                p.z+=.005f*bump((h-.236f)/.016f)*sq(x);
+            }
+            if(l==Thigh){
+                p.x+=side*(.006f*bump((h-.166f)/.081f)-.012f*bump((h-.35f)/.045f));
+                p.z+=.007f*bump((h-.42f)/.038f)*sq(std::max(0.f,z));
+            }
+            if(l==Calf||l==WalkingCalf){
+                p.x+=side*.005f*bump((h-.178f)/.047f);
+                p.z+=.004f*powf(std::max(0.f,z),11.f)*bump((h-.23f)/.14f);
+                p.z-=.007f*powf(std::max(0.f,-z),12.f)*bump((h-.33f)/.071f);
+                p.x+=.007f*x*bump((h-.405f+side*x*.008f)/.015f);
+            }
+            return p;
+        });
+        s.close(m,SKIN);
+    };
+    switch(l){
+    case Arm:
+        contour({{-59,17,18},{-50,41,43},{-35,58,59},{-14,64,69},{5,63,72},
+                 {33,64,68,-2},{76,57,62,-4},{116,51,57,-2},{155,50,59,0},
+                 {188,49,55,-2},{229,43,47,-6},{263,37,39,-5},{291,38,37,-2},
+                 {306,37,35,-2},{324,32,29,-4},{336,20,18,-4},{342,7,7,-5}});
+        break;
+    case Fore:
+        contour({{-32,10,13,-5},{-24,26,27,-4},{-10,35,34,-2},{4,36,37,0},
+                 {25,38,41,2},{49,42,45,6},{71,42,43,7},{108,38,38,6},
+                 {147,33,31,4},{185,30,25,2},{212,29,22,1},{236,28,21,0},
+                 {247,26,20,0},{254,22,17,0},{263,14,11,0}});
+        break;
+    case Thigh:
+        contour({{144,20,36,-5},{175,44,61,-5},{241,61,76,0},{316,61,67,1},{356,57,54,4},
+                 {389,51,49,0},{417,52,52,0},{439,50,48,-1},{461,37,34},{473,14,13}});
+        break;
+    case Wrist:
+        contour({{-23,17,15},{-17,23,18},{-11,26,20},{-5,27,21},{3,27,21},
+                 {9,27,20},{14,25,18},{18,21,14},{21,13,8}});
+        break;
+    case WalkingCalf:
+        // The upper end lies inside the opaque folds, behind the hem.
+        contour({{144,14,17,-18},{169,37,43,-20},{192,49,57,-20},
+                 {214,48,55,-18},{272,36,43,-13},{316,32,37,-9},{371,29,34,-4},
+                 {397,28,35,-2},{416,27,33,0},{436,26,30,-4},{452,15,18,-5}});
+        break;
+    case Calf:
+        contour({{-43,14,14},{-32,33,36},{-10,48,50},{17,49,52},{43,46,48,-3},
+                 {74,46,52,-9},{111,51,63,-15},{142,54,65,-20},{173,54,63,-20},
+                 {214,48,55,-18},{272,36,43,-13},{316,32,37,-9},{371,29,34,-4},
+                 {397,28,35,-2},{416,27,33,0},{436,26,30,-4},{452,15,18,-5}});
+        break;
+    }
+    return m;
+}
+
+// The sole is lasted to the metatarsals. The wedge under the heel has a
+// separately cut outsole, a raised waist, V thong and returning ankle tie.
+Mesh sandal(int side){
+    Mesh m;
+    // Length runs along +Z. A rocker keeps the ends clear of the ground.
+    auto along=[&](std::initializer_list<Cut> cuts,Mat mat,Tint t){
+        auto v=carve(32,cuts,[&](V3 p,float a){
+            float d=std::max(0.f,-cosf(a));
+            if(mat==SKIN)p.z-=d*d*(.003f+.005f*bump((p.y-.02f)/.026f));
+            return V3{p.x*side,p.z,p.y};
+        });
+        if(side>0)for(int j=0;j<v.rows;j++) for(int i=1;i<v.cols/2;i++)
+            std::swap(v(i,j),v(v.cols-i,j));
+        v.close(m,mat,t);
+    };
+    along({{-72,10,1.8f,8},{-65,28,6,7},{-49,37,7,7},{-15,38,7,7},
+           {19,36,7,7,3},{51,38,6.7f,7,6},{84,46,6,6,5},{106,50,6,6,3},
+           {133,54,6,6,1},{153,52,6,6,-1},{176,41,5,8,-6},
+           {191,20,4,12,-15},{194,6,2,14,-16}},LEATHER,hide);
+    along({{-64,7,5,40},{-61,21,16,37},{-49,30,30,41},{-30,33,41,51},
+           {-9,34,48,62},{10,34,48,65},{33,35,36,56,2},{48,36,29,45,4},
+           {76,40,22,35,5},{98,45,20,32,3},{115,47,17,29,2},{132,42,14,26},
+           {143,30,8,23}},SKIN,WHITE);
+    for(int i=0;i<5;i++){
+        float x=(-31.f+i*17)*side,z=177-1.54f*i*i+(i==0?3:0),r=12.f/(1+.12f*i);
+        auto toe=translate(mm(x,9+r,z))*rotX(.5f*PI)*scale({r*.001f,(z-119)*.001f,r*.001f});
+        // Rescale the longitudinal stations to spread each toe into the
+        // ball of the foot, leaving a separate nail bed on top.
+        shape(m,14,{{-1000,881,900,-345},{-772,1030,1060,-201},{-502,930,960,-112},
+                    {-337,837,887,-53},{-180,917,883,5},{-89,806,830,5},{-9,639,632,0},
+                    {28,214,202}},SKIN,WHITE,2,toe);
+        shape(m,12,{{-230,421,112,-846},{-195,572,126,-887},{-118,543,131,-858},
+                     {-42,409,119,-776},{-27,204,88,-746}},SKIN,0xffdac8,2,toe);
+    }
+    for(int k:{-1,1}){
+        float a=k;
+        draw(m,mm(-19*side,7,154),mm(-13*side,66,118),mm(66*a,76,112),mm(47*a,5,108),
+             .0048f,.007f,LEATHER,edge);
+        draw(m,mm(31*a,6,-24),mm(49*a,89,-45),mm(34*a,111,42),mm(-22*a,81,49),
+             .006f,.006f,LEATHER,hide);
+        draw(m,mm(33*a,5,36),mm(58*a,43,56),mm(40*a,81,72),mm(0,75,48),
+             .006f,.006f,LEATHER,edge);
+        draw(m,mm(34*a,78,-4),mm(38*a,98,32),mm(21*a,93,39),mm(3*a,81,48),
+             .0045f,.004f,LEATHER,hide);
+        draw(m,mm(3*a,81,48),mm(21*a,75,63),mm(18*a,60,74),mm(25*a,50,96),
+             .004f,.002f,LEATHER,hide);
+    }
+    draw(m,mm(-33,75,0),mm(-36,75,-52),mm(35,75,-53),mm(33,75,0),.005f,.005f,LEATHER,hide);
+    draw(m,mm(4,82,46),mm(-13,98,56),mm(23,87,46),mm(-8,76,51),.005f,.004f,LEATHER,edge);
+    return m;
+}
+
+enum Grasp {Relax,Open,Receive,Pinch,Lead,Bar,Steer,Clutch,Cradle};
+inline float radius(Grasp g){
+    return g==Lead?.008f:(g==Bar||g==Cradle)?.014f:g==Steer?.026f:g==Clutch?.041f:0;
+}
+// Finger axes run along Z. A gripped object passes along X. +Y is always
+// the back of the hand. Thumb lies toward +X on the right hand.
+inline V3 centre(Grasp g,float side=0){
+    return (g==Cradle?mm(-38*side,-16,61):mm(0,-16,77))-Y*radius(g);
+}
+Mesh hand(int side,Grasp g){
+    Mesh m;
+    float sign=-float(side);
+    auto palm=carve(52,{{-27,11,8},{-18,19,13},{-10,24,18},{-2,27,20},{7,28,21},{22,33,21},
+                {46,40,20,-1},{65,41,17,0},{74,39,15,0},{82,36,13,0},
+                {87,32,11,1},{90,16,5,1}},[&](V3 p,float a){
+        float light=fade(p.y,.006f,.029f)*fade(p.y,.091f,.059f);
+        float tendons=0;
+        for(int j=0;j<4;j++){
+            float x=sign*(.030f-.0198f*j)*mix(.4f,1,p.y/.08f);
+            tendons+=bump((p.x-x)/.0042f);
+        }
+        p.z-=.0018f*tendons*light*fade(-cosf(a),0,.7f);
+        // Longitudinal grips cross obliquely under the knuckles.
+        if(g==Cradle){
+            float k=fade(p.y,.004f,.063f);
+            p.x=p.x*(.837f+.163f*k)+p.y*.485f*sign;
+            p.y=p.y*.8f-p.x*(1.f-k)*.54f*sign;
+        }
+        return vector(rotX(PI*.5f),p);
+    });
+    palm.close(m,SKIN);
+    for(int i=0;i<4;i++){
+        float x=sign*(30.f-19.8f*i),z=i==3?72:80,dx=sign*(2.1f-i*1.28f);
+        float r=mix(.0102f,.0086f,i/3.f);
+        V3 base=mm(x,-2,z);
+        if(g==Cradle)base+=mm(38*sign,0,-16);
+        V3 a,b,c,d;
+        if(radius(g)>0){
+            float rr=radius(g)+r*.91f;
+            V3 o=centre(g,side)+X*(x*.001f);
+            float reach=std::min(3.69f,(i==3?.070f:.088f)/rr+.25f);
+            auto turn=[&](float v){return o+(Y*cosf(v)+Z*sinf(v))*rr;};
+            a=turn(reach*.28f);
+            b=turn(reach*.58f);
+            c=turn(reach*.84f);
+            d=turn(reach);
+        }else{
+            float curl=g==Relax?.36f+i*.149f:g==Receive?.23f:g==Pinch?.83f:.04f;
+            float length=i==0?.089f:i==1?.097f:i==2?.088f:.073f;
+            auto phalanx=[&](V3 p,float angle,float len){
+                return p+Y*(-sinf(angle)*length*len)+Z*(cosf(angle)*length*len)
+                       +X*(dx*(g==Relax?.006f:.0025f)*len);
+            };
+            a=phalanx(base,curl*.34f,.24f);
+            b=phalanx(a,curl*.55f,.28f);
+            c=phalanx(b,curl*1.31f,.285f);
+            d=phalanx(c,curl*1.96f,.195f);
+        }
+        tube(m,{{base-Z*.012f,r*1.12f},{base,r*1.06f},{mix(base,a,.62f),r*.947f},{a,r},{mix(a,b,.57f),r*.895f},
+                {b,r*.941f},{mix(b,c,.61f),r*.81f},{c,r*.873f},{d,r*.707f},
+                {d+normalize(d-c)*.004f,r*.468f},{d+normalize(d-c)*.006f,r*.148f}},SKIN,10);
+        V3 lift=inPlane(Y,normalize(d-c))*r*.68f;
+        if(g<Lead) draw(m,mix(c,d,.36f)+lift,mix(c,d,.51f)+lift,d+lift,d+lift*.86f,
+                       .0038f,.003f,SKIN,0xffe5d0,5);
+    }
+    V3 a=mm(sign*23,-5,20),b=mm(sign*42,-10,52),
+       c=mm(sign*54,-14,77),d=mm(sign*59,-29,99);
+    if(radius(g)>0){
+        c=mm(sign*44,-25,66)-Y*radius(g);
+        d=centre(g,side)+mm(sign*23,-8,5)-Y*radius(g);
+        if(g==Cradle){
+            a+=mm(9*sign,0,-6);
+            b+=mm(22*sign,0,-12);
+            c+=mm(29*sign,0,-16);
+        }
+    }else if(g==Pinch){
+        c=mm(sign*46,-39,83);d=mm(sign*29,-45,110);
+    }
+    tube(m,{{a,.016f},{mix(a,b,.56f)-Y*.005f,.017f},{b,.014f},{mix(b,c,.5f),.012f},
+            {c,.013f},{mix(c,d,.5f),.0108f},{d,.010f},{d+normalize(d-c)*.006f,.006f},
+            {d+normalize(d-c)*.009f,.001f}},SKIN,11);
+    return m;
+}
+
+// Low knot, temple curls, short crop or salt-grey waves. The brow, cheeks,
+// eye hollows and chin belong to the same continuous skin as the skull.
+struct Features {
+    int model;
+    bool female()const{return model>=14;}
+    bool elder()const{return model==5||model==9||model==22;}
+    bool beard()const{return !female()&&(model%3!=0||elder());}
+    Tint locks()const{
+        constexpr Tint colors[]={0x281d15,0x352826,0x5f4535,0x914e28,0xd89f72,0x625139,0x593929};
+        return elder()?0x625346:colors[model%7];
+    }
+};
+Mesh head(Features f){
+    Mesh m;
+    Rng r(seed+771*f.model);
+    float jaw=f.female()?.88f:r.range(.912f,1.045f),eyes=r.range(.98f,1.1f),
+          age=f.elder()?1.f:0.f,width=r.range(.966f,1.044f);
+    auto skull=carve(80,{{-4,10,20,54},{0,24,29,57},{6,38,41,47},
+        {17,51,54,35},{27,57,63,28},{35,61,72,22},{45,64,75,18},
+        {53,66,79,12},{65,69,83,5},{79,71,87,0},{92,72,88,-3},
+        {100,73,89,-4},{108,74,91,-5},{119,75,95,-6},{131,76,94,-8},
+        {149,77,92,-9},{172,75,87,-11},{193,64,74,-11},{210,41,51,-9},
+        {219,21,29,-4},{222,6,9,-4}},[&](V3 p,float angle){
+            float y=p.y*1000,u=fabsf(p.x)*1000,x=(u-32*eyes)/16;
+            float brow=bump((y-111)/9)*(7*bump(x*.67f)+5*bump(u/13));
+            float cheek=bump((y-77)/12)*(7*bump((u-42)/20)-5*bump((u-20)/6)*age);
+            float hollow=9*bump((y-95+1.4f*x)/8)*bump(x);
+            float lips=4*bump((y-36)/6)*bump(u/21);
+            p.z+=.001f*(brow+cheek+lips-hollow)*fade(cosf(angle),.31f,.80f);
+            p.x*=width*mix(jaw,1,fade(y,25,87));
+            return p;
+        },2);
+    skull.close(m,SKIN);
+    float tip=f.female()?-.004f:r.range(-.003f,.004f);
+    shape(m,22,{{54,4,3,91},{57,11,7,94},{61,15,11,96},{65,14,13,96},
+                {69,12,14,95},{74,9,14,92},{88,8,12,86},{102,8,9,83},
+                {112,10,6,83},{117,9,5,81}},SKIN,0xffead7,2,translate(Z*tip));
+    Tint locks=f.locks(),brow=0x402f29;
+    Mat fibre=f.elder()?FABRIC:HAIR;
+    for(float s:{-1.f,1.f}){
+        draw(m,mm(6*s,58,100)+Z*tip,mm(9*s,60,104)+Z*tip,mm(12*s,60,100)+Z*tip,
+           mm(13*s,59,96)+Z*tip,.002f,.0012f,SKIN,0x54322a);
+        V3 a=mm(14*s,95,84),b=mm(46*s*eyes,96,69);
+        draw(m,a,mm(24*s,103,83),mm(35*s,103,79),b,.0033f,.0017f,SKIN,0xaf9581);
+        draw(m,a,mm(24*s,89,83),mm(34*s,87,79),b,.0031f,.0013f,SKIN,0xecc7ac);
+        draw(m,a-Y*.0005f,mm(25*s,97,84),mm(35*s,98,80),b,.0018f,.00175f,HAIR,0x725d49);
+        draw(m,mm(10*s,111,91),mm(23*s,112,96),mm(39*s,117,84),mm(53*s,105,65),
+             .0042f,.0013f,HAIR,brow);
+        draw(m,mm(0,37,98),mm(6*s,42,98),mm(11*s,37,97),mm(22*s,36,89),
+             .0034f,.0013f,SKIN,0xf79481);
+        draw(m,mm(0,33,98),mm(10*s,32,98),mm(14*s,34,95),mm(21*s,36,89),
+             .0042f,.0011f,SKIN,0xf49a7d);
+        draw(m,mm(0,36,101),mm(7*s,36,100),mm(14*s,37,97),mm(21*s,36,90),
+             .00095f,.0006f,SKIN,0x68352c,7);
+        auto ear=translate(mm(71*s,78,-8))*rotZ(-.204f*s)*rotX(-.22f);
+        shape(m,17,{{-25,3,6,3},{-19,8,11},{-1,10,16},{19,10,14},{30,8,11},
+            {34,3,5}},SKIN,0xeecabd,2,ear);
+        curve(m,14,SKIN,0xffe7ce,[&](float u){
+            float v=mix(-.12f,4.75f,u);
+            return Knot{point(ear,mm(s*7,5+24*cosf(v),-10*sinf(v))),.0035f};
+        });
+    }
+    if(f.beard()){
+        float drop=f.model%2?.78f:.18f;
+        auto bearded=[&](float a,float v){
+            float s=sinf(a),c=cosf(a);
+            float y=mix(43+36*sq(s)*sq(s),-4-36*drop+53*sq(s),v);
+            return mm(s*(69-16*v),y,(91+sinus(v)*7+drop*8*v-20*v*v)*c+5+5*v);
+        };
+        for(int j=0;j<33;j++){
+            float a=mix(-1.512f,1.512f,j/32.f),l=r.range(.83f,1.06f);
+            curve(m,11,fibre,tone(locks,r.range(.57f,.98f)),[&](float t){
+                return Knot{bearded(a+.028f*sinf(a*8+t*7),t*l),
+                    .003f+.0054f*sinus(t*.96f)+.002f*(1-t)};
+            });
+        }
+        for(float s:{-1.f,1.f})
+            draw(m,mm(1*s,48,95),mm(11*s,51,102),mm(23*s,47,96),mm(31*s,28,99),
+                .006f,.009f,fibre,locks);
+    }
+
+    // Curls sprout at different distances from the crown. The cap below
+    // ends below the hairline and keeps the part and temple whorls joined.
+    float bald=f.model==9?.76f:f.model==5?.32f:0.f;
+    auto hair=[&](float a,float v){
+        float c=cosf(a),s=sinf(a);
+        float angle=mix(2.449f,1.15f-bald,fade(c,-.81f,.67f))
+               +.088f*sinf(7*a)+.179f*bump((fabsf(a)-1.15f)/.18f);
+        float k=v*angle;
+        float height=f.model%4==0?96:f.female()?109:101;
+        float length=(!f.female()&&f.model%3==0)?22:0;
+        return mm((83+2*cosf(9*a))*s*sinf(k),
+                  126+height*cosf(k)-length*fade(-c,.22f,1.f)*fade(v,.56f,1.f),
+                  -7+97*c*sinf(k)-9*(1-c));
+    };
+    Net cap(64,20);
+    for(int i=0;i<cap.cols;i++)for(int j=0;j<cap.rows;j++)
+        cap(i,j)=hair(i*TAU/cap.cols,1-.985f*j/(cap.rows-1));
+    cap.close(m,fibre,tone(locks,.69f));
+    float tuft=(f.model%4)*.0028f;
+    for(int j=0;j<64;j++){
+        float a=TAU*(j+r.range(-.15f,.15f))/64,offset=r.range(.03f,.19f),
+              ripple=r.range(.028f,.114f),curl=r.range(-.07f,.11f),scale=r.range(.83f,1.17f);
+        Tint c=tone(locks,r.range(.55f,1.11f));
+        curve(m,16,fibre,c,[&](float u){
+            float k=mix(offset,1.f+curl,u);
+            V3 p=hair(a+.26f*sinus(u)+ripple*sinf(u*12+a*4),k);
+            p+=normalize(p-mm(0,130,-10))*(.003f*sinf(u*14+a*11)+tuft);
+            return Knot{p,.0025f+scale*(.0065f+.003f*sinf(4*u+a))*sinus(.83f*u+.14f)};
+        },7);
+        if(!f.female()&&f.model%3!=1&&f.model!=9){
+            V3 w=hair(a,1);
+            draw(m,w+Y*.013f,w+radial(a)*.024f,w+radial(a-.2f)*.021f-Y*.02f,
+                w+radial(a+.15f)*.007f-Y*.025f,.013f,.005f,fibre,c,7);
+        }
+    }
+    if(f.female()&&f.model!=14&&f.model!=19){
+        float up=f.model%3*.036f;
+        V3 knot=mm(4,82,-118)+Y*up;
+        shape(m,28,{{-49,18,12},{-43,37,25},{-19,48,41},{13,51,44},
+             {40,35,32},{51,10,13}},fibre,locks,2,translate(knot));
+        for(int i=0;i<15;i++){
+            float a=i*TAU/15;
+            curve(m,14,fibre,tone(locks,r.range(.6f,1)),[&](float u){
+                float t=mix(.19f,3.32f,u);
+                return Knot{knot+mm(0,46*cosf(t),0)+radial(a+1.6f*u)*(.046f*sinf(t)),.0069f};
+            });
+        }
+        Tint band=f.model%2?0xe2ac63:0x80312c;
+        curve(m,45,FABRIC,band,[&](float u){
+            return Knot{mm(92*sinf(u*TAU),151+27*cosf(u*TAU),-11+99*cosf(u*TAU)),.0055f};
+        });
+        geo::post(m,knot+mm(-52,30,0),knot+mm(55,-17,0),.004f,.002f,BRONZE,10);
+    }
+    return m;
+}
+
+// Anatomical origin at the waist. Shoulder station 372, chin station 469.
+Mesh torso(bool female){
+    Mesh m;
+    auto skin=carve(52,{{-64,132,99,-2},{-14,133,99,0},{40,141,104,-4},
+            {103,148,105,-8},{159,154,107,-8},{224,163,108,-6},
+            {272,169,110,-3},{306,173,105,-5},{346,180,93,-10},
+            {369,186,78,-9},{391,175,58,-7},{405,135,53,-7},
+            {422,96,56,-4},{438,69,57,-3},{455,58,56,0},{479,55,58,5},
+            {511,54,57,8},{528,43,51,6}},[&](V3 p,float a){
+        float s=sinf(a),c=cosf(a),x=fabsf(p.x),h=p.y;
+        float collar=.37f-.033f*sinf(26*x);
+        float pec=.012f*bump((h-.282f)/.063f)*bump((x-.078f)/.062f);
+        float clav=.007f*bump((h-collar)/.011f);
+        float throat=.006f*bump((h-.48f)/.029f)*bump((x-.018f)/.011f);
+        p.z+=fade(c,.14f,.65f)*(pec+clav+throat);
+        p.z-=.009f*bump((h-.31f)/.10f)*sq(s*2*c)*fade(-c,0,.6f);
+        p.x*=female?.92f:1;
+        return p;
+    });
+    skin.close(m,SKIN);
+    return m;
+}
+
+enum Costume {Exomis,Chiton,Peplos,Mantle,Long,Seated};
+struct CutPlan {
+    Costume style;
+    int variant;
+    float phase()const{return 2.318f*variant+float(style)*1.512f;}
+    bool open()const{return style==Exomis||style==Mantle;}
+    bool fold()const{return style==Peplos;}
+    bool floor()const{return style==Long||fold()||style==Mantle;}
+    float depth()const{
+        if(style==Seated)return .40f;
+        if(floor())return (style==Mantle?.715f:.799f)+.026f*(variant%4);
+        return (style==Exomis?.373f:.416f)+.018f*(variant%4);
+    }
+    Tint stripe()const{
+        constexpr Tint colours[]={0x75301e,0x3c455f,0x874329,0xbd7a32,0xb3a27d,0x695434};
+        return colours[(style+variant)%6];
+    }
+    float wrinkle(float a,float t)const{
+        float p=phase();
+        float phi=a+.17f*t*sinf(3*a+p)+.041f*sinf(5*a+t*2)
+              +.024f*sinf(t*7+4*a+p)+.015f*sinf(t*11-3*a-p);
+        float fold=(.73f*sinf(12*phi+p)+.33f*sinf(23*phi-p)+.17f*sinf(38*phi+3*p));
+        return fold*(.84f+.24f*sinf(7*phi-t*3+p));
+    }
+};
+
+Mesh coat(CutPlan plan){
+    Mesh m;
+    float phase=plan.phase();
+    constexpr int n=112;
+    // Front and back pulled from the belt toward each fastening. The low
+    // saddle at each armpit clears the full swing of the upper arm.
+    Net v(n,36);
+    for(int i=0;i<n;i++){
+        float a=TAU*i/n,s=sinf(a),c=cosf(a),q=fabsf(s);
+        float h= .322f+.013f*fade(-c,-.5f,.9f)+.069f*fade(q,.03f,.65f)
+                 -.164f*fade(q,.744f,.992f);
+        if(plan.open()){
+            float low=plan.style==Mantle?.19f:.162f;
+            float bias=fade(s,-.74f,.665f);
+            h=mix(low+.021f*c*c,.397f,bias)-.159f*fade(s,.745f,.998f);
+        }
+        h+=.005f*sinf(a*9+phase)+.003f*cosf(a*12-phase);
+        for(int j=0;j<v.rows;j++){
+            float t=j/float(v.rows-1);
+            float y=mix(-.028f,h,t);
+            float bust=fade(y,.04f,.267f),neck=fade(y,.312f,.436f);
+            float pull=plan.open()?s*.45f:.13f*q;
+            float drape=plan.wrinkle(a+pull*(1-t),t);
+            float splay=fade(y,.31f,.416f);
+            float swell=.016f+.015f*bump((y-.070f+.025f*sinf(3*a+phase))/.052f);
+            float amp=.010f*fade(y,-.014f,.042f)+.004f;
+            float rolled=.012f*bump((t-.98f)/.034f);
+            float base=1+.008f*sinf(a+2*phase)+.017f*cosf(5*a);
+            float w=(swell*(1-splay*.58f)+amp*drape+rolled*.38f)*fade(y,-.015f,.067f);
+            float x=s*(mix(.144f,.167f,bust)+w-.012f*neck);
+            float z=c*(mix(.111f,.124f,bust)+w-.043f*neck)-.006f;
+            // Make room for the clavicle and the crested shoulder caps.
+            z+=signNZ(c)*splay*(.010f+.013f*q);
+            x*=base;
+            if(plan.fold()){
+                x*=.93f;
+                z+=.021f*bump((y-.253f)/.086f)*std::max(0.f,c);
+            }
+            float loosen=.015f*sinus(t)*sinf(4*a+phase+.8f*t);
+            float tuck=.035f*sinus(t)*bump((t-.28f)/.23f)*sinf(a*3+phase);
+            v(i,j)={x,y+loosen+tuck,z};
+        }
+    }
+    v.dress(m,FABRIC,[&](int i,int j){
+        float dust=.955f+.034f*sinf(2*i*TAU/n+phase)+.011f*sinf(i*31.1f);
+        return tone(j==v.rows-3?plan.stripe():WHITE,dust);
+    },.003f);
+    v.stitch(m,v.rows-1,.0035f,0xe6d5b7);
+    for(float side:{-1.f,1.f}){
+        if(side<0&&plan.open()) continue;
+        float cx=side*(plan.fold()?.121f:.123f);
+        // Fold the chiton back over the body. A strip is gathered in from
+        // each edge, lifted over the clavicle and pinned through both layers.
+        Net seam(26,24,false);
+        for(int j=0;j<seam.rows;j++)for(int i=0;i<seam.cols;i++){
+            float u=i/(seam.cols-1.f),t=j/(seam.rows-1.f);
+            float span=.037f+.01f*sq(2*t-1)-.011f*bump((t-.26f)/.16f);
+            float x=cx+(u*2-1)*span;
+            float y=.307f+.125f*powf(std::max(0.f,sinus(t)),.564f)
+                 +.007f*sinf(u*24+phase+t)+.005f*cosf(u*14-5*t)
+                 +.007f*u*side-.006f*side;
+            float z=mix(.099f,-.106f,t)+.009f*sinf(u*6)*sinus(t);
+            seam(i,j)={x,y,z};
+        }
+        seam.dress(m,FABRIC,[&](int i,int){return i==1||i==23?plan.stripe():WHITE;},.004f);
+        V3 fast={cx,.416f-.003f*side,.042f};
+        geo::post(m,fast+mm(-20,-13,-3),fast+mm(21,-6,-6),.0022f,.001f,BRONZE,9);
+        draw(m,fast+mm(-21,-14,-5),fast+mm(-30,17,11),fast+mm(23,24,8),fast+mm(21,-7,-5),
+             .0036f,.0027f,BRONZE);
+        auto rose=translate(fast)*rotX(.81f);
+        shape(m,16,{{-5,7,7},{1,13,13},{5,12,12},{7,8,8},{10,5,5},{11,1,1}},BRONZE,WHITE,1,rose);
+    }
+    return m;
+}
+
+Mesh overlap(CutPlan plan){
+    Mesh m;
+    float p=plan.phase();
+    // The overfold of the wool dress, a double thickness. The edge dips
+    // between its pins. Alternating stripes are woven in across the weft.
+    Net v(112,32);
+    for(int i=0;i<v.cols;i++){
+        float a=TAU*i/v.cols,s=sinf(a),c=cosf(a);
+        float floor=.099f+.031f*sinf(a*2+p)+.017f*sinf(a*7+p*.5f);
+        float top=.322f+.063f*fade(fabsf(s),.03f,.68f)-.149f*fade(fabsf(s),.701f,1);
+        for(int j=0;j<v.rows;j++){
+            float t=j/(v.rows-1.f),h=mix(floor,top,t);
+            float fold=plan.wrinkle(a+.037f*sinf(6*a)*t,1-t);
+            float w=fold*.014f+.003f*cosf(8*a+8*t)+.009f*bump(t/.096f);
+            float x=s*(.195f+w-.016f*t);
+            float z=c*(.162f+w+.020f*bump((h-.235f)/.085f)*std::max(0.f,c)
+                   -.024f*fade(h,.3f,.41f))-.007f;
+            v(i,j)={x,h+.009f*sinf(5*a-2*t)*sinus(t),z};
+        }
+    }
+    v.dress(m,FABRIC,[&](int i,int j){
+        return (j==1||j==4||((i%4)<2&&j==3))?plan.stripe():WHITE;
+    },.004f);
+    v.stitch(m,0,.0037f,0xc09863);
+    return m;
+}
+Mesh cloak(CutPlan plan){
+    // A wool mantle rising diagonally to the pinned (left) shoulder. One
+    // end crosses the ribs in deep descending folds and turns toward the
+    // back below the working arm.
+    Mesh m;
+    float phase=plan.phase();
+    Net v(94,39,false);
+    for(int i=0;i<v.cols;i++){
+        float u=i/(v.cols-1.f);
+        float a=mix(-4.041f,.832f,u),s=sinf(a),c=cosf(a);
+        float top=.213f+.216f*fade(s,-.77f,.76f)-.042f*fade(-s,.75f,.98f);
+        float bottom=-.097f+.263f*fade(s,-.19f,.86f)+.052f*sinf(a*2+phase);
+        for(int j=0;j<v.rows;j++){
+            float t=j/(v.rows-1.f);
+            float fold=.012f*sinf(t*29+2*a+phase)+.006f*sinf(t*59-a)+.003f*cosf(9*a+t*67);
+            float k=.019f*sinus(t)*sinf(3*a-4*t);
+            float h=mix(bottom,top,t)+k;
+            float wrap=.175f+.028f*bump((h-.15f)/.24f)+fold;
+            v(i,j)={wrap*s,h,(wrap-.033f)*c-.008f};
+        }
+    }
+    v.dress(m,FABRIC,[&](int,int j){return j==1||j==4?plan.stripe():WHITE;},.004f);
+    v.stitch(m,0,.004f,0xdcbf91);
+    // Return the free end over the shoulder. Gathered channels narrow over
+    // the top and fall open again down the back.
+    Net fall(48,42,false);
+    for(int i=0;i<fall.cols;i++)for(int j=0;j<fall.rows;j++){
+        float u=i/(fall.cols-1.f),t=j/(fall.rows-1.f);
+        float a=sinus(u*5+.141f*sinf(9*t))+.57f*sinf(52*u+phase+t*2);
+        float x=.124f-.123f*sq(t)+(2*u-1)*(.057f+.123f*sq(t));
+        float z=.136f-.322f*fade(t,0,.47f)-.021f*sq(t)+.014f*a;
+        float y=.210f+.239f*fade(t,0,.204f)-.625f*powf(saturate((t-.204f)/.796f),1.31f)
+                 +.009f*a+.054f*(2*u-1)*t;
+        fall(i,j)={x,y,z};
+    }
+    fall.dress(m,FABRIC,[&](int i,int j){return i==1||i==3||j==38?plan.stripe():WHITE;},.004f);
+    fall.stitch(m,41,.0035f,plan.stripe());
+    return m;
+}
+Mesh belt(int v){
+    Mesh m;
+    float phase=v*2.5f;
+    Net band(80,8);
+    for(int i=0;i<band.cols;i++){
+        float a=TAU*i/band.cols;
+        for(int j=0;j<band.rows;j++){
+            float t=j/(band.rows-1.f);
+            float y=mix(-.023f,.031f,t)+.003f*sinf(5*a+phase)+.004f*sinf(2*a);
+            float w=.002f*cosf(t*11);
+            band(i,j)={sinf(a)*(.167f+w),y,cosf(a)*(.14f+w)-.005f};
+        }
+    }
+    Mat kind=v%3?LEATHER:FABRIC;
+    band.dress(m,kind,[&](int,int j){return j==1||j==5?0xbb986bu:edge;},.006f);
+    band.stitch(m,7,.003f,0xbca381,kind);
+    band.stitch(m,0,.003f,0x877d69,kind);
+    float a=-.41f-.85f*sinf(phase);
+    V3 knot={.166f*sinf(a),.012f,.14f*cosf(a)};
+    for(int k:{-1,1}){
+        draw(m,knot+mm(k*32,4,-10),knot+mm(-32,-5,16),knot+mm(-4,12,28),knot+mm(19*k,-19,7),
+             .011f,.009f,kind,edge);
+        draw(m,knot+mm(19*k,-19,7),knot+mm(5*k,-36,28),knot+mm(3*k,-117,36),knot+mm(21*k,-140+k*33,53),
+             .009f,.0065f,kind,hide,14);
+    }
+    return m;
+}
+
+Mesh skirt(CutPlan cut){
+    Mesh m;
+    float phase=cut.phase(),depth=cut.depth();
+    bool longFall=cut.floor(),sitting=cut.style==Seated;
+    Net v(132,44);
+    for(int i=0;i<v.cols;i++){
+        float a=TAU*i/v.cols,s=sinf(a),c=cosf(a);
+        float open=.021f*sinf(3*a+phase)+.015f*cosf(5*a-phase)+.012f*sinf(a*8+phase);
+        for(int j=0;j<v.rows;j++){
+            float t=1-j/(v.rows-1.f);
+            float swell=fade(t,.02f,longFall?.24f:.52f);
+            float hip=bump((t*depth-.148f)/.103f);
+            // Thin rolling creases fan from two points under the girdle.
+            // The wider hanging folds run down to the calf and converge
+            // on the high side of the hem.
+            float offset=.21f*sinf(phase+2*a)*t+.065f*sinf(phase-6*t)*t;
+            float fan=cut.wrinkle(a+offset,t);
+            float fold=(.006f+.012f*swell)*fan;
+            float roll=.005f*sinf(16*t+5*c+6*s+phase)*sinus(t);
+            if(longFall)roll+=.004f*sinf(t*36-6*s)*sq(c)*sinus(t);
+            float radius=.147f+.044f*swell+.010f*hip+.026f*t+fold+roll;
+            float deep=.103f+.053f*swell+.011f*hip+(longFall?.082f:.055f)*t+fold+roll;
+            float x=s*radius*(1+.082f*c*c);
+            float z=c*deep*(1+.18f*s*s)-.006f-.007f*hip;
+            float h=.022f-(depth+open)*t+.009f*sinf(15*a+phase)*sq(t);
+            if(sitting){
+                // From the belt over the bent thighs to the back of the
+                // bench and the hanging return just in front of the knees.
+                float f=fade(c,-.39f,.51f);
+                float hollow=.021f*bump(s/.3f);
+                float turn=fade(t,.59f,.85f);
+                z=c*(.115f+fold)+.364f*fade(t,0,.82f)*f+.013f*turn*sq(c);
+                z+=.023f*bump((fabsf(s)-.55f)/.28f)*turn-hollow*turn;
+                float ridge=.033f*sq(s)+hollow;
+                float knee=.020f-.046f*fade(t,.02f,.71f)-.284f*fade(t,.617f,1.084f)
+                    -ridge*fade(t,.03f,.48f)+.022f*sinf(8*t+3*a)*sinus(t);
+                h=mix(mix(.016f,-.206f,t),knee,f);
+                h+=.012f*fan*t+.018f*sinus(t)*sinf(19*t+2*s)+.021f*t*s;
+                x=s*(.149f+.059f*fade(t,0,.27f)+fold)*(1+.095f*c*c);
+            }
+            v(i,j)={x,h,z};
+        }
+    }
+    v.dress(m,FABRIC,[&](int i,int j){
+        float rubbed=.96f+.021f*sinf(i*8+phase)+.012f*cosf(i*21.18f);
+        bool band=j==1||((j==3||j==4)&&longFall&&cut.variant%3!=2);
+        if(cut.style==Mantle&&j==5&&(i%6==2||i%6==3))band=true;
+        return tone(band?cut.stripe():WHITE,rubbed-(j==0?.15f:0.f));
+    },longFall?.004f:.003f);
+    v.stitch(m,0,.0035f,longFall?0xdac9a2:0xe4d7bd);
+    // The outside seam follows the drape into the hem. A short turned-over
+    // edge continues the slit under the closing thread.
+    int col=24+cut.variant*3;
+    for(int offset:{0,1}){
+        std::vector<Knot> edgePath;
+        for(int j=0;j<v.rows;j++)edgePath.push_back({v(col+offset,j),.0023f});
+        tube(m,edgePath,FABRIC,6,offset?0xe9dcd1:0xae9c88);
+    }
+    return m;
+}
+} // namespace polis::cast
