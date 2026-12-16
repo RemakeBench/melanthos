@@ -265,3 +265,101 @@ Raw logs cover [city clay](../../out/scratch/surfaces-r3/clay.log), [original ci
 ### Remaining limits
 
 The sun catches the incoming ship in port2D, while the visible side of the moored hull in 6 stays darker and less varied than in the original reference. The earlier hull has angular islands of exposed wood. The later paint still shows a step between adjoining sections in the native crop. Wetting uses mean sea level with local variation, so it cannot follow an individual splash. The shell approximation assumes the near-water, longitudinal meshes of this assembly. Narrow paint strips and differently oriented parts can miss it. Fixed stone keeps a world projection. Cut edges remain as straight as the geometry allows. Some seat faces have broad dark patches. Stone lips, the doubled hem and the hand still show angular silhouettes. The laundry is less saturated but remains darker than in 4. Identical jar meshes with identical instance tint can repeat. The cargo shoulders remain pinker and less varied than in 6. See the [column](../../out/scratch/surfaces-r3/details/marble-ref.png), [seat](../../out/scratch/surfaces-r3/details/seats-ref.png), [hull](../../out/scratch/surfaces-r3/details/ship-ref.png) and [jar](../../out/scratch/surfaces-r3/details/jars-ref.png) reference details for comparison.
+
+# Surface trials · round 4
+
+The [shared material change](../../src/gpu/materials.cuh) in `4604a00` uses existing meshes, transforms, lighting, sea and cameras. Compare [reference 1](../../refs/ref1.png) for the harbour approach, [6](../../refs/ref6.png) for unloading and [8](../../refs/ref8.png) for the two moored boats. The crop checks use the original reference 6. I also checked the eight paired studies in [assembly37](../../out/scratch/assembly37/) and the [rough sequence](../../out/scratch/rough/). The [earlier galley](../../out/scratch/galleys-r2/colour/), [merchant assembly](../../out/scratch/ships-r2/check-colour.png) and [water study](../../out/scratch/sea-r4/colour/live.png) identify the contacts.
+
+### Panel key
+
+Use the [clay directory](../../out/scratch/surfaces-r4/clay/) first, including its [nine detail panels](../../out/scratch/surfaces-r4/clay/native.png). Then open the equally named [colour sheets](../../out/scratch/surfaces-r4/colour/). Read left to right, then down. A–D mark the four positions on a two-by-two sheet. Every sheet in the table is a PNG. The [before directory](../../out/scratch/surfaces-r4/before/) holds previous-material controls for galley1–4, city1–7, feet, film and stroke. The [native comparisons](../../out/scratch/surfaces-r4/native/) include both material passes.
+
+| Sheet | Labels by position | Registered views in panel order |
+| --- | --- | --- |
+| galley1 | A `galleys.hull`, B–D `galleys.steering` and C–D `life.helm` | galleys-hull-stern, galleys-steering-detail, galleys-steering-grip, life-helm-detail |
+| galley2 | `galleys.rowers`, `galleys.banks`, `galleys.oars` and `galleys.hull` upper decking | galleys-rowers-face, oblique, join, detail |
+| galley3 | A–B `galleys.hull`, C `galleys.banks` and `galleys.oars`, D `galleys.hauled` | galleys-hull-oblique, galleys-hull-detail, galleys-banks-detail, galleys-hauled-frames |
+| galley4 | `galleys.oars`, `galleys.banks`, `terrain.sea` | galleys-oars-oblique, detail, blades, water |
+| below | A `galleys.hauled`, B `galleys.banks`, C `galleys.oars`, D `galleys.hull` | galleys-hauled-frames, galleys-banks-detail, galleys-oars-water, galleys-hull-keel at raised exposure |
+| feet | `galleys.rowers` and `galleys.banks` at the footrests | galleys-bottom-6, galleys-feet-6 at 1.8 s |
+| stroke | `galleys.oars` and `terrain.sea` | galleys-oars-cycle fixed at 9.6, 10.2, 10.5, 10.8, 11.4, 11.96666667 s |
+| film | `galleys.hull`, `galleys.steering`, `galleys.rowers`, `galleys.oars`, `terrain.sea` | galleys-film-288, 306, 324, 342, 359 at their frame times in seconds (frame / 30), then galley3 A at 0 s |
+| contact | Rows 1–4 `galleys.hull` bow, `galleys.steering` starboard, port, `ships.berth` loading gate and lower strakes. All meet `terrain.sea` | Paired time samples below |
+| city1 | A `ships.berth`, `ships.rudders`, `harbour.freight`. B–D `ships.berth` including the painted eye, rack and deck | 6, ships-quarter-berth, ships-berth-detail, ships-berth-join |
+| city2 | `ships.inbound`, `ships.roads`, `ships.east`, `ships.west`, each with `ships.rudders` | ships-quarter-inbound, roads, east, west |
+| city3 | A–B `ships.rudders` and `ships.berth`, C–D `ships.work` exterior, seat and stowed sweeps | ships-rudders-face, ships-rudders-detail, ships-work-face, ships-work-detail |
+| city4 | `harbour.freight` jar group, opposite side, toe against packing, handles under lash | harbour-freight-face, oblique, join, detail |
+| city5 | A–B `ships.freight`, C `life.amphora`, D `harbour.freight` | ships-rack-oblique, ships-freight-detail, life-amphora-detail, ships-film-431 at 0 s. The 4K detail uses 14.36666667 s |
+| city6 | A–B `market.amphorae`, C–D `potters.amphora` | market-freight-face, market-freight-detail, potters-jars-face, potters-jars-detail |
+| city7 | Harbour, market, workshop, dusk boats at the registered city lenses | 1, 3, 4, 8 |
+| follow1 | `ships.stair`, `ships.offing`, `ships.left`, `ships.right` | ships-quarter-stair, ships-quarter-offing, ships-left-face, ships-right-face |
+| follow2 | `ships.fishing`, `ships.work`, `galleys.hauled`, `galleys.hull` | ships-fishing-face, ships-work-oblique, galleys-hauled-face, galleys-hull-join |
+
+For contact, override position, target and vertical field of view below with zero aperture. Each tracking pair advances X by 1.08 m in 0.9 s, moving both the camera and its aim with the galley. The final pair stays on the quay. The galley views use the [sea study](sea.md) coordinates, with the extra tracking sample at the bow.
+
+| Row | Lighting | First eye | First aim | Vertical | Right sample |
+| --- | --- | --- | --- | --- | --- |
+| Bow | 1 | −66.8, .88, 213.82 | −69.5, .06, 210 | 30° | .9 s, tracking |
+| Starboard | 1 | −104.4, 1.08, 214 | −102.35, .06, 212.35 | 29° | .9 s, tracking |
+| Port | 1 | −104.41, 1.19, 205.96 | −102.36, 0, 207.67 | 29° | .9 s, tracking |
+| Trader | 6 | 129.5, 1.20, 170.3 | 126.56, .69, 174.1 | 30° | 1.8 s, fixed |
+
+### Source and settings
+
+Two frozen caches on the development pod keep the camera and geometry identical within each comparison.
+
+- G uses `build/galleys-r2/harbour.bin`, the [inventory](../../out/scratch/surfaces-r4/galley.tsv) and [cameras](../../out/scratch/surfaces-r4/galley-views.tsv) for terrain, harbour, ships, galleys and life. 18,963 meshes, 16,935,803 unique triangles and 484,312 instances. As in the sea study, this grip predates the additional geometry at the upper steering hand.
+- C uses `build/surfaces-r4/city.bin`, a copy of the updated `build/harbour-r2/city.bin`. The full [inventory](../../out/scratch/surfaces-r4/city.tsv) and [cameras](../../out/scratch/surfaces-r4/city-views.tsv) cover the nineteen modules, with 28,110 meshes, 40,921,018 unique triangles, 1,727,250 instances and 84 lamps. Ships use their round 2 geometry.
+
+Frozen renderers under `build/surfaces-r4/` are `old` and `checked`, with [checksums](../../out/scratch/surfaces-r4/shaders.txt). The sea already includes the galley floor and blade work of `06272f0` in both. Seed 42, three indirect bounces, default denoiser. Times are 0 s unless specified above. In paired columns the first value is clay and the second is colour. Previous colour uses the same settings as revised colour. Clay bypasses the shared material response.
+
+| Sheet | Cache | Resolution | Samples | Exposure EV | Shutter s |
+| --- | --- | --- | --- | --- | --- |
+| galley1–4 | G | 1280 × 720 | 6 / 16 | −.45 / +.25 | 0 |
+| city1–7 | C | 1280 × 720 | 6 / 16 | −.65 / 0 | 1/60 |
+| stroke, film A–E | G | 1152 × 648 | 6 / 15 | −.55 / 0 | 0 |
+| feet | G | 1152 × 648 | 6 / 15 | +.85 / +2.02 | 0 |
+| below | G | 1088 × 612 | 9 / 20 | +2.84 / +4.03 | 0 |
+| contact | G | 1136 × 639 | 6 / 16 | −.56 / +.25 | 1/60 |
+| follow1–2 | C | 1088 × 612 | 6 / 13 | −.56 / 0 | 1/60 |
+| native | G for galley, C for city | 3840 × 2160 | 5 / 14 | −.55 / 0 | 0 for G, 1/60 for C |
+
+Raw logs in the [evidence directory](../../out/scratch/surfaces-r4/) use `clay`, `before`, `colour` for the first two groups and `-time` for stroke, film and feet. The two `-contact` logs also cover follow1–2. See `below.log` for raised exposure. The registered keel view was obscured. Panel D uses [the replacement view](../../out/scratch/surfaces-r4/bilge.log) from (−95, −1.22, 211.5) towards (−98, −.62, 210) at 41° vertical and aperture zero. The other settings are unchanged.
+
+### 4K comparisons
+
+Read the [standalone clay sheet](../../out/scratch/surfaces-r4/clay/native.png) in this order. Each linked comparison contains three unscaled samples, clay at left, original colour in the centre and revised colour at right. Origins are in pixels from top left, followed by width and height. See [clay timings](../../out/scratch/surfaces-r4/native-clay.log), [previous timings](../../out/scratch/surfaces-r4/native-before.log), [revised timings](../../out/scratch/surfaces-r4/native-colour.log) and the [crop statistics](../../out/scratch/surfaces-r4/crops.txt). The revised samples are labelled `new` in those files.
+
+| Panel | Camera and time | Rectangle | Surface |
+| --- | --- | --- | --- |
+| [A · bow](../../out/scratch/surfaces-r4/native/bow.png) | galley3 B, 0 s | 580 208 624 382 | Peg through the rail and the strip below |
+| [B · deck](../../out/scratch/surfaces-r4/native/deck.png) | galley2 B, 0 s | 330 609 624 382 | Joint on the upper gangway and the rail beyond |
+| [C · lift](../../out/scratch/surfaces-r4/native/lift.png) | stroke C, 10.5 s | 1204 1136 624 382 | Sun on the recovering blade and the water below |
+| [D · side](../../out/scratch/surfaces-r4/native/side.png) | city1 A, 0 s | 870 1192 680 400 | Rubbing piece, pins, paint and plank seams |
+| [E · quay](../../out/scratch/surfaces-r4/native/quay.png) | city1 A, 0 s | 2756 1192 680 488 | Jar group under stoppers and packing cord |
+| [F · eye](../../out/scratch/surfaces-r4/native/eye.png) | city1 C, 0 s | 1200 1088 680 400 | Raised eye and pitch bedding |
+| [G · paint](../../out/scratch/surfaces-r4/native/paint.png) | city1 C, 0 s | 2360 1440 680 400 | Red coat, broken margin and exposed timber |
+| [H · neck](../../out/scratch/surfaces-r4/native/neck.png) | ships-film-431, 14.36666667 s | 1150 928 667 510 | Rubbed handle against vessel behind |
+| [I · wheel](../../out/scratch/surfaces-r4/native/wheel.png) | ships-film-431, 14.36666667 s | 1456 1247 624 400 | Throwing lines and mineral grains on the shoulder |
+
+### Material checks
+
+- In the old pass, the galley’s downward local X axis let the submerged colour reach the upper boards. The corrected height comes from the sign of the stock’s vertical axis, including the mirrored side. The shader checks shell dimensions and extent, separates the decking and checks outward faces. Samples A and B show the change. The previous blue-green patches disappear from the upper rail and gangway.
+- I toned down broad amber marks from the first test on the galley and warmed the merchant’s shaded planks. I then found a mark crossing the inset eye and excluded the setting from the seam treatment. Paint loss follows the rise of the strakes. Frame positions, joints and overlaps collect broken deposits. Weed and crust applied as part of the livery travel in the ship’s frame. Only the fresh film follows the external water level. The contact sheet shows the lower hull and both quarter rudders during the passage.
+- The moving blades darken below the wetted shoulder. As the toe rises, the gloss recedes in narrow trails, with a rougher edge and scattered beads. The first pass caught a broad uninterrupted glint. The later pass breaks the highlights along the grain. Compare the [previous stroke](../../out/scratch/surfaces-r4/before/stroke.png) with the [revised stroke](../../out/scratch/surfaces-r4/colour/stroke.png) and [the working banks](../../out/scratch/surfaces-r4/colour/film.png).
+- The .71 m transit jars use their own treatment. Firing and use vary independently from two hashes of the placement tint. The first pass broke up the repeat but left large pale patches. The later pass adds fine crystals with distance filtering. Salt gathers in patches on the shoulder and where packing abrades the belly. The grip takes a darker polish, with traces of wear near its roots. Samples E, H and I show the range across jars and the separation of the strap from the throwing lines. The separate `CERAMIC` lips, dry ware, roof tiles and produce retain their earlier treatment.
+
+### Reference and cost checks
+
+The C++ analyser [measured two patches](../../out/scratch/surfaces-r4/measure.txt) from reference 6 and the numbered 4K city view. Each strip runs reference, original, revised. Figures give display luma mean ± SD and mean HSV saturation in percent. The patches have different perspective, illumination and coverage by cord, pins, handles and the steering shaft.
+
+| Patch | Reference rectangle | City rectangle | Reference | Original | Revised |
+| --- | --- | --- | --- | --- | --- |
+| [Hull](../../out/scratch/surfaces-r4/measure/hull.png) | 328 514 312 93 | 773 1186 743 222 | 73.2 ± 37.4, 28.3 | 52.9 ± 20.1, 22.6 | 59.3 ± 22.1, 28.2 |
+| [Front jar](../../out/scratch/surfaces-r4/measure/cargo.png) | 1478 550 97 91 | 2898 1548 155 125 | 162.2 ± 32.0, 38.3 | 151.4 ± 23.6, 44.6 | 145.3 ± 25.1, 45.9 |
+
+The [alternating timing test](../../out/scratch/surfaces-r4/abba.log) used C at 10.5 s, 1280 × 720, nine samples, three indirect bounces and the default shutter. Each batch ran 6, ships-berth-detail, galleys-oars-cycle and ships-film-431. The RTX A4500 reported 1 MiB in use before, between and after the four batches. Summed frame times including PNG encoding were 3.242, 3.257, 3.253 and 3.220 s in original, revised, revised, original order. Over eight frames per executable, trace time went from 6.198 to 6.217 s and time including PNG went from 6.462 to 6.510 s. The separate revised 4K frames ranged from 5.627 to 11.144 s including PNG on the shared pod. These are still timings.
+
+### Remaining limits
+
+The visible side of the berthed ship in 6 still has less light and contrast than the [target crop](../../out/scratch/surfaces-r3/details/ship-ref.png). The stepped paint margin and long angular cuts in G follow the applied geometry. The [jar target](../../out/scratch/surfaces-r3/details/jars-ref.png) is brighter and less saturated than this particular front jar. The group now includes paler jars alongside that darker one. Identical placement tints can still repeat. The shell and blade tests depend on the present stock dimensions and transforms. The film responds to mean water level and blade pose, without fluid history. Fine droplets, drainage between stills and contact at every intermediate time remain unverified. The raised-exposure views are for placement inspection. They brighten the underwater sky and oar collars considerably.
