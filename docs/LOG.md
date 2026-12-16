@@ -963,3 +963,25 @@ Prioritise **pin heads and knots, light through peel and cases in use**. Make th
 | Land and water | headlands 3–4, shelf, lip, slopes 3 | 3 | 3 | Wet toes and shoaling beach. Thin shelves and smooth earth entering water abruptly. |
 
 Priority work on **the west cape, spur beds and fieldstone pinning**. Carry connected ribs of rock and smaller branching gullies across the slope behind the mast in 6. Cut larger angular faces and inclined joints beside the ascent and allow soil to gather between them in 1, 3 and 8. Fit different shims to irregular joints, with contact on both sides. View 7 reads well down the scrub to the theatre and port. Hidden footings, buried joints, the deep offshore bed and exact material boundaries remain uncertain. Test the worn earth of the market with the agora surface in place.
+
+## 35 · Oil trees, cypresses and the workshop bough
+
+**Minimum 3/5 for both clay and colour.** The independent judge saw all 19 [clay sheets](../out/scratch/vegetation-r2/clay/) before consulting the eleven tree [labels](../out/scratch/vegetation-r2/labels.tsv), the corresponding [colour sheets](../out/scratch/vegetation-r2/colour/), two target sheets and eight originals. Revision `d876d7a`. Prefix `vegetation.`. On each named sheet read across the rows, from the two whole tree views to seat and fork, then foliage and cut. See the [panel and wind guide](evidence/vegetation.md) for the street and hill views.
+
+| Subject | Panels | Clay | Final | Observations |
+| --- | --- | ---: | ---: | --- |
+| sacred | sacred 1–6, town 1 | 4 | 4 | Asymmetric fruiting fork in a square bed beside the sanctuary. Soft bark and pruning scar. |
+| spire | spire 1–5 | 3 | 3 | Tapered cypress with rising branches in square bed. Blades and elbows show. |
+| grove | grove 1–6, country 1–2 | 4 | 4 | Low twists support open crowns with green fruit in working rows. Similar root shapes. |
+| column | column 1–6 | 3 | 3 | Tall leader and thin laterals above slope. Regular tiers, coarse foliage, faceted cone and abrupt roots. |
+| pine | pine 1,4–6, pine-spur 1–2 | 3 | 3 | Needle sprays and cone on a high fork. Fork and scar repeat on three trees, cone scales look pyramidal. |
+| plane | plane 1–6, near 3 | 3 | 3 | Lobed foliage and hanging seed ball over market. Heavy branches intersect. Flat root bed and little variation in bark. |
+| fig | fig 1–5 | 3 | 3 | Ring bed, lobed leaves and fruit in courtyard. Narrow crown, angular fruit and stiff fork. |
+| court | court 1–6 | 3 | 3 | Tall olive in a round bed. Almost parallel stems below a small crown above the roof. |
+| potter | potter 1–6, wash | 3 | 3 | Olive over the lane beside the independent laundry posts. Angular turns and projecting cut. |
+| hillside | hillside 2–6, pine-spur 3 | 3 | 3 | Fruit and sprays above slope. Peg roots and seams at thick limbs. |
+| wild | wild 3–6 | 3 | 3 | Fruiting scrub on low fork. Stepped junction and regular pruning scars on wild stems. |
+| Wind | wind 1–4 by row | 3 | 3 | Twigs move between 0.24 and 0.93 s. Little change in street shadows or large limbs. |
+| Planting and contact | coast, town, near, country, cut | 3 | 3 | Open circulation past beds and irregular scrub. Soil uniformly flat against trunks, sparse broadleaf in town and a line of similar cypresses above the theatre. |
+
+Prioritise **planting, courtyard olives and the slope cypress**. Break the line of young trees outside the theatre while preserving the view of the parapet. Bring broader olives nearer the left seating and into the lane view. The pine silhouette in 7 differs from the near fruiting branch in the target. Vary the fork heights below the roofline and spread the leafy branches into the yard. Develop branching sprays, tapered collars and roots following grade on both cypresses. Use a longer fixed-eye wind sequence to assess intermediate movement. The [ray study](../out/scratch/vegetation-r2/shade.txt) measures 1,482 changes between sun and tree shadow on the steps. The visible difference at review scale remains slight. [Support](../out/scratch/vegetation-r2/foot.txt) and [clearance](../out/scratch/vegetation-r2/court.txt) probes cover the trunk centres and widened courts. Hidden connections and the intervening motion are uncertain.
