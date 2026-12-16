@@ -851,3 +851,44 @@ Prioritise the **bowl to bay match, market to chorus transition and hillside sti
 | Thin transmission | 1, 3, 4, 6, 7, sails, gold, 1584, 1655 | 4 | 3 | Canvas lights up against the sky. Overlapping foliage, canopy and laundry remain similar in value. |
 
 Prioritise **shade in the square, directional light over the bay and variation through thin layers**. Check the repaired market ground under the wheels, the full shadow of the madder canopy and the crossing at midday. Strengthen highlights on the sail side of the harbour and catch them on the swell. Show how overlapping cloth and leaves screen the light while a single layer admits it. Test the wall behind the columns and the workshop with the extended olive crown.
+
+## 31 · Surface relief from the outer sea to the slip
+
+**Minimum 2/5 in clay and colour.** A fresh reviewer assessed 29 [clay sheets](../out/scratch/sea-r3/clay/) before the [matched colour sheets](../out/scratch/sea-r3/colour/), two marine comparisons, both overviews and all eight original targets. This covers marine water and its interfaces. The changes in `75cdea8` leave freshwater to a separate review. See the [camera and time guide](evidence/sea.md) for the dry sections, low hull cameras, four exposures of each shelf and detail crops. Scores apply to what can be seen at the sampled times. Continuous vessel trails and individual waves at both island shores remain to be checked in motion.
+
+| Water or contact | Panel | Clay | Final | Evidence |
+| --- | --- | ---: | ---: | --- |
+| terrain.sea open | sea 1, native-entry lower | 3 | 3 | Fine chop has a clear heading. Longer crossing crests largely absent. |
+| terrain.sea sheltered | bay 6, film row 4 | 3 | 3 | Quieter basin. Little shape along the far wall. |
+| Cape | headlands, bluff, shelf | 3 | 3 | Water penetrates pockets, thin border and wet band recur. |
+| West island | west lower | 3 | 3 | Shallows round the rocks, little bending of the wave fronts. |
+| East island | east lower | 3 | 3 | Projecting shelf shelters a narrow straight line of foam. |
+| Swash | swash-face, oblique, join and detail | 3 | 3 | Rock emerges and submerges over 2.7 s. Foam slides as one patch. Small movement over sand. |
+| Bed visibility | dry, seabed | 4 | 3 | Depth colours over raised sand, indistinct patches. |
+| Rubble visibility | dry-shoal, shoal 4 | 3 | 3 | Recognisable groupings, dark flattened shapes. |
+| Bed lighting | seabed 4, shoal lower, native-bed top | 3 | 2 | Even bright loops across several substrates and near the shadow. |
+| Refraction | ramp middle, native-bed top | 3 | 3 | Rail lines bend, submerged steering blade stays sharply outlined. |
+| Slip | ramp rows 1–2 | 3 | 3 | Rails and sleepers sink below water, little local disturbance. |
+| Quay | ramp row 3 | 3 | 3 | Level changes along block faces in a nearly straight line. |
+| Armour | arms rows 1–2 | 3 | 3 | Water enters gaps but foam sits flat against a rock. |
+| Steps | arms row 3 | 3 | 3 | Water rises up the step with little distortion around its end. |
+| Berthed hull | keel lower, bay 3 | 4 | 3 | Steering blade and immersion read clearly. Hard dark edge. |
+| Sky reflection | film rows 3–4 | 3 | 3 | Sky colour follows the hour, little broken light. |
+| Hull reflection | keel lower, native-bed top | 4 | 3 | Broad dark return loses timber detail and colour. |
+| Quay reflection | native-dusk lower, bay 5 | 3 | 3 | Soft band with few short verticals. |
+| Sun path | native-dusk top, film row 3 | 3 | 3 | Golden falloff over repeated ridges. |
+| Lamp paths | native-dusk lower, film row 4 | 3 | 3 | Streaks lie below their sources at similar widths and lengths. |
+| Inbound stern | ships 1 left, native-entry | 3 | 3 | Two diverging lines enclose even spots of foam. |
+| Inbound bow | ships 1 right, keel top | 4 | 3 | Raised shoulder under a white stripe following the hull. |
+| Stair stern | ships 2 left, steering 2–3 left | 3 | 3 | Small ripples spreading away behind the blades. |
+| Stair bow | ships 2 right, steering 2–3 right | 2 | 2 | Little visible pressure rise at the stem. |
+| Roads stern | ships 3 left | 3 | 3 | Paired crests resemble those of the incoming merchant. |
+| Roads bow | ships 3 right | 3 | 3 | Narrow double ridge with a regular fringe. |
+| Offing stern | ships 4 left | 3 | 3 | Diverging V with bubbles similar to the other wakes. |
+| Offing bow | ships 4 right | 2 | 2 | Pale crescent out of proportion to the low surface rise. |
+| Galley wake | galley 2 | 3 | 3 | Diverging straight bands flank a stippled central trail. |
+| Galley steering | steering 1 | 2 | 2 | Blade meets a wake stripe. No distinct downstream disturbance from each blade. |
+| Oar wash | galley lower, native-blades | 3 | 3 | Collars form around immersed blades in almost identical patterns. |
+| Motion | stroke, drive | 3 | 3 | Drive, lift and return visible over 9.6–11.4 s. Patches vanish early and return under raised blades. |
+
+Prioritise the **stair boat stem, offing bow and galley steering blades**. Connect a low lift at the slower stem to each shoulder. Break the faster merchant's foam with unequal crests under it. Let pressure and vorticity follow the two steering blades independently. Rebuild the shallow light field with directional occlusion, a wider spread of intensities and a smaller scale on the bottom. Use the longer sea crossed by shorter waves and low glancing light in targets 1, 4 and 5. Compare the vertical colour in the water to target 8.
