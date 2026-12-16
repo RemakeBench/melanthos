@@ -61,3 +61,64 @@ The initial tile covers left daylight below the lips. The revised edges follow t
 All ten inventory labels map to panels. The 52 named inspection cameras in the TSV match the panel list. There are 6,193,412 effective triangles across the 8,572 placements. The final terrain and temple probe on RTX A4500 took 0.491 s for view 2 at 1600 × 900 and 14 samples per pixel, including PNG output. This is a partial scene measurement.
 
 The isolated temple and terrain still leave much more open sky and bare court than [reference 2](../../refs/ref2.png). Measured whole-frame mean saturation is 23.99% against 42.85% in the reference. The rock masks much of the lower order in view 3. Check the gateway, lamps, sculpture and altar together in the integrated views before deciding on colour or framing changes.
+
+# East temple · Round 2
+
+[Clay](../../out/scratch/temple-r2/clay/) · [Colour](../../out/scratch/temple-r2/colour/) · [Placement labels](../../out/scratch/temple-r2/labels.tsv) · [Still camera coordinates](../../out/scratch/temple-r2/views.tsv)
+
+This round addresses the chamber and metopes. The positions of all 34 peristyle columns and four porch columns, the two door leaves and the roof remain fixed. The intact [temple module](../../src/world/temple.cpp) has 93 meshes, 1,570,952 unique triangles and 8,634 placements. The placement counts include 70 for `temple.naos` and 68 for `temple.relief`. The other eight temple labels retain their Round 1 proof index. Sculpture supplies both pediments and the court figures. Effects supplies the saucers, lamps, wicks and light at the same three positions.
+
+### What changed
+
+* **West wall.** A round dedication for a safe crossing faces the doorway. Visible bronze straps and stepped marble brackets retain the rim. Inside the gilded leaves a sail billows above the oared hull. The painted eye looks towards the raised stem. The wall has patches of sunburnt red lime wash and narrow losses above the stone base.
+* **Offerings.** The stone bench holds six two-handled jars. Traces of spilled oil run over the lamp ledge. The wooden table has turned legs, pinned rails and metal collars. A fringed wool runner passes below a bossed libation bowl. A ring on the wood records the jug's former position. The opened pomegranate lies beside spilled seeds. Six laurel wreaths hang by their twisted stems behind bronze peg heads.
+* **Metopes.** Three versions of nine scenes vary the pose, colour and relief. The horse at a walk bears on staggered hooves. The two trotting versions lift opposite diagonal pairs. A projecting shoulder, elbow, knee and cannon descend to a fetlock and pitched pastern. The hind leg returns from stifle to hock. The rider holds a curved rein to the bit. A clasp pins a streaming mantle. The dancers, runners and celebrants use different hems, gathers and stances. Two shoulder brooches support the folded peplos.
+
+### Panel index
+
+Use the same panel in each pass. Read across each row, then down. For every named still below, prefix the camera name with `temple-`. Numbered camera names and frame numbers need no prefix.
+
+| Label and subject | Sheet | First row A–D | Second row E–H |
+| --- | --- | --- | --- |
+| `temple.naos` · wall dedication and lamps | 1 | naos-seats, ship-face, ship-oblique, ship-join | ship-seat, ship-detail, naos-ledge, naos-oil |
+| `temple.naos` · table and hanging offerings | 2 | table-face, table-oblique, table-join, table-detail | table-fruit, votive, votive-peg, naos-inner |
+| `temple.relief` · horses, rider and rein | 3 | relief-horses, horse-step, frieze-rider, relief-detail | horse-hoof, horse-chest, horse-bit, relief-join |
+| `temple.relief` · foot race, award, wrestling, dancing, procession and libation | 4 | relief-face, relief-oblique, relief-dancers, relief-dance | relief-race, relief-procession, relief-folds, relief-gift |
+| Both labels · intact elevations, red wash and light through door | 5 | east, east-metopes, west, west-metopes | naos-axis, naos-sun, west-wall, naos-oblique |
+
+### Complete assembly
+
+These matched views use `build/life-r3/full.bin`, frozen with the life and sculpture revisions on the dev pod. [Full inventory](../../out/scratch/life-r3/labels.tsv) · [Full still cameras](../../out/scratch/life-r3/views.tsv). The city has 55,784,200 unique triangles, 2,054,915 placements and 84 lamps. Frame numbers refer to the fixed 30 fps edit.
+
+| Context | Sheet | First row | Second row |
+| --- | --- | --- | --- |
+| Both labels · numbered and built context | 6 | 1, 2, 3 | naos-face, east, west |
+| Court, offering bowl and theatre rim | 7 | 1152, 1206, 1259 | 1260, 1295, 1296 |
+| `temple.naos` · through the open leaves to the three lamps | 8 | naos-axis, naos-seats | naos-ledge, naos-oil |
+
+### Reproduction
+
+Use the Round 1 build command and seed 42, shutter 1/60 s, time 0 s for stills. Each pass uses the same eyes, positions and geometry, with `--clay` first. The clay shader and colour sky respond differently to the deep shade. The table gives the exposure in EV for **clay / colour** and the requested lighting number. All native images are 16:9.
+
+| Sheet or panels | Native width | Samples | Bounces | Lighting | Exposure | Sheet panel width |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| 1–2 | 1024 | 18 | 3 | 7 | −0.25 / +1.30 | 496 |
+| 3–4, 5C–D, 5G | 1024 | 16 | 3 | 7 | +1.69 / −0.95 | 512 |
+| 5A–B | 1024 | 16 | 3 | 1 | 0 / 0 | 512 |
+| 5E–F | 1024 | 26 | 4 | 1 | +3.65 / +2.80 | 512 |
+| 5H | 1024 | 20 | 3 | 1 | +1.30 / +1.30 | 512 |
+| 6 | 1280 | 12 | 3 | registered | 0 / 0 | 624 |
+| 7 | 1120 | 12 | 2 | edit | 0 / 0 | 624 |
+| 8 | 896 | 32 | 4 | 1 | +4.05 / +3.05 | 608 |
+
+For sheets 1–2 build the inspection cache with `POLIS_TEMPLE_SECTION=2` and `--only temple,effects`. This lifts the entire timber and tiled roof to leave the interior in clear light. The earlier east boarding cut at setting 1 remains available. Sheets 3–5 use the intact `--only temple,sculpture,effects` cache. Sheets 6–8 use the full intact assembly. The stills use `render --load` with the above camera names in a comma list. For 7 use the frozen `build/life-r3/film --load build/life-r3/full.bin --frames 1152,1206,1259,1260,1295,1296` with the table settings and an output directory for each pass. Native panels remain on the dev pod in `build/temple-r2/`. Assemble with `build/analyze sheet` in the row order above.
+
+On the RTX A4500, assembly view 2 took 0.931 s in clay and 2.276 s in colour including PNG. Colour views 1 and 3 took 4.165 s and 3.120 s. These are inspection costs at 1280 × 720. Scene load and initial upload are separate.
+
+### Findings
+
+In the first chamber cut the rafters cast a lattice across the carving. Lifting the roof for sheets 1–2 exposes the brackets, pins, twisted stems, table rails and split fruit. In the intact assembly the open east portal throws light onto the threshold. The original lamp positions light the shelf and lower wreath. Without their emission the roofed clay view is dark and grainy even with extra exposure. Use sheets 1–2 for the corresponding structural details. The close views prompted changes to knee clearance under the hems, the leg bearing, the mane locks and the tension curve of the reins.
+
+The [native clay court](../../out/scratch/temple-r2/clay/court.png) and [native colour court](../../out/scratch/temple-r2/colour/court.png) enlarge panel 6B. Compared with the [earlier court pair](../../out/scratch/assembly60/pair-2.png), the red side wall now has irregular weathering between the shafts. The angle still hides much of the doorway. Panel 6D looks directly through to the dedication. At 1152–1259 the moving eye picks up the red field between the columns, the offering figure and the step edge. The close cut retains the bowl against the shaft and red field at 1260 and 1295. Colour timing for the six selected frames was 11.988 s including PNG, 17.838 s overall. Their cache digest was `64480f78b0b6a771`.
+
+The [court test](../../out/scratch/temple-r2/acropolis.log) found all 1,200 stair samples within 14 mm of the expected tread height and no blocked rays out of 3,024 from the market over 144 frames. The [theatre cut test](../../out/scratch/temple-r2/sight.log) missed none of the 9,747 rays. The maximum error among 21 registration marks was 0.173 px. The temple rows in the close and assembled inventories and camera lists match.

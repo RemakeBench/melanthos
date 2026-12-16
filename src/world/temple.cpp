@@ -27,8 +27,8 @@ Tint warm(float a,float b=1) { return tint(V3{a,a*b,a*b*b}); }
 struct Sanctuary {
     World& w;
     Scene& s;
-    bool section;
-    explicit Sanctuary(World& v,bool cut):w(v),s(v.s),section(cut){}
+    int section;
+    explicit Sanctuary(World& v,int cut):w(v),s(v.s),section(cut){}
     void put(MeshId id,Affine pose={},Tint color=WHITE) {
         s.place(id,translate(centre)*pose,INHERIT,color);
     }
@@ -235,8 +235,9 @@ void chamber(Sanctuary& t) {
             for(int i=1;i<=n;i++) {
                 float hi=i==n?b:mix(a,b,(i-.41f*stagger)/(n-.82f*stagger))+rng.range(-.11f,.11f);
                 bool red=mat==RED_PAINT;
-                Tint coat=red?tint(V3{.711f,.119f,.062f}*rng.range(.936f,1)):warm(rng.range(.81f,1));
-                block(m,{.5f*(hi+lo),y+.5f*h,0},{hi-lo,h,depth+projection},red?PIGMENT:mat,
+                float fade=red?(.051f+.044f*cosf(.8f*(lo+hi))+.05f*sinf(y*1.55f)):0;
+                Tint coat=red?tint((V3{.755f,.107f,.054f}+V3{.57f,.319f,.188f}*fade)*rng.range(.94f,1)):warm(rng.range(.81f,1));
+                block(m,{.5f*(hi+lo),y+.5f*h,0},{hi-lo,h,depth+projection},red?PLASTER:mat,
                       red?.0022f:.008f,coat);
                 lo=hi;
             }
@@ -252,6 +253,26 @@ void chamber(Sanctuary& t) {
         course(8.456f,.074f,.137f,2.1f,MARBLE,0);
         course(8.53f,.26f,.256f,1.7f,MARBLE,0);
         for(int i=0;i<3;i++) course(8.79f+i*.59f,.59f,.012f,1.95f,LIMESTONE,i%2);
+        // Spalled edges above the projecting stone base. The coloured skin
+        // thins and flakes along loose, branching lines, exposing lime.
+        Rng loss(113+int((frame.p.x+frame.p.z)*10+400));
+        for(int i=0;i<int((b-a)*3.6f);i++) {
+            float x=loss.range(a+.17f,b-.17f);
+            float y=loss.chance(.65f)?1.268f:loss.range(1.27f,5.82f);
+            float angle=loss.range(-.65f,.65f), size=loss.range(.001f,.0093f);
+            int steps=5+loss.index(14);
+            for(int j=0;j<steps;j++) {
+                float w=size*(1-j*.94f/steps)*loss.range(.46f,1.4f);
+                float v=loss.range(.004f,.031f), u=v*angle+loss.range(-.011f,.011f);
+                float z=.5f*depth+.00072f;
+                if(x<a+.02f||x>b-.02f) break;
+                if(loss.chance(.85f))
+                    slab(m,{x-w,y,z},{x+w,y,z},{x+u+.4f*w,y+v,z},{x+u-.78f*w,y+v,z},
+                         .001f,LIMESTONE,0,warm(loss.range(.64f,1),.88f));
+                x+=u; y+=v;
+                angle=angle*.83f+loss.range(-.41f,.41f);
+            }
+        }
         if(outerPassage) {
             // Small relief lozenges above the colonnade passage.
             for(int i=-81;i<=81;i++) {
@@ -325,6 +346,317 @@ void chamber(Sanctuary& t) {
     for(int k=-1;k<=1;k++)
         t.w.anchors.push_back({"lamp",centre+V3{-14.45f,floorY+1.56f,.56f*k},PI/2});
     t.make(chamberLabel,std::move(fill));
+}
+// A dedication for a safe return. The carved ship occupies a round
+// blue field set into the west wall. All parts of the carving return to
+// that field. Front positions below are measured from the plaster.
+void dedication(Sanctuary& t) {
+    Affine west=translate({-14.87f,floorY+4.84f,0})*east;
+    Mesh ground,front;
+    lathe(ground,{},{{-.057f,2.89f},{.069f,2.89f},{.124f,2.834f},
+        {.182f,2.785f},{.182f,2.544f},{.104f,2.514f},{.104f,.034f}},MARBLE,120);
+    lathe(ground,{},{{.101f,2.541f},{.131f,2.541f}},BLUE_PAINT,112);
+    lathe(ground,{},{{.169f,2.804f},{.214f,2.781f},{.228f,2.755f},
+          {.207f,2.73f},{.196f,2.595f},{.222f,2.562f},{.217f,2.531f},
+          {.124f,2.47f},{.109f,2.529f},{.169f,2.804f}},BRONZE,120);
+    t.make(chamberLabel,std::move(ground),west*rotX(PI*.5f));
+    // Pairs of chased leaves between the gilded heads of the cramps.
+    Mesh sprig;
+    for(float s:{1.f,-1.f}) {
+        std::vector<V3> leaf;
+        for(int j=0;j<=12;j++) for(int k=-2;k<=2;k++) {
+            float u=j/12.f,v=k*.5f,m=sinf(PI*u),w=.047f*(.075f+m)*v;
+            leaf.push_back({-.19f+.361f*u,2.663f+s*.054f*u+w,
+                   .212f+.053f*m-.017f*fabsf(v)-.004f*u});
+        }
+        sheet(sprig,5,13,leaf,.029f,GOLD);
+    }
+    ellipsoid(sprig,{-.169f,2.667f,.212f},{.042f,.043f,.04f},GOLD);
+    MeshId wreath=t.s.addMesh(chamberLabel,std::move(sprig));
+    for(int i=0;i<44;i++) t.put(wreath,west*rotZ(TAU*i/44));
+    // Two stepped corbels seat the lower rim. Bronze straps with
+    // upset iron pins through their eyes retain it against the masonry.
+    for(float sign:{-1.f,1.f}) {
+        Mesh clamp;
+        block(clamp,{0,2.974f,.119f},{.117f,.164f,.325f},BRONZE,.014f);
+        block(clamp,{0,2.827f,.261f},{.122f,.239f,.059f},BRONZE,.011f);
+        block(clamp,{0,2.753f,.223f},{.112f,.078f,.063f},BRONZE,.011f);
+        post(clamp,{0,2.977f,-.21f},{0,2.977f,.297f},.028f,.045f,IRON,12);
+        ellipsoid(clamp,{0,2.977f,.295f},{.043f,.041f,.015f},BRONZE);
+        post(clamp,{0,2.75f,.153f},{0,2.75f,.306f},.016f,.033f,GOLD,10);
+        t.make(chamberLabel,std::move(clamp),west*rotZ(PI*.5f*sign));
+        float x=1.555f*sign;
+        for(int i=0;i<4;i++) {
+            float depth=.104f+.058f*i;
+            block(front,{x,-2.89f+.081f*i,depth*.5f-.009f},
+                 {.335f+.043f*i,.081f,depth},i==2?BLUE_PAINT:MARBLE,.007f);
+        }
+        for(int i=0;i<12;i++) {
+            float l=x-.249f+.0415f*i,r=l+.0415f;
+            auto top=[](float u){return -sqrtf(2.88f*2.88f-u*u);};
+            slab(front,{l,-2.609f,.252f},{r,-2.609f,.252f},{r,top(r),.252f},
+                 {l,top(l),.252f},.256f,MARBLE,0);
+        }
+    }
+    // Raked stem with a curled terminal, flaring sheer and a high stern.
+    // Each strake has a sprung top lip. The keel rests in a scroll of water.
+    for(int j=0;j<4;j++) {
+        std::vector<V3> band;
+        for(int i=0;i<=50;i++) for(int l=0;l<5;l++) {
+            float a=i/25.f-1,v=l*.25f,u=(j+v)*.25f;
+            float x=a*(1.56f+.45f*u);
+            float y=-1.168f+u*.584f+powf(a,4)*(.48f+u*.159f-.133f*a);
+            band.push_back({x,y,.287f+.117f*sinf(u*2.37f)-.09f*a*a+.029f*v});
+        }
+        // Return each board to the blue field including the exposed ends.
+        for(int i=0;i<50;i++) {
+            auto pt=[&](int k,int l){
+                auto q=band[(i+k)*5+std::min(4,l)];
+                if(l==6) q=band[(i+k)*5];
+                if(l>=5) q.z=.112f;
+                return q;
+            };
+            for(int l=0;l<7;l++) {
+                int n=(l+1)%7;
+                front.quad(pt(0,l),pt(1,l),pt(1,n),pt(0,n),
+                           j==3?RED_PAINT:OCHRE,warm(.79f+j*.066f));
+                if(l>0&&l<6) {
+                    if(!i) front.tri(pt(0,0),pt(0,l),pt(0,n),OCHRE);
+                    if(i==49) front.tri(pt(1,0),pt(1,n),pt(1,l),OCHRE);
+                }
+            }
+        }
+    }
+    tube(front,{{{-1.434f,-.875f,.21f},.115f},{{-1.788f,-.492f,.231f},.113f},
+        {{-2.005f,.049f,.225f},.082f},{{-2.087f,.43f,.211f},.071f},
+        {{-2.063f,.617f,.20f},.06f},{{-1.95f,.721f,.20f},.068f},
+        {{-1.83f,.693f,.22f},.071f},{{-1.722f,.566f,.21f},.021f}},BRONZE,18);
+    tube(front,{{{1.411f,-.943f,.221f},.079f},{{1.797f,-.555f,.248f},.127f},
+          {{1.958f,-.159f,.219f},.106f},{{2.051f,.29f,.214f},.086f},
+          {{2.034f,.571f,.192f},.06f},{{1.979f,.638f,.168f},.032f}},GOLD,18);
+    ellipsoid(front,{1.633f,-.502f,.348f},{.223f,.099f,.062f},MARBLE,32);
+    ellipsoid(front,{1.677f,-.502f,.398f},{.061f,.061f,.037f},BLUE_PAINT,24);
+    ellipsoid(front,{1.687f,-.502f,.428f},{.025f,.026f,.023f},IRON);
+    post(front,{-.147f,-.55f,.175f},{-.057f,1.975f,.172f},.078f,.046f,BRONZE);
+    post(front,{-1.477f,1.397f,.239f},{1.537f,1.196f,.229f},.044f,.039f,BRONZE);
+    for(float s:{-1.f,1.f})
+        tube(front,{{{-.059f,1.887f,.164f},.024f},{{s*.971f,.573f,.173f},.019f},
+               {{s*1.689f,-.253f,.169f},.024f}},OCHRE);
+    // High relief sail, taut at the yard and filling out at its foot.
+    auto canvas=[](float x,float h) {
+        float a=1-x*x,b=sinf(PI*h);
+        return V3{x*(1.49f-.137f*h+.14f*b)+.09f*b,
+              mix(-.314f+.381f*a+.11f*x,1.293f-.093f*x,h),
+              .242f+b*(.083f+.21f*a+.033f*cosf(x*22))};
+    };
+    std::vector<V3> sail;
+    for(int j=0;j<=24;j++) for(int i=0;i<=56;i++)
+        sail.push_back(canvas(i/28.f-1,j/24.f));
+    sheet(front,57,25,sail,.128f,MARBLE,warm(.997f,.925f));
+    for(int j=-3;j<=3;j++) {
+        std::vector<Knot> line;
+        for(int i=0;i<=24;i++) line.push_back({canvas(j*.316f,i/24.f),.014f});
+        tube(front,line,OCHRE);
+    }
+    for(int j=0;j<=9;j++) {
+        float x=-1.282f+.251f*j,y=-.67f+.115f*x*x;
+        V3 p{x,y,.453f-.029f*x*x},r{.474f,-.945f,-.214f};
+        post(front,p,p+r,.021f,.028f,BRONZE,10);
+        post(front,p+r*.65f,p+r,.045f,.067f,GOLD,10);
+        ellipsoid(front,p,{.06f,.062f,.044f},GOLD);
+    }
+    for(int j=0;j<2;j++) for(int i=-3+j;i<=3-j;i++) {
+        std::vector<Knot> wave;
+        for(int k=0;k<=21;k++) {
+            float u=k/21.f;
+            wave.push_back({{i*.446f-.13f+.34f*u+.114f*sinf(PI*u*2),
+              -1.738f-j*.32f+.096f*i*i*.31f+.097f*cosf(PI*u*2),.162f},.066f-.037f*u});
+        }
+        tube(front,wave,MARBLE);
+    }
+    t.make(chamberLabel,std::move(front),west);
+}
+
+// Red ware with an open mouth, dark slip, contrasting body band and
+// loop handles. One small jug accompanies the phiale on the table.
+Mesh vessels(bool jar) {
+    Mesh m;
+    lathe(m,{},{{0,.115f},{.012f,.13f},{.033f,.121f},{.047f,.082f},{.075f,.087f},
+        {.17f,.148f},{.314f,.199f},{.41f,.207f},{.465f,.18f},{.507f,.111f},
+        {.53f,.085f},{.608f,.08f},{.652f,.095f},{.659f,.109f},{.679f,.112f},
+        {.692f,.099f},{.692f,.09f},{.653f,.081f},{.606f,.068f},{.523f,.071f},
+        {.485f,.114f},{.428f,.179f},{.353f,.188f},{.233f,.157f},
+        {.128f,.092f},{.104f,.031f}},CERAMIC,48);
+    lathe(m,{},{{.31f,.199f},{.348f,.205f},{.41f,.209f},{.433f,.198f},
+        {.433f,.194f},{.312f,.193f},{.31f,.199f}},CERAMIC,48,0x1b131b);
+    for(int j=0;j<23;j++) {
+        float a=TAU*j/23;
+        ellipsoid(m,{.206f*cosf(a),.377f,.206f*sinf(a)},{.013f,.036f,.013f},OCHRE,8,5);
+    }
+    for(float s:{1.f,-1.f}) {
+        tube(m,{{{s*.146f,.477f,0},.035f},{{s*.206f,.525f,0},.025f},
+            {{s*.221f,.583f,0},.022f},{{s*.2f,.64f,0},.023f},
+            {{s*.153f,.66f,0},.024f},{{s*.083f,.651f,0},.03f}},CERAMIC,14,0x21151b);
+        if(!jar) break;
+    }
+    return m;
+}
+
+// Fillets knotted through laurel crowns, left on the inside of the
+// chamber. The twigs bear on the peg behind its broad retaining lip.
+void fillets(Sanctuary& t) {
+    for(int j=0;j<6;j++) {
+        Rng rng(188+j);
+        Mesh m,hook;
+        lathe(hook,{},{{-.102f,.044f},{.009f,.044f},{.012f,.081f},
+            {.028f,.077f},{.034f,.033f},{.153f,.033f},{.169f,.059f},
+            {.188f,.06f},{.191f,.047f},{.202f,.029f}},BRONZE,26);
+        append(m,hook,rotX(PI*.5f));
+        float r=rng.range(.292f,.386f);
+        auto pt=[&](float a,float lift=0.f) {
+            float w=r+.007f*sinf(a*7)+lift;
+            return V3{sinf(a)*w,w*cosf(a)+.054f-r,.094f+.009f*sinf(5*a)};
+        };
+        for(int n=0;n<3;n++) {
+            std::vector<Knot> stem;
+            for(int i=0;i<64;i++) {
+                float a=TAU*i/64, b=a*12+TAU*n/3;
+                stem.push_back({pt(a,.012f*cosf(b))+V3{0,0,.012f*sinf(b)},.01f});
+            }
+            stem.push_back(stem.front());
+            tube(m,stem,WOOD,8);
+        }
+        for(int i=0;i<78;i++) {
+            float a=TAU*i/78,d=i%2?1.f:-1.f,h=rng.range(.05f,.097f);
+            std::vector<V3> leaf;
+            for(int k=0;k<=9;k++) for(int q=-1;q<=1;q++) {
+                float u=k/9.f, w=.019f*sinf(.08f+3.f*u);
+                leaf.push_back(pt(a+u*.34f,(d*h+q*.01f)*u+q*w)+
+                               V3{0,0,.014f+.057f*u-.009f*q*q+.014f*sinf(PI*u)});
+            }
+            sheet(m,3,10,leaf,.0022f,LEAF,warm(rng.range(.59f,1)));
+        }
+        V3 root=pt(PI);
+        for(float sign:{1.f,-1.f}) {
+            float length=rng.range(.515f,.857f);
+            std::vector<V3> scarf;
+            for(int i=0;i<=24;i++) for(int q=-4;q<=4;q++) {
+                float v=i/24.f,u=q*.25f;
+                scarf.push_back(root+V3{.039f*u+sign*(.068f*v+.025f)+.028f*sinf(6*v),
+                    -length*v+.013f*u,.036f+.046f*v+.022f*sinf(9*v+sign)+.006f*cosf(4*u)});
+            }
+            sheet(m,9,25,scarf,.004f,FABRIC,j%2?0x183a7d:0xf6cf97);
+            tube(m,{{root+V3{.036f*sign,0,-.019f},.018f},
+                {root+V3{.024f*sign,.034f,.013f},.022f},
+                {root+V3{-.023f*sign,.004f,.041f},.025f},
+                {root+V3{-.037f*sign,-.035f,.019f},.017f}},
+                FABRIC,12,j%2?0x183a7d:0xf6cf97);
+        }
+        float side=j%2?1.f:-1.f;
+        t.make(chamberLabel,std::move(m),translate({-11.6f+(j/2)*2.15f,floorY+2.71f,
+            side*(naos-.425f)})*rotY(side>0?PI:0));
+    }
+}
+
+void offerings(Sanctuary& t) {
+    Affine bench=translate({-14.45f,floorY+.68f,0})*east;
+    MeshId jar=t.s.addMesh(chamberLabel,vessels(true));
+    for(float s:{-1.f,1.f}) for(int i=0;i<3;i++)
+        t.put(jar,bench*translate({s*(2.967f+.685f*i),0,.013f})*
+            rotY(.117f*i*s)*scale((i==1?1.42f:1.025f)+s*.091f));
+    // Oil traces around the three lamp seats and down the marble lip.
+    Mesh stain;
+    Rng rng(941);
+    for(int k=-1;k<=1;k++) for(int j=0;j<4;j++) {
+        float u=k*.56f+rng.range(.036f,.152f);
+        ellipsoid(stain,{u,.88f,.155f+rng.range(-.033f,.074f)},
+            {rng.range(.022f,.072f),.0019f,rng.range(.043f,.087f)},MARBLE,16,5,0x824823);
+        if(j<2) tube(stain,{{{u,.879f,.222f},.005f},{{u+.013f,.88f,.279f},.008f},
+            {{u+.016f,.874f,.292f},.007f},{{u+.015f,.861f,.294f},.007f},
+            {{u+.02f,.828f,.295f},.003f}},MARBLE,8,0x643515);
+    }
+    t.make(chamberLabel,std::move(stain),bench);
+    Affine frame=translate({-10.93f,floorY,0})*east;
+    Mesh m;
+    for(float s:{-1.f,1.f}) {
+        for(float z:{-.422f,.422f}) {
+            V3 p{s*1.12f,0,z};
+            lathe(m,p,{{0,.089f},{.035f,.098f},{.067f,.08f},{.082f,.054f},
+                {.096f,.069f},{.122f,.071f},{.161f,.059f},{.277f,.047f},
+                {.52f,.062f},{.642f,.087f},{.68f,.074f},{.71f,.089f},{.75f,.08f}},WOOD);
+            block(m,p+up*.832f,{.159f,.164f,.16f},WOOD,.008f);
+            post(m,p+up*.026f,p+up*.049f,.101f,.10f,BRONZE,22);
+            post(m,p+up*.677f,p+up*.706f,.092f,.097f,BRONZE,22);
+            post(m,p+V3{0,.827f,0},p+V3{0,.827f,copysignf(.087f,z)},.018f,.018f,BRONZE);
+        }
+        block(m,{s*1.12f,.832f,0},{.077f,.144f,.714f},DARK_WOOD,.007f);
+        block(m,{0,.832f,s*.422f},{2.114f,.144f,.088f},WOOD,.007f);
+        for(int i=-10;i<=10;i++) {
+            float x=i*.094f;
+            post(m,{x,.831f,s*.456f},{x,.831f,s*.473f},.026f,.022f,BRONZE,10);
+        }
+        block(m,{0,.945f,s*.267f},{2.649f,.062f,.534f},WOOD,.006f);
+    }
+    // A folded wool runner trapped under the dish. Depth increases from
+    // back edge to front lip then falls free into a softly puckered hem.
+    auto cloth=[](float x,int i) {
+        float v=std::max(0.f,(i-22)/24.f),a=x*.42f;
+        float f=.026f*sinf(15*x+v)+.011f*sinf(7*x-.5f);
+        if(i<21) return V3{a,.981f,.05f*i-.50f};
+        if(i==21) return V3{a,.98f,.534f};
+        return V3{a*(1+.059f*v)+.058f*v*v,.968f-v*(.635f+.018f*cosf(8*x)+.027f*x),
+                  .546f+v*(.066f+f*1.8f)};
+    };
+    for(int j=0;j<7;j++) {
+        constexpr int lines[]{0,35,36,38,41,43,44,46};
+        std::vector<V3> strip;
+        for(int i=lines[j];i<=lines[j+1];i++)
+            for(int l=0;l<=64;l++) strip.push_back(cloth(l/32.f-1,i));
+        sheet(m,65,lines[j+1]-lines[j]+1,strip,.0049f,FABRIC,j%2?0xf6ae41:0x173669);
+    }
+    for(int i=0;i<36;i++) {
+        V3 a=cloth(i/17.5f-1,46);
+        tube(m,{{a,.005f},{a+V3{0,-.013f,0},.008f},{a+V3{-.008f,-.068f,.008f},.003f}},
+             FABRIC,6,0xdaa451);
+    }
+    V3 p{0,.981f,.011f};
+    lathe(m,p,{{0,.126f},{.013f,.133f},{.019f,.12f},{.035f,.207f},
+        {.069f,.291f},{.11f,.331f},{.123f,.337f},{.131f,.345f},{.136f,.342f},
+        {.136f,.333f},{.109f,.321f},{.069f,.271f},{.043f,.195f},
+        {.026f,.103f},{.031f,.067f},{.079f,.048f},{.091f,.025f}},BRONZE,64);
+    for(int i=0;i<38;i++) {
+        float u=TAU*i/38;
+        ellipsoid(m,p+V3{.328f*cosf(u),.111f,.328f*sinf(u)},{.011f,.011f,.011f},GOLD,9,6);
+    }
+    lathe(m,p,{{.041f,.218f},{.056f,.25f},{.056f,.058f},{.041f,.069f},{.041f,.218f}},CERAMIC,48,0x552131);
+    // Pomegranates with lobed calyxes. Several seeds fallen from a
+    // split fruit beside the dish and a ring left by a displaced jug.
+    for(V3 q:{V3{-.774f,1.058f,.021f},V3{-.607f,1.058f,.061f},V3{-.731f,1.058f,-.149f},
+             V3{-.91f,1.058f,-.087f},V3{-.945f,1.058f,.084f},V3{-.701f,1.191f,-.033f}}) {
+        V3 axis=normalize(V3{rng.range(-.94f,.94f),.62f,rng.range(-.85f,.85f)});
+        V3 u=normalize(cross(axis,{1,0,0})),v=cross(axis,u);
+        ellipsoid(m,q,{.086f,.084f,.089f},RIND,24,14,tint(V3{.99f,rng.range(.19f,.46f),.426f}));
+        for(int j=0;j<6;j++) {
+            V3 dir=cosf(j*PI/3)*u+sinf(j*PI/3)*v;
+            post(m,q+axis*.075f+dir*.01f,q+axis*.107f+dir*.02f,.008f,.003f,RIND,7,0x91412c);
+        }
+    }
+    V3 cut{-.681f,.976f,.231f};
+    lathe(m,cut,{{0,.027f},{.015f,.053f},{.042f,.078f},{.079f,.086f},{.08f,.072f},
+          {.065f,.061f},{.024f,.023f}},RIND,24,0xda3857);
+    lathe(m,cut,{{.019f,.027f},{.048f,.063f},{.078f,.076f},{.078f,.009f}},BULB,24);
+    for(int j=1;j<=4;j++) for(int k=0;k<j*6;k++) {
+        float a=TAU*k/(j*6)+.7f*j;
+        ellipsoid(m,cut+V3{.015f*j*cosf(a),rng.range(.078f,.084f),.015f*j*sinf(a)},
+            {.008f,.008f,.008f},RIND,8,5,tint(V3{rng.range(.57f,.99f),.13f,.21f}));
+    }
+    for(int i=0;i<26;i++)
+        ellipsoid(m,{-rng.range(.461f,.924f),.981f,rng.range(.29f,.421f)},
+            {.009f,.005f,.006f},RIND,10,6,0xd61f36);
+    lathe(m,{.671f,.975f,.172f},{{0,.085f},{.002f,.085f},{.002f,.077f},
+        {0,.077f},{0,.085f}},WOOD,27,0x713727);
+    append(m,vessels(false),translate({.816f,.976f,-.112f})*rotY(.211f)*scale(.77f));
+    t.make(chamberLabel,std::move(m),frame);
 }
 
 // A round-backed bronze nail, worked down from a bar. Local +Z is out.
@@ -466,17 +798,26 @@ void head(Mesh& m,V3 p,float turn,bool runner) {
         tube(face,{{{j*.004f,.013f,.069f},.0043f},{{j*.022f,.018f,.066f},.006f},
              {{j*.042f,.011f,.052f},.003f}},MARBLE);
         ellipsoid(face,{j*.025f,.001f,.061f},{.013f,.0054f,.004f},MARBLE,10,5);
+        ellipsoid(face,{j*.026f,.001f,.065f},{.0039f,.0043f,.0024f},MARBLE,8,5,0x423325);
         ellipsoid(face,{j*.058f,-.004f,-.003f},{.009f,.016f,.009f},MARBLE,12,5);
     }
-    for(float y:{-.046f,-.052f}) ellipsoid(face,{0,y,.067f},{.017f,.003f,.005f},MARBLE,10,4);
-    ellipsoid(face,{0,.036f,-.018f},{.071f,.059f,.078f},MARBLE,20,10,warm(.88f));
-    if(!runner) ellipsoid(face,{0,.009f,-.085f},{.044f,.042f,.037f},MARBLE);
+    for(float y:{-.046f,-.052f}) ellipsoid(face,{0,y,.067f},{.017f,.003f,.005f},MARBLE,10,4,0xe19b76);
+    Tint hair=runner?0x9d6643:0x573826;
+    ellipsoid(face,{0,.036f,-.018f},{.071f,.059f,.078f},MARBLE,20,10,hair);
+    if(!runner) ellipsoid(face,{0,.009f,-.085f},{.044f,.042f,.037f},MARBLE,16,8,hair);
     for(int i=0;i<17;i++) {
         float a=TAU*i/17,c=cosf(a),s=sinf(a);
         V3 q{.061f*s,.006f+.026f*c,.066f*c-.004f};
         tube(face,{{q+V3{-.012f*c,.047f,.013f*s},.009f},
-           {q+V3{.003f*c,.024f,0},.016f},{q+V3{.009f*c,.01f,0},.012f},{q,.007f}},MARBLE,8,warm(.85f));
+           {q+V3{.003f*c,.024f,0},.016f},{q+V3{.009f*c,.01f,0},.012f},{q,.007f}},MARBLE,8,hair);
     }
+    std::vector<Knot> fillet;
+    for(int j=0;j<32;j++) {
+        float a=TAU*j/32;
+        fillet.push_back({{.074f*cosf(a),.043f+.018f*sinf(a),-.009f+.079f*sinf(a)},.006f});
+    }
+    fillet.push_back(fillet.front());
+    tube(face,fillet,runner?BLUE_PAINT:GOLD,7);
     append(m,face,translate(p)*rotY(turn));
 }
 
@@ -490,20 +831,23 @@ void arm(Mesh& m,V3 shoulder,V3 elbow,V3 hand) {
             {hand,.021f},{b(1.12f),.011f}},MARBLE,12);
     V3 d=normalize(hand-elbow),f=normalize(cross({0,0,1},d));
     tube(m,{{hand,.018f},{hand+.026f*d,.027f},{hand+.042f*d,.022f}},MARBLE);
-    for(int i=-1;i<=1;i++) {
-        V3 p=hand+d*.036f+.012f*i*f;
-        tube(m,{{p,.008f},{p+.018f*d,.007f},{p+.029f*d+V3{0,0,-.008f},.004f}},MARBLE,6);
+    for(int i=0;i<4;i++) {
+        V3 p=hand+d*.036f+.011f*(i-1.5f)*f;
+        float l=i==0?.024f:i==1?.03f:i==2?.032f:.029f;
+        tube(m,{{p,.0063f},{p+l*.51f*d,.0056f},{p+l*.87f*d+V3{0,0,-.005f},.0052f},
+              {p+l*d+V3{0,0,-.013f},.0038f}},MARBLE,6);
     }
     tube(m,{{hand+d*.012f,.011f},{hand+d*.031f+f*.027f,.006f}},MARBLE,7);
 }
-void leg(Mesh& m,V3 hip,V3 knee,V3 foot) {
+void leg(Mesh& m,V3 hip,V3 knee,V3 foot,int cover=0) {
     auto a=[&](float t){return mix(hip,knee,t);};
     auto b=[&](float t){return mix(knee,foot,t);};
-    tube(m,{{a(-.15f),.056f},{hip,.082f},{a(.21f),.086f},{a(.47f),.074f},
+    if(!cover) tube(m,{{a(-.15f),.056f},{hip,.082f},{a(.21f),.086f},{a(.47f),.074f},
           {a(.7f),.06f},{a(.88f),.048f},{knee,.044f}},MARBLE,16);
-    tube(m,{{b(-.11f),.039f},{knee,.045f},{b(.15f),.042f},{b(.28f),.051f},
+    if(cover==1) tube(m,{{b(.39f),.043f},{b(.8f),.031f},{foot,.028f}},MARBLE,14);
+    else tube(m,{{a(.66f),.057f},{a(.88f),.046f},{knee,.045f},{b(.15f),.042f},{b(.28f),.051f},
             {b(.41f),.05f},{b(.68f),.033f},{b(.92f),.023f},{foot,.028f}},MARBLE,16);
-    ellipsoid(m,knee+V3{.013f,.003f,0},{.037f,.042f,.039f},MARBLE,12,7);
+    if(cover!=1) ellipsoid(m,knee+V3{.013f,.003f,0},{.037f,.042f,.039f},MARBLE,12,7);
     tube(m,{{foot+V3{-.018f,-.006f,0},.022f},{foot,.032f},
          {foot+V3{.024f,-.006f,.004f},.028f},{foot+V3{.069f,-.017f,.007f},.021f},
          {foot+V3{.095f,-.022f,.008f},.016f},{foot+V3{.103f,-.023f,.01f},.007f}},MARBLE,12);
@@ -517,18 +861,59 @@ struct Pose {
     float k1,f1,k2,f2;
     int dress=0;
     float tilt=0;
+    int hue=0;
+    float lift=0;
 };
+
+// Skirt pleats open over the advancing knee and gather into the belt.
+// The underfold is returned into the body on the back of the carving.
+void skirt(Mesh& m,Pose v,float h,Tint robe) {
+    constexpr int n=78;
+    bool longHem=v.dress==1;
+    auto vertex=[&](int i,int j) {
+        float a=i*TAU/n,c=cosf(a),s=sinf(a),t=j/17.f;
+        float u=powf(t,1.37f);
+        float kx=.5f*(v.k1+v.k2),fx=.5f*(v.f1+v.f2);
+        float sway=longHem?.026f*(v.hue-1):-.012f;
+        float hem=(longHem?.081f:.296f)+(.016f+.007f*v.hue)*c+.009f*sinf(a*4);
+        float y=mix(hem,h+.068f,t);
+        float x=mix(longHem?fx+sway:kx,0,u)+sinf(PI*t)*(longHem?.72f*kx-fx*.4f:.009f);
+        float fold=13*a+2.7f*t+.7f*sinf(3*a+5*t)+.27f*v.hue;
+        float w=.013f*cosf(fold)+.0055f*sinf(2*fold)-.004f*cosf(3*a-2*t);
+        float half=mix((longHem?.174f:.107f+.46f*fabsf(v.k1-v.k2))+.007f*v.hue,.117f,t);
+        float depth=mix(.151f,.111f,t)+.019f*sinf(PI*t)*c;
+        return V3{x+c*(half+w),y,.018f+s*(depth+w)+.021f*sinf(PI*t)};
+    };
+    auto normal=[&](int i,int j) {
+        return normalize(cross(vertex(i,std::min(j+1,17))-vertex(i,std::max(j-1,0)),
+                               vertex(i+1,j)-vertex(i-1,j)));
+    };
+    for(int i=0;i<n;i++) {
+        int k=(i+1)%n;
+        for(int j=0;j<17;j++) {
+            V3 a=vertex(i,j),b=vertex(i,j+1),c=vertex(k,j+1),d=vertex(k,j);
+            V3 p=normal(i,j),q=normal(i,j+1),r=normal(k,j+1),s=normal(k,j);
+            Mat mat=j==1?(v.hue==1?BLUE_PAINT:OCHRE):MARBLE;
+            m.smooth(a,b,c,p,q,r,mat,j==1?WHITE:robe);
+            m.smooth(a,c,d,p,r,s,mat,j==1?WHITE:robe);
+        }
+        V3 centre=.5f*(vertex(0,0)+vertex(n/2,0));
+        m.tri(centre,vertex(i,0),vertex(k,0),MARBLE,robe);
+        m.tri({0,h+.068f,.018f},vertex(k,17),vertex(i,17),MARBLE,robe);
+    }
+}
+
 void actor(Mesh& m,V3 p,float size,int side,Pose v) {
     Mesh man,upper;
     float h=v.dress==2?.478f:.553f;
-    leg(man,{-.047f,h,.032f},{v.k1,.309f,.046f},{v.f1,.042f,.041f});
-    leg(man,{ .045f,h,-.012f},{v.k2,.303f,.008f},{v.f2,.042f,.009f});
+    leg(man,{-.047f,h,.032f},{v.k1,.309f+.37f*v.lift,.046f},{v.f1,.042f+v.lift,.041f},v.dress);
+    leg(man,{ .045f,h,-.012f},{v.k2,.303f,.008f},{v.f2,.042f,.009f},v.dress);
     form(upper,{{-.064f,0,.064f,.047f},{-.038f,-.008f,.099f,.077f},
          {.012f,0,.105f,.089f},{.089f,0,.081f,.071f},{.163f,.008f,.097f,.083f},
          {.238f,.009f,.123f,.102f},{.293f,.007f,.127f,.086f},{.321f,0,.088f,.071f},
          {.352f,0,.041f,.046f},{.408f,.012f,.039f,.044f}});
     for(float j:{-1.f,1.f}) {
-        ellipsoid(upper,{j*.052f,.248f,.072f},{.062f,.043f,.029f},MARBLE,14,6);
+        if(!v.dress) ellipsoid(upper,{j*.052f,.248f,.072f},{.062f,.043f,.029f},MARBLE,14,6);
         tube(upper,{{{0,.294f,.082f},.007f},{{.077f*j,.299f,.071f},.009f},
                    {{.117f*j,.285f,.049f},.006f}},MARBLE);
     }
@@ -537,26 +922,37 @@ void actor(Mesh& m,V3 p,float size,int side,Pose v) {
     head(man,point(step,{.015f,.442f,.009f}),1.04f+v.tilt,v.dress!=1);
     if(v.dress) {
         Mesh robe;
-        // Peplos and short belted travelling chiton.
-        float hem=v.dress==1?.058f:.337f;
-        float drift=v.dress==1?v.f1*.58f:(v.k1+v.k2)*.389f;
-        form(man,{{hem,drift,.172f,.139f,.017f},{hem+.033f,drift*.96f,.169f,.14f,.017f},
-            {mix(hem,h,.44f),v.k1*.28f,.154f,.133f,.018f},
-            {h-.037f,0,.132f,.109f,.022f},{h+.062f,.055f*v.lean,.112f,.102f,.023f}},
-            13,MARBLE,warm(.97f),3.8f);
-        form(robe,{{.043f,0,.124f,.109f},{.083f,0,.107f,.093f},
-            {.178f,.003f,.112f,.094f},{.26f,.008f,.136f,.113f},{.294f,.014f,.127f,.104f},
-            {.321f,0,.097f,.071f}},11,MARBLE,warm(.95f),-4.3f);
-        form(robe,{{.057f,0,.124f,.119f},{.065f,0,.127f,.12f},{.081f,0,.122f,.113f}},
-             0,BLUE_PAINT,warm(.91f));
+        Tint hue=v.hue==0?0xf9dcbe:v.hue==1?0xe6a354:0x80b6d4;
+        skirt(man,v,h,hue);
+        form(robe,{{.043f,0,.124f,.118f},{.083f,0,.113f,.107f},
+            {.178f,.003f,.12f,.114f},{.26f,.008f,.143f,.121f},{.294f,.014f,.127f,.104f},
+            {.321f,0,.097f,.071f}},11,MARBLE,hue,-4.3f);
+        form(robe,{{.057f,0,.132f,.139f,.011f},{.067f,0,.138f,.143f,.011f},{.081f,0,.133f,.128f,.011f}},
+             0,v.hue==2?RED_PAINT:BLUE_PAINT,warm(.91f));
+        // Outer fold of the peplos, heavier at its free edge, hanging
+        // from the two brooches. The long side responds to the raised arm.
+        std::vector<V3> apron;
+        for(int j=0;j<=13;j++) for(int i=0;i<=33;i++) {
+            float u=j/13.f,x=2*i/33.f-1;
+            float dip=(1-x*x)*(.052f+.017f*v.hue);
+            float f=.014f*sinf(9*x-3*u+v.hue)+.007f*cosf(15*x+3*u);
+            float y=mix(.158f-.035f*x+.02f*v.hue,.318f,u)-dip;
+            apron.push_back({x*mix(.148f,.094f,u),y,.136f-.046f*x*x-.035f*u+f});
+        }
+        sheet(robe,34,14,apron,.033f,MARBLE,hue);
+        for(float x:{-.093f,.093f}) {
+            ellipsoid(robe,{x,.311f,.071f},{.023f,.021f,.016f},GOLD);
+            ellipsoid(robe,{x,.311f,.084f},{.011f,.01f,.011f},BLUE_PAINT);
+        }
         append(man,robe,step);
     } else {
-        form(man,{{h-.051f,0,.11f,.109f,.022f},{h-.027f,0,.124f,.111f,.022f},
-              {h+.034f,.02f*v.lean,.115f,.1f,.022f}},9,MARBLE,warm(.83f),2.6f);
+        form(man,{{h-.068f,0,.154f,.131f,.022f},{h-.027f,0,.146f,.125f,.022f},
+              {h+.034f,.02f*v.lean,.115f,.1f,.022f}},9,
+              v.hue==1?OCHRE:v.hue==2?BLUE_PAINT:MARBLE,warm(.88f),2.6f);
     }
     arm(man,point(step,{.081f,.272f,-.044f}),v.elbow2,v.hand2);
     arm(man,point(step,{-.062f,.277f,.071f}),v.elbow,v.hand);
-    append(m,man,translate(p-up*.012f)*scale({side*size,size,.92f*size}));
+    append(m,man,translate(p-up*.012f)*scale({side*size,size,1.06f*size}));
 }
 
 void garland(Mesh& m,V3 p,float d) {
@@ -566,78 +962,181 @@ void garland(Mesh& m,V3 p,float d) {
         V3 n{cosf(a),sinf(a),0},r{-n.y,n.x,0},pt=p+d*n;
         loop.push_back({pt,.007f});
         if(!(i%2)) tube(m,{{pt,.005f},{pt+n*.014f+r*.012f,.012f},
-            {pt+n*.026f+r*.034f,.001f}},MARBLE,6);
+            {pt+n*.026f+r*.034f,.001f}},GOLD,6);
     }
     loop.push_back(loop.front());
-    tube(m,loop,MARBLE,8);
+    tube(m,loop,OCHRE,8);
 }
-void horse(Mesh& m,bool rider,int stride) {
-    Mesh a;
-    // Barrel, haunch, withers, long face, a raised mane and bridle.
-    tube(a,{{{-.36f,.488f,0},.051f},{{-.314f,.491f,0},.132f},
-        {{-.224f,.487f,0},.161f},{{-.106f,.477f,0},.144f},
-        {{.071f,.48f,0},.168f},{{.158f,.493f,0},.163f},{{.257f,.537f,0},.116f},
-        {{.268f,.56f,0},.052f}},MARBLE,20);
-    tube(a,{{{.143f,.506f,0},.126f},{{.201f,.568f,0},.135f},
-       {{.222f,.657f,0},.106f},{{.255f,.742f,0},.092f},
-       {{.294f,.79f,0},.069f},{{.332f,.788f,0},.055f}},MARBLE,18);
-    tube(a,{{{.29f,.775f,0},.057f},{{.338f,.765f,0},.076f},
-       {{.393f,.713f,0},.054f},{{.457f,.663f,0},.038f},
-       {{.478f,.642f,0},.043f},{{.484f,.618f,0},.029f}},MARBLE,16);
-    for(float side:{1.f,-1.f}) {
-        ellipsoid(a,{.369f,.773f,.057f*side},{.014f,.012f,.009f},MARBLE,10,6,warm(.53f));
-        ellipsoid(a,{.488f,.652f,.033f*side},{.009f,.006f,.008f},MARBLE,10,6,warm(.39f));
-        tube(a,{{{.30f,.824f,.03f*side},.019f},{{.295f,.847f,.039f*side},.019f},
-              {{.29f,.897f,.053f*side},.002f}},MARBLE);
-        tube(a,{{{.292f,.811f,.058f*side},.009f},{{.344f,.751f,.072f*side},.008f},
-           {{.44f,.642f,.044f*side},.007f},{{.451f,.623f,.038f*side},.01f}},MARBLE);
-        // The cantering foreleg folds back at the knee.
-        for(float end:{-1.f,1.f}) {
-            float x=end*.215f, z=side*.072f;
-            float w=end>0?1.f:-1.f;
-            bool raised=stride&&(end*side>0);
-            V3 k{x+end*.057f+.068f*side,raised?.298f:.225f,z};
-            V3 f{x+side*.088f+end*.044f,raised?.151f:.062f,z};
-            if(raised) f.x=x+(end>0?.021f:.14f);
-            if(end<0) k.x=x-.064f-.043f*side;
-            V3 p{x,.496f,z};
-            tube(a,{{p,.092f},{p+V3{0,-.071f,0},.081f},
-                 {p+V3{.044f*w,-.139f,0},.06f},{mix(p,k,.78f),.031f},{k,.031f},
-                 {mix(k,f,.28f),.021f},{mix(k,f,.81f),.016f},{f,.022f}},MARBLE,14);
-            lathe(a,f+V3{.009f,-.061f,.001f},{{0,.026f},{.005f,.029f},{.024f,.024f},
-                  {.037f,.019f},{.062f,.016f}},MARBLE,12,warm(.82f));
+
+// Leg stations from the near and far sides of the sculpted barrel.
+// The hind limb folds forward at the stifle then back at the hock.
+// On the loaded limbs the weight bears on the fetlock, steep pastern
+// and finally a flattened wedge with a broad toe and low heel.
+void charger(Mesh& a,float s,int beat,Tint stone) {
+    float z=.078f*s;
+    bool raised=beat==1?s>0:beat==2?s<0:false;
+    auto toe=[&](V3 ankle,float angle) {
+        Mesh foot;
+        form(foot,{{-.068f,.023f,.033f,.025f},{-.061f,.024f,.032f,.026f},
+           {-.042f,.017f,.026f,.022f},{-.034f,.015f,.024f,.021f}},
+           0,MARBLE,0x987765);
+        form(foot,{{-.04f,.015f,.023f,.019f},{-.031f,.012f,.021f,.018f},
+             {-.015f,.007f,.014f,.015f},{.002f,0,.021f,.02f},
+             {.018f,0,.017f,.016f}},0,MARBLE,stone);
+        append(a,foot,translate(ankle)*rotZ(angle));
+    };
+    auto tendon=[&](V3 knee,V3 ankle) {
+        V3 d=normalize(ankle-knee),n={-d.y,d.x,0};
+        auto q=[&](float f){return mix(knee,ankle,f);};
+        tube(a,{{q(-.05f),.022f},{q(.015f),.024f},{q(.16f),.02f},{q(.31f),.016f},
+              {q(.79f),.014f},{q(.896f),.017f},{ankle,.021f}},MARBLE,13,stone);
+        tube(a,{{knee,.012f},{q(.18f)-n*.014f,.008f},{q(.73f)-n*.013f,.006f},
+              {ankle-n*.01f,.013f}},MARBLE,8,stone);
+    };
+    V3 shoulder{.123f,.537f,z},point{.227f,.425f,z},elbow{.163f,.352f,z};
+    V3 knee{.186f+.06f*s,.221f,z},ankle{.183f+.085f*s,.068f,z};
+    if(raised) {
+        elbow.x+=.05f;
+        knee={.351f,.311f,z};
+        ankle={.294f,.174f,z};
+    } else if(beat) {
+        knee.x=.174f-.025f*s;
+        ankle.x=.122f-.037f*s;
+    }
+    tube(a,{{shoulder,.059f},{{.15f,.5f,z},.084f},{{.185f,.464f,z},.096f},
+        {point,.075f},{mix(point,elbow,.48f),.065f},{elbow,.053f},
+        {mix(elbow,knee,.25f),.046f},{mix(elbow,knee,.51f),.036f},
+        {mix(elbow,knee,.84f),.022f},{knee,.024f}},MARBLE,18,stone);
+    // Relief of scapular spine and the outside of the knee.
+    tube(a,{{{.084f,.583f,z},.027f},{{.111f,.536f,z*1.51f},.041f},
+         {{.14f,.476f,z*1.68f},.049f},{{.186f,.421f,z*1.71f},.035f},
+         {{.198f,.399f,z*1.31f},.028f}},MARBLE,14,stone);
+    ellipsoid(a,knee,{.026f,.025f,.024f},MARBLE,14,8,stone);
+    tendon(knee,ankle);
+    toe(ankle,raised?-.68f:0);
+    bool lifting=beat&&!raised;
+    V3 hip{-.249f,.506f,z},stifle{-.174f,.359f,z};
+    V3 hock{-.265f+.04f*s,.233f,z};
+    ankle={-.254f+.078f*s,.068f,z};
+    if(lifting) {
+        stifle.x=-.121f;
+        hock.x=-.191f;
+        ankle={-.079f,.131f,z};
+    } else if(beat) {
+        hock.x=-.304f;
+        ankle.x=-.374f;
+    }
+    tube(a,{{{-.253f,.612f,.073f*s},.038f},{{-.251f,.579f,z},.079f},
+        {hip,.11f},{{-.241f,.432f,z},.098f},{mix(hip,stifle,.77f),.083f},
+        {stifle,.059f},{mix(stifle,hock,.27f),.051f},
+        {mix(stifle,hock,.71f),.03f},{hock,.024f}},MARBLE,18,stone);
+    tube(a,{{{-.292f,.533f,.124f*s},.035f},{{-.294f,.466f,.131f*s},.042f},
+          {{-.263f,.401f,.139f*s},.039f},{stifle+V3{-.035f,.002f,.037f*s},.028f},
+          {mix(stifle,hock,.48f)+V3{-.017f,0,0},.029f},
+          {hock+V3{-.019f,.007f,0},.014f}},MARBLE,12,stone);
+    ellipsoid(a,hock,{.029f,.024f,.026f},MARBLE,14,7,stone);
+    tendon(hock,ankle);
+    toe(ankle,lifting?-.43f:0);
+}
+
+void horse(Mesh& m,bool rider,int beat,int variant) {
+    Mesh a,barrel;
+    Tint stone=variant==0?0xf7d29f:variant==1?0xc1855e:0xfaf0dc;
+    Tint hair=variant==0?0x9d6448:variant==1?0x503429:0xac8666;
+    // A broad chest, dipped back and lifted croup. The sections are
+    // carried along the spine then turned horizontal in the panel.
+    form(barrel,{{-.37f,-.499f,.028f,.037f},{-.357f,-.50f,.073f,.086f},
+       {-.327f,-.502f,.114f,.119f},{-.292f,-.506f,.137f,.136f},
+       {-.244f,-.509f,.143f,.142f},{-.183f,-.499f,.142f,.14f},
+       {-.117f,-.477f,.143f,.141f},{-.067f,-.466f,.144f,.145f},
+       {.035f,-.463f,.155f,.155f},{.107f,-.476f,.169f,.156f},
+       {.162f,-.483f,.17f,.149f},{.219f,-.484f,.138f,.127f},
+       {.263f,-.486f,.093f,.091f},{.282f,-.495f,.034f,.045f}},0,MARBLE,stone);
+    append(a,barrel,rotZ(-PI*.5f));
+    form(a,{{.426f,.174f,.079f,.078f},{.474f,.168f,.112f,.112f},
+       {.545f,.164f,.128f,.13f},{.6f,.17f,.136f,.121f},{.668f,.187f,.131f,.103f},
+       {.717f,.216f,.117f,.084f},{.761f,.243f,.106f,.076f},{.798f,.271f,.089f,.068f},
+       {.823f,.296f,.069f,.056f},{.831f,.312f,.032f,.029f}},0,MARBLE,stone);
+    // Underjaw, eye socket, fine bridge and two lips round the bit.
+    form(a,{{.585f,.449f,.026f,.028f},{.594f,.45f,.042f,.041f},
+         {.611f,.456f,.05f,.048f},{.633f,.454f,.06f,.05f},
+         {.656f,.435f,.057f,.044f},{.688f,.402f,.063f,.053f},
+         {.716f,.361f,.087f,.066f},{.739f,.349f,.081f,.074f},
+         {.771f,.347f,.066f,.073f},{.811f,.332f,.054f,.06f},
+         {.831f,.312f,.034f,.041f}},0,MARBLE,stone);
+    for(float s:{1.f,-1.f}) {
+        ellipsoid(a,{.327f,.743f,.043f*s},{.062f,.061f,.048f},MARBLE,20,10,stone);
+        ellipsoid(a,{.38f,.765f,.068f*s},{.012f,.009f,.009f},IRON,14,7);
+        ellipsoid(a,{.385f,.769f,.075f*s},{.003f,.003f,.003f},MARBLE,8,5);
+        tube(a,{{{.355f,.77f,.07f*s},.004f},{{.372f,.783f,.068f*s},.008f},
+           {{.384f,.78f,.065f*s},.008f},{{.393f,.765f,.059f*s},.004f}},MARBLE,10,stone);
+        ellipsoid(a,{.481f,.634f,.043f*s},{.014f,.008f,.0065f},MARBLE,12,6,0x462d26);
+        tube(a,{{{.426f,.619f,.044f*s},.003f},{{.468f,.61f,.044f*s},.004f},
+            {{.495f,.606f,.021f*s},.003f}},MARBLE,7,hair);
+        tube(a,{{{.307f,.805f,.032f*s},.017f},{{.308f,.843f,.042f*s},.023f},
+            {{.315f,.867f,.047f*s},.016f},{{.336f,.897f,.051f*s},.001f}},MARBLE,12,stone);
+        tube(a,{{{.298f,.82f,.048f*s},.007f},{{.324f,.787f,.084f*s},.007f},
+            {{.36f,.742f,.089f*s},.007f},{{.401f,.677f,.059f*s},.007f},
+            {{.43f,.62f,.043f*s},.007f}},BRONZE);
+        tube(a,{{{.425f,.627f,.036f*s},.009f},{{.44f,.645f,.05f*s},.009f},
+            {{.469f,.66f,.035f*s},.008f},{{.478f,.667f,0},.007f}},BLUE_PAINT);
+        for(V3 q:{V3{.43f,.62f,.046f*s},V3{.359f,.742f,.092f*s}})
+            ellipsoid(a,q,{.015f,.016f,.009f},GOLD,12,6);
+        charger(a,s,beat,stone);
+    }
+    for(int i=0;i<15;i++) {
+        float f=i/14.f, u=f*(2-f);
+        V3 p{.305f-.26f*u+.0041f*sinf(i*2.54f),.823f-.209f*f*f+.005f*cosf(i*1.83f),0};
+        tube(a,{{p,.017f},{p+V3{-.018f,.028f,.028f},.023f},
+            {p+V3{-.036f,.026f,.054f},.02f},{p+V3{-.038f,-.003f,.073f},.021f},
+            {p+V3{-.032f,-.029f,.086f},.018f},{p+V3{-.014f,-.054f,.092f},.014f},
+            {p+V3{-.01f+.012f*sinf(i*1.76f),-.077f+.015f*cosf(i),.091f},.006f}},MARBLE,10,hair);
+    }
+    for(int i=0;i<9;i++) {
+        float g=i*.009f,k=beat?.028f:.003f;
+        std::vector<Knot> locks;
+        for(int l=0;l<=20;l++) {
+            float u=l/20.f;
+            float x=-.306f-.165f*(1-powf(1-u,5.f))-k*u+.023f*sinf(8*u-21*g);
+            float y=.567f-(.42f+g)*powf(u,1.37f);
+            locks.push_back({{x,y,g+.009f*cosf(u*6+g)},.024f-.021f*powf(u,2)});
         }
-    }
-    for(int i=0;i<10;i++) {
-        float u=i*.059f;
-        tube(a,{{{.314f-.315f*u,.835f-.298f*u,.012f},.013f},
-             {{.281f-.33f*u,.852f-.376f*u,.041f},.023f},
-             {{.256f-.35f*u,.826f-.405f*u,.062f},.02f},
-             {{.238f-.343f*u,.779f-.40f*u,.088f},.004f}},MARBLE,9,warm(.87f));
-    }
-    for(int i=0;i<6;i++) {
-        float g=i*.012f;
-        tube(a,{{{-.318f,.55f,g},.013f},{{-.396f,.526f-g,g},.019f},
-            {{-.439f,.407f-g,g},.021f},{{-.48f,.321f-g,g},.015f},
-            {{-.535f,.23f-g,g},.005f}},MARBLE,9);
+        tube(a,locks,MARBLE,10,hair);
     }
     if(rider) {
-        form(a,{{.557f,-.075f,.069f,.091f},{.638f,-.054f,.082f,.083f},
-            {.702f,-.066f,.058f,.061f},{.822f,-.031f,.083f,.088f},
-            {.866f,-.03f,.071f,.066f},{.896f,-.015f,.028f,.033f},
+        form(a,{{.554f,-.075f,.069f,.093f},{.638f,-.054f,.086f,.084f},
+            {.702f,-.066f,.066f,.061f},{.822f,-.031f,.088f,.088f},
+            {.866f,-.03f,.076f,.069f},{.896f,-.015f,.028f,.033f},
             {.922f,-.006f,.026f,.031f}},8,MARBLE,warm(.95f),2.1f);
-        head(a,{.018f,.967f,.022f},1.21f,true);
+        head(a,{.013f,.967f,.022f},.819f+variant*.28f,true);
         Mesh thigh;
         leg(thigh,{-.097f,.636f,.148f},{.064f,.507f,.198f},{-.027f,.30f,.185f});
         append(a,thigh,translate({-.013f,.097f,.019f})*scale({.82f,.82f,.84f}));
-        arm(a,{-.048f,.839f,.047f},{-.037f,.709f,.113f},{.123f,.736f,.122f});
-        tube(a,{{{.133f,.739f,.122f},.008f},{{.277f,.638f,.129f},.007f},
-            {{.445f,.618f,.053f},.007f}},MARBLE);
+        V3 fist{.123f,.702f+.033f*variant,.13f};
+        arm(a,{-.048f,.839f,.047f},{-.051f+.014f*variant,.709f,.113f},fist);
+        std::vector<Knot> rein;
+        for(int j=0;j<=26;j++) {
+            float u=j/26.f;
+            V3 middle=mix(V3{.22f,.56f,.165f},V3{.317f,.563f,.123f},u);
+            V3 q=mix(mix(fist,middle,u),mix(middle,V3{.432f,.62f,.05f},u),u);
+            rein.push_back({q,.0064f});
+        }
+        tube(a,rein,BRONZE);
+        // The wind catches the rider's mantle behind the clasp.
+        std::vector<V3> fabric;
+        for(int j=0;j<=14;j++) for(int i=0;i<=12;i++) {
+            float u=j/14.f,v=i/12.f;
+            fabric.push_back({-.078f-u*(.362f+.049f*v),
+              .838f+.021f*v+u*(.151f*v-.099f+.049f*variant)-.072f*sinf(PI*u),
+              .059f+.019f*u+.031f*sinf(.6f*u+v*12)*u});
+        }
+        sheet(a,13,15,fabric,.064f,variant==0?OCHRE:variant==1?BLUE_PAINT:RED_PAINT);
+        ellipsoid(a,{-.086f,.852f,.071f},{.022f,.021f,.017f},GOLD);
     }
-    append(m,a,translate({0,.062f,.081f})*scale({1,1,.681f}));
+    append(m,a,translate({0,.052f,.079f})*scale({1,1,.786f}));
 }
 
-Mesh relief(int i) {
+Mesh relief(int i,int variant) {
     Mesh m;
     Pose woman{.047f,{-.151f,.627f,.097f},{.026f,.575f,.173f},{.172f,.702f,.034f},
         {.247f,.822f,.117f},-.061f,-.087f,.094f,.089f,1};
@@ -645,66 +1144,86 @@ Mesh relief(int i) {
         {.294f,.758f,.004f},-.02f,-.181f,.15f,.205f};
     Pose lunge{.39f,{.176f,.704f,.109f},{.26f,.855f,.12f},{.192f,.667f,.035f},
         {.336f,.64f,.049f},-.047f,-.198f,.233f,.19f,2};
+    float turn=variant-1;
+    woman.hue=variant; stride.hue=(variant+2)%3; lunge.hue=(variant+1)%3;
+    woman.tilt=turn*.393f; stride.tilt=-turn*.242f; lunge.tilt=-turn*.364f;
+    woman.k1+=turn*.051f; woman.f1-=turn*.052f;
+    woman.lean+=turn*.082f;
+    woman.elbow.x-=.052f*turn; woman.hand.y+=turn*.112f;
+    stride.k2-=turn*.039f; stride.f2-=turn*.062f;
+    lunge.f1+=turn*.041f; lunge.k1-=turn*.058f;
     auto pair=[&](Pose l,Pose r) {
         actor(m,{-.286f,.063f,.055f},.96f,1,l);
         actor(m,{.287f,.063f,.064f},.958f,-1,r);
     };
     switch(i) {
     case 0: // a wreath awarded to an athlete
-        woman.elbow2={.17f,.979f,.02f}; woman.hand2={.30f,1.075f,.091f};
-        garland(m,{0,1.032f,.113f},.081f);
-        stride.lean=.096f;
+        woman.elbow2={.17f,.979f,.02f}; woman.hand2={.331f,1.055f,.091f};
+        garland(m,{.095f,1.082f,.128f},.082f);
+        stride.lean=.191f+.079f*turn;
+        stride.hand2={.313f,.903f+.068f*turn,.081f};
+        stride.elbow={-.091f,.655f,.129f}; stride.hand={.073f,.738f,.182f};
         stride.k2=.079f; stride.f2=.117f;
         pair(woman,stride);
         break;
     case 1: // two wrestlers
-        stride.lean=.41f; stride.dress=2;
+        stride.lean=.364f+.107f*turn; stride.dress=2;
+        lunge.lean=.348f-turn*.091f;
+        lunge.lift=.055f+.051f*turn;
         stride.elbow={.01f,.823f,.103f}; stride.hand={.192f,.799f,.176f};
         stride.elbow2={.304f,.788f,-.013f};
         stride.hand2={.386f,.883f,.057f};
         pair(lunge,stride);
         break;
     case 2: case 3: case 4: // the uphill procession
-        horse(m,i!=3,i!=2);
+        horse(m,i!=3,i==2?0:i==4?1:2,variant);
         if(i==3) {
             garland(m,{-.123f,.99f,.003f},.109f);
-            tube(m,{{{.445f,.674f,.103f},.007f},{{.411f,.514f,.10f},.009f},
-                {{.307f,.432f,.103f},.009f},{{.226f,.46f,.173f},.009f},
-                {{.12f,.706f,.126f},.008f}},MARBLE);
+            tube(m,{{{.43f,.67f,.111f},.006f},{{.418f,.568f,.109f},.007f},
+                {{.387f,.503f,.11f},.006f},{{.345f,.488f,.138f},.007f},
+                {{.287f,.496f,.179f},.007f},{{.222f,.547f,.221f},.007f},
+                {{.12f,.704f,.126f},.008f}},BRONZE);
         }
         break;
     case 5: // foot race
-        stride.elbow={-.205f,.71f,.098f}; stride.hand={-.256f,.836f,.109f};
-        stride.lean=.18f;
+        stride.elbow={-.185f,.71f,.098f}; stride.hand={-.212f,.844f+.077f*turn,.109f};
+        stride.lean=.219f+.09f*turn;
+        stride.lift=.112f+.07f*turn;
         actor(m,{-.269f,.061f,.061f},.918f,1,stride);
         stride.dress=2;
-        stride.lean=.245f;
+        stride.hue=variant; stride.lean=.245f-.079f*turn;
+        stride.lift=.049f-.036f*turn;
         stride.elbow={.087f,.604f,.11f}; stride.hand={.273f,.65f,.131f};
         stride.elbow2={-.067f,.687f,.016f}; stride.hand2={-.221f,.732f,.038f};
-        stride.k1=.142f; stride.f1=-.134f;
+        stride.k1=-.019f; stride.f1=-.118f;
         actor(m,{.187f,.065f,.09f},1.004f,1,stride);
         break;
     case 6: // libation at the altar
         woman.elbow2={.16f,.66f,.076f}; woman.hand2={.248f,.598f,.097f};
         lunge.elbow2={.17f,.683f,.071f}; lunge.hand2={.25f,.665f,.091f};
-        lunge.dress=1; lunge.lean=.087f;lunge.k2=.094f;lunge.f2=.119f;
+        lunge.dress=1; lunge.lean=.087f-.055f*turn;lunge.k2=.094f;lunge.f2=.119f;
+        lunge.elbow={-.143f,.676f,.113f};lunge.hand={-.038f,.801f+.044f*turn,.161f};
         pair(lunge,woman);
         block(m,{0,.241f,.113f},{.18f,.377f,.216f},MARBLE,.009f);
         block(m,{0,.091f,.124f},{.241f,.081f,.25f},MARBLE,.009f);
         block(m,{0,.461f,.123f},{.264f,.069f,.234f},MARBLE,.009f);
         lathe(m,{0,.495f,.134f},{{0,.046f},{.022f,.047f},{.028f,.028f},{.067f,.117f},
-            {.096f,.131f},{.098f,.122f},{.076f,.093f},{.055f,.013f}},MARBLE,20);
+            {.096f,.131f},{.098f,.122f},{.076f,.093f},{.055f,.013f}},BRONZE,20);
+        for(int i=0;i<3;i++)
+            ellipsoid(m,{(i-1)*.053f,.597f,.151f},{.027f,.027f,.026f},OCHRE);
         break;
     case 7: // two dancers
-        woman.elbow={-.151f,.958f,.078f}; woman.hand={-.144f,1.108f,.102f};
+        woman.elbow={-.151f,.958f,.078f}; woman.hand={-.107f+.112f*turn,1.088f,.102f};
         woman.hand2={.254f,.988f,.024f};
         lunge.elbow={-.149f,.731f,.076f}; lunge.hand={-.223f,.919f,.102f};
-        lunge.dress=1; lunge.lean=-.09f;
+        lunge.dress=1; lunge.lean=-.09f-.073f*turn;
+        lunge.lift=.037f; lunge.f1=-.084f;lunge.k1=-.041f;lunge.f2=.118f;lunge.k2=.094f;
         lunge.elbow2={.181f,.913f,.037f}; lunge.hand2={.298f,1.008f,.073f};
         pair(woman,lunge);
         break;
     case 8: // the garland carriers
         woman.hand2={.183f,.813f,.032f};
+        stride.lean=.107f+.051f*turn;
         stride.dress=1;
         actor(m,{-.294f,.061f,.056f},1,1,woman);
         actor(m,{.197f,.061f,.062f},.974f,1,stride);
@@ -808,8 +1327,10 @@ void entablature(Sanctuary& t) {
     for(int i=0;i<4;i++) tr[i]=t.s.addMesh(friezeLabel,triglyph(935+i));
     MeshId mt=t.s.addMesh(friezeLabel,mutule());
     MeshId leaf=t.s.addMesh(friezeLabel,leafCourse());
-    MeshId groups[9];
-    for(int n=0;n<9;n++) groups[n]=t.s.addMesh(reliefLabel,relief(n));
+    MeshId groups[9][3];
+    int repetitions[9]{};
+    for(int n=0;n<9;n++) for(int j=0;j<3;j++)
+        groups[n][j]=t.s.addMesh(reliefLabel,relief(n,j));
     constexpr int cycle[]={2,1,8,6,0,7,3,5,4,1,7,8,2,3,5,6,7,1,0,4,3,5,8,6};
     for(int k=0;k<4;k++) {
         bool shortFace=k%2;
@@ -849,13 +1370,14 @@ void entablature(Sanctuary& t) {
             if(i==2*n) continue;
             float c=x+.5f*pitch, w=pitch-.80f;
             // Flush bearing under each group and a dark red recessed slab.
-            block(masonry,{c,taenia+.71f,-.253f},{w,1.42f,.279f},RED_PAINT,.006f,warm(rng.range(.87f,1)));
+            block(masonry,{c,taenia+.71f,-.253f},{w,1.42f,.279f},RED_PAINT,.006f,
+                  warm(rng.range(.79f,1),.88f+.054f*cosf(i*2.5f+k)));
             block(masonry,{x,taenia+.71f,-.308f},{.8f,1.42f,.169f},MARBLE,.003f);
             block(masonry,{c,taenia+.035f,-.012f},{w,.07f,.221f},MARBLE,.005f);
             block(masonry,{c,geison-.045f,.019f},{w,.09f,.272f},RED_PAINT,.008f);
             t.put(mt,frame*translate({c,geison+.013f,0}));
             int id=cycle[(i+3*k)%24];
-            t.put(groups[id],frame*translate({c,taenia+.009f,-.113f})*
+            t.put(groups[id][repetitions[id]++%3],frame*translate({c,taenia+.009f,-.113f})*
                 scale({((k+i/3)%2?-1:1)*(w-.041f)/1.112f,1.077f,1}));
         }
         for(int i=0;i<2*n;i++) {
@@ -1203,6 +1725,34 @@ void roofing(Sanctuary& t) {
 }
 
 void cameras(Sanctuary& t) {
+    t.view("west",{-49,6.23f,-1.28f},{-21,9.426f,0},46);
+    t.view("east",{49,6.23f,1.28f},{21,9.426f,0},46);
+    t.view("west-wall",{-18.84f,3.25f,.43f},{-15.66f,3.83f,-.45f},78);
+    t.view("naos-sun",{7.46f,3.53f,-3.55f},{15.09f,3.42f,.187f},58);
+    t.view("naos-axis",{19,3.22f,.21f},{-12,4.41f,.019f},25);
+    t.view("naos-seats",{-5.14f,4.55f,-2.63f},{-13.88f,4.42f,.39f},58);
+    t.view("naos-oil",{-13.285f,3.019f,.727f},{-14.4f,2.62f,.38f},26);
+    t.view("ship-face",{-8.54f,5.87f,0},{-14.75f,5.89f,0},54);
+    t.view("ship-oblique",{-10.45f,4.66f,-4.04f},{-14.65f,5.642f,0},61);
+    t.view("ship-join",{-13.931f,6.114f,3.67f},{-14.687f,5.91f,2.813f},31);
+    t.view("ship-seat",{-13.54f,3.32f,-2.11f},{-14.66f,3.176f,-1.41f},31);
+    t.view("ship-detail",{-12.429f,5.76f,-.821f},{-14.410f,5.51f,-1.141f},38);
+    t.view("table-face",{-7.881f,2.19f,0},{-10.831f,1.783f,0},33);
+    t.view("table-oblique",{-8.894f,2.98f,2.31f},{-10.95f,1.847f,.018f},39);
+    t.view("table-join",{-9.68f,1.689f,1.729f},{-10.53f,1.764f,1.055f},34);
+    t.view("table-detail",{-10.32f,3.41f,.062f},{-10.85f,2.127f,.013f},54);
+    t.view("table-fruit",{-10.307f,2.456f,.947f},{-10.789f,2.116f,.696f},38);
+    t.view("votive",{-9.55f,3.076f,-1.62f},{-9.52f,3.094f,-5.206f},34);
+    t.view("votive-peg",{-11.928f,3.875f,-4.734f},{-11.6f,3.788f,-5.15f},29);
+    t.view("horse-hoof",{14.259f,11.304f,10.783f},{14.586f,11.359f,9.866f},38);
+    t.view("horse-bit",{14.465f,11.764f,10.583f},{14.986f,11.907f,9.86f},36);
+    t.view("horse-step",{.952f,11.693f,12.01f},{.977f,11.69f,9.841f},39);
+    t.view("horse-chest",{2.397f,11.742f,10.887f},{2.782f,11.694f,9.867f},37);
+    t.view("relief-dance",{8.169f,11.706f,10.945f},{8.89f,11.861f,9.821f},41);
+    t.view("relief-folds",{21.043f,11.981f,10.82f},{20.562f,11.711f,9.841f},47);
+    t.view("relief-gift",{22.014f,11.562f,10.84f},{22.434f,11.592f,9.81f},43);
+    t.view("west-metopes",{-28.014f,11.527f,-1.006f},{-23.85f,11.705f,-1.82f},27);
+    t.view("east-metopes",{28.462f,11.856f,1.543f},{23.85f,11.673f,2.783f},27);
     t.view("platform-face",{48,3.92f,0},{24,1.736f,0},31);
     t.view("platform-oblique",{36,4.61f,17},{22,1,6},31);
     t.view("platform-join",{24.9f,2.14f,12.14f},{23,.976f,9.69f},26);
@@ -1218,7 +1768,7 @@ void cameras(Sanctuary& t) {
     t.view("relief-face",{11.725f,11.76f,13.48f},{11.725f,11.76f,9.846f},29);
     t.view("relief-oblique",{12.003f,11.56f,11.782f},{10.754f,11.709f,9.89f},36);
     t.view("relief-join",{16.575f,11.308f,11.466f},{16.609f,11.627f,9.859f},49);
-    t.view("relief-detail",{14.92f,11.71f,10.863f},{14.617f,11.882f,9.818f},34);
+    t.view("relief-detail",{14.92f,11.71f,10.983f},{14.617f,11.882f,9.818f},39);
     t.view("relief-horses",{1.956f,11.707f,13.89f},{1.956f,11.707f,9.806f},26);
     t.view("relief-procession",{21.51f,11.682f,13.829f},{21.51f,11.682f,9.849f},28);
     t.view("relief-race",{18.566f,11.693f,12.662f},{18.566f,11.693f,9.913f},34);
@@ -1259,15 +1809,22 @@ void cameras(Sanctuary& t) {
 
 void build(World& w) {
     const char* cut=std::getenv("POLIS_TEMPLE_SECTION");
-    Sanctuary t(w,cut&&std::string_view(cut)=="1");
+    Sanctuary t(w,cut&&std::string_view(cut)=="2"?2:(cut&&std::string_view(cut)=="1"));
     platform(t);
     peristyle(t);
     chamber(t);
+    dedication(t);
+    offerings(t);
+    fillets(t);
     gate(t);
     entablature(t);
     pediments(t);
-    frame(t);
-    roofing(t);
+    // 1 opens the boarding over the eastern trusses. 2 lifts the
+    // whole roof clear for inspection of the fittings in the naos.
+    if(t.section!=2) {
+        frame(t);
+        roofing(t);
+    }
     cameras(t);
 }
 const WorldModule module{"temple",35,build};
