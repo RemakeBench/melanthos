@@ -2018,3 +2018,25 @@ Prioritise **revetment, benches and drain**. Tie the flank to the adjoining grou
 | Dusk | city C–D, dusk B, lamps D, quay F | 4 | 4 | Cool harbour after golden light, gateways and distinct reflections. Fewer household lights than in 8. |
 
 Prioritise **kiln fire, cooking coals and bench**. Soften fire edges, break up the ribbons and add reflected heat beneath the logs and lintel. Recess embers into cracked char with fines. Shape tenons, bruise the working edge and scorch timber near the stake. References 3–6 suggest more hand wear. References 2, 7 and 8 suggest finer intermittent smoke. The [dusk test](../out/scratch/effects-r2/levels.txt) finds the brightest pixel on the land side in all six sampled regions and the brightest 3 × 3 patch there in five. At X = 163 this patch stays brighter in the reflection. Continuous motion, bellows operation and concealed joints were outside the visible evidence.
+
+## 77 · Under the awnings
+
+**Minimum 2/5 in clay and final including motion, 3/5 among static subjects.** Source `a521aee`. Fresh judge, all six [clay sheets](../out/scratch/market-r3/clay/) before any of the [colour series](../out/scratch/market-r3/colour/), then [comparison](../out/scratch/market-r3/comparison.png), both overviews and all eight originals. Prefix `market.`. [Construction, views and test](evidence/market.md#round-3--wind-work-surfaces-and-loads). Read four columns on each sheet except 5, which uses two.
+
+| Label | Panels | Clay | Final | Construction and use |
+| --- | --- | ---: | ---: | --- |
+| madder | 1A–D, 5A | 4 | 3 | Interlaced fringe under a scalloped shade on lashed poles. The open weave resembles netting. |
+| stripe | 1E–H, 5A–B | 3 | 3 | Frayed shade sags over braced frame. Panels cross and stripes break. |
+| poles | 1I–L, 5B | 3 | 3 | Battens, pegs, cord and ballast at foot. Even lashings, blunt ends and angular stones. |
+| onions | 2A–D, 5D | 4 | 4 | Roots and dry necks on piled bulbs in handled wicker. Size, gloss and upright pose repeat. |
+| linen | 2E–H, 3E–K | 3 | 3 | Fringed counter runner 4/4. Repeated wavy edges on folded stock look stiff and separated. |
+| jars | 2I–L, 4I–L, 5D | 4 | 4 | Footed storage and pouring vessels with thick lips, painted bands and fitted lids. Cleaner than 3, 4 and 6. |
+| bales | 3A–F | 3 | 3 | Sewn covers under crossed cords. Angular corrugations repeat at the crush. |
+| cargo | 3I–L, 5A | 3 | 3 | Vessels in wicker, tied bags and cloth ride behind pegged lashings. Ropes appear to bridge the folds. |
+| olives | 4A–E, 5C | 4 | 4 | Stems and pits distinguish green and dark fruit in a suspended pan. Large dimples. |
+| weights | 4E–H, 5C | 4 | 4 | Worn graduated metal counterweights with stamps partly obscured by reflections. |
+| Moving eye | 6A–D | 4 | 4 | Stalls pass to either side, opening onto a legible square. |
+| Madder in motion | 6E–H | 2 | 2 | Tips change slightly. Mesh body and silhouette appear almost fixed. |
+| Stripe in motion | 6I–L | 3 | 3 | Left flap lifts, spreads, settles and spreads farther. Stripe breaks at moving overlap. |
+
+Prioritise **madder, stripe and cargo**. Densify the weave and carry it into the roof, gather the rail and vary movement across the width. Show how the sewn widths meet and clear the brace. Crush the folds under the line and show the lock at the pegs. The [432 samples](../out/scratch/market-r3/contacts.txt) put worst relative attachment drift below 0.08 mm and the striped join discrepancy below 0.58 mm. The judge saw little motion on the red at 576, 612, 648 and 719 despite this measured articulation. Intermediate motion and hidden joins remain unverified. Reference 3 gives more space to shaded goods, the upper tie and pottery on the right. The runner and baskets look new and orderly by comparison.
