@@ -173,3 +173,102 @@ The two `context.png` sheets in the pass directories have 808 pixel panels. In r
 In the [comparison](../../out/scratch/houses-r1/reference.png) and [smaller copy](../../out/scratch/houses-r1/alt.png), each row contains the reference on the left and the matching colour view on the right. The rows follow the context order. Panel widths are 704 and 448. The [channel and luminance summaries](../../out/scratch/houses-r1/statistics.txt) cover the six references followed by the six rendered frames. No crop or image correction is applied.
 
 The unplanted selection makes the block outlines and long roof alignments especially visible in shots 1 and 7. The distant tiles look more saturated than the references. The comparison lacks vessels, moving cloth, market stalls, people, most planting, smoke and evening lights. The deep interiors need raised inspection exposures and still show some grain. The shutters and doors occupy fixed open or closed positions. Use the full assembly to check the skyline, planting clearances, working streets and dusk lighting.
+
+## Round 2 · Rooflines, rooms, courts and approaches
+
+The [clay inspection](../../out/scratch/houses-r2/clay/) and [colour inspection](../../out/scratch/houses-r2/colour/) include the city around the houses, the workshops, washing, trees, flames, water traffic and people. Each directory has 43 construction sheets, five survey sheets, one numbered sheet and one sheet at a second time. Start with `city.png`, then the two views of the high roof meeting the low one in `raised.png`. For the work around a single yard, compare `porch`, `cistern`, `dipper`, `drain`, `wing`, `screen` and `repair`. All show house 117.
+
+### Continuity
+
+The plan still has 261 residential plots in 53 strips. The labels open, porch, cross, upper and return in the [plot list](../../out/scratch/houses-r2/plots.txt) describe the inherited plan. There are now 105 divided rooflines taking their bearings from a partition carried up above the lower roof. A smaller gable or a cross gable covers the taller chamber. Three other variations change the street face. A total of 96 wings have a taller light or vent above the ground-floor shutter, 84 wings shed water into the court from a single pitch, and 42 storage rooms have a boarded screen on stone feet. The stair moved more than 52 cm in 67 courts. The outlines of the regular blocks still show most strongly in the high surveys.
+
+All [1,413 anchor and path records](../../out/scratch/houses-r2/summary.txt) in the isolated module matched the previous geometry, including 902 `lamp-window` positions. The [interface test](../../tests/houses.cpp) serialises tags, full-precision values and order. Each comparison used a fresh build of the module with its original seed 0x8af52109. The [terrain survey](../../out/scratch/houses-r2/clearance.txt) includes both housing and potters’ streets. It checked the registered courses and grades. [Visible samples](../../out/scratch/houses-r2/sightlines.txt) include the temple in 3, the east stair in 4 and the theatre in 7 and at 43.2 seconds.
+
+The [court check](../../out/scratch/houses-r2/court.txt) found clearance for all 30 high olive crowns. The [foot check](../../out/scratch/houses-r2/foot.txt) found 66 seats on `houses.garden` and ground support under 1,915 trees in total. Three trees in the coastal margins have positive-height origins over geometry labelled terrain.seabed. The knots meet the timber-mounted bronze eyes at the two ends of a line. Track the cloth beside the food table in plot 143.
+
+For the [drain survey](../../out/scratch/houses-r2/drain.txt), the test starts behind the sixth bar and checks the invert by casting three lines of rays through the wall to the outlet. The bottom drops from 3 to 55 mm below the yard, with the approach and outlet length varying from 1.087 to 2.732 m. All 261 channels were open on these samples. The least further fall at 81 mm past the lip was 15.8 mm. A separate [gate survey](../../out/scratch/houses-r2/gates.txt) compares 51 pairs of points at each toe, 11 mm either side. The initial check found steps of 42 mm at the west gate and 95 mm at the east gate on the low side of the approach. The repair continues the ground crossfall into the fill, reducing it along the run. The central Y 17.5 to 17.84 cart path remains unchanged. These are geometry checks. They do not simulate water or vehicle movement.
+
+### How to read the panels
+
+Each construction sheet has four cameras. In the table, `name` means both `clay/name.png` and `colour/name.png`. In reading order their exact names are `houses-name-face`, `houses-name-oblique`, `houses-name-join` and `houses-name-detail`. The earlier survey key maps every plot to the same panel again in round 2. See the [full list of registered views](../../out/scratch/houses-r2/views.tsv), [assembly inventory](../../out/scratch/houses-r2/labels.tsv), [housing rows](../../out/scratch/houses-r2/houses.tsv) and [pinhole footprint of each label](../../out/scratch/houses-r2/coverage.tsv). The latter ranks cameras by the number of first hits in a 160 × 90 frame at mid-shutter. It includes unused registered cameras as well. The table below indexes only delivered panels.
+
+| Inventory label | Panels in each pass | Construction or contact | Numbered context |
+| --- | --- | --- | --- |
+| `houses.lane` | lane 1, 3–4 · steps 3 | Reset kerbs of different lengths, broken paving and shallow runnel | 1, 7 |
+| `houses.gravel` | lane 3–4 · steps 3–4 · ramp 2, 4 | Stone chips, embedded dust and fines at the walking edges and wheel tracks | 1, 7 |
+| `houses.street` | steps 1–4 · port 1–4 | Independent paved flights and joins to potters’ stair | 1, 4 |
+| `houses.drain` | drain 1–4 · stock 3 | Recessed inlet, six pinned bronze bars, wall opening and falling invert | 1, 7 |
+| `houses.gateway` | ramp 1–4 · gate 3–4 · crossing 3–4 | Rutted bank, cambered toe, edge stones, east and west landings | 7 |
+| `houses.market` | market 1–4 | Main rise, crossings and edge watercourse | 1, 8 |
+| `houses.terrace` | open 1, 3 · hearth 2 · garden 2 | Excavated court and retained upper chambers | 1, 7 |
+| `houses.gallery` | upper 3 · loft 3 · shade 1–2 | Posts and braces below the upper deck or shaded portico | 1, 7 |
+| `houses.stair` | loft 1–4 · return 3 | Stair foot, open treads and timber connection to the deck | 1, 7 |
+| `houses.socle` | drain 1–3 · stock 3 · lane 4 | Narrower bedding, dressed rubble, stone return at openings | 1, 3 |
+| `houses.lime` | wing 1, 3 · repair 1–2 · line 3 | Render above the bedding, at the reveal and at the wall-mounted fixture | 1, 3, 8 |
+| `houses.inner` | screen 1–4 · room 1–2 · store 1–2 | Door swings, earthen fillet and pegged screen on a stone foot | 1 |
+| `houses.repair` | repair 1–4 | Recessed fracture over the lintel, newer wash feathered over broken edges | 1 |
+| `houses.shutter` | wing 3–4 · lowwing 1 | Small openings at street level with shutter leaves and hinges | 1, 3, 8 |
+| `houses.bench` | food 1–3 · room 3–4 | Worn worktop, long rails and end grain | 1, 7 |
+| `houses.jars` | seat 1–4 · food 2 · screen 3 | Vessels on the doorstep, bench and floor | 1 |
+| `houses.meal` | room 4 · food 1–3 | Tableware and placement on the boards | 1 |
+| `houses.couch` | couch 1–4 · upperroom 1–2 | Lacing, pressed mattress, pinched ticking and sewn edge | 1 |
+| `houses.water` | water 1–4 · cistern 1–2 | Grips and foot on the water carrier beside the well | 1, 7 |
+| `houses.loft` | upperroom 1–4 · loft 3 | Enclosed upper room, planks and sill, balcony floor at stair head | 1, 7 |
+| `houses.cross` | return 1–2, 4 · annex 1–2 | Cross gable of the partial upper chamber on plot 122 | 1, 3, 7 |
+| `houses.return` | raised 1–4 · annex 2–4 · cross 4 · porch 4 | Short roof against high wall, ledgers and shuttered clerestory | 1, 3, 7, 8 |
+| `houses.wing` | vent 1–4 · upperwing 1–4 · lowwing 1–4 | Hooded vents and louvers, shuttered high room, sloping roof over the separate side room | 1, 7, 8 |
+| `houses.cap` | coping 1–4 | Stone caps bedded above the walls | 1 |
+| `houses.entry` | door 1–4 | Street doorway, leaves and threshold | 1, 8 |
+| `houses.cistern` | cistern 1–4 · dipper 1–4 | Uneven courses, segmented cap, peg, lifting cord and small vessel at the rippled surface | 1, 7 |
+| `houses.trellis` | vine 1–3 · bunch 2 | Braces, cord and transverse battens | 7 |
+| `houses.vine` | vine 1–4 · bunch 1, 3–4 | Tied trunk and curved canes, lobed leaves and veins | 7 |
+| `houses.fruit` | bunch 1–4 | Pendant grapes on side sprays | 7 |
+| `houses.roof` | upper 1–2, 4 · lane 2 | Unbroken upper ridge, flashing, tile beds and eaves | 1, 3, 5, 7, 8 |
+| `houses.portico` | shade 1, 3–4 · cross 3–4 | Lower roof over the porch and its bearing on the posts | 1, 7 |
+| `houses.shade` | shelter 1–4 · door 4 | Bracketed hood over a street entrance | 1, 8 |
+| `houses.hook` | line 1–4 · motion 1–2 | Bronze eyes with curved necks, finger clearance and cord turns | 7 |
+| `houses.figs` | food 1–4 | Woven fruit basket at working height | 7 |
+| `houses.seat` | seat 1–4 · lane 3 | Stone slab on a rubble base | 1 |
+| `houses.garden` | garden 1–4 · motion 5–6 | Embedded irregular masonry, bank, clods, shoots and root flare of the courtyard fig | 1, 7 |
+| `houses.stock` | stock 1–4 · store 1–4 | Sealed jar in a reed carrier and basket of pomegranates clear of the drain at plot 136. Sack and tied bale behind the screen in plot 117 | 1, 8 |
+| `houses.hearth` | hearth 1–4 · fuel 1–4 · embers 1–4 · motion 3–4 | Stone ring, ash, split billets, stored fuel and coals under the flame | 1, 7, 8 |
+
+### Render and test record
+
+The first assembly used all 19 modules, with 29,867 meshes, 45,976,098 triangles, 1,919,560 instances and 84 lamps. The gate revision used the [next full assembly](../../out/scratch/houses-r2/latest.txt), with 29,869 meshes, 46,117,066 triangles, 1,920,909 instances and 84 lamps. The [final housing inventory](../../out/scratch/houses-r2/final.tsv) differs only in `houses.gateway` and `houses.gravel`. It matches the housing rows of the [isolated inventory](../../out/scratch/houses-r2/isolated.tsv) with 3,143 meshes, 2,847,490 triangles and 418,837 instances. The [full inventory](../../out/scratch/houses-r2/latest.tsv) also contains revisions to seven potters’ labels. Both passes of `gate`, `ramp` and `crossing` use the later assembly and [camera list](../../out/scratch/houses-r2/latest-views.tsv). All other panels use the first assembly. The largest height changes across the 22 mm gate samples were 1.23 mm west and 1.74 mm east.
+
+On dev, each build ran under `flock build/build.lock cmake --build build -j10`. I copied the renderer to `build/houses-r2/render`, later `build/houses-r2/final`. I used `POLIS_HOUSES_BED=1 POLIS_BOTANY=1` and `--cache` with `--inventory` and `--list-cameras`. The later cache `build/houses-r2/latest.bin` supersedes `city.bin`. Rendering on the RTX A4500 used `--load`, comma-separated `--shot` names, preview quality, default denoising, seed 42, time 0 and shutter 0.01666667 s except for the second time below. The clay pass uses morning light. Colour uses the numbered presets and lighting 1 for the inspections. Sheet assembly used `build/analyze sheet` with two columns.
+
+| Sheet stems | Frame | Samples | Indirect bounces | Clay EV | Colour EV | Panel width |
+| --- | --- | --- | --- | --- | --- | --- |
+| city | 1104 × 621 | 10 | 2 | −0.55 | 0 | 640 |
+| survey-1 to survey-5 | 1104 × 621 | 10 | 2 | −0.55 | 0 | 436 |
+| raised vent upperwing lowwing wing repair lane gate ramp steps crossing port market door porch open upper annex stock seat | 896 × 504 | 10 | 2 | −0.42 | 0 | 392 |
+| cistern dipper hearth fuel garden embers | 896 × 504 | 13 | 3 | −0.13 | +0.46 | 392 |
+| vine bunch food line drain | 896 × 504 | 16 | 3 | +0.68 | +1.34 | 392 |
+| loft shade coping shelter cross | 896 × 504 | 10 | 2 | −0.05 | +0.50 | 392 |
+| water return | 896 × 504 | 14 | 3 | +0.34 | +1.18 | 392 |
+| upperroom screen | 800 × 450 | 98 | 4 | +4.43 | +5.37 | 384 |
+| room | 800 × 450 | 142 | 4 | +5.18 | +6.29 | 384 |
+| couch | 800 × 450 | 142 | 4 | +6.08 | +7.09 | 384 |
+| store | 768 × 432 | 128 | 5 | +7.23 | +8.56 | 384 |
+| motion | 900 × 506 | 14 | 3 | +0.08 | +0.86 | 412 |
+
+Read `city` as 1, 3, 4, 5, 7, 8 and `motion` at 1.53 s as `houses-line-face`, `houses-line-oblique`, `houses-embers-oblique`, `houses-embers-join`, `houses-garden-face`, `houses-garden-detail`. I moved three cameras after the first clay trial to clear the laundry and see the higher eaves. These overrides apply to both passes including the motion samples.
+
+| Camera | Position | Target | Vertical field |
+| --- | --- | --- | --- |
+| houses-open-detail | −184.89,21.23,89.312 | −185.16,20.34,87.13 | 51° |
+| houses-porch-detail | −83.46,25.82,40.025 | −83.73,24.88,37.52 | 51° |
+| houses-line-oblique | −162.365,4.28,129.31 | −163.397,4.51,128.37 | 43° |
+
+Build the survey executable on dev with the same scene objects.
+
+```sh
+d=build/CMakeFiles/render.dir/src
+flock build/build.lock c++ -O2 -Wall -Wextra -std=c++20 -Isrc tests/houses.cpp $d/world.cpp.o $d/calibration.cpp.o $d/world/{terrain,houses,props,architecture,geom}.cpp.o build/libpipeline.a build/libscene.a -o build/houses-r2/check
+```
+
+Run `check` without arguments for the interface snapshot or with the cache filename for the drain survey. Prefix the cache filename with `--gates`, `--stores` or `--panels` for the other checks. The court and foot results use `tests/vegetation_court.cpp` and `tests/vegetation_foot.cpp`. The route and sightline checks use `tests/terrain.cpp`. The route survey predates the final toe revision. The sightline, vegetation, drain and panel checks used the later assembly.
+
+The [storage test](../../out/scratch/houses-r2/stores.txt) found no direct sky in the sampled directions from the 42 recesses. The high inspection exposure still leaves noise in the storage recess, particularly in clay, and the colour walls receive a warm reflected cast. The underside of the low wing stays dark. Some split billet ends look angular at this scale. The tiled roofs read redder and the shore has fewer trees than in the reference. View 5 shows only part of the housing beyond the theatre and 4 mostly shows the working lane. The two time samples check cloth, fire and planting contacts at those instants only.
