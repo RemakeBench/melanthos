@@ -701,3 +701,37 @@ Prioritise **spectators, water carriers and chorus**. Drape each thigh onto the 
 | Distribution | yards1–3, film, towers, context | 3 | 3 | Changing colours and pieces along similar spans and repeated arrangements. |
 
 The three priorities are **girdle, chiton and eyes**. Show the binding crease, twisted ends and double edge on the sash. Gather both shoulders and carry the tension into different folds on each face. Shape the transition from shank to eye and separate the loaded strands. Compared with reference 4 the hanging clothes are heavier, more opaque and less gathered. References 3 and 6 show finer lashings. The tower cloth has no direct counterpart. These frames sample the wind and leave continuous motion and hidden attachments unverified.
+
+## 26 · Coast, terraces and occupied ground
+
+**Minimum 2/5. Land and shoreline contact each reach 3/5. Building contact reaches 4/5.** A new reviewer saw all 35 [clay sheets](../out/scratch/terrain-r4/clay/) before the 35 [colour sheets](../out/scratch/terrain-r4/colour/), two terrain comparisons, two target sheets and all eight originals. All 23 [labels](../out/scratch/terrain-r4/labels.tsv) appeared. Prefix `terrain.`, revision `c93a9f0`. The [camera map](evidence/terrain.md) distinguishes bare foundations, the dry section and the built city. The sea score here concerns geometry. See round 21 for the optical work and wake tests.
+
+| Label or test | Panels | Clay | Final | Visible form and function |
+| --- | --- | ---: | ---: | --- |
+| ridges | ridges 1–4, gulch 1–2 | 3 | 3 | Divides enclose the valley. The radius of the rounded folds recurs. |
+| hills | hills 1–4, crops 3–4 | 4 | 4 | The road runs up a pass from cultivated terraces below the lookout. |
+| polis | polis, cuts, works 1–3 | 4 | 4 | Retained pads receive houses, slips, square and theatre. Some angular banks. |
+| spur | spur 1–3, court, access 3–4 | 4 | 4 | Summit bears the precinct above a deeply inset shoulder with seats for the stair. |
+| seabed | dry 1–4, dry-shoal 1–2 | 3 | 3 | Sand ridges under the shoal. Their relief stays similar over a wide area. Sudden drop at the quay. |
+| headlands | headlands 1–3, sea 2 | 4 | 4 | Broken shelves, small bays and promontories below the fields. |
+| west-island | west 1–4 | 3 | 3 | Low dome over an inlet. Small lumps repeat across it. |
+| east-island | east 1–4 | 3 | 3 | Longer rise into shallows with much the same profile and texture. |
+| sea | sea, shelf, combined 4 | 2 | 2 | Surface cuts through land at one level. A closed twelve-triangle volume, no visible swell at the edge. |
+| spur.beds | spur 4, shoulder-bed 1–3, ascent 4 | 3 | 3 | Raised ribs and towers bear on the flank. Joints lose continuity through stretched folds. |
+| spur.talus | shards 3, spur 1, shoulder 3 | 3 | 3 | Small rockfalls settle in gaps. Little size sorting or spread at the foot. |
+| headlands.beds | bluff, shelf 1, headlands 3–4 | 3 | 3 | Wet toes below projecting ledges. Thin fins and smooth lobes. |
+| west-island.beds | west 3–4, shelf 2 | 3 | 3 | Bay edged by tiers of soft rounded blocks with abrupt ends. |
+| east-island.beds | east 3–4, shelf 3 | 3 | 3 | Projecting ledge above submerged blocks. Bulbous top and sharp triangles below. |
+| seabed.rubble | dry 3–4, dry-shoal 3–4, shoal 3–4 | 4 | 3 | Partly buried groups lie by the quay. Refraction leaves black silhouettes. |
+| ridges.beds | ridges 2–4, gulch 3–4 | 3 | 3 | Strings of similar crags along the ridges. |
+| hills.lenses | hills 2–3, road 1–2 | 3 | 3 | Shelves emerge from the road cut and crest. Several detached rounded piles. |
+| hills.shale | drift 2–4, shards 4 | 3 | 3 | Overlapping splinters at the lookout with flush or sharply folded margins. |
+| terraces.wall | terraces, crops 2 | 4 | 4 | Staggered courses retain orchard benches. Abrupt ends. |
+| terraces.pinning | key 1–3 | 4 | 4 | Wedges fill corners and stepped ends. Triangular gaps recur. |
+| terraces.coping | terraces 2–3 | 3 | 3 | Projecting cap stones make an even rectangular pattern. |
+| terraces.talus | key 4, terraces 3–4 | 4 | 4 | Partly buried fragments of mixed sizes at retaining wall toes. |
+| road.gravel | road 2–4, shards 1–2 | 4 | 4 | Pebbles collect beside worn tracks and drains. |
+| Building contact | homes, front, circuit, works, combined | 4 | 4 | Dwellings clear the crag. Steps, theatre and summit court rest securely on prepared foundations. |
+| Sea contact | sea 3–4, shelf, bluff, combined 4 | 3 | 3 | Wet margins, shadows and shallows meet a level waterline at exposed rocks. |
+
+The weakest three are **sea, spur beds and headland beds**. Give the sea a moving boundary and smaller waves inside the harbour. Carry the crag's joint planes across several blocks and grade the debris below them. Undercut the water-worn coastal beds and embed broken pieces beneath the overhang. References 1, 3 and 8 show soil and joint structure, 2, 4 and 5 show wear under foot, and 6 and 7 show the coast. The independent review cannot establish hidden support or traversal. The [clearance test](../out/scratch/terrain-r4/clearance.txt) checks 29,210 bounds and the market sightline.
