@@ -19,3 +19,53 @@ The synthetic renderer calibration is separate from judging. Its measurements ar
 | test.bay | 5A–D | 3 | 3 | Trusses and rafters cover an open work area. Ties appear slender and the joint restraints are unclear. |
 
 Return the **bay, lean-to and closed door** to construction. Deepen ties and expose seats and pegs in raking light. Show the weathered high edge meeting its bearing. Fit and fasten both leaves, showing the reverse and lower pivot. Develop timber fibres, split ends, worn edges and local abrasion across the kit. Resubmit all seven.
+
+## 02 · Ground, coast and small goods
+
+**Minimum 2/5.** A fresh judge inspected 14 terrain sheets and nine goods sheets in clay before the matching colour sheets, compared with all eight targets, and checked both inventories. No labels missing. The city cuts were evaluated as prepared foundations. The fixture stage is excluded. All labels on a row received the stated scores.
+
+### Terrain · minimum 2/5
+
+See [clay](../out/review/terrain-r1/clay/), [colour](../out/review/terrain-r1/colour/), [inventory](../out/review/terrain-r1/labels.tsv) and [camera key](evidence/terrain.md). Geometry `b6d23db`, refreshed colour at `d2b10bc`, 1280 × 720 at 12 spp and two bounces. The dry section exposes the same bed beneath the full water volume. Labels below have prefix `terrain.`.
+
+| Label | Panel | Clay | Final | Visual evidence |
+| --- | --- | ---: | ---: | --- |
+| polis | polis 1–4, extra 1–2 | 2 | 2 | The site holds the berth, rise and curved theatre cut. The apron breaks off sharply and identical mottling continues across changes of grade. |
+| spur | spur 1–3, extra 3 | 3 | 3 | The flat summit and rising stair foundations have an overly square shoulder and smooth toe. |
+| spur.beds | spur 1–4 | 4 | 4 | Deep fractures and overlapping masses form plausible cliff faces. |
+| spur.talus | spur 1, 4 | 3 | 3 | Detached slabs and chips collect beneath the ledges. Too little scree of intermediate size. |
+| ridges | ridges 1–3 | 4 | 4 | Mountain folds divide the receding valleys. |
+| ridges.beds | ridges 3–4 | 3 | 3 | Outcrop chains mark the slopes but look disconnected at close range. |
+| hills, hills.lenses | hills 1–3 | 4 | 4 | Slopes, valleys and angled rock exposures give the coast convincing depth. |
+| hills.shale | hills 3–4 | 3 | 3 | Loose eroded stone below the crest looks rounded for fractured shale. |
+| headlands | headlands 1–3 | 4 | 4 | Uneven points protect several coves. |
+| west-island, east-island | west, east 1–3 | 4 | 4 | Irregular spines descend to sheltered inlets. |
+| headlands.beds, west-island.beds, east-island.beds | corresponding sheets 3–4 | 3 | 3 | Slabs continue underwater. Several sit awkwardly on smooth slopes with little tidal wear. |
+| seabed | dry, seabed 1–4 | 3 | 3 | Debris rests in the shoals. Green patches expose polygon borders and sediment lacks sorting. |
+| seabed.rubble | dry 3–4, seabed 4 | 4 | 4 | Mixed fragments lie at the foot of the cut. |
+| sea | sea 1–4, context 4–6 | 3 | 3 | Tidal water floods the berth. Good depth and refraction, repetitive ripples and little interaction with rock. |
+| terraces.wall, terraces.coping | terraces 1–4 | 4 | 3 | Broad caps over stacked courses retain soil. Blurred spots obscure the stone. |
+| terraces.pinning, terraces.talus | terraces 3–4 | 3 | 3 | Wedges protrude from gaps without clear bearing and rubble is sparse at the foot. |
+| road.gravel | road 1–4 | 3 | 3 | Twin tracks describe a cart road. Uniform stones outline angular shoulder seams. |
+
+The weakest three are the **city apron, spur cuts and road shoulders**. Preserve contact heights, break the exposed margins into the slope, grade the scree, bed loose stones and vary the rut wear. Recheck the wet edges after wave and material work.
+
+### Goods · minimum 3/5
+
+[Thirty-six views and inventory](../out/scratch/props-r2/) from the [second builder trial](evidence/props.md), geometry `f27e397`. This is the first blind review of the goods. Prefix `props.`.
+
+| Label | Panel | Clay | Final | Visual evidence |
+| --- | --- | ---: | ---: | --- |
+| freight | cargo 1–4 | 4 | 4 | Lashed reed stands hold the pointed jars. Cord secures a wooden stopper. |
+| amphora, open | rims 1–4, cargo 4 | 4 | 3 | Backed transport jars have handles, rolled lips and hollow or plugged necks. Speckling looks printed. |
+| hydria | water 1–4 | 4 | 4 | Two lifting grips and a pouring handle rise above a ring foot. |
+| jar, jug, bowl | slip 1–4, clay 2–4 | 4 | 4 | Storage, pouring and serving ware show distinct lips, grips and feet. |
+| dryJar, dryJug, dryBowl | clay 1–4 | 4 | 3 | Pale unfired ware has functional sections but lacks throwing marks and rubbed edges. |
+| basket | fruit 1–3 | 4 | 4 | Interlaced stakes connect a woven floor, bound rim and loop handles. |
+| figs | fruit 2, 4 | 3 | 3 | Piled stemmed fruit has repetitive profiles, radial bands and cut-off stems. |
+| onions | food 1–3 | 4 | 3 | Tufted bulbs nest together but lack translucent peeling layers. |
+| pomegranates | food 2, 4 | 3 | 3 | The crowned fruit looks spherical with identical points. |
+| crate | case 1–4 | 4 | 4 | Planks, diagonal braces and corner posts carry weight. Rope handles pass through slots. |
+| sack, bale | linen 1–4 | 4 | 3 | Tied neck, sewn ends and crossed binding show how the loads travel. Cloth and cord lack tension, dirt and fibre. |
+
+Rebuild **pomegranates, figs and onions** with individual skins, stem shapes and orientations. Put abrasion at ceramic contact points. Vary the surface of the dry ware and show the fibres and compressed cloth under the ties.
