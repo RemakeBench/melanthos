@@ -25,6 +25,17 @@ The 24-hour production clock and the GPU budget are shared by all runs. Check th
 - Reproduce the original composition with `./build/score build/repeat.wav` on the pod. Two renders matched exactly. `./build/score --check audio/score.wav` measures the delivered 60.000-second stereo PCM24 recording at 48 kHz. See `out/score/measure.txt` for channel correlation, dynamics, peak and timing.
 - Review the handle match at 431/432, the market opening at 576, the chorus at 720, the ascent from 1008 through 1151, and the bronze-to-bay cut at 1295/1296. Inspect exposure changes, moving anchors, overlaps, the prow and oar sweeps and the extinguishing daylight in the last two shots.
 - The bare coast test at 1152 × 648, 56 samples and three bounces is in `out/scratch/coord-sea-r0`. It isolates the water from ships, structures and planting. Warm speckling over the foreground in 1, evenly spaced wave trains and an overcast horizon in 7 persist at this quality. Check grazing reflections, wave slope filtering and the light source relative to camera direction during look development. Recheck with moving wakes, quay lights and their occluders in place.
+- The [second water study](evidence/sea.md) brings the reflected path through the same atmosphere as the primary ray. The [matched terrain views](../out/review/terrain-r2/colour/) use the revised sky reflection. The open water in 1 still measures 65/95/138 against 35/70/106 in the reference. Verify the result with the morning sky and its direct-light direction set for shots 1–6.
+
+### Testing the cut from bronze to water
+
+The [registered 75 mm study](../out/scratch/coord-bowl-r1/context.png) leaves the rim tangent to a dark band of paint. In the [height study](../out/scratch/coord-bowl-r1/bar.png) lowering the eye by 25 cm clears the band. The [long lens trials](../out/scratch/coord-bowl-r1/lens.png) keep the bowl small in the picture until the shoulder and head leave it. In the [closer study](../out/scratch/coord-bowl-r1/lens2.png), lower right, the rim lies against pale stone and spans about 53% of the frame. The mole roots span almost exactly that distance on the following beat. Test the following endpoint at frame 1295 with the completed bronze and the harbour. The [edit](COMPOSITION.md) remains authoritative until that test.
+
+| Eye | Aim | Vertical field | Focus | Aperture radius | Light |
+| --- | --- | ---: | ---: | ---: | ---: |
+| (103.46,85.94,−74.30) | (100.96,86.095,−75.95) | 6.44° | 3 m | 0.016 m | 10 |
+
+Initially try a small approach along the same diagonal and protect the fingers from an edge tangent. At 1920 × 1080 on the A4500 the earlier 75 mm [test at 8, 24 and 64 samples](../out/scratch/coord-bowl-r1/native.png) took 0.784, 2.131 and 5.591 seconds per frame with three bounces, including PNG. The lower sample counts leave noise in defocused high-contrast edges. Inspect the aperture blur again at the target resolution.
 
 ## Independent reviews
 
