@@ -538,3 +538,15 @@ For the approved film, a starting plan at 48 samples per pixel splits at cuts as
 | D | [1152,1584) | 5,717 |
 
 The slowest part takes about 95 minutes, or about 127 minutes if raised to 64 samples throughout. With five machines, a division at 288, 720, 1008, 1296, 1584 and 1656 gives 4,235, 4,729, 3,715, 4,471 and 4,373 seconds at 48 samples. Give the sixth section to C and the seventh to D. At 64 samples this gives a longest estimate near 105 minutes. Allow for provisioning, compilation, assembly, codec, transfer and recovery. Refresh times after changes in the water and light transport. GPU availability and host performance vary.
+
+### Scheduling work on the GPU
+
+The blade release study added trajectories for falling water to the intersection code. This raised the register count of the kernel on every ray. A test used the [same cache](../out/scratch/cost/build.log), [snapshot of the new water code](../out/scratch/cost/water-stage.txt), camera times and seed as above on the same 4090. For this comparison use 1536 × 864, 24 samples and three bounces. The rendering times exclude first upload and cache verification. The final column multiplies each frame's measured GPU time by the number of pictures it represents.
+
+| Version | Registers per thread | Stack bytes | Frame 324 | 16-frame loop | Weighted seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Before](../out/scratch/cost/cost-before.log) | [168](../out/scratch/cost/before-res.txt) | 1,176 | 1.385 | 16.938 | 1,954 |
+| [New, three blocks](../out/scratch/cost/cost-three.log) | [168](../out/scratch/cost/three-res.txt) | 1,248 | 1.460 | 17.225 | 1,984 |
+| [New, default](../out/scratch/cost/cost-free.log) | [179](../out/scratch/cost/free-res.txt) | 1,232 | 1.948 | 22.681 | 2,653 |
+
+The 16 × 8 thread block uses 128 threads. Keep the `__launch_bounds__(128,3)` hint on `integrate` and recheck the resource count after changes to the path tracer. With the same compiler settings, removing just the hint costs about a third more time in this test. The SHA-256 digests of the [16 bounded pictures](../out/scratch/cost/three-hash.txt) match [all 16 from the unbounded run](../out/scratch/cost/free-hash.txt). Neither the register count nor the performance result is guaranteed on a different architecture. Against the previous version, the weighted time with the hint is up 1.5 percent at this test resolution. The 4090 rental ended after retrieval.
