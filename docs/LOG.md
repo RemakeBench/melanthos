@@ -1206,3 +1206,30 @@ Prioritise **quay, moles and coil**. Close the wedges of empty space and project
 | Fixed 5 | 5, city 2 | 4 | 4 | Fan, orchestra, building and water in one view. Less foreground masonry and hillside, tighter overlap of players. |
 
 Prioritise **performance, orchestra and benches**. Vary the right group’s step, turn and recovery. Separate the near players around the leader whilst preserving the greeting and the raised arms. Subdue the scattered dark patches and expose directional wear at entrances and across the rehearsal marks. Break the bright bead on the seat noses into broader dull patches and vary the depth of damage. Keep the fixed eye. [The lower studies](../out/scratch/theatre-r2/colour/angles.png) either crop the roof or place a sail against it and lose the nearest aisle. Intermediate steps, concealed supports, drainage beyond the outlet and the entire route from the lower city remain unverified here.
+
+## 45 · The recovery stroke and the cargo jars
+
+**Minimum 2/5 clay and final for the view into the sheds.** A fresh judge saw all 19 [clay sheets](../out/scratch/surfaces-r4/clay/) before the 18 [colour pairs](../out/scratch/surfaces-r4/colour/) and nine [native triples](../out/scratch/surfaces-r4/native/) with the right panel scored. Both target sheets and the eight originals followed. See [lighting and sampling](evidence/surfaces.md#surface-trials--round-4). Revision `4604a00`. Letters read across then down. The earlier support views in 11 and 38 showed the standing hull and struts. The judge could not read their contact in the newer exposure.
+
+| Subject | Panels | Clay | Final | Visible evidence |
+| --- | --- | ---: | ---: | --- |
+| Galley hull | galley3 A–C, follow2 D, contact A–B, below D, bow | 4 | 4 | Curved strakes, wales, fasteners and bound stem at surface. Clean eye. |
+| Upper works | galley2 A–B, deck | 4 | 4 | Pegged dry boards over upright supports. Evenly aligned joints. |
+| Dry benches | galley2 C, below A, feet | 4 | 4 | Framed seats, braced feet at 1.8 s. Lower benches dark. |
+| Hauled hull | follow2 C, film | 2 | 2 | Bows line up with slipways. Cradle, keel bearing and lateral support obscure. |
+| Galley near steering | galley1, contact C–D | 4 | 4 | Grip, pegs, lashings, immersed blade and wake. |
+| Galley opposite steering | galley1 A, contact E–F | 3 | 3 | Immersed blade and changing trail, connection to pivot obscured. |
+| Rowing oars | galley2 C–D, galley4, below B–C | 4 | 4 | Bound grips and collars, supported at thole. Thick tapered blades. |
+| Lifting water film | stroke B–D, lift | 3 | 3 | Strong glint at 10.5 s. Gloss follows grain but little drainage from edge. |
+| Stroke motion | stroke, film A–E | 4 | 4 | Recovery and re-entry visible. Even wake pattern. |
+| Trader hull | city1 A–C, city2, contact G–H, side | 4 | 4 | Streaks below fasteners, dark lower strakes and clear immersion. |
+| Painted sides | city1 C, city2, paint, eye | 4 | 3 | Coloured bands follow sheer. Repeated angular chips and faceted fresh eye. |
+| Merchant rudders | city2, city3 A–B, follow1 A–B | 3 | 3 | Cross grips wrapped, paired steering blades with abrupt shoulders. Far bearing unclear. |
+| Small craft | city3 C–D, follow2 A–B | 4 | 4 | Thwarts bear on ribs. Moored tender has stowed oars and plausible draft. |
+| harbour.freight | city4, city5 D, quay, neck, wheel | 4 | 4 | Stoppered transport jars on paving in woven stands. Wheel bands and pale rubs. Handle roots conspicuous. |
+| ships.freight | city5 A–B | 4 | 4 | Braced rack and shoulder ropes, clear timber and fired clay. |
+| life.amphora | city5 C | 4 | 4 | Hands encircle both handles, stiff attachment pads. Base outside crop. |
+| market.amphorae | city6 A–B | 4 | 3 | Bear on stall boards, carriers and footed pots. Large jars repeat freight profile and finish. |
+| potters.amphora | city6 C–D | 3 | 3 | Rolled lips and hollow mouths. Pointed vessels stand in shallow rings with little lateral support. |
+
+Prioritise **the shed view, potter’s jars and lifted oars**. Add a low oblique in light reaching the shore pads and keel blocks. Show the far pivot as clearly as the near one. Bed or lean the open vessels, vary their curves and firing. Break the film with beads and falling drops at extraction. Carry this into the next water test. The frames leave continuity between poses, concealed joints and submerged supports uncertain. Reference 6 gives the most direct comparison of hull and quay, 3 and 4 show more variation between shops, and 1 and 8 show the bay.
