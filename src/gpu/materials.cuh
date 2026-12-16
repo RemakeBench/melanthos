@@ -24,6 +24,7 @@ DEV Material palette(Mat m) {
         case MUD_BRICK:  return {{.411f,.241f,.132f},.89f};
         case TERRACOTTA: return {{.485f,.174f,.079f},.72f};
         case CERAMIC:    return {{.568f,.249f,.126f},.46f};
+        case DRY_CLAY:   return {{.795f,.738f,.642f},.82f};
         case WOOD:       return {{.293f,.157f,.071f},.67f};
         case DARK_WOOD:  return {{.128f,.066f,.036f},.62f};
         case BARK:       return {{.157f,.105f,.065f},.91f};
