@@ -3,6 +3,7 @@
 #include "architecture.hpp"
 #include "geom.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 
@@ -24,7 +25,61 @@ void report(const Scene& s) {
               <<" effective triangles "<<s.instances.size()<<" instances\n";
 }
 
+// Test sightlines through an unbacked, closed doorway. Project each
+// triangle along the probe direction to a plane through the stiles.
+// Coverage includes the entire clear hole with 1 mm sample spacing.
+void closedDoor() {
+    Scene s;
+    arch::Kit kit(s);
+    kit.door({},"test.closed",{.depth=.693f,.seed=263});
+    s.build();
+    constexpr int cols=972,rows=2026;
+    std::vector<unsigned char> covered(cols*rows);
+    for(V3 slope:{V3{},V3{.33f,.21f,0},V3{-.33f,-.21f,0}}) {
+        std::fill(covered.begin(),covered.end(),0);
+        for(const auto& inst:s.instances) {
+            Affine pose=inverse(inst.inv);
+            auto project=[&](V3 local) {
+                auto p=point(pose,local);
+                auto q=p-slope*(p.z+.609f);
+                return q*1000+V3{485.5f,-92.5f,0};
+            };
+            std::vector<uint32_t> pending{inst.root};
+            while(!pending.empty()) {
+                auto node=s.blas[pending.back()];
+                pending.pop_back();
+                if(!node.count) {
+                    pending.push_back(node.first);
+                    pending.push_back(node.first+1);
+                    continue;
+                }
+                for(uint32_t k=0;k<node.count;k++) {
+                    auto& t=s.tris[node.first+k];
+                    V3 a=project(t.a),b=project(t.a+t.e1),c=project(t.a+t.e2);
+                    V3 lo=minv(a,minv(b,c)),hi=maxv(a,maxv(b,c));
+                    V3 ab=b-a,ac=c-a;
+                    float area=cross(ab,ac).z;
+                    if(std::abs(area)<1e-8f) continue;
+                    for(int j=std::max(0,int(lo.y));j<=int(hi.y) && j<rows;j++)
+                        for(int i=std::max(0,int(lo.x));i<=int(hi.x) && i<cols;i++) {
+                            if(covered[j*cols+i]) continue;
+                            V3 d{float(i)-a.x,float(j)-a.y,0};
+                            float u=cross(d,ac).z/area,v=cross(ab,d).z/area;
+                            if(u>=-1e-5f && v>=-1e-5f && u+v<1.00001f)
+                                covered[j*cols+i]=1;
+                        }
+                }
+            }
+        }
+        auto gaps=std::count(covered.begin(),covered.end(),0);
+        std::cout<<"Closed doorway probes "<<slope.x<<" "<<slope.y<<", "<<gaps
+                 <<" sightlines open out of "<<covered.size()<<"\n";
+        require(!gaps,"sightline through closed door");
+    }
+}
+
 void stress() {
+    closedDoor();
     Scene s;
     arch::Kit kit(s);
     geo::Rng rng(71384);
@@ -84,10 +139,15 @@ void sample(const char* file) {
              {.width=1.36f,.height=2.36f,.left=1.5f,.right=.54f,.seed=778});
     kit.window(translate({1.24f,1.14f,0}),"test.shutter",
                {.width=.92f,.height=1.06f,.left=.87f,.right=0,.seed=9151});
-    wall(3.60f,5,0,3.12f,-2.05f,PLASTER);
-    wall(5,6.2f,2.30f,3.12f,-2.05f,PLASTER);
-    wall(6.2f,7.6f,0,3.12f,-2.05f,PLASTER);
-    kit.door(translate({5.6f,0,-2.05f}),"test.closed",{.seed=263});
+    // A stepped wall. The projecting lower bed carries the porch plate.
+    // Continue the rear half up to a second eave over the weather joint.
+    for(int side=0;side<2;side++) {
+        float z=side?-2.393f:-2.05f,y=side?4.14f:3.12f;
+        wall(3.60f,5,0,y,z,PLASTER);
+        wall(5,6.2f,2.30f,y,z,PLASTER);
+        wall(6.2f,7.6f,0,y,z,PLASTER);
+    }
+    kit.door(translate({5.6f,0,-2.05f}),"test.closed",{.depth=.693f,.seed=263});
     Mesh lintel;
     geo::block(lintel,{},{.18f,4,.20f},WOOD,.009f,0x9f9385);
     s.place(s.addMesh("test.support",std::move(lintel)),translate({5.6f,2.37f,-.1f})*rotZ(-.5f*PI));
@@ -96,7 +156,15 @@ void sample(const char* file) {
                  {.height=2.28f,.left=i==0?0:.59f,.right=i==2?0:.59f,.seed=612u+i});
     kit.roof(translate({5.6f,2.46f,-1.2f}),"test.lean",
              {.length=4,.depth=2.4f,.pitch=.275f,.overhang=.29f,.lean=true,
-              .gable=INHERIT,.back=.09f,.seed=719});
+              .gable=INHERIT,.back=0,.seed=719});
+    kit.roof(translate({5.6f,4.14f,-3.593f}),"test.gable",
+             {.length=4,.depth=2.4f,.pitch=.358f,.overhang=.23f,.gable=INHERIT,.seed=817});
+    Mesh rear;
+    geo::block(rear,{},{.24f,4,.20f},WOOD,.012f,0xafa28f);
+    s.place(s.addMesh("test.support",std::move(rear)),translate({5.6f,4.02f,-4.693f})*rotZ(-.5f*PI));
+    for(int i=0;i<2;i++)
+        kit.post(translate({3.73f+i*3.74f,0,-4.693f}),"test.post",
+                 {.height=3.90f,.width=.24f,.left=i?.76f:0,.right=i?0:.76f,.seed=318u+i});
     s.place(s.addMesh("test.support",std::move(support)));
     // An open bay exposes the ridge supports, purlins and cross ties
     // that are hidden inside the smaller, enclosed workshop.
@@ -115,7 +183,7 @@ void sample(const char* file) {
     auto view=[&](const char* name,V3 eye,V3 target,float vfov) {
         s.addCamera(name,{eye,target,{0,1,0},vfov});
     };
-    view("a-face",{2.25f,2.1f,11.6f},{2.25f,1.86f,0},33);
+    view("a-face",{2.25f,2.4f,11.6f},{2.25f,2.10f,0},33);
     view("b-oblique",{5.7f,6.3f,5.2f},{-.05f,2.0f,-1.78f},32);
     view("c-eave",{2.13f,2.19f,1.18f},{1.59f,2.876f,.126f},26);
     view("d-course",{3.48f,3.98f,1.1f},{2.75f,3.234f,-.226f},29);
@@ -123,20 +191,36 @@ void sample(const char* file) {
     view("f-shutter",{2.26f,1.79f,1.89f},{1.24f,1.7f,0},35);
     // The porch has an open back so sky light reaches the reverse of
     // the second door, where its pegs and pivot seats can be inspected.
-    view("g-pivot",{5.65f,1.89f,-3.55f},{5.27f,1.89f,-2.38f},29);
+    view("g-pivot",{5.65f,1.89f,-3.90f},{5.27f,1.89f,-2.72f},29);
     view("h-grip",{-1.99f,1.24f,.34f},{-1.313f,1.21f,-.544f},18);
-    view("i-porch",{8.5f,2.5f,4.8f},{5.6f,1.38f,-1},34);
+    view("i-porch",{9.61f,2.5f,5.3f},{5.6f,2.26f,-1},42);
     view("j-brace",{6.25f,1.66f,1.65f},{5.6f,2.07f,-.1f},28);
     view("k-foot",{5.0f,.5f,.78f},{5.6f,.21f,-.1f},27);
     view("l-ridge",{4.54f,4.60f,-.9f},{2.84f,3.63f,-2.0f},31);
-    view("m-arm",{6.42f,2.09f,-2.91f},{5.984f,2.11f,-2.35f},14);
-    view("n-closed",{5.12f,1.50f,-.24f},{5.60f,1.14f,-2.05f},68);
+    view("m-arm",{6.42f,2.09f,-3.28f},{6.024f,2.05f,-2.693f},21);
+    view("n-closed",{5.22f,1.35f,-.24f},{5.60f,1.14f,-2.05f},68);
     view("o-end",{-8.07f,2.57f,-.68f},{-3.01f,2.75f,-2},35);
     view("p-tiles",{8.55f,4.94f,2.29f},{5.6f,2.65f,-1.1f},34);
-    view("q-bay",{43.1f,1.41f,18.1f},{35,2.28f,16},42);
+    view("q-bay",{44.1f,1.41f,17.4f},{35,2.28f,16},42);
     view("r-scarf",{29,2.78f,21.3f},{28.333f,3.17f,20.55f},26);
-    view("s-ties",{31,1.64f,18.4f},{28.34f,3.65f,15.8f},51);
-    view("t-purlin",{31.2f,3.38f,15.6f},{31.666f,3.84f,13.7f},30);
+    view("s-ties",{38.2f,2.7f,17.8f},{35,3.95f,16.1f},38);
+    view("t-purlin",{36.28f,3.18f,18.83f},{35,3.70f,18.30f},42);
+    view("u-foot",{36.03f,3.28f,19.87f},{35,3.265f,20.28f},34);
+    view("v-ridge",{36.19f,4.07f,16.36f},{35,4.38f,16},35);
+    view("w-tenon",{36.23f,3.19f,16.36f},{35,3.46f,16},33);
+    view("x-heel",{35.77f,2.91f,21.6f},{35,3.18f,20.48f},31);
+    view("y-side",{12.1f,3.28f,-.16f},{7.51f,3.4f,-2.13f},40);
+    view("z-seat",{8.72f,2.72f,-1.69f},{7.44f,3.24f,-2.206f},29);
+    view("za-apron",{8.41f,3.96f,-1.78f},{7.21f,3.51f,-2.23f},24);
+    view("zb-closure",{6.13f,3.92f,-1.32f},{6.78f,3.50f,-2.34f},29);
+    view("zc-reverse",{5.60f,1.27f,-5.22f},{5.60f,1.15f,-2.77f},55);
+    view("zd-shoe",{5.38f,.28f,-3.27f},{5.15f,.147f,-2.69f},27);
+    view("ze-bolt",{4.83f,1.26f,-3.57f},{5.20f,1.01f,-2.78f},27);
+    view("zf-sill",{-.73f,.54f,.86f},{-1.47f,.093f,-.128f},28);
+    view("zg-plate",{7.9f,2.72f,-1.23f},{7.42f,3.222f,-2.18f},28);
+    view("zh-pivot",{1.28f,1.93f,.58f},{1.54f,2.040f,-.03f},21);
+    view("zi-shutter",{.56f,1.27f,.46f},{1.034f,1.44f,.109f},48);
+    view("zj-knee",{6.06f,1.87f,.34f},{5.7f,1.82f,-.04f},33);
     s.build(0,1.f/60);
     report(s);
     s.save(file);
