@@ -59,3 +59,16 @@ The [two preferred projections](../out/scratch/coord-tide-r1/guide.png) preserve
 | 6 | (137.7,3.17,168.8) | (113,1.84,174.32) | 39.9° |
 
 The stair sail starts farther south at Z 218.2 and advances about 19 m over the minute. Keep its upper edge visible through the street. See the [quay survey](evidence/harbour.md) and [clearance checks](../out/scratch/ships-r1/clearance.txt) for contacts. The second yard study in [clay](../out/scratch/ships-r1/midway-clay.png) and [colour](../out/scratch/ships-r1/midway-colour.png) restores the cropped afterpost from (138,3.17,168.9) toward (113,1.84,175.6) with 40.5° vertical field. Test that position with the stevedores.
+
+### Four 4K probes with the oared craft
+
+The [clay](../out/scratch/coord-row/clay.png) and [reduced colour images](../out/scratch/coord-row/colour.png) add the ship sheds in use and the eastbound trireme. This [interim world](../out/scratch/coord-row/labels.tsv) includes terrain, acropolis, temple, sculpture, harbour, ships and galleys. It contains 16,841 meshes, 14,689,861 unique triangles and 429,571 instances. It built in 26.73 s, loaded from 1.4 GB of cache in 0.71–0.75 s, with no lamps yet. The clay pass used 1600 × 900 at six samples and −0.8 EV. The colour pass used 3840 × 2160 at 24 samples, default exposure, three indirect bounces and seed 42. Times include PNG encoding on the A4500, with other inspections sharing the pod.
+
+| Panel | Frame or camera | Seconds |
+| --- | --- | ---: |
+| 1 | Sea study at (9,54,509), as above | 7.757 |
+| 2 | Berth at (138,3.17,168.9), aimed at (113,1.84,175.6), 40.5° | 8.743 |
+| 3 | Film frame 324, centred on 10.8 s | 13.166 |
+| 4 | Registered shot 8 at zero seconds | 6.047 |
+
+At that mean, 1,800 frames would occupy one A4500 for about 4 h 28 min before encoding the film. Recalculate on the completed city, including vegetation, secondary lighting, smoke, higher sampling and scene updates. Check the native [oar bank](../out/scratch/coord-row/blades.png) for shoulder, belt and thigh transitions and the [rigging](../out/scratch/coord-row/rig.png) for a small seizing displaced above the mooring line. The stair sail now travels (−0.036,0,−0.204) m/s to avoid the closing yard composition.
