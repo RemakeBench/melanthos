@@ -167,7 +167,14 @@ uint64_t samples(Box table,Clock media,bool video,int frames,int64_t offset) {
             dts+=delta;
         }
     }
-    require(pts.size()==count && uint64_t(dts)==media.duration,"sample count or media duration mismatch");
+    require(pts.size()==count,"packet counts differ between stts and stsz");
+    std::cout<<count<<" packets, "<<media.duration<<'/'<<media.scale<<" s in mdhd, "
+             <<dts<<" ticks in stts, "<<offset<<" leading ticks trimmed\n";
+    // Some muxers report the edited AAC duration in mdhd, while stts
+    // necessarily counts the priming packet as well. Accept only the
+    // exact coded or exact presentation duration. Check the trim below.
+    require(media.duration==uint64_t(dts) || (!video && media.duration==uint64_t(audioLength)),
+            "media duration mismatch");
     Box ctts=table.one("ctts",true);
     if (!ctts.data.empty()) {
         require(video,"unexpected audio composition offsets");
@@ -189,8 +196,6 @@ uint64_t samples(Box table,Clock media,bool video,int frames,int64_t offset) {
         int64_t pad=dts-offset-audioLength;
         require(media.scale==rate && offset<=maxPriming && pad>=0 && pad<aacBlock,"audio coverage or priming mismatch");
     }
-    std::cout<<count<<" packets, "<<media.duration<<'/'<<media.scale<<" s of media, "
-             <<offset<<" leading ticks trimmed\n";
     return bytes;
 }
 } // namespace

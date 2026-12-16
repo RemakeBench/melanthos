@@ -26,7 +26,7 @@ The [build](../../out/scratch/sequence-test/build.log) and [render](../../out/sc
 
 The [raw streams](../../out/scratch/sequence-test/yuv.log) measured [1,036,800 and 259,200 bytes](../../out/scratch/sequence-test/sizes.txt), exactly 12 × width × height × 3/2 at 320 × 180 and 160 × 90. For a [colour check](../../out/scratch/sequence-test/flat.txt), the top-left pixel of 1298 enlarged to 2 × 2 gave RGB (223, 211, 195). The stream contained four Y′ values of 198, Cb 120 and Cr 134.
 
-In a separate directory, copies of 1290 replaced 1291 and 1294. Frame 1295 was absent, 1297 truncated to 32 bytes, 1298 cropped to one pixel and 1299 filled with that colour. The [failure log](../../out/scratch/sequence-test/errors.log) records all six errors. A misplaced harbour view from 1298 at 1292 triggered [jump, brightness and flash warnings](../../out/scratch/sequence-test/errors.tsv). The tool also rejected a PNG passed as an MP4, an odd output height and an empty frame range. This test produced no movie. A positive MP4 check requires the encoded animatic.
+In a separate directory, copies of 1290 replaced 1291 and 1294. Frame 1295 was absent, 1297 truncated to 32 bytes, 1298 cropped to one pixel and 1299 filled with that colour. The [failure log](../../out/scratch/sequence-test/errors.log) records all six errors. A misplaced harbour view from 1298 at 1292 triggered [jump, brightness and flash warnings](../../out/scratch/sequence-test/errors.tsv). The tool also rejected a PNG passed as an MP4, an odd output height and an empty frame range.
 
 ## Reading the report
 
@@ -46,12 +46,18 @@ Use the following on the pod once the complete 960 × 540 frame directory is rea
 set -eo pipefail
 ./build/sequence yuv "$FRAMES" |
   ffmpeg -f rawvideo -pixel_format yuv420p -video_size 960x540 -framerate 30 -i pipe:0 \
-    -i audio/score.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -crf 16 -preset medium \
+    -i audio/score.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -crf 14 -preset slow \
     -colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1 -color_range tv \
-    -chroma_sample_location center -c:a aac -b:a 256k -movflags +faststart "$MOVIE"
+    -chroma_sample_location center -c:a aac -b:a 320k -movflags +faststart "$MOVIE"
 ./build/sequence mp4 "$MOVIE"
 ```
 
 The C++ conversion preserves the PNG's sRGB transfer, applies the BT.709 matrix and maps luma to 16–235 and chroma to 16–240. Each centred chroma sample averages a 2 × 2 block before rounding. For the preview **after stills approval**, `./build/sequence yuv "$FRAMES" --w 3840 --h 2160 --half` first integrates each 2 × 2 area in linear light using the project's [resizer](../../src/image.cpp). The resulting stream and MP4 use 1920 × 1080.
 
 The container check expects a regular, unfragmented MP4 with one AVC or HEVC track and one 48 kHz stereo AAC-LC track. It verifies dimensions, movie and track durations, sample counts and sizes, decode intervals and any composition offsets. After subtracting the edit offset, the sorted video presentation times must hit every 1/30 s slot from zero. The AAC configuration and media clock must agree. The check allows up to 2,112 priming samples and less than one trailing AAC block around the expected 1,600 stereo pairs per picture. It reads metadata and checks the available media length. It does not decode either stream or establish visual quality.
+
+### First complete mux
+
+The [first encode](../../out/scratch/rough/encode.log) on `rough` produced a 104,542,632-byte file. The original check incorrectly assumed the AAC media header always includes encoder priming. In this file the decode time table (`stts`) spans 2,881,024 ticks, the edit list (`elst`) trims 1,024 ticks and the media header (`mdhd`) gives the exact edited duration of 2,880,000 ticks. The reader now accepts either the exact coded or exact presentation duration for AAC, checking the packet counts, cadence, priming and remaining coverage independently.
+
+Rerunning `./build/sequence mp4 build/melanthos_animatic.mp4` on the unchanged file exited successfully. The movie and both tracks run 60,000 movie ticks at 1,000 Hz. The AVC track contains 1,800 pictures at 960 × 540 with 921,600 ticks at 15,360 Hz. After accounting for frame reordering, each slot from 0 through 1,799 appears exactly once at 30 fps. The 2,814 AAC-LC packets cover 2,880,000 stereo sample periods from zero at 48 kHz after priming. No trailing ticks remain in the table.
