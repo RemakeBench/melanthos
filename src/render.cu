@@ -112,6 +112,7 @@ DEV Pixel path(const World& world,const Sky& sky,Ray ray,float dt,float cone,
         V3 l=scatter(m,h,-ray.d,rng,depth,throughput);
         if(maxcomp(throughput)<.001f) break;
         ray={h.offset(l),l};
+        if(m.transmit>0 && throughSheet(h,l)) crossSheet(world,h,ray,dt,INF);
         ++depth;
         if(depth>=3) {
             float survive=clamp(maxcomp(throughput),.14f,.91f);

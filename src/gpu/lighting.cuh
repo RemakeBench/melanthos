@@ -67,8 +67,34 @@ DEV V3 sunSample(const Sky& sky,Sampler& rng) {
     V3 offset=disk(rng.pair(2))*.00465f;
     return normalize(sky.sun+localToWorld(sky.sun,offset));
 }
+
+// The diffuse transmission lobe accounts for one physical layer. Cross
+// its exit face once, without ignoring an entire instance or jumping a
+// fixed distance through the seams, hems or other sheets behind it.
+__device__ __noinline__ float crossSheet(const World& world,const Surface& h,Ray& ray,
+                                        float dt,float end) {
+    float gauge=h.mat==SAIL?.011f:(h.mat==FABRIC?.016f:.003f);
+    float maxPath=gauge/fmaxf(.085f,-dot(h.ng,ray.d));
+    Hit hit=trace(world,ray,dt,fminf(end,maxPath));
+    if(hit.instance==NONE) return 0;
+    const Instance& inst=world.instances[hit.instance];
+    const Tri& tri=world.tris[hit.tri];
+    if(inst.id!=h.id || (inst.mat==INHERIT?tri.mat:inst.mat)!=h.mat) return 0;
+    // Inspect the outward winding before surface() would face it to the
+    // incident ray. A nearby entry face or a folded edge is an occluder.
+    V3 outward=normal(inst.inv,cross(tri.e1,tri.e2));
+    if(dot(outward,ray.d)<=0 || dot(outward,h.ng)>-.45f) return 0;
+    V3 push=outward*h.epsilon;
+    ray.o+=ray.d*hit.t+push;
+    return hit.t+dot(push,ray.d);
+}
+DEV bool throughSheet(const Surface& h,V3 l) {
+    return (h.mat==SAIL || h.mat==FABRIC || h.mat==LEAF || h.mat==GRASS) && dot(h.ng,l)<0;
+}
 DEV bool visible(const World& world,const Surface& h,V3 l,float dt,float end=INF,Query q=ANY_SOLID) {
-    return trace(world,{h.offset(l),l},dt,end,q).instance==NONE;
+    Ray ray{h.offset(l),l};
+    if(q==ANY_SOLID && throughSheet(h,l)) end-=crossSheet(world,h,ray,dt,end);
+    return trace(world,ray,dt,end,q).instance==NONE;
 }
 
 // Inverse-square area light approximation. Reservoir selection picks a
