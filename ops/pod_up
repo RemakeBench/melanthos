@@ -1,11 +1,12 @@
 #!/bin/bash
 # Make sure a GPU pod exists and is set up. Creates one (community RTX 3090, falling back to A4500/A4000/4090) only if
-# no 'polis-' pod exists. Spending is capped by ops/guard.py (terminates pods at ~$19.50 total spend or 2 h idle).
+# no pod with this project's tag exists. Spending is capped by the operator's budget guard (stops pods at $19.50 of your $20, or after 2 h idle).
 D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"; touch last_use
 env -u PYTHONPATH python3 -I - <<'PY'
 import sys, os, time; sys.path.insert(0,'.'); import rp
 me = rp.pods()
-if me['clientBalance'] < 10.6: sys.exit('pod_up: budget exhausted (balance %.2f); not creating a pod' % me['clientBalance'])
+spent = float(open('ledger').read()) if os.path.exists('ledger') else 0.0
+if spent >= 19.4: sys.exit('pod_up: your $20 GPU budget is used up (spent %.2f); not creating a pod' % spent)
 mine = [p for p in me['pods'] if p['name'].startswith('polis-')]
 def wait_ssh(pid, secs):
     for _ in range(secs // 10):

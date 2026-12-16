@@ -5,7 +5,7 @@ parallel work and for judging, but no other model or person writes code here.
 
 ## The goal
 
-A **photorealistic 4K cinematic clip** (3840×2160, 30 fps, ~40 s) of an ancient Greek city at its height,
+A **photorealistic, scored 4K cinematic film** (3840×2160, 30 fps, ~60 s, with your own music) of an ancient Greek city at its height,
 built entirely in **C++** and rendered offline on a rented NVIDIA GPU.
 
 The feeling to hit: the sun-drenched, lived-in classical Greece of the big open-world historical games —
@@ -98,10 +98,8 @@ copy or port its code.** Your world, engine and modules are your own. Read-only:
    render the 8 matching shots as 4K stills to `out/stills/`, write `docs/STATUS.md` (scores, what is
    weak, the planned camera path, an estimate of the final render time and cost), **and stop**. Do not
    render the clip until the operator approves the stills.
-8. **The clip** (after approval) — **superseded by `docs/CINEMATIC.md`** (60 s, scored, cut to the music; read it now): render frame by frame at 3840×2160, 30 fps, ~40 s, slow cinematic
-   camera moves through the city, impressive from the first frame, no text, no audio. Encode a
-   high-bitrate H.264 or H.265 MP4 to `out/final/polis_4k.mp4`, plus a 1080p preview. Write `README.md`
-   (what is in it, numbers, how to run, how it was made).
+8. **The clip** (after approval): follow `docs/CINEMATIC.md` — a ~60 s, 4K, 30 fps cinematic film with your
+   own score. Then write `README.md` (what is in it, numbers, how to run, how it was made).
 
 ## Compute and budget — hard rules
 
@@ -112,12 +110,12 @@ copy or port its code.** Your world, engine and modules are your own. Read-only:
   CMake 3.22, Ninja, ffmpeg, 16 CPU cores. Compile with `-arch=sm_86` (or query the device). Build
   directories live on the pod (`build/` is not synced back); print the device name at startup.
 - The **total GPU budget is $20** and it also has to pay for the final clip render. `cat ops/balance`
-  shows the spend so far (updated every minute). `ops/guard.py` (already running, do not stop or edit it) terminates the
-  pod at the budget cap or after 2 hours with no `ops/remote` call; `ops/pod_up` brings a fresh one
+  shows your spend so far against your $20. The operator's budget guard (outside this folder) terminates your
+  pods at $19.50 or after 2 hours with no `ops/remote` call; `ops/pod_up` brings a fresh one
   back. Everything on the pod is disposable: keep all source and results in this folder.
 - Work only inside this project folder (plus read-only access to the reference project).
 
 ## Deliverables
 
-`out/final/polis_4k.mp4`, `out/stills/*.png` (4K), `refs/`, `docs/` (art bible, contract,
+`out/final/<city>_4k.mp4` (with your score), `audio/score.wav`, `out/stills/*.png` (4K), `refs/`, `docs/` (art bible, contract,
 composition, LOG with every round's scores, STATUS), `README.md`, and the full source.
