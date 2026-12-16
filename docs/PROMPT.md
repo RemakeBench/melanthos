@@ -57,7 +57,7 @@ A harbour polis climbing from a bay to a rocky acropolis, mountains behind, isla
 - A persistent render server or scene cache (build/serialize the world once, render many cameras
   quickly) so iteration is fast. Deterministic time; seeded randomness.
 - **Measure early** what a 4K frame costs at final quality, and design for it: the ~1,200-frame clip must
-  render within what is left of the $20 budget (plan for ≤ 25 GPU-hours on the 3090).
+  render within what is left of the $20 budget (plan for ≤ 25 GPU-hours on this class of GPU).
 
 ## Reference project — method only
 
@@ -108,7 +108,7 @@ copy or port its code.** Your world, engine and modules are your own. Read-only:
 - **Never render on this Mac.** It has no NVIDIA GPU, and heavy local work freezes it. Edit code locally;
   compile and render only on the GPU pod via `ops/remote '<command>'` (see `ops/README.md`). A quick local
   syntax check of host-only C++ is fine; nothing else.
-- The pod has an RTX 3090 (sm_86, 24 GB; or similar), CUDA 12.4 (`nvcc` in `/usr/local/cuda/bin`), g++ 11,
+- The pod has an RTX 3090 or RTX A4500 (Ampere, sm_86, 20–24 GB; whichever was free), CUDA 12.4 (`nvcc` in `/usr/local/cuda/bin`), g++ 11,
   CMake 3.22, Ninja, ffmpeg, 16 CPU cores. Compile with `-arch=sm_86` (or query the device). Build
   directories live on the pod (`build/` is not synced back); print the device name at startup.
 - The **total GPU budget is $20** and it also has to pay for the final clip render. `cat ops/balance`
