@@ -212,6 +212,41 @@ int lamps(const char* cache) {
     return !lit||failed>0;
 }
 
+// Work in the unskewed local coordinates of each three-flag inlet.
+// Look for the underside of the open door board above the flags. A
+// second downward ray measures the actual vertical separation there.
+int inlets(const char* cache) {
+    auto s=Scene::load(cache);
+    int tested=0,contact=0,hit=0,bad=0;
+    float gap=1;
+    for(auto& i:s.instances) if(s.label(i.id)=="houses.inner") {
+        auto b=s.blas[i.root];
+        if(fabsf(b.lo.z+1.215f)>.003f||fabsf(b.hi.z+.361f)>.008f||
+           fabsf(b.lo.x+.582f)>.01f||fabsf(b.hi.x-.58f)>.01f) continue;
+        Affine g=inverse(i.inv);
+        ++tested;
+        int captures=0;
+        for(int j=0;j<15;j++) for(int k=0;k<51;k++) {
+            V3 p=point(g,{-.471f+.009f*k,.095f,-.408f-j*.028f});
+            plant_test::Ray up{p,{.00001f,1,.00001f}},down{p,{.00001f,-1,.00001f}};
+            auto inner=[](auto name){return name=="houses.inner";};
+            up.cast(s,inner);
+            if(up.id==NONE||up.best>.023f) continue;
+            down.cast(s,inner);
+            if(down.id==NONE||down.best>.046f) continue;
+            float clearance=up.best+down.best;
+            ++captures;
+            gap=std::min(gap,clearance);
+            contact+=clearance<.006f;
+        }
+        hit+=captures;
+        bad+=!captures;
+    }
+    std::printf("Three-flag inlets %d. Floor to leaf samples %d. Minimum clearance %.5f m. "
+        "Under 6 mm %d. Inlets with no sample %d.\n",tested,hit,gap,contact,bad);
+    return tested!=261||contact||bad;
+}
+
 // Count visible labels to distinguish header blocks from wall plaster,
 // or otherwise similar roofs. This pinhole trace is at mid-shutter.
 int panels(const char* cache) {
@@ -300,6 +335,7 @@ int recesses(const char* cache) {
 }
 }
 int main(int argc,char** argv) {
+    if(argc==3 && std::string_view(argv[1])=="--inlets") return inlets(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--lamps") return lamps(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--clear") return clear(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--gates") return gates(argv[2]);
