@@ -396,3 +396,88 @@ The [previous](../../out/scratch/sea-r4/before.log) and [current](../../out/scra
 | galleys-blades-0 | .874 | .884 |
 
 In the first pass the three faster stern trails had broad pale patches. The final native crop shows thinner, torn strands separated by dark water. At the smaller film inspection size those lines blend together sooner. The slow stair stem stays mostly in sail shadow. The pressure rise is easiest to see in silhouette in the first row of stems. The stationary and film checks sample the stroke at selected instants and cannot establish flicker between samples. The visible decks and open tender boards stay dry in the checks. Beneath the sealed merchant decks the sea still intersects the hidden bilges, as noted in the [ship construction checks](ships.md). The low galley sole is the only interior cut in this pass.
+
+## Round 5 · The bow wave and the recovery stroke
+
+### What moves
+
+The eastbound galley advances along +X at 1.2 m/s. At zero seconds the red bow post between the two painted eyes is near X −69 and the two steering blades flank the stern near X −102. Port lies on the lower Z side. The [displaced surface](../../src/gpu/swell.cuh) now separates the shoulder running along the planks from the wave spreading out from the bow. The second crest grows behind the stem, travels with the hull and curls differently on the two sides as each meets the cross sea. This is strongest at the narrow galley entry and also appears at the two merchant bows travelling with the prevailing swell, stair and offing. The slow stair boat and the galley each leave a curved train of transverse crests and hollows between their quarter blades. A separate roll peels off the port steering blade and the two low speed merchant blades. The [lighter strands](../../src/gpu/sea.cuh) break along those crests.
+
+There are still 170 working oars with the 2.4 second stroke and station phases given in round 4. Each blade pushes up its own lip at the intersection with the swell. Variation in pressure depends on tier, station, bank and the passing waves. The release wave expands at .311 to .415 m/s, drifts astern relative to the hull and fades by 2.28 s. Adjacent release waves overlap in the recovery. The oars and their paths belong to [galleys](galleys.md). No changes to the rowing keys or hull motion were required.
+
+Water drains from three points on each blade as the edge turns out of the water. A thread narrows into separate drops. Launch velocity follows the turning edge plus a small downward and lateral slip. The subsequent fall uses 9.81 m/s². Each particle is a stretched ellipsoid with separate entrance and exit intersections. [Trace](../../src/gpu/trace.cuh) stores an octahedral normal and the interface side. The [water shader](../../src/render.cu) handles reflection, refraction and transmission into the sea. A ray visiting the sea after crossing a drop can still see through the wave to the bed. Both clay and colour trace the same moving shapes. No host mesh, camera overlay, extra instances or cache changes.
+
+### Reading the panels
+
+Use the [inventory](../../out/scratch/vegetation-r4/labels.tsv) and [registered cameras](../../out/scratch/vegetation-r4/views.tsv) from the assembled city used here. The water label is `terrain.sea` in every panel, including the procedurally intersected drops. Read across then down. Open clay first, then the same views in colour.
+
+| Contacts | Panel order | Paired proof |
+| --- | --- | --- |
+| Galley bow, `galleys.hull` | Entire hull from ahead and the painted eyes, high at 0 and 1.16 s, both sides low, then fixed at the waterline looking straight at the approaching stem | [Clay](../../out/scratch/sea-r5/clay/bow.png) · [Colour](../../out/scratch/sea-r5/colour/bow.png) |
+| Galley stern and port blade, `galleys.hull` and `galleys.steering` | Overall wake and port bearing, centre between the two blades, shaded blade from above then low. Rows 2–4 follow the boat at 0 and .9 s | [Clay](../../out/scratch/sea-r5/clay/stern.png) · [Colour](../../out/scratch/sea-r5/colour/stern.png) |
+| Sheltered bow and stern, `ships.stair` and `ships.rudders` | Bow and stern in context, then the bow, the paired rudders and the wave at the lower edge of the afterpost. Fixed close pairs at 0 and 1.45 s | [Clay](../../out/scratch/sea-r5/clay/stair.png) · [Colour](../../out/scratch/sea-r5/colour/stair.png) |
+| Outer bow, `ships.offing` | Both shoulders from above, then two low tracking pairs at 0 and 1.5 s | [Clay](../../out/scratch/sea-r5/clay/offing.png) · [Colour](../../out/scratch/sea-r5/colour/offing.png) |
+| Recovery, `galleys.oars` | Fixed close starboard view at .71, .76, .81, .86, .92 and 1.03 s. Stop the shutter here to resolve the draining edge, breakup, shadows and last drops | [Clay](../../out/scratch/sea-r5/clay/drain.png) · [Colour](../../out/scratch/sea-r5/colour/drain.png) |
+| Stroke, `galleys.oars` | `galleys-oars-cycle` at frames 288, 306, 314, 324, 342, 359. Mid-drive, release, drainage, feather, catch, end of bar | [Clay](../../out/scratch/sea-r5/clay/stroke.png) · [Colour](../../out/scratch/sea-r5/colour/stroke.png) |
+| Adjacent impulses, `galleys.oars` | `galleys-oars-blades` at the same six times, also stationary | [Clay](../../out/scratch/sea-r5/clay/blades.png) · [Colour](../../out/scratch/sea-r5/colour/blades.png) |
+| Assembled city, `galleys.hull`, `galleys.oars`, `galleys.banks` and `galleys.rowers` | `galleys-film-` at 288, 306, 324, 342, 359. Then `galleys-oars-face` and numbered views 1 and 6 at the drainage instant, frame 314 | [Clay](../../out/scratch/sea-r5/clay/film.png) · [Colour](../../out/scratch/sea-r5/colour/film.png) |
+
+### Reproduction
+
+Use `--load build/vegetation-r4/scene.bin --seed 42 --bounces 2`. This is a 19-module assembly, 53,579,560 triangles and 2,029,596 instances, including the previous galley and harbour builds. All film checks are individual stills at the stated frame divided by 30 seconds. Default shutter 1/60 s. The [two numbered views](../../out/scratch/sea-r5/ref.png) have the corresponding references on the left.
+
+- Bow, stern, stair and offing use 1088 × 612. The clay pass uses 8 samples at −.49 EV and colour 15 at +.42 EV. The registered wide shots in the first panels are `galleys-hull-oblique` and `galleys-hull-wake`.
+- Drain uses 1248 × 702 with 8 and 17 samples at the same exposures, `--shutter 0`.
+- Stroke, blades and film use 1088 × 612, 8 samples at −.70 EV for clay and 12 at 0 EV for colour with the registered light and lens.
+- For other cameras use `--shot 1 --aperture 0` and the following arguments. In each row with two times the eye and target stay fixed. Commas separate world coordinates.
+
+```
+panel           --pos                --target               --vfov  --time
+bow 1R          -65.41,2.67,215.21   -70.71,1.13,210.35     34       0
+bow 2L          -62.72,6.8,211.28    -71.08,.06,210         33       0
+bow 2R          -62.72,6.8,211.28    -69.658,.06,210        33       1.16
+bow 3L          -67.13,.48,214.66    -69.93,.175,210.33     29       0
+bow 3R          -65.24,.51,205.36    -68.26,.14,209.52      28       1.16
+bow 4           -65.19,.336,210.33   -69.5,.13,210          19       0 1.16
+stern 1R        -105.5,2.78,202.62   -101.41,1.57,208.19    36       0
+stern 2L        -109.47,2.02,212     -103.3,.07,210         32       0
+stern 2R        -108.39,2.02,212     -102.22,.07,210        32       .9
+stern 3L        -105.01,1.94,205.59  -102.47,.08,207.5      30       0
+stern 3R        -103.93,1.94,205.59  -101.39,.08,207.5      30       .9
+stern 4L        -104.27,.483,208.23  -101.68,.13,207.59     27       0
+stern 4R        -103.19,.483,208.23  -100.6,.13,207.59      27       .9
+stair 1L         108.6,3.62,204.89    101.8,.8,212          37       0
+stair 1R         108.66,2.66,231.64   103.64,.87,225.04     33       0
+stair 2          102.48,.66,207.16    100.62,.06,210.5      27       0 1.45
+stair 3          101.34,1.98,231.23   103.46,.08,226.69     31       0 1.45
+stair 4          105.49,.312,228.98   103.5,.034,226.57     20       0 1.45
+offing 1L        124.03,4.95,557.31   117.56,.88,569.69     33       0
+offing 1R        110.61,5.65,561.71   117.44,.69,567.66     31       1.5
+offing 2L        112.8,.77,565.04     116.46,.1,567.68      29       0
+offing 2R        112.17,.77,563.195   115.83,.1,565.835     29       1.5
+offing 3L        120.02,.53,562.25    116.98,.14,566.96     22       0
+offing 3R        119.39,.53,560.405   116.35,.14,565.115    22       1.5
+drain           -83.69,.44,216.9     -84.38,.149,215.08     19.6     see above
+```
+
+### Performance and limits
+
+The first version including the falling drops used 177 registers in the primary CUDA kernel, up from 165. The [unbounded build](../../out/scratch/sea-r5/rise.log) took 1.783 s to trace view 1. Even [outside the release phase](../../out/scratch/sea-r5/zero-rise.log) this was 1.773 s, compared with [1.269 s](../../out/scratch/sea-r5/zero-before.log) in the previous renderer. A 16 × 8 block now has a compiler target of three resident blocks, giving 168 registers and 1248 bytes of stack per thread on the RTX A4500. The kernel keeps the existing launch dimensions.
+
+Below are trace seconds on the A4500 for the [previous build](../../out/scratch/sea-r5/bench-before.log) and [bounded build](../../out/scratch/sea-r5/bench-final.log) at .85 s, 1280 × 720, 8 samples, 2 bounces. The device showed no other active GPU jobs before, between or after these two runs. Small differences on the five numbered views are within the variability of a single pair. Close views with the draining bank filling the frame remain more expensive.
+
+| View | Previous | Bounded |
+| --- | ---: | ---: |
+| 1 | 1.270 | 1.256 |
+| 6 | .577 | .574 |
+| 8 | 1.156 | 1.146 |
+| 2 | .677 | .673 |
+| 4 | .807 | .805 |
+| galleys-oars-cycle | .691 | 1.038 |
+| galleys-hull-oblique | .993 | 1.039 |
+
+A short dark line in the first high and low clay views came from clipping the raised pressure wave ahead of the post. The last revision extends the galley reach from 35 to 37.62 m to let the envelope decay. The high view now shows uninterrupted water ahead of the bow. The cost pair, stern, offing, stair rows 1–3, bow row 1 and bow 3L used the bounded build before that adjustment (`build/sea-r5/final`, SHA-256 prefix `8015862b4623c429`). The remaining views use `build/sea-r5/front` (`3a54e82ff8065eb0`), also at 168 registers. Only the latter build includes the increased reach.
+
+At the fixed cameras the last blades pass the lens between frames 342 and 359. Waves are still spreading into the free water behind them. The narrow pressure rise at the shaded steering blade reads best in stern row 4, while the slow coastwise boat leaves a much smaller wave between its blades. The unblurred drainage views resolve streams and individual drops. The same details become difficult to separate at the frame distance and normal shutter. Pressure, entrainment and drop release are analytic approximations. Individual drops disappear beneath the first visible wave and do not drive a second simulation of spray at impact. The close views sample specific instants and cannot establish continuity between all frames.
+
+The reference approach has broader broken water and more concentrated light to the right. The reference berth has stronger yellow-green transmitted light and finer caustics. Those wider sea, bed and quay interactions and the stationary craft remain separate work.
