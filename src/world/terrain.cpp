@@ -1,4 +1,5 @@
 #include "terrain.hpp"
+#include "houses.hpp"
 #include "world.hpp"
 #include "geom.hpp"
 
@@ -417,7 +418,8 @@ float site(float x,float z) {
             h=bed+verge(x,z,slot,side)*step(30,16,t)*step(137,134,z);
         }
     }
-    return h;
+    // Apply the residential survey to both the mesh and ground() queries.
+    return housingCut(x,z,h);
 }
 
 // Dyadic cells with finer runs along the physical breaks in grade. Adjacent
