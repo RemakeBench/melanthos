@@ -475,3 +475,66 @@ Read [neutral 1–4](../out/scratch/assembly51/clay/plate-1.png) and [5–8](../
 | [8 Mole](../out/scratch/assembly51/pair-8.png) | 74 / 77 | 39 / 33 | 67 / 68 | 140 / 130 | −16 / −18 |
 
 The hard stripe across the stair still divides the scene in two. In 4 the treads get sun while the shelves and wall on the left stay dark. Seek a broken shadow from the olive and a little more light on the stored pots. In 7 the dark end absorbs much of the foreground and the bright end already exceeds the target. Hold the sea and catch the upper course of the wall with warm light. Compare the road into the agora with the shade beneath the stalls. Keep the middle of the crossing open as the group nearer the front moves through it.
+
+## Cost of the inhabited town
+
+The [clean build](../out/scratch/cost/build.log) includes the new cuts, lighting, market stocks, theatre and both olives through `a8744a1`. It precedes the next revision to the shore, rowers and blade release. See the [source checksums](../out/scratch/cost/inputs.txt), [331 groups](../out/scratch/cost/labels.tsv) and [camera table](../out/scratch/cost/views.tsv). This adds `vegetation.lane` and `vegetation.spur` to the previous survey. No reference images are used to render a pixel. The GeForce RTX 4090 ran at compute capability 8.9 with a 450 W limit, on the secure cloud at $0.89/h. Host setup took about six minutes on this rental. All five CTests passed. The 19-module assembly built in 133.154 seconds with 31,125 meshes, 53,579,560 unique triangles, 2,043,875 placements, 4,072,651 top-level nodes, 84 lights, 46 plumes and five wakes. This includes 261 courtyard houses before the potters' strip and 310 people outside the oar banks.
+
+### Pictures and contact tests
+
+The [clay](../out/scratch/assembly60/clay.log) and [colour](../out/scratch/assembly60/colour.log) stills used the same setup as the previous eight comparisons, this time on the dedicated GPU. See [neutral A](../out/scratch/assembly60/clay/plate-1.png) and [B](../out/scratch/assembly60/clay/plate-5.png) before the [colour A](../out/scratch/assembly60/colour/plate-1.png) and [B](../out/scratch/assembly60/colour/plate-5.png). The [measurements](../out/scratch/assembly60/stats.txt) show the original first and the 1920 × 1080 image second. Luma, standard deviation and red minus blue use 8-bit display levels.
+
+| Target and city | Mean luma | Luma SD | Median luma | Saturation % | Red minus blue |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [1 Landfall](../out/scratch/assembly60/pair-1.png) | 100 / 99 | 47 / 46 | 91 / 84 | 41 / 41 | −28 / −21 |
+| [2 Eaves](../out/scratch/assembly60/pair-2.png) | 135 / 136 | 55 / 50 | 148 / 145 | 43 / 42 | 21 / 18 |
+| [3 Market](../out/scratch/assembly60/pair-3.png) | 119 / 120 | 60 / 56 | 118 / 124 | 44 / 41 | 35 / 25 |
+| [4 Stair](../out/scratch/assembly60/pair-4.png) | 119 / 114 | 53 / 51 | 117 / 111 | 36 / 36 | 34 / 34 |
+| [5 Theatre](../out/scratch/assembly60/pair-5.png) | 135 / 136 | 53 / 46 | 144 / 175 | 31 / 34 | 30 / 20 |
+| [6 Unloading](../out/scratch/assembly60/pair-6.png) | 129 / 130 | 61 / 54 | 140 / 136 | 33 / 35 | −15 / −13 |
+| [7 Last sun](../out/scratch/assembly60/pair-7.png) | 112 / 113 | 54 / 52 | 104 / 107 | 40 / 40 | 44 / 43 |
+| [8 Mole](../out/scratch/assembly60/pair-8.png) | 74 / 75 | 39 / 36 | 67 / 62 | 32 / 35 | −16 / −16 |
+
+A close mean can mask large differences within a scene. In 5 the sunlit tiers and the pale earth of the performance area occupy a large fraction of the picture, but the thin roof keeps the stage in deep shadow. At 7, the median has risen from 64 to 107. The sky over the warm wall leaves less separation in some of the shadows between roofs. At 8, inspect the fall of light from the fires onto stone against the light reflected from the water.
+
+* Run the [market](../out/scratch/cost/market.log), [stair](../out/scratch/cost/acropolis.log) and [rim](../out/scratch/cost/sight.log) checks on the full assembly. The closest foot of the cart stand sinks 8.34 mm into the earth. Both tyre bottoms are within 2.36 mm. All 1,200 tread probes, 3,024 market rays and 9,747 rim probes passed.
+* [Routes](../out/scratch/cost/routes.log), [both gate toes](../out/scratch/cost/gates.log), [drains](../out/scratch/cost/drains.log) and [visibility](../out/scratch/cost/views.log) use the [terrain](evidence/terrain.md) and [house](evidence/houses.md) checks. No overlaps in 72,453 stone bounds over the reserved lots and paths. The greatest height change at either gate toe was 1.74 mm across a 22 mm span. The least fall on the 261 drainage runs was 15.8 mm.
+* The [wood and bed tests](../out/scratch/cost/foot.log) found a surface at all 1,950 trunk origins. The [reverse clearance test](../out/scratch/cost/roots.log) found 231.5 mm of existing ground above one of them at (−64.41,17.4889,42.8). Inspect the foot here in section. The [39 courts](../out/scratch/cost/court.log), [22 lane trees](../out/scratch/cost/lanes.log) and [spur bough](../out/scratch/cost/spur.log) clear the neighbouring roofs, lines and sight marks in the sampled poses. The [shared morning sun](../out/scratch/cost/shade.log) gives 26,953 transitions between sun and the moving shadow of the workshop tree on the 20 mm grid.
+* The [master](../audio/score.wav) checks at −16.20 LUFS, −1.80 dBTP and 2,880,000 stereo periods. Its loudest pair remains at frame 1296.
+* The [lens survey](../out/scratch/cost/director.log) checked all eight stills and all 1,800 shutter centres, including the two holds. After allowing for the lens and relative motion, the smallest still clearance is 0.8132 m beside the cypress at 7. The nearest moving point is 0.7587 m above the theatre revetment at 864. The lens clears a gateway turn by 1.1891 m at 1084.
+
+### Motion samples at release resolution
+
+These are separate test images distributed over the edit. Use three indirect bounces, seed 42 and the centred 1/60 s shutter. The GPU rendered these views alone. Some CPU geometry probes ran at the same time. See the [neutral run](../out/scratch/cost/clay.log) at 1280 × 720, ten samples and −0.7 EV, [A](../out/scratch/cost/clay-a.png) and [B](../out/scratch/cost/clay-b.png). The [3840 × 2160 run](../out/scratch/cost/colour.log) at 48 samples and 0 EV took 179.227 seconds in the loop and 187.302 seconds overall. See [colour A](../out/scratch/cost/colour-a.png), [colour B](../out/scratch/cost/colour-b.png) and [statistics](../out/scratch/cost/stats.txt). Read panels across each row. Timing includes path tracing, filtering and download. Preparation of the next frame and PNG encoding overlap tracing.
+
+| Panel | Frame | Light | Seconds | Frames represented | Estimated seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A1 | 108 | 9 | 17.302 | 216 | 3737 |
+| A2 | 252 | 6 | 6.907 | 72 | 497 |
+| A3 | 324 | 6 | 14.643 | 72 | 1054 |
+| A4 | 431 | 6 | 9.067 | 72 | 653 |
+| A5 | 432 | 4 | 8.05 | 72 | 580 |
+| A6 | 540 | 4 | 11.35 | 72 | 817 |
+| A7 | 648 | 10 | 11.285 | 144 | 1625 |
+| A8 | 792 | 10 | 11.508 | 144 | 1657 |
+| B1 | 936 | 10 | 12.706 | 144 | 1830 |
+| B2 | 1068 | 10 | 6.74 | 144 | 971 |
+| B3 | 1206 | 10 | 8.595 | 108 | 928 |
+| B4 | 1295 | 10 | 11.543 | 36 | 416 |
+| B5 | 1296 | 7 | 17.15 | 144 | 2470 |
+| B6 | 1512 | 7 | 13.217 | 144 | 1903 |
+| B7 | 1620 | 8 | 3.173 | 72 | 228 |
+| B8 | 1764 | 8 | 14.98 | 144 | 2157 |
+
+At this rate, **21,523 s or 5.98 GPU-hours** pays for 1,800 images at 48 samples per pixel, about $5.32 at the measured rental rate. Earlier geometry needed 4.66 GPU-hours. The [80-sample test](../out/scratch/cost/dense.log) takes 28.895, 15.119, 19.230, 28.566 and 24.958 seconds for [frames 108, 431, 1295, 1296 and 1764](../out/scratch/cost/dense.png). Compare the [neutral crop guide](../out/scratch/cost/native-clay.png), [48-sample crops](../out/scratch/cost/native-colour.png) and [80-sample crops](../out/scratch/cost/native-dense.png) in order down each strip. The two colour strips show original pixels. Extra sampling makes the defocused area above the sealed pot quieter. Grain persists at the edges of the distant posts. Identify the affected parts of the edit before increasing that budget. The seams on the vessels, shape of the bronze and wear at the stage are similar at both rates.
+
+For the approved film, a starting plan at 48 samples per pixel splits at cuts as follows. It permits one encode per section, one final audio encode and a lossless video stream copy of the sections in story order, per the [join test](#continuity-across-assemblies-and-encoders). Numbers are half-open frame ranges. Use the same seed and absolute frame time on all workers. Check that the scene digest matches on all hosts.
+
+| GPU | Sections | Seconds of GPU work |
+| --- | --- | ---: |
+| A | [0,360) | 5,289 |
+| B | [360,864) | 5,332 |
+| C | [864,1152) and [1584,1800) | 5,186 |
+| D | [1152,1584) | 5,717 |
+
+The slowest part takes about 95 minutes, or about 127 minutes if raised to 64 samples throughout. With five machines, a division at 288, 720, 1008, 1296, 1584 and 1656 gives 4,235, 4,729, 3,715, 4,471 and 4,373 seconds at 48 samples. Give the sixth section to C and the seventh to D. At 64 samples this gives a longest estimate near 105 minutes. Allow for provisioning, compilation, assembly, codec, transfer and recovery. Refresh times after changes in the water and light transport. GPU availability and host performance vary.
