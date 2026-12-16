@@ -143,3 +143,125 @@ At renderer construction, the host groups connected timber within each mesh by c
 The fixture gave 223 pieces and six matched panels for six pulls, using 0.2 MiB. The thirteen-module cache gave 20,000 pieces and 5,228 matched panels for 5,228 pulls, using 27.3 MiB. Preparation and upload took 0.497–0.591 s in the 4K city trials. The scene cache format is unchanged.
 
 Pieces that share an exact corner can join, and a curved strake still gets one overall direction. Strongly changing the relative pose of a pull and panel after construction would leave the abrasion at its initial place on the panel. The very close iron arc and wooden pegs retain soft shading and visible low-sided geometry. Identical instances with identical local dimensions and tint can repeat. The numbered survey uses an earlier city cache without the later trees or lighting additions.
+
+# Surface trials · round 3
+
+The [material evaluator](../../src/gpu/materials.cuh) changes colour, roughness, sheet transmission and shading normals. Geometry, cameras, placement labels, lighting, motion and the colour transform are held fixed within each comparison. The material pass owns no placement labels. Review the visible material on the assemblies below. The individual builders cover their entire inventories and load paths.
+
+### Paired stills
+
+Read across then down, A–D on each sheet. View the [city clay](../../out/scratch/surfaces-r3/clay/), [revised ship clay](../../out/scratch/surfaces-r3/deck-grey/) and [clay time samples](../../out/scratch/surfaces-r3/time/) before the corresponding [city colour](../../out/scratch/surfaces-r3/colour/), [revised ship colour](../../out/scratch/surfaces-r3/deck-colour/) and colour time samples. Within each set the names match. For time samples exchange the prefix `clay-` for `colour-`. Compare the [eight originals](../../refs/) with both context sheets. Use the earlier trials and [native triples](../../out/scratch/surfaces-r3/native/) after those pairs.
+
+The [city inventory](../../out/scratch/surfaces-r3/labels.tsv) and [cameras](../../out/scratch/surfaces-r3/views.tsv) come from the nineteen-module assembly in `build/terrain-r5/scene.bin`. Its 27,825 meshes hold 37,702,038 unique triangles for 1,688,307 placements and 84 lights. The [updated ship inventory](../../out/scratch/surfaces-r3/ship-labels.tsv) and [cameras](../../out/scratch/surfaces-r3/ship-views.tsv) use the separate `terrain,harbour,ships,life` assembly frozen from `build/ships-r2/scene.bin` into `build/surfaces-r3/ship.bin`. Its 18,849 meshes hold 15,612,721 triangles for 480,685 placements with no lamps. The two assemblies differ in ship construction. Refer to [ships](ships.md) for details of its later fittings. Compare changes in surface response within an assembly.
+
+| Sheet | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| survey1 | ships-berth-face | ships-berth-oblique | ships-berth-join | ships-berth-detail |
+| survey2 | ships-work-face | ships-work-detail | ships-rudders-join | ships-furl-detail |
+| survey3 | houses-food-face | houses-food-join | market-trestle-oblique | walls-hatch-join |
+| survey4 | theatre-benches-face | theatre-benches-rim | theatre-benches-join | theatre-benches-detail |
+| survey5 | harbour-quay-oblique | harbour-quay-detail | potters-stairs-detail | acropolis-court-detail |
+| survey6 | temple-order-face | temple-order-oblique | temple-order-join | temple-order-detail |
+| survey7 | harbour-freight-oblique | ships-film-431 | potters-jars-face | potters-board-face |
+| survey8 | cloth-mantle-face | cloth-mantle-detail | cloth-chiton-face | cloth-chiton-oblique |
+| survey9 | cloth-stair-wind | cloth-stair-reverse | market-madder-face | market-linen-detail |
+| survey10 | life-helmsman-face | life-helmsman-detail | life-porter-oblique | life-amphora-detail |
+| survey11 | animals-donkey-oblique | animals-pack-join | animals-goat-oblique | animals-horn-detail |
+| context1 | 1 | 2 | 3 | 4 |
+| context2 | 5 | 6 | 7 | 8 |
+| port1 | 6 | ships-quarter-berth | ships-berth-detail | ships-berth-join |
+| port2 | ships-work-face | ships-work-detail | ships-furl-detail | ships-quarter-inbound |
+| port3 | ships-film-431 | ships-coils-detail | life-helmsman-face | life-helmsman-detail |
+
+### Where to inspect each surface
+
+Numbers followed by letters below identify panels in the survey. The last column identifies the wider setting. Distant and occluded parts require the inspection camera in the previous table.
+
+| Placement | Use and contact | Panels | Setting |
+| --- | --- | --- | --- |
+| `ships.berth` | Rubbed rail at boarding point, iron-red and pale bands below the painted eye | 1A–D, port1A–D | 6 |
+| `ships.inbound` | Bow paint and wet band in direct light on the arriving hull | port2D | 1 |
+| `ships.work` | Seat bearing against frame, sweep crossing the seat | 2A–B, port2A–B | 6 |
+| `ships.rudders` | Lashing carried around a timber block | 2C | 6 |
+| `ships.furl` | Bunched sail around its ties | 2D, port2C | 6, 8 |
+| `ships.coils` | Surface strands catching light in a turn | port3B | 6 |
+| `ships.freight` | Jars at the boarded landing and in the hold | 1C, port1D | 6 |
+| `houses.bench` | Working edge below the basket, end grain on a cut | 3A–B | 1, 7 |
+| `market.trestles` | Boards bearing bowls and overhanging linen | 3C | 3 |
+| `walls.hatch` | Rubbed rail at the hinge and ladder stiles | 3D | 1 |
+| `theatre.benches` | Chalky fronts, pits and dirt in the recess under the next step | 4A–D | 5 |
+| `harbour.quay` | Chipped face over wet courses and standing surface near the jars | 5A–B, 7A | 6 |
+| `potters.flight` | Timber step and stringer bearing | 5C | 4, 7 |
+| `acropolis.court` | Stone edges turning into dark joints | 5D | 2 |
+| `temple.order` | Mineral seams around flutes, joins between drums and the capital | 6A–D | 2 |
+| `harbour.freight` | Fired jars with lashings, handles and woven stands | 7A–B, port3A | 6 |
+| `potters.amphora` | Fired jar on its fibre ring in shade | 7C | 4 |
+| `potters.unfired` | Throwing lines on pale drying ware, unchanged comparison | 7D | 4 |
+| `potters.trestle` | Bearing under the drying board | 7D | 4 |
+| `cloth.mantle` | Mended panel and doubled hem close to the wall | 8A–B, 9A–B | 4 |
+| `cloth.chiton` | Light across folds hanging from the shoulders | 8C–D, 9A–B | 4 |
+| `market.madder` | Backlit edge and hanging fringe | 9C | 3 |
+| `market.linen` | Threads over the table edge and loose ends | 9D | 3 |
+| `life.helmsman` | Hand on the tiller, motion blur in 10B, stationary shutter in port3D | 10B, port3D | 1 |
+| `life.porter` | Tunic folds and exposed limbs under load | 10C | 6 |
+| `life.amphora` | Skin against a fired handle and rope | 10D | 6 |
+| `animals.donkey` | Hide under the basket straps | 11A–B | 3 |
+| `animals.goat` | Short coat on muzzle and longer hairs at neck | 11C–D | inland road |
+
+The two cameras named `life-helmsman-face` look into the forward timber at this time. Inspect the hand using the detail camera. The stair laundry and the painted bow have additional [four-moment samples](../../out/scratch/surfaces-r3/time/) from the occupied city. In each sheet the camera is named in the filename and the four times are 0, 0.47, 1.17 and 2.08 seconds. The abrasion keeps its position relative to the eye as the hull moves. The folds and hem move in front of the stairs. The samples leave intervening motion and possible shimmer unresolved.
+
+### Method and revisions
+
+All runs used the development pod's A4500 and the shared release build. Save a copy of `build/render` before each change. The original instance lookup and its fitted axes stay intact. The frozen executables in `build/surfaces-r3` are `old`, `try1`, `try2` and `candidate`. Load the cache for each set, retain the default denoiser and pass the camera names to `--shot` separated by commas. Use `--seed 42 --time 0 --bounces 3` except for the stated time samples. The name `ships-film-431` supplies a lens and pose, with the world held at zero. Clay uses six samples per pixel, morning illumination and −0.65 EV. Colour uses 0 EV and each registered lighting number. Inspection presets are 1 except for `ships-film-431` at 6. All shutters are centred.
+
+| Set | Resolution | Colour spp | Shutter | Sheet columns × panel width |
+| --- | --- | ---: | --- | --- |
+| survey | 1280 × 720 | 14 | 1/60 s | 2 × 456 |
+| context | 1664 × 936 | 18 | 1/60 s | 2 × 580 |
+| port | 1280 × 720 | 14 | zero | 2 × 450 |
+| time | 1280 × 720 | 14 | 1/60 s | 2 × 458 |
+| native | 3840 × 2160 | 14 | same as its assembly | 3 × 720 |
+
+The [original city trials](../../out/scratch/surfaces-r3/baseline/) and [original ship trials](../../out/scratch/surfaces-r3/deck-before/) preserve the same cameras. The latter uses the port order. On the former, trial1 shows 6, 1C, 1D and 2B. Trial2 shows 6B, 4B, 5B and 5D. Trial3 shows 7B, 7C, 8A and 8D. Trial4 shows 10B, 11C, 11D and 9C. Here 6 by itself denotes numbered shot 6 at the context settings. For the [first](../../out/scratch/surfaces-r3/first/) and [second](../../out/scratch/surfaces-r3/second/) experiments even shot 6 uses the survey settings. Trial panels use 486 px.
+
+- The [first surface test](../../out/scratch/surfaces-r3/first/trial1.png) cut conspicuous light streaks into the thwarts. The [second](../../out/scratch/surfaces-r3/second/trial1.png) limits the polished area to parts of the bearing face and breaks up the scores. Shell wear follows the plank rise in the builder's coordinate system. The scale and spacing of the fastening stations drive traces of runoff. Old discolouration stays in local space. The fresh wet film reacts to world height and lowers roughness near sea level.
+- The [first stone pass](../../out/scratch/surfaces-r3/first/trial2.png) gave sound flags as many dark pits as the broken edges. The [next](../../out/scratch/surfaces-r3/second/trial2.png) reduced the count and made the deepest losses prefer rounded edges and recessed surfaces. Irregular mineral boundaries split into fine veins around the marble drums. Darkening in the final stone pass depends on shelter and the builder's bedding tints.
+- The [second jar pass](../../out/scratch/surfaces-r3/second/trial3.png) traded large white patches for conspicuous horizontal bands. In the final pass a varied throwing pitch, broken slip and fine directional deposits share the surface. Firing variation comes from the instance tint. The final weave follows multiple projections, with fewer broad stains and more transmission in light linen. The [skin and hide trial](../../out/scratch/surfaces-r3/second/trial4.png) added relief to both. The final skin pass softens it at the hand.
+
+### Native crops, target checks and performance
+
+Each [native comparison](../../out/scratch/surfaces-r3/native/) contains three unscaled 720 × 520 crops, from left to right clay, original colour and revised colour. Origins are upper left on the 3840 × 2160 images. The [crop statistics](../../out/scratch/surfaces-r3/native-stats.txt) use `neutral`, `previous`, `refined` for the inspections and `cost-neutral`, `cost-0`, `cost-1` for the numbered lenses. Both additional crops reuse the indicated source frame.
+
+| Comparison | Panel | X, Y | Detail |
+| --- | --- | --- | --- |
+| [city-4](../../out/scratch/surfaces-r3/native/city-4.png) | context1 D | 1710, 139 | Patch, hems and thinner cloth against the sky |
+| [city-5](../../out/scratch/surfaces-r3/native/city-5.png) | context2 A | 163, 1615 | Worn seats, flecks of grit and bright edges |
+| [city-6](../../out/scratch/surfaces-r3/native/city-6.png) | context2 B | 825, 1137 | Quayside shadow and wet patches on older hull |
+| [ships-berth-detail](../../out/scratch/surfaces-r3/native/ships-berth-detail.png) | port1 C | 1245, 1160 | Eye fastener and painted edge |
+| [paint](../../out/scratch/surfaces-r3/native/paint.png) | port1 C | 2360, 1410 | Two coats worn through to wood |
+| [ships-film-431](../../out/scratch/surfaces-r3/native/ships-film-431.png) | port3 A | 1460, 956 | Mineral residue below the lashing |
+| [ships-work-detail](../../out/scratch/surfaces-r3/native/ships-work-detail.png) | port2 B | 1588, 915 | Seat, worn fibres and cut edge |
+| [life-helmsman-detail](../../out/scratch/surfaces-r3/native/life-helmsman-detail.png) | port3 D | 1645, 490 | Exposed skin over the knuckle |
+| [theatre-benches-rim](../../out/scratch/surfaces-r3/native/theatre-benches-rim.png) | 4B | 920, 932 | Broad bearing surface |
+| [lip](../../out/scratch/surfaces-r3/native/lip.png) | 4B | 632, 1443 | End of a worn stone and the joint below it |
+| [temple-order-oblique](../../out/scratch/surfaces-r3/native/temple-order-oblique.png) | 6B | 1515, 602 | Branching veins between two drum joints |
+| [cloth-mantle-detail](../../out/scratch/surfaces-r3/native/cloth-mantle-detail.png) | 8B | 1368, 861 | Interlocked threads continuing over a fold |
+
+The C++ analyser measured [six patches](../../out/scratch/surfaces-r3/measure.txt) using the unscaled reference images and 1664 × 936 contexts. Each linked strip reads reference, original, revised. Figures are display luma mean ± SD, then mean HSV saturation in percent. Coordinates are X, Y, width, height. Patches cover similar materials in different images. Geometry, shadow and nearby objects affect the numbers.
+
+| Patch | Reference rectangle | City rectangle | Reference | Original | Revised |
+| --- | --- | --- | --- | --- | --- |
+| [2 flags](../../out/scratch/surfaces-r3/meter/stone.png) | 312 746 462 86 | 693 780 254 73 | 173.9 ± 28.8, 30.4 | 174.6 ± 15.7, 31.9 | 171.5 ± 21.8, 28.9 |
+| [4 linen](../../out/scratch/surfaces-r3/meter/tunic.png) | 919 375 50 70 | 917 155 41 85 | 188.5 ± 21.5, 20.1 | 146.7 ± 8.2, 30.0 | 153.0 ± 7.1, 22.6 |
+| [5 seats](../../out/scratch/surfaces-r3/meter/seats.png) | 41 700 542 189 | 19 687 539 151 | 149.0 ± 36.3, 26.8 | 172.6 ± 24.6, 29.2 | 162.4 ± 30.6, 26.3 |
+| [6 hull](../../out/scratch/surfaces-r3/meter/ship.png) | 328 514 312 93 | 335 514 322 96 | 73.2 ± 37.4, 28.3 | 44.2 ± 23.9, 27.1 | 50.9 ± 23.4, 24.7 |
+| [6 cargo](../../out/scratch/surfaces-r3/meter/jars.png) | 1478 550 97 91 | 1256 671 67 54 | 162.2 ± 32.0, 38.3 | 143.7 ± 21.7, 46.6 | 150.3 ± 22.4, 45.1 |
+| [6 quay](../../out/scratch/surfaces-r3/meter/quay.png) | 1048 545 131 85 | 1092 580 88 62 | 173.7 ± 33.9, 12.7 | 184.3 ± 17.0, 17.7 | 178.2 ± 23.6, 16.9 |
+
+The [4K city pair](../../out/scratch/surfaces-r3/pair.log) ran with 1 MiB of GPU memory occupied before each colour batch. For 6, 5 and 4 in order the original frames took 7.575, 11.173 and 10.007 s including PNG. Revised times were 7.759, 11.326 and 10.111 s. The three frames together went from 28.755 to 29.196 s. The [short alternating test](../../out/scratch/surfaces-r3/abba.log) covered 6, 2, 5 and 4 at 1280 × 720, 10 spp and three bounces, twice per executable. Summed frame times including PNG were 3.562, 3.571, 3.559 and 3.542 s in original, revised, revised, original order. The [other 4K batches](../../out/scratch/surfaces-r3/native.log) overlap unrelated pod activity and an occupied-city batch. Their 6.369–21.260 s frame times include contention. These runs measure stills on the shared development card.
+
+Raw logs cover [city clay](../../out/scratch/surfaces-r3/clay.log), [original city](../../out/scratch/surfaces-r3/baseline.log), [revised city](../../out/scratch/surfaces-r3/colour.log), [ship clay](../../out/scratch/surfaces-r3/deck-grey.log), [original ship](../../out/scratch/surfaces-r3/deck-before.log), [revised ship](../../out/scratch/surfaces-r3/deck-colour.log) and [time samples](../../out/scratch/surfaces-r3/time.log).
+
+### Remaining limits
+
+The sun catches the incoming ship in port2D, while the visible side of the moored hull in 6 stays darker and less varied than in the original reference. The earlier hull has angular islands of exposed wood. The later paint still shows a step between adjoining sections in the native crop. Wetting uses mean sea level with local variation, so it cannot follow an individual splash. The shell approximation assumes the near-water, longitudinal meshes of this assembly. Narrow paint strips and differently oriented parts can miss it. Fixed stone keeps a world projection. Cut edges remain as straight as the geometry allows. Some seat faces have broad dark patches. Stone lips, the doubled hem and the hand still show angular silhouettes. The laundry is less saturated but remains darker than in 4. Identical jar meshes with identical instance tint can repeat. The cargo shoulders remain pinker and less varied than in 6. See the [column](../../out/scratch/surfaces-r3/details/marble-ref.png), [seat](../../out/scratch/surfaces-r3/details/seats-ref.png), [hull](../../out/scratch/surfaces-r3/details/ship-ref.png) and [jar](../../out/scratch/surfaces-r3/details/jars-ref.png) reference details for comparison.
