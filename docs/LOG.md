@@ -457,3 +457,42 @@ Rebuild the **submerged jar support, water and worn surface of the square**. Sho
 | kiln | kiln | 3 | 3 | Courses over firebox reach a vent. Regular octagonal mouth with little firing wear. |
 
 Rebuild the **hearth, yard and walls**. Split the tops of individual stones irregularly and seat the rests. Model traffic, apron wear and embedded rubble in the earth. Return the plaster at sills and jambs with patches of worn backing visible. Inspect the backing at all crossings, show the supports of the pointed jars, and recover shaded workshop detail. Preserve the sightline to both sails.
+
+## 17 · Awnings, stall goods and handcart
+
+**Minimum 3/5.** A new judge assessed all 28 `market.*` [inventory labels](../out/scratch/market-r1/labels.tsv) plus the motion of two canopies. The ten [clay sheets](../out/scratch/market-r1/clay/) and two city sheets preceded the ten [colour sheets](../out/scratch/market-r1/colour/), [city](../out/scratch/coord-city-a/colour-a.png), [film samples](../out/scratch/coord-city-a/colour-cut.png), [comparison](../out/scratch/market-r1/comparison.png), both target sheets and eight original references. All labels visible. The 96 inspections and six film poses include representative assemblies. Four samples per canopy establish the visible change. [Panel key](evidence/market.md), geometry `401e014`. Read across then down.
+
+| Label or motion | Sheet and panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| poles | 1.5–6, 5.11–12 | 3 | 3 | Braced rails on posts. Faceted stone rings at feet. |
+| lashing | 2.5–7 | 4 | 4 | Twisted cord crosses and wraps the timber junction. |
+| madder | 1.5–8 | 4 | 4 | Sewn cover over produce. Open unravelled weave against opaque body. |
+| curtain | 2.1–4 | 4 | 3 | Hanging loops, fabric gathered at post. Stiff even folds. |
+| trestles | 2.9–12 | 4 | 3 | Pegged braces, wedges and splayed supports. Freshly milled boards. |
+| figs | 3.1–4 | 3 | 3 | Tapered stemmed fruit in wicker. Smooth repeats lack ribbing and pressure marks. |
+| onions | 4.7–8 | 3 | 3 | Dry tips on bulbs. Wide sharp strips cut through skins. |
+| linen | 3.5–8 | 4 | 4 | Basket holds fringed runner over edge of counter. |
+| jugs | 3.5, 3.9–10 | 4 | 4 | Footed pourers with flared mouths and loop grips. |
+| bowls | 2.12, 3.12 | 4 | 4 | Hollow dishes with raised feet and thick rims. |
+| hydria | 3.9–11, 8.12 | 4 | 4 | Water pot with carrying and pouring handles. |
+| jars | 3.9–10, 4.2 | 4 | 4 | Footed storage pots with paired grips. |
+| sacks | 4.9–10, 8.1–2 | 4 | 4 | Weighted bags closed with cords. |
+| pomegranates | 4.5–6 | 3 | 3 | Crowned fruit in basket. Similar smooth lobes. |
+| baskets | 3.3, 8.11–12 | 4 | 4 | Woven base and sides, bound rim and loops. |
+| amphorae | 4.1–4, 8.4 | 4 | 4 | Freight pots with tied lids in wicker cradles. |
+| stripe | 1.9–12 | 3 | 3 | Sagging pottery shade with tied post. Broad stiff valance. |
+| crates | 4.9–11 | 4 | 4 | Braced slats, pegs and cord grips. |
+| bales | 4.12, 8.1–3 | 4 | 4 | Rounded parcels compressed by crossed ties. |
+| shades | 5.1–7, 5.9–12 | 3 | 3 | Braced stalls. Repeated scallops, projecting timber and sparse goods. |
+| balance | 6.5–8 | 4 | 4 | Footed pivot, suspended pans and rings for weighing. |
+| weights | 6.9–12 | 3 | 3 | Graduated marks and perforations. Angular profiles like washers. |
+| olives | 6.6, 6.8 | 3 | 3 | Glossy beads in a pan. Difficult to identify alone. |
+| bread | 6.1–4 | 3 | 3 | Scored loaves. Moulded bases, angular seeds and radial shading. |
+| wheels | 7.5–8, 8.8 | 4 | 4 | Jointed rims, hub pins, spokes and fitted chocks. |
+| cart | 7.1–4, 8.5–7 | 4 | 4 | Cleated load box on runners strapped to axle. |
+| shafts | 7.9–12 | 3 | 3 | Wrapped draw poles and braced legs with no clear release. |
+| cargo | 8.1–4 | 4 | 3 | Pots, sacks and bale between stakes. Lines clear of the load. |
+| Red hem motion | 10.1–4 | 4 | 4 | Lifts and separates at fringe, support fixed. |
+| Striped hem motion | 10.5–8 | 3 | 3 | Lower edge moves slightly. Threads barely move independently. |
+
+Prioritise **onion skins, loaves and olives**. Overlap curled papery layers growing from a neck and root plate, flatten bread against the counter and split the crust around its cuts. Taper embedded seeds. Give olives asymmetry, wrinkles and stem pits. Fit parking legs and restraining lines to the loaded cart, make folds and hems respond locally to the breeze, and show aged wood and denser stock in use.
