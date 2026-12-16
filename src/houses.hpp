@@ -90,6 +90,7 @@ inline float housingCut(float x,float z,float terrainY) {
         const auto& a=housing::plan[row.index[j]];
         if(x<a.left || x>a.right || z<a.north || z>a.south) continue;
         float cut=a.road()-.22f+(z<a.north+3.30f?a.rise():0);
+        if(a.south==136 && z>=134.5f) cut=1.31f;
         terrainY=std::min(terrainY,cut);
     }
     return terrainY;

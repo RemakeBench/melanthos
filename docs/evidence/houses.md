@@ -1,0 +1,175 @@
+# The hillside houses and streets · inspection 1
+
+## Occupation
+
+The [survey](../../out/scratch/houses-r1/plots.txt) lists **261 compounds** in 53 strips. The [potters’ stair](potters.md) adds 16 more. Each plot has a street door, an enclosed lower court, a side room with its own door, a stone stair to a raised terrace and a pair of communicating rooms uphill. The ground floor includes a room for sleeping and another for eating or working. The loft is reached from the court via the raised terrace.
+
+Five roof arrangements give the plots their survey names. There are 39 open terraces under a long roof, 69 long roofs with a shaded porch, 46 lower houses with the gable facing the court, 31 full upper storeys and 76 shorter upper rooms beside a lower roof slung from the side wall. The last two groups can also turn their gables towards the street. The widths, hands, front alignments, exposed foundation heights, roof pitches, corner rooms, openings, wall finishes and uses of the courts vary independently. There are 109 bracketed entrance roofs, 180 pottery shelves, 68 outdoor tables with fresh figs, 81 cisterns and 49 trained grapevines. The interiors and courtyard furniture share the [architectural](architecture.md) and [pottery](props.md) kits.
+
+The [cut under each plot](../../src/houses.hpp) runs level across the contour. A higher cut takes the back rooms. Watch the exposed retaining beds while climbing the public stairs. Where a flight meets a lane its watercourse stops short of the crossing. The lower and upper flights are independent. A shuttered room on a short terrace may face a much higher lane behind it.
+
+## Connections
+
+| Site | Passage and finished levels in metres |
+| --- | --- |
+| Market stair | From X −14.5 to −5.5. From the agora at Z 82, Y 15, take 18 steps down to the rest at Z 93.5–95.5, Y 12.18. Two flights of 20 lead to rests at Z 107–109, Y 8.82 and Z 120.5–122.5, Y 5.45. Then 18 lead to Z 132, Y 2.5 and seven gentler steps lead through the [harbour gate](walls.md) to the apron at Z 135.82–136, Y 1.5. The kerbs and the cheek walls stop clear of the piers on this last flight. |
+| West gate | At Z 48 the 3.2 m lane comes off the gate road at X −195.134, Y 17.50. A rutted bank rises continuously to X −191, Y 17.84. The paved way runs past house thresholds until X −64.85. Seventeen drops bring pedestrians into the square at X −60, Y 15. |
+| East gate | The matching bank runs from X 191.536, Y 17.50 to X 187, Y 17.84. Laden carts can reach the first residential frontage on either side of town. Pedestrians cross the potters’ stair and continue west. The last 17 drops to the agora run from X 38.85 to X 34. |
+| Workshop crossing | The two short paved links meet the potters’ lateral street at X 86 and 118, Z 46.4–49.6, Y 17.84. Within the workshop precinct the other builder supplies two 170 mm drops each side and the uninterrupted central landing at Y 17.50. |
+| Workshop stair | X 100–104. The upper continuation descends from Z 0, Y 24.85 to Z 4, Y 22.8571. The lower continuation begins at Z 124, Y 4, crosses a short rest and reaches Z 136, Y 1.5. |
+| Quay frontages | Beside the final flights, the south ends of the residential lanes have four drops from Y 2.10 at Z 134.94 to Y 1.50 at Z 135.90 followed by a short landing to Z 136. The opening for the shipsheds remains clear. |
+
+The public path tag `steps` gives one point on each walkable tread, with the side channels excluded from the width. A `lane` path follows a rest, ramp or cross street. The gate banks meet bare ground at the outer end. The first loading positions are in the paved lanes. The residential route to the square includes steps.
+
+### Handoffs to later builders
+
+| Tag | Count | Point and clearance |
+| --- | ---: | --- |
+| `tree-court` | 66 | Soil centre 199 mm above court level within a stone ring. A compact crown can reach a 1.5 m radius. |
+| `planter` | 78 | Empty paving inside the courtyard gate, both pot and plant needed. Keep the foot within a 0.25 m radius and check neighbouring furnishings before expanding the foliage. |
+| `washing` | 39 paths | Two elevated bronze rings on the gate wall and the first veranda post. The centreline is 2.298 m above the lower floor, with about a metre either side for moving cloth. The rings lie in the YZ plane. Pass the line across X through each 49 mm hole at the path endpoints, then tie it off around the 13 mm bronze section pointing into the span. The domestic tables below need clearance for the hanging hems. |
+| `hearth` | 28 | Centre of the stacked sticks 235 mm above the court floor, open overhead. Use a selection for smoke. |
+| `lamp` | 24 | Floor just inside the gate to receive a lamp and light. |
+| `person` | 105 | Standing space in the lower court between the gate and the side room. Use the orientations as starting directions and check open leaves, other people and camera proximity. |
+
+These are attachment or standing positions. Only the rings, soil, hearths and courtyard vines are in this build. Other modules supply trees, planted vessels, laundry, people, smoke and lit lamps. The vine leaves and purple fruit in these courtyards are part of the housing assembly.
+
+## Reproduction and scope
+
+The selection `--only terrain,walls,acropolis,temple,theatre,agora,harbour,houses,potters` produced 23,288 meshes, 18,608,275 unique triangles and 1,038,030 instances. The scene build took 29.760 s. The separate `--only houses` run took 2.512 s for 2,882 meshes, 2,106,800 unique triangles and 379,119 instances. The [37 housing labels](../../out/scratch/houses-r1/isolated.tsv) match the corresponding lines of the [combined inventory](../../out/scratch/houses-r1/labels.tsv) including triangle counts and bounds. The [camera table](../../out/scratch/houses-r1/views.tsv) records positions, targets, lighting, lens and focus. The [isolated table](../../out/scratch/houses-r1/isolated-views.tsv) lists the same housing cameras separately.
+
+The residential seed is `0x8af52109`. Use `POLIS_HOUSES_BED=1` during construction to report every strip and plot, selected details, anchors and any sampled street grades standing above their finished paving. The combined build reported no grade exceptions at the public stairs or lanes. The `plot` lines of stderr form the survey file. Each line gives the house origin, direction along its frontage, clear building width, full depth of its parcel to the lane and height of its upper terrace.
+
+Both passes use the same combined scene, RTX A4500, `--quality preview`, default denoiser, sample seed 42, time 0 s and centred 1/60 s shutter. Construction and survey views use morning light. Clay forces morning light throughout. Numbered colour views use the registered light for the shot. The positive exposure offsets are for inspecting sheltered details and interiors.
+
+| Sheets | Render size | Samples | Indirect bounces | Clay EV | Colour EV |
+| --- | --- | ---: | ---: | ---: | ---: |
+| open, porch, cross, upper, return, annex, lane, gate, steps, market, harbour, port, seat, door, wing, ramp, crossing, bed, repair | 1280 × 720 | 12 | 2 | −0.55 | 0 |
+| shelter, bolt, shade, loft, floor, line, drain, hearth, coping, window panels 1, 3 and 4 | 1280 × 720 | 16 | 3 | +0.55 | +1.18 |
+| window panel 2, inside looking out | 1280 × 720 | 80 | 4 | +3.47 | +4.81 |
+| vine, bunch, garden, food, cistern, water | 1280 × 720 | 24 | 3 | +1.36 | +2.18 |
+| room | 1024 × 576 | 112 | 4 | +4.41 | +5.54 |
+| couch | 1024 × 576 | 128 | 4 | +5.92 | +6.94 |
+| context, survey-1 through survey-5 | 1440 × 810 | 10 | 2 | −0.55 | 0 |
+
+## Panel key
+
+Open the [clay sheets](../../out/scratch/houses-r1/clay/) first and then the [colour sheets](../../out/scratch/houses-r1/colour/). Every construction sheet uses `build/analyze sheet` with two columns and panel width 576. All four inputs are from the same pass. Read across the upper row and then the lower row. The sheet and panel numbers in the label table apply to **both** directories.
+
+| Sheet | 1 · Face | 2 · Oblique | 3 · Join | 4 · Detail |
+| --- | --- | --- | --- | --- |
+| open.png | houses-open-face | houses-open-oblique | houses-open-join | houses-open-detail |
+| porch.png | houses-porch-face | houses-porch-oblique | houses-porch-join | houses-porch-detail |
+| cross.png | houses-cross-face | houses-cross-oblique | houses-cross-join | houses-cross-detail |
+| upper.png | houses-upper-face | houses-upper-oblique | houses-upper-join | houses-upper-detail |
+| return.png | houses-return-face | houses-return-oblique | houses-return-join | houses-return-detail |
+| annex.png | houses-annex-face | houses-annex-oblique | houses-annex-join | houses-annex-detail |
+| wing.png | houses-wing-face | houses-wing-oblique | houses-wing-join | houses-wing-detail |
+| shade.png | houses-shade-face | houses-shade-oblique | houses-shade-join | houses-shade-detail |
+| floor.png | houses-floor-face | houses-floor-oblique | houses-floor-join | houses-floor-detail |
+| loft.png | houses-loft-face | houses-loft-oblique | houses-loft-join | houses-loft-detail |
+| door.png | houses-door-face | houses-door-oblique | houses-door-join | houses-door-detail |
+| bolt.png | houses-bolt-face | houses-bolt-oblique | houses-bolt-join | houses-bolt-detail |
+| window.png | houses-window-face | houses-window-oblique | houses-window-join | houses-window-detail |
+| repair.png | houses-repair-face | houses-repair-oblique | houses-repair-join | houses-repair-detail |
+| coping.png | houses-coping-face | houses-coping-oblique | houses-coping-join | houses-coping-detail |
+| shelter.png | houses-shelter-face | houses-shelter-oblique | houses-shelter-join | houses-shelter-detail |
+| seat.png | houses-seat-face | houses-seat-oblique | houses-seat-join | houses-seat-detail |
+| drain.png | houses-drain-face | houses-drain-oblique | houses-drain-join | houses-drain-detail |
+| line.png | houses-line-face | houses-line-oblique | houses-line-join | houses-line-detail |
+| food.png | houses-food-face | houses-food-oblique | houses-food-join | houses-food-detail |
+| cistern.png | houses-cistern-face | houses-cistern-oblique | houses-cistern-join | houses-cistern-detail |
+| water.png | houses-water-face | houses-water-oblique | houses-water-join | houses-water-detail |
+| hearth.png | houses-hearth-face | houses-hearth-oblique | houses-hearth-join | houses-hearth-detail |
+| garden.png | houses-garden-face | houses-garden-oblique | houses-garden-join | houses-garden-detail |
+| vine.png | houses-vine-face | houses-vine-oblique | houses-vine-join | houses-vine-detail |
+| bunch.png | houses-bunch-face | houses-bunch-oblique | houses-bunch-join | houses-bunch-detail |
+| room.png | houses-room-face | houses-room-oblique | houses-room-join | houses-room-detail |
+| couch.png | houses-couch-face | houses-couch-oblique | houses-couch-join | houses-couch-detail |
+| lane.png | houses-lane-face | houses-lane-oblique | houses-lane-join | houses-lane-detail |
+| steps.png | houses-steps-face | houses-steps-oblique | houses-steps-join | houses-steps-detail |
+| gate.png | houses-gate-face | houses-gate-oblique | houses-gate-join | houses-gate-detail |
+| ramp.png | houses-ramp-face | houses-ramp-oblique | houses-ramp-join | houses-ramp-detail |
+| crossing.png | houses-crossing-face | houses-crossing-oblique | houses-crossing-join | houses-crossing-detail |
+| market.png | houses-market-face | houses-market-oblique | houses-market-join | houses-market-detail |
+| bed.png | houses-bed-face | houses-bed-oblique | houses-bed-join | houses-bed-detail |
+| harbour.png | houses-harbour-face | houses-harbour-oblique | houses-harbour-join | houses-harbour-detail |
+| port.png | houses-port-face | houses-port-oblique | houses-port-join | houses-port-detail |
+
+### Housing inventory
+
+The last column locates the district in a wider numbered view. Small fittings and sheltered objects are visible in the construction panels. The full sheets include neighbouring work by other builders.
+
+| Label | Use and contact to inspect | Clay and colour sheets · panels | Context, 0 s |
+| --- | --- | --- | --- |
+| `houses.lane` | Threshold flags, compacted infill and repairs where a stair crosses the lane | lane 1–4, steps 3, door 2–3 | 1, 7 |
+| `houses.gravel` | Loose stones and small debris collect along the kerb and out of the main tread | lane 3–4, steps 4, ramp 4 | 1, 7 |
+| `houses.street` | Narrow public stair runs, retaining sides and the two links at either end of the potters’ stair | steps 1–4, port 1–4 | 1, 4 |
+| `houses.drain` | Grated courtyard inlet, stone channel through the socle and uncovered outlet. The street flights have recessed channels between treads and cheeks | drain 1–4, market 4, steps 4 | 1, 7 |
+| `houses.gateway` | Wheel tracks on the graded banks, flush lane ends at both gates, potters’ lateral approaches and pedestrian way down to the agora | gate 1–4, ramp 1–4, crossing 1–4 | 1, 7 |
+| `houses.market` | Broad flights and rests, stepped supporting walls, coping seats and unkerbed final approach through the harbour gate | market 1–4, bed 1–4, harbour 1–4 | 1, 8 |
+| `houses.terrace` | Frontage plinth, higher filled bed under the back rooms and retaining face against the court | door 2–3, open 1–3, upper 3, line 2, port 1 | 1, 7 |
+| `houses.gallery` | Terrace flags and edge guards. Timber posts, bases, knees and bearer over the covered walk | open 3, porch 3, upper 3, shade 1–3, floor 4 | 1, 7 |
+| `houses.stair` | Private stone flight through the guard. Loft stairs have a footstone, two inclined stringers, pegged saddles and wooden treads | open 1–3, return 3, loft 1–4, floor 3 | 1, 7 |
+| `houses.socle` | Foot of the mudbrick wall. Short courses, split stones and packing turn into door and drain reveals | bolt 1–2, door 1–3, drain 1–3 | 1, 5 |
+| `houses.lime` | White and ochre wall finishes with a worn lower edge over the stone. Openings turn through 360 mm of wall | wing 1–4, door 1–4, drain 1, room 1–2 | 1, 5, 8 |
+| `houses.inner` | Independent room doors and the passage between chambers. Check the leaves and lintels from both sides | wing 1–2, open 3, shade 1–2, room 1–2 | 1, 7 |
+| `houses.repair` | Trowelled patch and fine split above the bearing end of a timber lintel | repair 1–4, shelter 3, return 4 | 1, 7 |
+| `houses.shutter` | Open leaves from both sides, sill, pier fixing and turn at the bottom pivot. Closed pair on the street | window 1–4, wing 3–4, floor 1 | 1, 8 |
+| `houses.bench` | Working and dining tables with fitted legs, stretcher, wedge and planked top | food 1–3, room 1–4 | 1, 7 |
+| `houses.jars` | Storage jars and pouring vessels. Handles, lips, feet and their bearing on wood and stone | seat 1–4, room 2–4, food 1–2 | 1, 7 |
+| `houses.meal` | Open bowls beside jugs and between the working edge and the basket | room 1–2 and 4, food 1–2 | 1, 7 |
+| `houses.couch` | Laced bed frame and pillow. Look under the mattress at the rails and webbing | couch 1–4 | 1, 7 |
+| `houses.water` | Water jar next to the cistern with two lifting handles, pouring grip and foot ring | water 1–4, cistern 1–2, room 2 | 1, 7 |
+| `houses.loft` | Upper floor and balcony, joist bearing, guard and return at the stair head | floor 1–4, loft 3, upper 1–3 | 1, 7 |
+| `houses.cross` | Main roof turned across the slope, gable over the porch, ridge and projecting tile edges | cross 1–4, return 1–2 and 4 | 1, 5 |
+| `houses.return` | Short lower roof below the loft, wall ledger, projecting joints and tiled abutment | annex 1–4, return 1–2 | 1, 7 |
+| `houses.wing` | Independently tiled side-room roof at right angles to the main rooms | wing 1–2, open 1–2, porch 2, return 1–2 | 1, 8 |
+| `houses.cap` | Overhanging stone caps seated on a thin bedding course where the side wall meets the taller gate wall | coping 1–4, vine 2 | 1, 7 |
+| `houses.entry` | Street threshold and opening. Twin leaves, retaining brackets, crossbar and pull rings from inside and outside | door 1–4, bolt 1–4 | 1, 7 |
+| `houses.cistern` | Staggered rings of stones bearing the rounded wellhead above stored water | cistern 1–4, vine 1 | 1, 7 |
+| `houses.trellis` | Independent shade frame. Braced corners, cross battens, locking pegs and rope lashings | vine 1–4, bunch 2 | 1, 7 |
+| `houses.vine` | Trained trunk, ties on the post, lateral canes, serrated leaves and branching veins | vine 1–4, bunch 1–3 | 1, 7 |
+| `houses.fruit` | Bunches hang clear of the battens on short side shoots | bunch 1–4 | 1, 7 |
+| `houses.roof` | Long ridge, overlapping pans and covers above rafters and fascia. Compare low and upper eaves | open 1–4, porch 1–2 and 4, upper 1–2 and 4 | 1, 3, 5, 7, 8 |
+| `houses.portico` | Lower porch roof, wall ledger, projecting rafter tails and exposed tiled head below main roof | porch 1–3, shade 1–4 | 1, 7 |
+| `houses.shade` | Small roof over the street door. Wall plate and paired knee brackets carry the overhang | shelter 1–4, door 2 and 4 | 1, 7 |
+| `houses.hook` | Washing-line rings, fixed backing plates and pins on the gate wall and opposite post | line 1–4 | 1, 7 |
+| `houses.figs` | Handled basket on a work table, woven side, foot contact and the individual fruit | food 1–4 | 1, 7 |
+| `houses.seat` | Continuous stone shelf with a projection beyond the supporting courses, outside the entrance | seat 1–4, bolt 1, lane 3 | 1, 7 |
+| `houses.garden` | Raised ring of wedge-shaped masonry surrounding a renewed bed of soil | garden 1–4, return 2 | 1, 7 |
+| `houses.hearth` | Low stone fire ring. Crossed sticks rest on ash and small charred fragments inside the court | hearth 1–4, cross 2 | 1, 7 |
+
+### Plot and survey key
+
+The surveys overlap across the seams. The list assigns each parcel to the panel nearest its centre. Each panel is 776 pixels wide. Across the four panels X centres are −150, −50, 50 and 150 m. The top of each view points inland. The five rows centre on Z −120, −62, −4, 54 and 112 m. The camera looks towards its centre from 86 m above and 16 m to the south. The civic clearances, workshop precinct and shipsheds are included to locate boundaries.
+
+| Sheet | 1 · West | 2 · West centre | 3 · East centre | 4 · East |
+| --- | --- | --- | --- | --- |
+| survey-1.png | houses-survey-1a · 000–001, 008–009, 017–020, 027–031 | houses-survey-1b · 002–007, 010–016, 021–026, 032–037 | houses-survey-1c · precinct | houses-survey-1d · precinct |
+| survey-2.png | houses-survey-2a · 063–066 | houses-survey-2b · 038–057 | houses-survey-2c · precinct | houses-survey-2d · 165–172 |
+| survey-3.png | houses-survey-3a · 067–074, 084–090, 100–106 | houses-survey-3b · 058–062, 075–081, 091–097, 107–108 | houses-survey-3c · 082–083, 098–099, 175–177, 184–187 | houses-survey-3d · 173–174, 178–183, 196–205 |
+| survey-4.png | houses-survey-4a · 109–115, 118–124, 127–133 | houses-survey-4b · 116–117, 125–126, 134–135 | houses-survey-4c · 188–195 | houses-survey-4d · 206–220 |
+| survey-5.png | houses-survey-5a · 136–147 | houses-survey-5b · 148–164 | houses-survey-5c · 221–244 | houses-survey-5d · 245–260 |
+
+The construction cameras select the following occupied plots. For the vine and its grapes use the court in plot 121.
+
+| Plot | Construction sheets |
+| --- | --- |
+| 117 | porch, shade, coping, bolt, repair, seat, drain, wing, cistern, water |
+| 120 | cross, door, shelter, hearth |
+| 121 | vine, bunch |
+| 122 | return, annex, loft, floor, garden |
+| 124 | window |
+| 135 | food |
+| 136 | open, room, couch |
+| 141 | upper |
+| 143 | line |
+
+## Numbered views
+
+The two `context.png` sheets in the pass directories have 808 pixel panels. In row order they show cameras 1 and 3, 4 and 5, 7 and 8. Shot 1 shows the lower residential slope and roof bands behind the theatre. Shot 3 looks over the stoa towards the inland plots. Shot 4 looks along another builder's working street, with the housing continuations at its ends. Shot 5 shows the roofs below the theatre. Shot 7 puts the houses against the circuit. Shot 8 shows the west end at dusk.
+
+In the [comparison](../../out/scratch/houses-r1/reference.png) and [smaller copy](../../out/scratch/houses-r1/alt.png), each row contains the reference on the left and the matching colour view on the right. The rows follow the context order. Panel widths are 704 and 448. The [channel and luminance summaries](../../out/scratch/houses-r1/statistics.txt) cover the six references followed by the six rendered frames. No crop or image correction is applied.
+
+The unplanted selection makes the block outlines and long roof alignments especially visible in shots 1 and 7. The distant tiles look more saturated than the references. The comparison lacks vessels, moving cloth, market stalls, people, most planting, smoke and evening lights. The deep interiors need raised inspection exposures and still show some grain. The shutters and doors occupy fixed open or closed positions. Use the full assembly to check the skyline, planting clearances, working streets and dusk lighting.
