@@ -853,3 +853,19 @@ Use `da0d755` to reproduce the [next complete scene](../out/scratch/life-r6/chec
 The build took 201.897 seconds and produced 48,164 meshes, 87,171,912 unique triangles, 2,385,014 placements and 94 lamps. Of the [338 labels](../out/scratch/life-r6/labels.tsv), the new ones are `life.giver` and `life.receiver`, both in review 124. The 358 people use 9,625 placements. The [quay](../out/scratch/life-r6/quay_check.txt) and [market](../out/scratch/life-r6/market_check.txt) probes cover separation from furnishings. The [load check](../out/scratch/life-r6/bearings.txt) samples the lifting cycle twelve times per frame. At least one worker holds both handles within 0.091 mm throughout that sampling. The nearest guarded head centre in view is 9.064 m from the lens at frame 857. The [traveller](../out/scratch/life-r6/entry.txt) is outside the frame on the turn.
 
 The [camera sweep](../out/scratch/life-r6/director_check.txt) completed all 1,800 frames, both holds and 51 rays. The [separate registration check](../out/scratch/life-r6/sight_extra.txt) recorded all 9,747 intersections with maximum error 0.173 px over 21 marks. The [planting survey](evidence/vegetation.md#inspection-9-readings) includes this same check and the 138 root ends. These numbers refer to [these lenses](../out/scratch/life-r6/views.tsv), before the next harbour compositions.
+
+## Reading reviews 114–127 against the inventory
+
+Use the [inventory](../out/scratch/coast/labels.tsv) with the [earlier table of modules](#reading-reviews-90113-against-the-inventory). The number of labels under `life` went from 20 to 22. The other eighteen counts and label names are unchanged. These are the areas revisited since that table.
+
+| Prefix | Reviews | What the images settle and what remains |
+| --- | --- | --- |
+| life | 115, 117, 124 | Both new workers show the transfer of weight at the same grips in 124. A single view of a loaded hand does not establish pressure through the palm. In 115 the small assembly picture at 1 could not resolve any group. The full-scale crop in 117 resolved the crew and stations but scored 2. Compare the later helm view and the red cue in 124. |
+| houses | 116 | Head, shoe and swing visible in several installations. Earthen repairs, coating edges, fall and cover at the street approach remain uneven in quality. |
+| ships | 118, 121 | See the gathered sail and lifting gear at the turn to evening. The water contacts all reached 4 in 121. Recheck the sharp upper joins of the freight jars and projecting oar ties. |
+| market | 119 | Good bearing under the cart and wrapped loads. Uneven response to the wind and repeated hitches. Look for light through the madder shade. |
+| effects | 120 | Wick and cup carry the flame, and the forge and kiln read clearly. Tips and smoke repeat. |
+| vegetation | 125, 127 | The root tip test missed unsupported arches. Sections and profiles now show soil under the roots. Their exposed portions meet the trunk too abruptly. |
+| galleys | 126 | Both sides of the slip, propped hull, rower grips and pivoting oars read. Shoulder rotation and creases in the tunic need another pass. |
+
+Read 114 for the previous camera route and 122–123 for the full rehearsal, including shot-by-shot weaknesses. A pass in one view cannot cancel a lower score for a different use or a failure to see that action from another lens.
