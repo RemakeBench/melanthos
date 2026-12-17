@@ -2982,3 +2982,36 @@ Prioritise **flame edges, smoke and fuel**. Break the ribbons into transparent t
 | Route | Route 1–6 | 3 | 3 | Prow, steering oar, lowered sail, plank and mooring as in 6. Less gear than 8. Distant boats merge with quay. Dry freight in 5–6. |
 
 Peak frames in panel order are 1233, 511, 579, 27, 566, 316, 1103 and 913. The [crossing probe](../out/scratch/ships-r6/crests.tsv) reports no leaks or exterior shifts. Prioritise **oar collars, jar finish and route**. Round the strand edges and bury the loose tails. Flatten abrasion, ease the upper join into the neck and check it against 3, 4 and 6. Separate working gear from quay silhouettes without shifting stations. No inference of hidden joints or continuous exclusion between samples.
+
+## 122 · The second rehearsal in the landscape
+
+**Minimum 3/5 clay and final.** A new judge locked 24 scores in [neutral](../out/scratch/rehearsal/clay/) before [colour](../out/scratch/rehearsal/colour/), both boards, the eight original references and all eight [direct pairings](HANDOVER.md#matching-the-colours-and-pricing-the-edit). Use `2c913fc` throughout. This assessment concerns the assembly at composition size. The later hull, cast and planting changes are outside this snapshot.
+
+| Panel | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| 1 | 3 | 3 | Breakwaters protect slips. Small sail, similar roof rows hide landing, market and theatre. |
+| 2 | 4 | 4 | Fluted drums support capitals and projecting entablature below sculpture. Worshippers by altar, steps sharp. |
+| 3 | 4 | 3 | Tied shade, loaded baskets and cart before stoa. Glossy goods and angular cliff distract from high sanctuary. |
+| 4 | 4 | 4 | Tiled roof on rafters, plaster, jars and laden animal. Even downhill pavement. |
+| 5 | 3 | 3 | Aisles divide seats around company and braced stage. Teeth at tier ends. Repeated audience groups. |
+| 6 | 4 | 4 | Merchant ship, rigging, gangway and bollard meet porters. Little wear at waterline. |
+| 7 | 4 | 3 | Wall courses, tower decks and theatre. Regular roofs, caps and bare shelf flatten scale. |
+| 8 | 3 | 3 | Bows frame lights on working edge and water. Lost climb to temple. |
+| 108 | 3 | 3 | Wake and sail enter harbour against bands of roofs. |
+| 252 | 4 | 4 | Mooring line and plank connect ship, quay and freight. Clean edge. |
+| 324 | 3 | 3 | Passing galley against slips. Cropped ends and mechanical repetition of arms and blades. |
+| 431 | 3 | 3 | Tied plugs and cord cradles. Handles and pale damage repeat. |
+| 432 | 4 | 4 | Uneven lips, thrown shoulders and ring feet over plank. Soft joins at handles. |
+| 540 | 4 | 4 | Panniers below washing and shutters. Even paving. |
+| 648 | 4 | 3 | Merchandise frames traffic in square. Bright baskets and cliff facets pull attention from people and stoa. |
+| 792 | 3 | 3 | Caller and responding chorus. Similar poses and group spacing. |
+| 936 | 4 | 4 | Timber stage and graded seating with stairs around floor. Pale tiers repeat. |
+| 1068 | 3 | 3 | Door bands either side of crossing. Dark foreground conceals support and destination. |
+| 1206 | 4 | 4 | Deep porch, painted frieze and steps. Gable clipped. |
+| 1295 | 3 | 3 | Bronze presents fluted bowl. Thick rim. Fingers merge below base, thumb pinched. |
+| 1296 | 3 | 3 | Theatre above port. Unbroken shelf and rows of roofs obscure access. |
+| 1512 | 3 | 3 | Harbour, market and walls orient. Sails and roofs repeat over open water. |
+| 1620 | 4 | 4 | Gathered cloth, tackle and yard ties clear against sky. Some repeated folds. |
+| 1764 | 3 | 3 | Planks and stays frame harbour. Figures small, hill route dim. |
+
+Prioritise **harbour framing, skyline and repetition at human scale**. Enlarge the inbound sail, separate the quay from the row behind and light the climb between landings. Vary courtyard crowns and eaves, soften cliff facets, expose paths onto theatre terrace. Wear projecting tier ends and vary crew, company and grip shapes on clay and bronze. These panels cannot establish motion, concealed joins or route continuity between views.
