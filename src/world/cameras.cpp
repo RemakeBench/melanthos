@@ -77,12 +77,22 @@ struct Move {
     // optical axis places the focal plane through the lip rather than the
     // centre of the group. The market alone has a variable focal length.
     float focusOffset=0;
+    // Optional keys take over from the two tracks at their first frame.
     std::span<const Key> keys{};
 };
 
 constexpr V3 quayEye{54.45f,3.65f,243.29f},quayAim{14.82f,8.65f,145};
 constexpr float quayLens=28;
 constexpr V3 bowl{100.98f,86.125f,-75.963f},insertEye{103.69f,85.948f,-74.14f};
+
+// Leave the fruit and wheel in the opening. At bar 10 enter the lift at
+// the incoming position and velocity. Put the palm over sunlit earth.
+constexpr Key greetingKeys[]={
+    {648,{-10.3850002f,16.4799995f,80.5387497f},{-8.41198444f,22.9562607f,39.0444565f},
+         {.215625763f,-.106250048f,-.282812119f},{-.952480137f,-1.41404748f,4.89932299f}},
+    {719,{-10.2147293f,18.656271f,79.801033f},{-11.1268301f,15.2357864f,52.7798576f},
+         {-.0922694206f,.209999993f,-.198592201f},{-.927717686f,-1.75922823f,4.19720888f}}
+};
 
 // Preserve the cornice and bowl cuts, including their shutter motion.
 // Keep the full pedestal in view for the beat centred on frame 1224.
@@ -126,7 +136,7 @@ constexpr Move edit[]={
         drift({110,18,39},{105,19.1f,35})},
     {40,22,8,7,10,
         {{-10.85f,16.65f,81.1f},{-10.71f,16.62f,80.82f},{-9.96f,16.37f,80.32f},{-10.22f,16.22f,79.79f}},
-        {{-6.6f,24.35f,31.5f},{-7.5f,25,33},{-9,22,43},{-11.195872f,18.300091f,52.855663f}}},
+        {{-6.6f,24.35f,31.5f},{-7.5f,25,33},{-9,22,43},{-11.195872f,18.300091f,52.855663f}},0,greetingKeys},
     // 11–14. Pick up the crossing figures in front of the stone tiers.
     // Travel along the stage, then look back across the same tiers to sea.
     {48,33,6.3f,14,10,
@@ -174,7 +184,7 @@ static_assert([]{
         if (move.endBeat<=beat) return false;
         auto keys=move.keys;
         if (!keys.empty()) {
-            if (keys.front().frame!=beat*FILM_BEAT ||
+            if (keys.size()<2 || keys.front().frame<beat*FILM_BEAT ||
                 keys.back().frame!=move.endBeat*FILM_BEAT-1) return false;
             for (std::size_t i=1;i<keys.size();++i)
                 if (keys[i].frame<=keys[i-1].frame) return false;
@@ -194,7 +204,7 @@ Camera sampleFilm(int frame) {
             float u=float(frame-start)/(end-start);
             float duration=float(end-start)/FILM_FPS;
             V3 velocity,targetVelocity,eye,aim;
-            if (move.keys.empty()) {
+            if (move.keys.empty() || frame<move.keys.front().frame) {
                 eye=move.eye.sample(u,duration,velocity);
                 aim=move.aim.sample(u,duration,targetVelocity);
             } else {

@@ -1,5 +1,27 @@
 # Camera checks on the assembled city
 
+## Round 11 · The raised hand
+
+**Late 1 is the selected path.** The greeter's hand crossed a dark opening beneath an awning. Delaying the camera lift to bar 10 preserves the fruit, cart wheel and distant temple through frame 648. The camera then rises 2.18 m to separate the hand from the awning. The cart and produce occupy less of the final view. Late 4 also clears the background but brings more of the folded red shade into the left edge and turns faster.
+
+| Study | Clay first | Matched colour | Columns from left | Rows from top |
+| --- | --- | --- | --- | --- |
+| Initial comparison | [Market](../../out/scratch/director-r11/market-clay.png) | [Market](../../out/scratch/director-r11/market-colour.png) | Previous, early 1, early 4, early 5 | 648, 675, 688, 696, 703, 708, 714, 719, 720 |
+| Cut at source scale | [Hand](../../out/scratch/director-r11/hand-clay.png) | [Hand](../../out/scratch/director-r11/hand-colour.png) | Same four, 173 × 176 at (222,172) | 696, 703, 708, 714, 719, 720 |
+| Timing of lift | [Market](../../out/scratch/director-r11/lift-clay.png) | [Market](../../out/scratch/director-r11/lift-colour.png) | Early 1, early 4, **late 1**, late 4 | 648, 675, 688, 696, 708, 719 |
+| Final approaches | [Hand](../../out/scratch/director-r11/raise-clay.png) | [Hand](../../out/scratch/director-r11/raise-colour.png) | **Late 1**, late 4, 196 × 190 at (212,152) | 696, 708, 719 |
+
+The [late survey](../../out/scratch/director-r11/late-dynamic.log) updates the [closing assembly](../../out/scratch/closing/inputs.txt) at every frame from 576 to 719. Variant 0 is the previous camera, variant 1 the selected lift. From 690 through 719, at shutter centre and both limits, cast five rays behind the moving palm of the greeter in `life.walkers`. Sample the centre, 8 cm to either side and 10 cm above and below, starting 1.25 m beyond the hand. The first surface is `agora.earth` or `agora.aprons` on all 450 rays for late 1 and late 4, up from 50 for the previous path. This measures background separation. Inspect the crops for the silhouette of the fingers and arm.
+
+Late 1 peaks at 1.403 m/s and 9.800°/s, late 4 at 1.563 m/s and 10.366°/s. The closest surface is `market.madder` at 0.9586 m on frame 576. Across the trial paths, the nearest head within the frame including a 20 cm guard is 10.641 m away among 358 people. The [selected keys](../../src/world/cameras.cpp) take the incoming position and velocity of both eye and aim at 648. Only 649–719 change. The right palm at 719 keeps its 4K mark (1681.55,1137.49). Frame 720, the 22–28 mm zoom and the score clock are unchanged.
+
+The [early](../../out/scratch/director-r11/trial.cpp) and [late](../../out/scratch/director-r11/late.cpp) trials used the previous cameras with `build/closing/city.bin` and its cast log. Both used 768 × 432, six samples in clay at −0.75 EV, then twelve in colour at 0 EV, three bounces and a 1/60 s shutter. The [first trace](../../out/scratch/director-r11/trial-frames.log) took [19.787 s](../../out/scratch/director-r11/trial-trace.time) and the [second](../../out/scratch/director-r11/late-frames.log) took [11.892 s](../../out/scratch/director-r11/late-trace.time) on the 4090. The [early survey](../../out/scratch/director-r11/dynamic.log) took [37.819 s](../../out/scratch/director-r11/dynamic.time), the late survey [37.331 s](../../out/scratch/director-r11/late-dynamic.time). These figures cover the study. The full integrated sweep is separate. The frozen diagnostic can repeat the selected comparison with the following commands.
+
+```sh
+POD=closing ops/remote --noslot 'build/director-r11/late dynamic'
+POD=closing ops/remote 'build/director-r11/late proof 1 4'
+```
+
 ## Round 10 · One beat for the bronze
 
 **C is the selected path.** Read the [B and C views](../../out/scratch/director-r10/bc-clay.png) and [detail crops](../../out/scratch/director-r10/push-clay.png) in clay first, then the [same views](../../out/scratch/director-r10/bc-colour.png) and [crops](../../out/scratch/director-r10/push-colour.png) in colour. C is on the right. These isolated views use the [closing assembly](../../out/scratch/closing/inputs.txt), with the [placement labels](../../out/scratch/closing/labels.tsv) `sculpture.libation` for the figure, `sculpture.libation.base` for the pedestal and `sculpture.libation.phiale` for the bowl.
