@@ -427,3 +427,77 @@ The two casts of red read most clearly in greeting. In bridge the change of angl
 In exchange the customer in yellow releases the fruit, opens both hands and addresses the seller in red. The last view catches the seller presenting the fruit again. Hauling 5–8 shows the changing hand interval, with the worker's nearer shoulder hiding part of the arm in profile. The running line also hides a hand briefly when seen end on. In assembly 1 and 2 the waterfront figures still occupy few pixels. Use shore and relay to check the activity beside the lamps, through the gate and up the approach.
 
 The primary matched run took 147.585 s on the A40 including a single cache load and print assembly. Of this, 55.7264 s went to 115 clay views and 64.9587 s to 115 colour views. The original low reverse of the lifted basket showed its underside after the grip rose above the frame. Freight 6 uses the high grip detail at zero instead. This one [supplementary pair](../../out/scratch/life-r5/recheck.txt) uses the same settings, and the supplied camera list includes the replacement.
+
+## Round 6 · Four hands on the lifting bars
+
+[Neutral studies](../../out/scratch/life-r6/clay/) · [Native neutral windows](../../out/scratch/life-r6/native/clay/) · [Colour studies](../../out/scratch/life-r6/colour/) · [Native colour windows](../../out/scratch/life-r6/native/colour/)
+
+The cast at `1078442` uses the updated ships, market and braziers in the [studio assembly](../../out/scratch/life-r6/inputs.txt). Check [placement counts](../../out/scratch/life-r6/labels.tsv) and [lenses](../../out/scratch/life-r6/views.tsv) against the [ordered samples](../../out/scratch/life-r6/samples.txt). Read rows across, then down. Add `life-` to study camera names except numbered stills. `@N` specifies a frame at 30 fps. Untimed shots use zero. The neutral and colour sheets match. For the crop comparison, inspect both native windows and their small full-frame views in context or cue.
+
+### Load path
+
+On the open side of the quay, three pairs now share a freight bundle between two lifting bars. The centre pair stands between the water steps and the lamp at X = 0. A second pair works east of the central gate, at the bright berth before the two braziers at X = 32 and 35. Another takes a bundle beside the lamp at X = −24. Different phases keep them from making the same gesture together.
+
+Both ends of each stave rest in doubled rope bights on the bindings of the tied bale. Eight turns bind the stave at each bight. Four turns form a stop on the outer side of each hand. The staves lie 288 mm apart. One worker grips each side, with the two hands 434 mm apart. The bars and bale move together as one load. Turning the near bar in the hands pitches the lower edge when one partner takes the weight.
+
+The handover lasts through a shared grip and a release. On the central pair, the worker in blue has the whole weight 30 frames before zero. The worker in pale cloth receives the load at zero. The first hands open fingertip joint and thumb, lift off, then retreat toward the body. The receiver bears the weight alone and straightens, bending again to pass the load back. The movement takes 196 frames to return to its original phase. Dusk frame 1764 lands on the same shared grip as still 8. This is repeated handling at a station. The cast does not walk this bale aboard.
+
+A rigid finger hooked over a bar could not uncurl enough to withdraw cleanly. The new optional split in [the figure mesh](../../src/figures.hpp) gives the four long fingers on each of these hands separate rotation at the second knuckle. All other uses keep the previous mesh behaviour. The paired actors use the same bar transforms through contact. A low elbow keeps the forearm behind the near face of the bundle so the two arms of the receiver still read separately.
+
+The helmsman wears a short light chiton, plants one foot forward and leans into the end of the steering oar. Moving the hands 63 mm outboard and 61 mm inboard of the original right palm mark fits both on the 375 mm stock, including the shortest hull. A wrist rolls about the stock independently of the other as the shoulders turn. Both palms and the body inherit the hull's translation and roll. The blade still travels with the hull. There is no independent pivot of the oar in this pose.
+
+### Camera guide
+
+| Cast label | Study panels | Film evidence |
+| --- | --- | --- |
+| `life.giver` | Left figure in freight 1–4 and 9–12. Right figure in 5–8. Brace 1–6. The bale, staves, ties, grip and withdrawal in purchase 1–12 and bindings 1–3. | 1 and 8. Native shore and lights. |
+| `life.receiver` | Opposite figure in freight. Brace 1–3 and 7–9. Purchase 1–12 and bindings 4–6. | 1 and 8. Native shore and lights. |
+| `life.helmsman` | Helm 1–3 show body and gear at the beginning and the two opposing rolls. Helm 4–6 show position in the stern and foot planting. Helm 7–12 show the served wood and each palm. | 1. Native helm. |
+| `life.walkers` | Market 1–3 follow the party at 696, 707 and 719. Market 4–6 hold 719 at three angles. Cue 1–3. | Native last at 719. |
+| `life.leader` | Cue 4–6. Replies 1–3 and 7–9. | 5, 720, 792, 846 and 1296. Native first, orchestra and bowl. |
+| `life.chorus` | Steps 1–12. Columns at 774, 781, 784 and 792. Replies 1–3 give the floor plan at 720, 747 and 792. Replies 4–6 show approach and contact. Replies 7–9 show both parts of the company at the cue. | Same views as leader. |
+
+Freight and purchase read by columns at frames 166, 0, 17 and 42 for freight, 166, 0, 11 and 21 for purchase. In bindings, the giver releases near the start of the cycle, the receiver at the return. Lamps 1–3 show all three pairs at their posts from west to east. The second row shows the neighbouring traffic. Context pairs 1 with 8, 5 with 1296 and 792 with 846. Cue uses the six moving cameras at 696, 707, 719, 720, 727 and 736.
+
+### Contact and film registration
+
+[Body and hand samples](../../out/scratch/life-r6/checks.txt) come from the construction run. [Independent checks](../../out/scratch/life-r6/bearings.txt) come from a [C++ reader](../../out/scratch/life-r6/bearings.cpp) using the frozen scene. Placement order and the activity log agree for all 358 actors. The reader uses the interpolated mesh poses. It measures the worst of the two palms on the better supported bar every twelfth of a frame, 2,352 samples per handoff station. Across the three stations the distance from palm centre to the corresponding bar centreline mark stays below 0.091 mm for at least one pair of hands. In the central pair it is below 0.003 mm on both bars at zero. The blue worker's palms separate by 18.5 mm from the bar by frame 7, 155 mm by 14 and about 552 mm by 21. At frame 49 the package base has descended 219 mm and moved 263 mm along the quay from its initial shared position.
+
+The first low handoff study let the receiver's arm enter the load. A second elbow solution turned over the top of the bar. In this version the elbow stays on its lower arc. Both staves rise 48 mm higher above the bale than in the first study. At 21 points per limb per key the smallest modelled clearance to the package is about 20 mm at a forearm, 71 mm at a thigh and 179 mm at a torso. These are sampled estimates using a 580 × 322 × 420 mm box, a tapered forearm radius from 62 to 39 mm, 85 mm for the thigh and 160 mm for the trunk. They cannot guarantee continuous clearance for soft folds, individual fingers or loose ends of the rope.
+
+The [working quay](../../out/scratch/life-r6/quay_check.txt) passed 181 samples with a 1/60 s shutter. Minimum estimated separation was 160 mm or more at the tripods and braziers, 113.7 mm at the nearest awning. The [market check](../../out/scratch/life-r6/market_check.txt) retained the cart, flagstones, clear lane and sightline through the shades. Nearest chest centres in the assembled cast are 635 mm apart. The closest head within the view including a 200 mm guard is 9.064 m from the lens at frame 857, checking opening, centre and close of every shutter. The [court traveller](../../out/scratch/life-r6/entry.txt) exits the image before the lens passes nearer.
+
+The eastern pair and triangle turn in toward the leader as the phrase begins, keeping the twelve level marks and six musical accents. At the opening clap the nearer performers now meet at a mix of chest, midriff and waist heights. The seventh answer wears a shorter chiton. Longer skirts lift with the leg and gather on the rising side. On the raised foot, the sandal origin is within 0.004 mm of the bed at 774, 59.2 mm up at 781, 46.0 mm up at 784 and back down at 791. The opposite foot remains planted throughout. The measured clap centre mismatch is below 0.0003 mm. The nearest hand to face projection over the theatre move is a clearance of 0.00248 picture height after allowing for the two discs. A closer view of moving fingers can still show contact on the edge of the cloth.
+
+### Marks for the director
+
+| Film frame | Head centre | Raised right hand | Free hand | Chest |
+| --- | --- | --- | --- | --- |
+| 719 | 0.415734, 0.604571 | 0.437884, 0.579385 | 0.394494, 0.618966 | 0.414039, 0.646229 |
+| 720 | 0.424793, 0.560729 | 0.437903, 0.526618 | 0.382026, 0.571441 | 0.428470, 0.630482 |
+
+The hand mark sits 120 mm along the finger axis from each wrist. Coordinates are fractions from top left. On the current lenses the red figure enters both frames from the back, the same elbow raised. The right hand changes by less than 0.1 px horizontally and rises 114 px across the cut at 3840 × 2160. The previous rise was 204 px. The lens change still makes the caller larger in the second frame. A later camera pass can adjust vertical aim if closer registration is needed. Keep the moving eye clear of the 10 m market reserve and 9 m theatre limit. In this assembly the market party and nearby speakers stay at least 10.644 m away. The leader has only 64 mm to spare at 857. Keep the protected stall and cart silhouettes at 719, the first step below the red mantle and the fingers off the pale canopy. The turn uses a 687 mm outward bow along the middle of the straight crossing. Offsetting the entire route by that amount brought the party too close together on the return bend.
+
+### Reproduction
+
+Use `POD=studio ops/remote` with the CPU build in `--noslot` and the study in a regular GPU slot. The private build at `build/life-r6` freezes the renderer, scene and image libraries. The [compile log](../../out/scratch/life-r6/compile.log) is from the shared locked Ninja build. Three stale files in the original hash manifest end in `.cpp.part` for market, ships and theatre. None matched the CMake source glob. The manifest keeps their original hashes for comparison. Build the [study driver](../../out/scratch/life-r6/study.cpp) with the same C++ flags and link line as round 5, changing the build directory to `build/life-r6`. For the independent check use `c++ -O3 -DNDEBUG -std=c++20 -Isrc "$b/bearings.cpp" -o "$b/bearings" "$b/libpipeline.a" "$b/libscene.a"`.
+
+```sh
+b=build/life-r6
+POLIS_LIFE_CONTACTS=1 POLIS_BOTANY=1 "$b/render" --cache "$b/city.bin" \
+    --inventory "$b/labels.tsv" --list-cameras "$b/views.tsv" > "$b/city.log" 2>&1
+"$b/bearings" "$b/city.bin" "$b/city.log"
+"$b/quay_check" "$b/city.bin"
+"$b/market_check" "$b/city.bin"
+"$b/study" "$b/city.bin" "$b/samples.txt" "$b/matched" 848 8
+```
+
+All 96 studies use 848 × 477, eight samples per pixel, two indirect bounces and zero shutter width. The six source frames for the native windows use 3840 × 2160, nine clay and thirteen colour samples per pixel, three indirect bounces, full 1/60 s centred shutter. Both use seed 42, denoising, clay at −0.78 EV and colour at 0 EV in the camera lighting. Native windows crop the full frame after rendering. The [render log](../../out/scratch/life-r6/matched.log) lists the coordinates of each window in pixels from the top left, including identical rectangles for last and first. The [panel widths](../../out/scratch/life-r6/print.txt) apply to both sets. The assembled cache took 201.897 s on the A40 host.
+
+The A40 run took 334.344 s including scene load, rendering, output and assembly of the sheets. The smaller studies took 37.751 s in clay and 42.110 s in colour. The full 4K frames and the original 848-pixel studies remain on studio under `build/life-r6/matched`.
+
+### At viewing distance
+
+* In the native shore window the three exchanges sit near X = 130, 305 and 615 pixels. They are minute beside the cargo ships, and the individual hands cannot be judged there. In lights, compare the pair at X ≈ 200 with the pair at X ≈ 1080. The lamp behind the centre group separates their upper bodies. The shirt at the opposite end of the first bar merges a little with the dark rack in the eastern group.
+* In the native helm window the steering position lies above the two oars, close to the centre. Only the pale back, head and stance show through the standing rigging and the high rail. Use the helm sheet to inspect the opposed hands. The carrier and the inspection camera translate together on the two rolls.
+* In last the palm clears the cloth, with the forearm skirting its edge. The fingertips approach the stone above the dark bay. First crops the sandals to hold the same window on the hand. The free hand is easier to see in the theatre than in the market. The orchestra window catches the two nearest hems at its lower edge. Two of the distant players overlap at the left of this view. In bowl the caller is in stage shadow. Facing and colour separate the groups, but the hand shapes are still small.
