@@ -2420,3 +2420,27 @@ Prioritise **wind, roots and pruning collars**. Follow a single moving shoot per
 | 6 | window E–F | 4 | 4 | Hull shade, partly submerged blade and clear shallows. |
 
 Prioritise **7, 1 and the red strakes**. Break regular distant spacing, tighten warm glints toward the sun and vary crest direction. Widen the trailing wake from both quarters and let the timber interrupt the dark hull image. No proof of continuous motion. Mirror C–D changes angle as well as time. Refs 2–3 have no sea, 4 no matching sample. [Two orders of the timing test](evidence/sea.md#cost-on-light) showed a 1.2% increase over nine samples and 12% at dusk.
+
+## 95 · Above the thresholds
+
+**Minimum 0/5 clay and final including required contacts. Lowest label 2/5 in both.** New judge read all fourteen [clay sheets](../out/scratch/houses-r5/clay/) before [colour](../out/scratch/houses-r5/colour/), both target boards and originals 1–8. [Survey and cameras](evidence/houses.md). The three new bearing frames replace clipped views. Prefix `houses.` applies to the rows below.
+
+| Label | Clay | Final | Evidence in use |
+| --- | ---: | ---: | --- |
+| socle | 3 | 3 | Bond 1–4, inlet 1. Staggered courses support plaster. Rectangular faces, broad joints and thin corner fillers. |
+| lime | 3 | 3 | Bond 1–2, repair 1–4, crest 1–2 and 9–12. Render laps over base. Mottling outweighs damage to flat planes. |
+| repair | 2 | 2 | Repair 1–4. Horizontal timbers and chip rows visible through split above lintel without enough earth binding them. |
+| cap | 3 | 3 | Coping 1–4. Thick pitched overhang for drainage. Sharp junction with higher wall and regular edges. |
+| inner | 3 | 3 | Inlet 1–4, bond 3. Studded planks swing inward over threshold. Lower bearing and floor clearance 3 each. Upper opening 1 at crest 5, upper hinge unseen 0. |
+| return | 4 | 4 | Crest 1–6, shoe 1–4. Overlapping tile covers, ridge disc, verge and pegged supports at gable and eaves. Uniform cuts. |
+| wing | 3 | 3 | Crest 7–8, heel 1–3, fastening 4, bearing 2–3. Rafters and pegged timber on stone. Junction with higher wall unclear. |
+| roof | 3 | 3 | Deck 1–4, crest 9–12. Rim on projecting beams discharges through trough. Fall and parapet penetration unclear. Deck and scupper each 3. |
+| shutter | 3 | 3 | Wicket, pivot, fastening 1, bearing 1, crest 9–12. Lattice and shelf 4. Ring pull on plank leaf, lower socket 3, upper pivot 0 unseen. |
+| gateway | 3 | 3 | Gates 3–10. Stone edges around packed approaches. Both joins 3, raised lip in 7. |
+| gravel | 3 | 3 | Gates 3–10. Stones accumulate by curb and spill into road. Faceted and weakly grounded at 9–10. |
+| market | 3 | 3 | Gates 1–2, city 1–2. Broad stair serves market, repetitive edges and distant landing. |
+| hook | 4 | 4 | Gates 11–12. Taut rope knotted in rings on pinned plates fixed to masonry and timber. |
+| cross | 3 | 3 | City 1–8, crest 1–2. Ranges enclose courts. Valley joints indistinct. |
+| Plot variety | 4 | 3 | City 1–8. Different hillside, court and waterfront plans. Flat tops and repeated warm colours against refs 1, 5, 7, 8. |
+
+Prioritise **repair, bearings and the wall foot**. Expose irregular plaster and an earthen core embedding chips and laths. Show pins under lintels and over sills with leaf clearance. Interlock the courses and small packing stones under irregular mortar and render. No motion test here. Visual samples cannot establish hidden joins or every plot.
