@@ -2546,3 +2546,25 @@ Prioritise **tread and riser contrast, arms against drapery and leaf clusters**.
 | ships.offing | 3 | 3 | Fork E–F. Wide broken fork, symmetric arms. |
 
 Prioritise **lift, galley bow and wake forks**. Draw out the sheet into thinner threads and show impacts against a clearer patch. Lower the rounded wave and sweep crests aft with broken foam on the edges. Vary the decay of each wing and add fine churn at the stern. Compare side wash with ref 1 and visibility of steering contact with ref 6. Fork shows time zero. The multiple exposures elsewhere cannot prove continuous motion.
+
+## 102 · Ground under the stair and the olive
+
+**Minimum 3/5 clay and final.** Independent reader saw all nine [clay sheets](../out/scratch/terrain-r11/clay/) before the [colour pairs](../out/scratch/terrain-r11/colour/), both target boards and eight originals. See [panel map and measurements](evidence/terrain.md#round-11--six-stair-seats-olive-banks-and-distant-relief). The assembled cache of 74,840,724 unique triangles and 2,280,370 placements precedes final weathering on the stair. Abut and cleft use the revised section. Prefix `terrain.`.
+
+| Subject | Clay | Final | Visible evidence |
+| --- | ---: | ---: | --- |
+| spur.beds | 3 | 3 | Abut A–C. Thick fractured rock flanks stair returns. The seat disappears behind a smooth wedge in C. |
+| spur.talus | 3 | 3 | Abut A–C, cleft A–B. Rubble fills joints. Shelves stack precariously, chips cling to steep faces. |
+| spur, inner return | 3 | 3 | Cleft A–B. Inside stair wall meets steep rock. Deep slit and abrupt planar edge in B. |
+| spur, olive socket | 3 | 3 | Socket A–B, root B. Trunk in fissure. Flat brown projection and triangular shadow below flare. |
+| hills, hills.lenses | 3 each | 3 each | Socket C–D, root A. Stones under spreading roots end abruptly on smooth slope. Tips exposed. |
+| west-island.beds | 3 | 3 | West A–B 4/4 for overlapping beds, C–D 3/3 for even rubble fringe and isolated facets. |
+| east-island.beds | 3 | 3 | East A–B. Slabs and block apron, repeated flat cuts. |
+| headlands.beds | 3 | 3 | East C–D. Jointed cove walls. Twin shelves appear detached. |
+| ridges | 3 | 3 | Ridges A–D. Layered relief recedes in B. Bulbous shoulders and smooth drainage in C–D. |
+| ridges.beds | 3 | 3 | Repeated plates, angular projections on skyline A. |
+| Controls | 3 | 3 | Abut D 4/4, projecting masonry clear. Cleft C–D 3/3, dark unresolved bottom between crags. |
+| Context | 4 each | 4 each | A–D. Rise from port to acropolis, stair and island. |
+| Motion samples | 3 | 3 | 1008, 1296, 1512 each 4/4. Angular patch by the return in 1038 at 3/3. |
+
+Prioritise **root B, abut C with cleft A–B, and ridges A and C–D**. Raise the soil beneath the flare and sink roots into a packed fissure. Expose the bench and retain rubble on ledges. Branch the gullies and continue strata through the divide. Refs 1–3 and 8 have finer fractures and gradual soil transitions, 4–7 lower, more weathered coastal profiles. A separate survey resolved all 206,917 bed placements. Hidden bearings, root tips below grade and continuous movement remain unverified visually. Water and trees have separate assessments.
