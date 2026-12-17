@@ -351,3 +351,71 @@ The final batches ran on the dev RTX A4500. Times include loading the cache and 
 Sheet columns and cell widths in pixels are cloth 4 × 372, steering 4 × 391, bearings 4 × 318, wood 4 × 350, roll 5 × 321 and quay 2 × 477. The full proof folder occupies 13.3 MiB. At the cut into 1656 the left edge crops most of the spare warp. More of the loops return by frame 1799. The handles read more clearly in cloth 9–13 than in the dusk views. The pressed lips show a fine light edge in cloth 4 and 7, and the shadows on the lower lap change with heel. The far jaw and restraint remain partly in shade in steering 6. The swell crosses the blade just below the scarf.
 
 During an earlier ships-only cache trial I left out the inventory option. The resulting default camera 1 render ran during the unslotted CPU call and wrote `out/scratch/shot1.png`. It took 0.076 s including PNG. I reported this to the coordinator and left that shared path alone. All subsequent CPU builds explicitly requested inventory, and all proof renders used the regular remote GPU slots.
+
+## Round 5 · Cloth under tension and load on the thwarts
+
+The ship geometry in `768034f` responds to [82](../LOG.md#82--aboard-the-merchantmen-and-workboat), [104](../LOG.md#104--what-the-light-reveals) and [108](../LOG.md#108--the-occupied-harbour-and-the-ascent). I used reference 6 for the short, pinched folds, weight towards the middle, steering shaft and narrow plank shadow. Reference 8 sets the bow and yard silhouettes at dusk. I compared the previous detail sheets with assembly 111, its time samples, the director's cameras and the registered eyes in the harbour.
+
+### Construction and visual checks
+
+* **Lowered yards.** Nine ties divide the merchant's sail into eight unequal bays. Each has its own fall, pull towards a tie, twist and depth. The left and right boats use different seven-tie plans. A tight gathered core carries overlapping layers. Folds radiate out of each compressed throat. Two or three turns bind the cloth to the yard and end in whipped tails of unequal length. A heavier cord, spliced beneath a turned seam, weighs down the mobile lip. There is darkening beside the ropes, damp discolouration along the hems and a stitched repair cut to the local cloth surface. In an early trial the core broke through under one fold and the repair had a sharp edge. I drew the core in, changed the lap and fitted the repair to the same grid. Sail 5–8 show the result at the berth. Contact 1–3 compare the low right yard with the higher one at left.
+* **Stowed sweeps.** The curved bed is cut to each shaft's taper at the two thwarts. The leather turns over the shoulders of a pegged block let into the seat. A loop takes the crown of the loom between two pins. Frapping pulls the sides of the loop together. A continuous shaft runs into the rounded grip and broad, tapered blade. The ends of the turns around the leather collars tuck beneath their neighbours. Oars 5–8 repeat the four older eyes. The shaft hides part of the seat at 7. The side views in 5–6 and 9–10 show the bed more clearly.
+* **Forward cargo.** The two water jars have different firing and smoke patterns, worn slip beneath their ropes, interrupted mineral bands on either side, irregular rim losses, and one or two loop handles with thickened roots. Each jar has its own local material frame. In Load 5–8 the light patches along the chipped mouths are much stronger than the rubbed bands on the body. These are the two jars carried by the left boat. The public quay's rack cargo is separate.
+* **Boarding.** The retained spindle passes through the four runners into the two deck bearings. The quay end has a tapered bedding strip, oak pegs and a narrow wet edge against the stone. Both metal ends are dulled. Contact 4 shows the second cheek and its fastenings, 5–6 the planks above and the bed below, 9 the runner shadows. The camera from the water in Water 3 still sees shade under the plank. The bearing is easier to examine from deck level in Load 10. The hauler's marks, raised deck and opening remain at the original positions.
+* **Below the waterline.** Water 1–2 follow the retained steering shaft down through its scarf. A first pass with the above-water exposures gave almost black silhouettes below the surface. I increased exposure only for Water 4–6. The two sides, lower tip and face pins can now be seen against the bottom.
+
+### Panel key
+
+The [neutral sheets](../../out/scratch/ships-r5/clay/) precede the [colour sheets](../../out/scratch/ships-r5/colour/). Both use the same views in row order from the upper left. The columns and cell widths are given below. Camera stems take the prefix `ships-`. A four-view group runs face, oblique, join, detail. See the [exact cameras](../../out/scratch/ships-r5/views.tsv), [ship inventory](../../out/scratch/ships-r5/ships.tsv), [assembled inventory](../../out/scratch/ships-r5/labels.tsv) and [clearance and contact checks](../../out/scratch/ships-r5/audit.txt).
+
+| Sheet | Columns × pixels | Panels |
+| --- | --- | --- |
+| sail | 4 × 336 | 1–4 furl, 5–8 fold, 9 swags-face, 10 swags-join, 11 throat-oblique, 12 throat-join |
+| oars | 4 × 332 | 1 seats-face, 2 rests-face, 3 rests-oblique, 4 crush-face, 5 crush-detail, 6 rubs-detail, 7 crush-join, 8 crush-oblique, 9 rests-join, 10 rests-detail, 11 loom-oblique, 12 loom-detail |
+| load | 4 × 316 | 1 fore-face, 2 neck-face, 3 neck-oblique, 4 neck-detail, 5–8 slipware, 9 plank-face, 10 heel-join, 11 shoe-oblique, 12 shoe-detail |
+| water | 3 × 280 | 1 rudders-face, 2 scarf-join, 3 heel-oblique, 4 immersed-face, 5 immersed-oblique, 6 immersed-join |
+| contact | 3 × 248 | 1–2 right-face with the two lens overrides below, 3 throat-face, 4 heel-detail, 5 shoe-face, 6 shoe-join, 7 loom-join, 8 loom-face, 9 plank-detail |
+| route | 2 × 381 | 1 shot 6, 2 `life-f252`, 3–5 film-1584, film-1620, film-1655, 6 shot 8, 7–8 film-1656 and film-1799 |
+| motion | 3 × 290 | Columns fold-join, furl-detail, heel-join. Rows at frames 1584, 1620 and 1655, all with fixed eyes and daylight |
+
+| Inventory label | Where to inspect |
+| --- | --- |
+| `ships.furl` | Sail 1–12, Contact 1–3, Route 1–8, Motion columns 1–2 |
+| `ships.work` | Oars 1–12 and Contact 7–8. Round 4 Wood 3–4 and Bearings 7–8 recur at Oars 5–8 |
+| `ships.freight` | Load 1–8, Route 6–8 at the left margin |
+| `ships.plank` | Load 9–12, Water 3, Contact 4–6 and 9, Motion column 3, Route 1–2 |
+| `ships.rudders` | Water 1–2 and 4–6, Route 1–2 |
+| `ships.berth` | Sail 1–8, Load 9–10, Water 1–3 and Route 1–5 |
+| `ships.left`, `ships.right` | Left in Sail 9–12, Contact 3 and Load 1–4. Right in Contact 1–2. Both in Route 6–8 |
+| `ships.fishing` | Shares the sweep and bed geometry in Oars. See earlier rounds for the rest of the fishing outfit |
+| `ships.coils` | Existing forward warp in Load 1–4 and Route 6–8 |
+
+### Replay and limits
+
+The A40 on studio holds `build/ships-r5/render`, `build/ships-r5/analyze` and `build/ships-r5/scene.bin`. The frozen cache includes terrain, harbour, ships and life. It took 74.290 s to build, with 20,481 meshes, 21,435,113 unique triangles, 906,775 placements and 116 people. The [ships-only count](../../out/scratch/ships-r5/counts.txt) is 174 meshes, 5,093,100 unique triangles and 851 placements in 6.537 s. There are no lamps in this selection. Use the full city for architecture, lamps, galleys and background composition.
+
+The two contact overrides use `--shot ships-right-face` with the following arguments in order.
+
+```
+--pos 54.15,3.47,233.97 --target 58,4.14,229.66 --vfov 43
+--pos 57.68,4.2,231.74 --target 58.76,4.21,230.36 --vfov 29
+```
+
+All views were rendered at 1040 × 585 with two indirect bounces, default denoising, seed 42 and geometry seed `0x596f8cb3`. Clay uses 6 samples per pixel at −0.53 EV and colour uses 10 at 0 EV. Water 4–6 use +4.65 EV for clay and +2.85 for colour. Untimed views use 0 s and a 0.001 s shutter. The six film samples use 30 fps and a 0.0166667 s shutter. The registered shots carry their camera lighting. Motion keeps daylight constant to separate the movement from the change of light. Timings include cache load, additional angles in the batches and PNG output. The saved set including tables occupies 9.50 MiB.
+
+| Batch | Time in scene, s | Clay, s | Colour, s |
+| --- | ---: | ---: | ---: |
+| Base | 0 | 13.683 | 21.982 |
+| Immersed, increased exposure | 0 | 3.415 | 4.890 |
+| Contact 1 | 0 | 2.892 | 2.971 |
+| Contact 2 | 0 | 2.924 | 2.699 |
+| 252 | 8.4 | 2.876 | 3.079 |
+| 1584 | 52.8 | 4.308 | 3.936 |
+| 1620 | 54 | 3.278 | 3.820 |
+| 1655 | 55.1666667 | 2.956 | 4.034 |
+| 1656 | 55.2 | 3.039 | 3.458 |
+| 1799 | 59.9666667 | 2.857 | 3.610 |
+
+The dry survey includes both heel extrema and a further 78 mm allowance on the mobile laps. The two framing envelopes stay 5.826 m apart. Left and right clear the eastern arm by 8.584 and 7.973 m and the lens by 8.634 and 8.748 m respectively. The depth margins are 2.490 and 2.172 m. The four separate leads at these boats stay at least 4.598 m from the lens. The life check reports maximum planted sole displacement 0.000000239 m, grip error 0.000000120 m and load grip error 0.000000969 m.
+
+At 1584–1655 the outline distinguishes a short gathered end, deep middle fold and rising sections against the pink sky. The small repairs and seam staining are more legible in daylight. The frame crops much of each gunwale at 1656. Each loose lip has its own phase and 24 angular keys about the yard, while the turns follow the hull. The motion at the tuck is small. These samples show selected instants of authored movement. They cannot establish continuous cloth behaviour, pressure under the wraps or steering travel under load.
