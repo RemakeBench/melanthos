@@ -2896,3 +2896,20 @@ Prioritise **the quay from 1 and 8, the waterfront handoff and the dancer's step
 | Variety, occupation | 4, 3 | 4, 3 | City 1–3 and 5–8. Varied roofs, courts, parapets and greenery at different levels. Light and people near water. Bare upper levels. |
 
 Prioritise **repair and lime, runoff, approach**. Embed laths at both ends and break the lime edge over the stone as in 4. Form a descending intake, vary sealing mortar and leave traces of flow. Bed curb, sill and gravel partly in sloping fines. Check occupation against 1, 5, 7 and 8. [Bearing offsets](../out/scratch/houses-r6/bearings.txt) and [roof survey](../out/scratch/houses-r6/outlets.txt) establish the sampled fit and fall. Interior darkness and the panel scale restrict reading of the inner repair and fine clearances.
+
+## 117 · Working distance
+
+**Minimum 2/5 clay and final.** A fresh judge locked all seven [clay views](../out/scratch/sight116/clay/) before all seven [colour views](../out/scratch/sight116/colour/), both boards and the eight originals. [Source and crop key](HANDOVER.md#the-cast-on-the-revised-route). These scores refer to what the cast do at camera distance, using the full-size crop with its reduced context. Keep the limits at small size in 115.
+
+| Subject | Clay | Final | What reads |
+| --- | ---: | ---: | --- |
+| 1 waterfront | 2 | 2 | Groups move through stalls along the moorings. Transfer across the quay unclear. |
+| 1 crew | 2 | 2 | Stations by mast, freight and stern. Rigging and racks clearer than steering and line handling. |
+| 5 company | 4 | 4 | Red leader cues an answer. Bent knees, open hands, grounded sandals and drape. Nearest ranks overlap. |
+| 8 dusk | 3 | 3 | Lit porters shoulder bundles, fires dominate at reduced size. Unclear pairing and grips. |
+| 1296 bowl | 3 | 3 | Formation before stage with scattered spectators. Shadow weakens the leader. |
+| 719 upper | 3 | 3 | Man in red signals beside a stiff load. Palm merges with canopy. Recipient obscure. |
+| 720 lower | 4 | 4 | Open hands cue semicircle. Visible belts, folds and strap shadows. Similar clasped replies. |
+| 719 to 720 | 3 | 3 | Costume and arm connect. Facing, scale and hand height jump at cut. |
+
+Prioritise **helmsman, handoff and cue**. Use pale clothing against stern timber, brace feet, bring both hands to the steering gear as in 1. Let a bent receiver take weight in a clear route to a ship as in 6 and 8. Clear the hand from the awning, align its screen position and turn the respondents to the caller. Smooth skin and very clean hems at close scale. No continuous motion or distant joint verification from these panels.
