@@ -566,3 +566,48 @@ Compile `tests/houses.cpp` on the pod using the R2 command and the new build dir
 In the trial views the inside hinges were lost against the unlit backing. Keeping the view fixed and exposing for the interior revealed the strap, collar and pin. It also clips the exterior sky behind the wide-open door. The shut door still shows some indirect-light noise in clay. The new earth bed holds both slats, with clay returning over them in places. The repair barely registers on the inner face. Its lighter edge can be seen at upper right in key 4. The narrow wedge of the cracks still shows some angular changes of direction close up. The first version of the seal against the higher wall ended too high, exposing a black slot. The lowered edge is shown in roof 13–14.
 
 Powder and the lower stone heads blend into the cart ramp in grades 3–8. The upper kerb still projects above the verge. Pebbles in 9–10 have some sharp flats. Opposing falls lead into the clay spout in roof 5–8. This is a dry surface check and provides no measure of runoff capacity. In city 1 and 5 there are visibly separate groups of pale and dark fired clay. The closer row in 7 remains warm under the low sun and several room backs still line up. The harbour in 8 concentrates the lamps near the gates and retains a more continuous built edge than the original. The three angle studies do not establish clearance through every intermediate shutter position.
+
+## Seventh assembly · stepped workrooms and roof groups
+
+Read [clay](../../out/scratch/houses-r7/clay/) before [colour](../../out/scratch/houses-r7/colour/). Compare the [first](../../out/scratch/rehearsal/pair-1.png), [seventh](../../out/scratch/rehearsal/pair-7.png) and [eighth](../../out/scratch/rehearsal/pair-8.png) pairs and the [theatre reverse](../../out/scratch/rehearsal/colour-rims.png). The [updated approach from the sea](../../out/scratch/director-r7/sea-colour.png) changes what is visible between the vessels. The present sheets cover the changed construction and its use in those views. The earlier rounds retain the keys for the other subjects.
+
+Twenty-three rooms continue higher on the spine walls. The new band ranges from 1.36 to 2.53 m above the neighbouring plates. Light enters between the braces, through slatted screens or open bays. Several cross ridges now meet lower one-way roofs or the remaining portion of an earthen deck. The edge against a high wall follows the fall of the deck. Sloping ceramic pieces bed into the wall over a plastered foot. The gap below a straight timber cover in the first trial prompted this change. The neighbouring large gables behind the theatre competed with each other, so the centre bay at plot 29 received a lower roof turned through 90 degrees.
+
+A separate stream controls pale and darker clay batches, verge depths and repairs. Some roofs above older rooms retain the previous colour on only one side of a division. Iron pigment and marine lime vary on the walls below. At the wing fronts, some additional shutters stand open and light projecting shades cover other windows. The new openings stay unlit. Eight gallery roofs now cover upper landings. Three trial galleries at 47, 87 and 147 lost their covers after the planting check. The narrow eave at 47 stood above a restricted bed and the other two would have limited broad crowns.
+
+### Sheet and camera key
+
+Read across then down. F/O/J/D mean face, oblique, join and detail after the `houses-` prefix and camera stem. The final contact sheets use the [survey](../../out/scratch/houses-r7/summary.txt), [label inventory](../../out/scratch/houses-r7/labels.tsv) and [positions](../../out/scratch/houses-r7/views.tsv). The pilot sheets in drafts are excluded.
+
+| Labels | Sheet and panels | Cameras | Look for |
+| --- | --- | --- | --- |
+| houses.return | fan 1–4 | fan F/O/J/D | Plot 21 from the rear lane. Peg through the head, brace pair and the return of the screen seen inside |
+| houses.return, houses.roof | fan 5–8 | halfdeck F/O/J/D | Same house, courtyard and opposite corner. The old paving falls beneath the new wall flashing. Side view under turned drip |
+| houses.shutter, houses.wing | sun 1–4 | slats F/O/J/D | Plot 63. Slatted shade, braced jamb socket, outer rail and peg seen from both sides |
+| houses.gallery, houses.portico | sun 5–8 | veranda F/O/J/D | Plot 240. Upper gallery below the new screened room, roof bearing above guard and post bed below |
+| houses.lime, houses.socle, houses.inner | lime 1–4 | bond F/O/J/D | Plot 117. The projecting edge of the render turns down over the footing, with deeper lobes across the joints |
+| houses.repair, houses.lime | lime 5–14 | repair F/O/J/D, key F/O/J/D, key inside/back | Same plot, room door. Ends of the laths buried deeper in the earth, exposed fastenings and small interior lime patch |
+| Roof groups, houses.cross, houses.roof, houses.return, houses.wing, houses.gallery | city 1–6 | 1, 7, 8, terrain-film-1296, terrain-film-1512, houses-hill-oblique | Whole city, western profile, waterfront, reverse and swing out, then the staggered range above the theatre |
+
+### Reproduction and checks
+
+Build on studio as in R2 with the frozen executable and survey in `build/houses-r7/{render,analyze,check}`. The housing selection with `POLIS_HOUSES_BED=1 --only houses`, cache `own.bin`, inventory and camera list took 8.250 s for 4,172 meshes, 6,379,632 unique triangles and 461,053 placements. Full-precision R6 and R7 [snapshots](../../out/scratch/houses-r7/matched.txt) compared byte for byte with `cmp` on the pod, preserving 1,433 anchors and paths.
+
+Use the default preview denoiser, seed 42, shutter 1/60 s and t = 0. The houses are static. Named film poses below sample the lens and composition at the given frame. The other modules use their t = 0 poses. Pairs give clay then colour. The construction views use morning light. Interior exposure lifts the shaded bearing and the underside of the lime patch. [Construction batch times](../../out/scratch/houses-r7/recheck.txt) were 3.984 / 5.711 s, 1.273 / 1.232 s and 1.555 / 1.727 s on the final rerender. Use `analyze sheet` with two columns.
+
+| Panels | Resolution | Indirect bounces | Samples | EV | Panel width |
+| --- | --- | ---: | --- | --- | --- |
+| fan 1–3, 5–8, sun 1–8, lime 1–12 | 704 × 396 | 3 | 14 / 19 | −0.12 / +0.17 | 224 / 185 / 170 for the three sheets |
+| fan 4 | 704 × 396 | 4 | 31 / 39 | +1.8 / +2.8 | 224 |
+| lime 13–14 | 576 × 324 | 5 | 54 / 73 | +4.7 / +6.3 | 170 |
+| city 1–6 | 944 × 531 | 2 | 9 / 12 | −0.32 / +0.01 | 329 |
+
+Apply the survey to the isolated cache. The [85 outlet check](../../out/scratch/houses-r7/outlets.txt) uses the new deck count from the builder. It found 255 open paths in 24,480 samples. Minimum fall was 79.86 mm with a maximum local rise of 2.06 mm. The [bearing check](../../out/scratch/houses-r7/bearings.txt) found 9,386 bearings and no flags in 28,158 timber and stone samples. All [10,282 footing bays](../../out/scratch/houses-r7/footings.txt) have support in the three measured locations. The [261 entrances](../../out/scratch/houses-r7/inlets.txt) showed 16 mm minimum clearance in 17,440 paired hits. The [44 storage recesses](../../out/scratch/houses-r7/stores.txt) remain screened. The [isolated route check](../../out/scratch/houses-r7/clear.txt) found 78 of 86 broad-crown envelopes clear and all 46,107 lane samples open to 2.14 m.
+
+The [panel survey](../../out/scratch/houses-r7/panels.tsv) gives ten high sample counts per selected label, at 160 × 90. In the two head joints, fan 3–4, the return measured 13,914 and 13,570 samples. In fan 7 the lower roof measured 3,883 samples. Lime 14 recorded 9,812 samples of the room-side repair.
+
+### Full assembly and limits
+
+The [cityscape build](../../out/scratch/cityscape/inputs.txt) on studio used `build/cityscape/{render,city.bin}`. Construction took 226.250 s for 89,353,170 unique triangles, 2,400,481 placements and 94 lamps. All 39 housing rows matched the [combined inventory](../../out/scratch/cityscape/labels.tsv). The [city batches](../../out/scratch/houses-r7/city.txt) took 10.745 / 15.003 s. Use light 1 for clay and registered light for colour. The street and courtyard test uses `check --clear`, including the full set of street projections, walls, potters and cloth. The [clearance result](../../out/scratch/houses-r7/combined-clear.txt) still admits broad crowns at 78 of 86 beds. All 46,107 samples remained clear under 2.14 m. Compile `tests/vegetation_court.cpp` against `libscene.a` and run on the assembled cache. The [62 planted courts](../../out/scratch/houses-r7/court.txt) met the wood, washing and building envelopes, including the washing sweep over 5.4 s. The [roof paths](../../out/scratch/houses-r7/combined-outlets.txt) matched the isolated survey. All [17 lit window saucers](../../out/scratch/houses-r7/combined-lamps.txt) had 13 supporting contacts each.
+
+In city 1 the new roof steps break the white and clay runs, most clearly below the civic buildings. In 7 and the reverse the walls still follow a straight contour. City 6 shows a lower screened centre between the larger gables. Two ranges in front still have very similar paired openings. In 8 the gap between the vessels reveals the changing level of the rear ranges, with several small dark apertures above the lamps. The town remains warmer in gold light than the reference. The interior paint edge in lime 14 shows radial facets at this scale. In fan 4 the back of the brace remains dark against the exterior sky. The route and outlet tests measure geometry only. They give no estimate of runoff volume or of dynamic shutter travel.

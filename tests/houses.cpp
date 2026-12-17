@@ -383,7 +383,7 @@ int outlets(const char* cache) {
     }
     std::printf("Outlets %d, surface samples %d, clear paths through kerb %d of %d. "
                 "Minimum fall %.5f m, largest local rise %.5f m.\n",n,rays,good,3*n,minDrop,lip);
-    return n!=84||good!=3*n||minDrop<.03f;
+    return n!=85||good!=3*n||minDrop<.03f;
 }
 
 // At the uncut centreline of every stone bay, find the load-bearing
