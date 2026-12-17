@@ -3173,3 +3173,30 @@ Prioritise **switchback seats, rock continuity and root beds**. Terminate wall c
 | Scale | 4 | 4 | City 1–6. Storeys read against trees, theatre, steps and walls. |
 
 Prioritise **wall section, occupation and tile laps**. Set stones into a recessed core with distinct coats and a trowelled patch. Show the jamb with both faces in 4. Trace the gallery approach from the door, connect work to the house entrances, place wear at handholds and vary shutters. Expose tile ends and vary pegs and timber as in 4 and 5. Compare 3–4 and 6–8 for occupied spaces. Small static views cannot establish full access, fastening or the moving clearance checked in other studies.
+
+## 131 · From the uphill lane to the orchestra
+
+**Minimum 3/5 clay and final.** New reader locked all five [neutral sheets](../out/scratch/theatre-r7/clay/) before [colour](../out/scratch/theatre-r7/colour/), both target sheets and eight originals. [Map](evidence/theatre.md#round-7--from-the-uphill-street-to-the-theatre) for `e6b642e`. The two added assembly names are `theatre.climb` and `theatre.walk`. Frame 1295 has no theatre in it. It supplies the lead-in for the cut at 1296. The bronze has its own reviews.
+
+| Feature | Clay | Final | Construction and use |
+| --- | ---: | ---: | --- |
+| Climb | 4 | 4 | Route 1A–D. Stepped stone sides carry a wide flight across a rock cut to rim. |
+| Sill, bond | 3 each | 3 each | Route 2A–C. Kerb and first tread appear stacked. Projecting squares recur in otherwise staggered courses. |
+| Noses | 4 | 4 | Route 2B and D. Eased lips and varied joints on deep treads. |
+| Crossing | 3 | 3 | Route 3A–C. Landing crosses wall with abrupt corners and sharp diagonal seams. |
+| Return | 4 | 4 | Route 3D. Inner steps descend to upper path. |
+| Walk | 3 | 3 | Tiers 1A–D. Regular flags, dark slots and raised corners around perimeter. |
+| Aisles | 4 | 4 | Tiers 2A–D. Intermediate treads split the full seat rises. |
+| Seat ends | 3 | 3 | Tiers 2C–D and Detail A. Repeated cutbacks, triangular shadows and vertical strips. |
+| Benches | 4 | 4 | Tiers 3A–D. Curved stone, worn overhangs, joints, grit and foot space under spectators. |
+| Revetment | 4 | 4 | Stone 1A–D. Stepped courses under cap rise from falling rock. |
+| Short beds, trees | 3 each | 3 each | Stone 2A–D. Narrow exposed ledges, stretched bark, root tips end abruptly in earth. |
+| Drain | 3 | 3 | Stone 3A–D. Covered throat, pebble bed, pinched banks, pool hides slope. |
+| Orchestra | 4 | 4 | Stone 3B–D, City 5. Room to rehearse on firm ground inside stone border. |
+| Use | 4 | 4 | City 5, 864 and 936. Company, spectators, floor and raised stage relate clearly. |
+| Access | 4 | 4 | City 7, 1296 and 1314. Rear flight reaches rim between streets and houses. |
+| Crossing detail | 3 | 3 | Detail B. Angular opening at stair head, straight edge against rock. |
+| Cut | 4 | 4 | City 1295 to 1296. Warm metal to sunlit stone reinforces the change in scale from bowl to auditorium. |
+| City 1512 | 3 | 3 | Recognisable shape near lower edge, access and use lost with distance. |
+
+Prioritise **ends by the steps, crossing and hillside**. Tailor losses to adjacent treads and vary wear along the descent as in 5. Expose the bed under the sill and landing, close dark slots and vary side bonding. Compare 2–4 and 6. Cover short beds and root flares with sloping deposits and keep a visible continuous fall to the outlet as in the terrain of 1, 5, 7 and 8. The [access test](../out/scratch/theatre-r7/access.log) samples the route. Still images cannot establish walkability, buried contacts, real flow or musical timing.
