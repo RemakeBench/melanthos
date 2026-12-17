@@ -2785,3 +2785,25 @@ Prioritise **shoal, land 5 with passage 7, and galley bows with merchant trails*
 | Pine and spire wind | 3 each | 3 each | Rows 3–4. Similar excursion, little delay between tips. |
 
 Prioritise **both broken limbs, roots and olive blades**. Tear bark and expose splintered heartwood beneath the scar. Run root flares into narrowing fissures with a visible bearing at the spur. Vary curvature and underside colour as in 2, narrow the ribs and ease the stalk into ripening fruit. Five samples at half-second intervals cannot establish continuous movement or rule out flicker. The [foot survey](../out/scratch/vegetation-r8/vegetation_foot.txt) verifies tree centres only.
+
+## 112 · Down the radial aisle
+
+**Minimum 3/5 clay and final.** Independent judge scored the six [clay sheets](../out/scratch/theatre-r6/clay/) first and then saw the six [colour sheets](../out/scratch/theatre-r6/colour/), both boards and all eight originals. Use [bed](evidence/theatre.md#final-fit-of-the-rock-and-earth) for the hillside at `36c4492`. The separate bank sheet is for context only. Other evidence uses the [occupied city](evidence/theatre.md#round-6--back-slope-walking-stones-and-wet-ground) before the final bedding change.
+
+| Subject | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| Radial flight | 3 | 3 | Joins 1A–D, native A–B, aisle. Projecting noses, triangular spaces at ends. Steps merge from above. |
+| Seating | 3 | 3 | Joins 1A–D, native A–C. Jointed stone under spectators. Scalloped edges look padded. |
+| Landing | 4 | 4 | Joins 1C, 2A. Jointed slabs meet the sand, similar bevels. |
+| Drain and outlet | 4 | 4 | Joins 2A–D. Groove runs into channel beneath a spanning cap. Throat visible. |
+| Wet ground | 3 | 3 | Joins 3A–D. Gravel borders a dark wash. Abrupt banks and smooth pool. |
+| Hillside, corners | 4 each | 4 each | Bed 1A–2A. Rock carries bowl above roofs. Stepped retaining courses meet outcrops. |
+| Bedding | 3 | 3 | Bed 2B–C. Staggered rows under caps. Long shelves echo the wall. Facets. |
+| Tree bearing | 4 | 3 | Bed 3A–C. Flared foot enters grass and soil. Bark stretches over stub ends. |
+| 5 | 4 | 4 | City 1A. Rehearsal in front of braced building. Less variety in seats and footings than ref 5. |
+| 7 | 4 | 3 | City 1B. Tiers rise over curtain, exterior bank hides activity seen in ref 7. |
+| 864 | 4 | 4 | City 2A. Stair leads to occupied floor, spectators provide scale. |
+| 1296–1512 | 4 | 4 | City 3A–4B. Stage and ring hold as view broadens. Centre merges in sun. |
+| Cut 1295–1296 | 3 | 3 | City 2B to 3A. Width, centre and lower arc match closely. Roof and town interrupt the upper edge. |
+
+Prioritise **tread ends, bedding and wet fringe**. Close end gaps and retain shadows between risers from the reverse. Fracture the long shelves into shorter supports with earth between. Add gravel bars and feather the water into exposed sediment. The [two](../out/scratch/theatre-r6/sight.log) [surveys](../out/scratch/theatre-r6/bank-sight.log) each registered all 9,747 hits. These verify projection. The sheets cannot settle motion, buried flow paths or precise dating.
