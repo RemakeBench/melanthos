@@ -92,6 +92,39 @@ int drain(const Scene& s){
     return bad;
 }
 
+// Follow the inclined outer binding stones and the top of the inner
+// curb. Leave room for a chipped joint at a crossing. A high hit
+// catches any projecting overhang at hand height, a miss catches an
+// open bed or loss of contact at the end of a turn.
+int coping(const Scene& s){
+    int checked=0,bad=0;
+    auto test=[&](V3 p){
+        plant_test::Ray ray{p+V3{0,.317f,0},{1.e-6f,-1,1.e-6f}};
+        ray.cast(s,[](auto label){return label.starts_with("acropolis.") ||
+                                         label.starts_with("terrain.");});
+        ++checked;
+        if(ray.best>.358f || ray.best<.294f){
+            if(bad<8)std::printf("Coping at %.3f %.3f %.3f, difference %.4f m %s\n",
+                p.x,p.y,p.z,.317f-ray.best,
+                ray.id==NONE?"miss":std::string(s.label(ray.id)).c_str());
+            ++bad;
+        }
+    };
+    for(int sign:{-1,1})for(int i=0;i<160;i++){
+        float l=(i+.5f)*.1f;
+        float y=15+.5f*clamp(l,0,6)+.5f*clamp(l-8,0,6);
+        test({48+sign*5.825f,y-.11f,42-l});
+    }
+    for(int i=0;i<6;i++)for(int j=0;j<130;j++){
+        float l=(j+.5f)*.1f;
+        float x=i%2?54.5f-l:41.5f+l;
+        test({x,42+7*i+7*l/13+.967f,-23-4*i+.273f});
+    }
+    std::printf("%d coping checks (320 at foot and 780 on inner runs), "
+                "%d outside -41 to +23 mm\n",checked,bad);
+    return bad;
+}
+
 // Follow the level turn pads and then the strip between shafts and
 // parapet. Allow the compacted bedding 33 mm below worn flag joints.
 int returns(const Scene& s){
@@ -225,6 +258,7 @@ int main(int argc,char** argv)try{
     int failed=lane(s);
     failed+=channel(s);
     failed+=drain(s);
+    failed+=coping(s);
     failed+=returns(s);
     failed+=gateway(s);
     return failed+market(s)>0;

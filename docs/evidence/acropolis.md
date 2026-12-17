@@ -301,3 +301,39 @@ On the RTX A4500 use `--load` with the relevant cache and comma-separated `--sho
 The first drainage probe found a 22 mm dip near the lip. After recutting the outlet, [the assembled survey](../../out/scratch/acropolis-r5/access.txt) passed all 1,715 gutter samples within 21 mm across five turns, 720 channel samples within 23 mm, 1,680 tread samples within 14 mm and 1,293 landing and gateway probes within −40 to +14 mm. All 18 gateway rays at frames 1063–1068 and 3,024 market rays over frames 576–719 to elevations 90–95 m cleared. Reproduce with `c++ -std=c++20 -O2 -Wall -Wextra -Isrc tests/acropolis.cpp build/libscene.a -o build/acropolis-r5/check` then run the check on the city cache. These are sampled geometric checks. They omit flow simulation and continuous pedestrian motion.
 
 Foot F shows the bottom step entering the bank and drain D shows daylight through the wall. The west rock partly hides two ledges in flanks D and F, so compare the matching isolated panels. Some exposed cut faces remain angular. At the scale of 3 and especially at dusk in 8, the large steps read together and small packing stones disappear.
+
+# Sloping bond and fractured heels · Round 6
+
+## Revision
+
+The lower apron now has a continuous inclined course of long stretchers across the short bearing steps. A second line breaks the bond again under the drip edge. The level step at each seat takes a skew stone, with irregular scales and fragments against the bank. On the inside of the six high flights, a separate rising cap carries across the ends of the lower skew stones. The exposed crest of the slab behind it recedes into the backing low down. At the top crossing the projecting belt now stops behind the rising edge and leaves its outlet open.
+
+At the six returns the lengths of exposed masonry depend on the height of the cut. When the rock falls away, adjacent walls share coursing across the ledges and break their joints by varying the lengths of the blocks. Outside this cut a face with two intersecting sets of inclined joints rises above the wall foot. The broken crown follows a different line up each flank. At the eastern splay a narrower sliver bridges the three shelves and at the west ends, four successive heavy beds dip out of the cutting towards the market. The broadest of these go into the neighbouring spur. The old 780 mm seat and the terrain mesh are unchanged. The dry outlets, route, actor anchors, gateway and court retain their previous locations.
+
+## Panel guide
+
+Inspect [clay](../../out/scratch/acropolis-r6/clay/) before [colour](../../out/scratch/acropolis-r6/colour/), from left to right then down. Only the two revised labels and their contacts are listed. See [the inventory](../../out/scratch/acropolis-r6/labels.tsv) and [view settings](../../out/scratch/acropolis-r6/views.tsv). The unnumbered names in the table take the prefix `acropolis-` except the two `terrain-` views.
+
+| Inventory label | Function and contact | Matched sheet | Views in order |
+| --- | --- | --- | --- |
+| acropolis.approach | Occupied stair, inclined course at the west bank, footing against the east bank | foot A–C | approach-oblique, bed-oblique, bank-day |
+| acropolis.approach | Cap over the rising joint, side elevation, turn at the base | foot D–F | rim-day, bed-face, footing |
+| acropolis.turns | Inside elbow, cap behind the walking lane, skew beds, reverse down the incline | inner A–D | seats, crevice, seam, rake |
+| acropolis.turns | Six landings in climbing order, outer seats against the native rock | rock A–F | abut-0 through abut-5 |
+| acropolis.turns | Eastern cleft, western cleft, diagonal buttress on its shelves | rock G–I | terrain-rebate-join, terrain-rebate-detail, diagonal |
+| acropolis.turns | Market, harbour, closer study from the market eye, stair from the west | scope A–D | 3, 8, market, turns-oblique |
+| acropolis.turns | View up the turns and detail at dusk | scope E–F | film-1008, 8 with the lens settings below |
+
+## Tests and settings
+
+A preliminary [terrain and stair study](../../out/scratch/acropolis-r6/first.png) took 43.838 s to build and 2.225 s to render at 544 × 306, 4 spp, 2 bounces, −0.48 EV. In order the four columns show bed-face, bank-day, seats, crevice, abut-0 through abut-5, terrain-rebate-join, terrain-rebate-detail, market, turns-oblique, saddle and front. The [isolated recheck](../../out/scratch/acropolis-r6/second.png) used 624 × 351, 6 spp, 2 bounces and −0.53 EV. It took 1.966 s to build and 0.856 s to render. Read abut-1, splay, diagonal, seam, rake, bed-join, cut and beds-day. This clay study precedes the westward extension of the three lowest sets of strata on the west faces.
+
+The first check reported two high channel samples after the change to the backing altered the seed sequence for the gutter plants. Restoring the original draws preserved the old distribution. A new survey in `tests/acropolis.cpp` follows the two cap lines at 100 mm intervals. At the foot three rays reached the course below through the joints. On the upper runs the probe initially followed the rear of the stone into the backing. Following the outer line of the handhold exposed a projecting belt near the top landing. The final build includes the bedding within the cap joints and a narrower belt behind the head walk.
+
+The frozen dev assembly `build/acropolis-r6/render --cache build/acropolis-r6/city.bin --inventory out/scratch/acropolis-r6/labels.tsv --list-cameras out/scratch/acropolis-r6/views.tsv` built in 152.253 s. It contains 34,415 meshes, 74,684,268 unique triangles, 2,291,103 placements and 87 lamps. The approach contributes 3,849 placements and the turns 21,143. Fixed seeds include 216562 plus side for the lower bed, 118128 plus flight for the inclined coping and 582555 plus turn for the projecting cliff.
+
+Run `build/acropolis-r6/check build/acropolis-r6/city.bin` using the CMake acropolis_check target. [The full result](../../out/scratch/acropolis-r6/access.txt) shows all 320 lower and 780 inside coping checks within −41 to +23 mm, all 1,680 tread, 720 channel, 1,715 return drain and 1,293 pad and doorway probes within the Round 5 bounds, and clear views through the gate and to the market target for the same frames and rays as before. These probes do not establish hydraulic behaviour, continuous support or individual foot contact.
+
+All final panels are uncropped 832 × 468 previews from the same cache, seed 42, three indirect bounces, 1/60 s shutter and time zero on the dev RTX A4500. Scope E uses the view from film frame 1008 with the scene at time zero. Scope F keeps the harbour eye in 8 with `--target 48,61,-29 --vfov 12.1 --focus 278`. The clay batch took 13.335 s plus 6.429 s for the extra lens at 7 spp and −0.54 EV. The four clay sheet panel widths in table order are 314, 338, 306 and 342 px.
+
+The matching colour batch at 11 spp and zero EV took 19.902 s plus 6.278 s for scope F. To limit storage, the sheets carry the same frames at panel widths 267, 287, 260 and 291 px. In foot C–E a sloping band now crosses the short steps in the bed. In inner A and B the low edge runs free beneath the rock, with the high overhang still visible. Rock G and H show the former dark slots interrupted by broken stone. A narrow cleft remains on the east and the closer west spur hides part of the wall foot. Several of the smaller projections are angular. Scope C and F retain the exposed temple columns and show how much wall the higher shoulders cover. The upper runs still look narrow from the harbour, and walkers on the lower flight are difficult to distinguish at this scale.

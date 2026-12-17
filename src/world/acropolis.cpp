@@ -669,7 +669,7 @@ void ledge(Yard& y,Affine f,int index){
         float jut=.543f+(.55f+brash)*saturate((h-2.48f)*.97f);
         if(!index)jut*=.72f;
         float d=(jut+pitch-joint+fine)*edge;
-        d=std::min(d,.128f+.129f*saturate(h-1.37f)+ripple*.51f+saturate(h-2.75f)*1.419f);
+        d=std::min(d,-.038f+.134f*saturate(h-1.19f)+ripple*.51f+saturate(h-2.75f)*1.419f);
         return V3{x,t,d};
     };
     Mesh m;
@@ -820,6 +820,59 @@ void collect(Yard& y,Affine f,int index){
 // behind it. Keep the seat continuous across the return.
 void tieCourse(Yard& y,Affine f,int index){
     Rng g(6112+index);
+    // Long inclined copings are held by alternating short keys. The
+    // face below is level-bedded. Trim each last stone to meet the
+    // underside of the cap and overlap the bedding joint below it.
+    Rng a(118128+index);
+    auto span=[&](float start,float finish,float base,float fall){
+        auto line=[&](float x){return base+fall*(x-start);};
+        auto course=[&](Cut k,float high,float thick,float front,float length,float light){
+            for(float l=start;l+.01f<finish;){
+                float r=l+length*a.range(.56f,1.29f);
+                if(r>finish-.42f)r=finish;
+                float x=.5f*(l+r);
+                float z=front+a.range(-.029f,.016f);
+                Affine p{X+Y*fall,Y,Z,{x,line(x)+high,z-.241f}};
+                y.repeat(y.stone[k][a.index(16)],bend,f*p*scale({r-l-.004f,thick,.482f}),
+                    pale(light*a.range(.8f,1.03f),a.range(.934f,1.05f)));
+                l=r;
+            }
+        };
+        // Fine stone packing beds the long rising course and stops
+        // short of its drip edge.
+        Affine bed{X+fall*Y,Y,Z,{start,base,0}};
+        y.fill(bend,f*bed,{0,.77f,.084f},{finish-start,.941f,.296f});
+        course(Coping,.967f,.171f,.357f,1.37f,1.045f);
+        course(Masonry,.342f,.811f,.316f,1.58f,.784f);
+        if(!fall)course(Masonry,.803f,.47f,.291f,1.19f,.84f);
+        else{
+            Mesh skew;
+            // A broken wheel of level joints. Each one stops against
+            // a skew-cut header at the next lower elevation.
+            float l=start;
+            while(l<finish-.01f){
+                float r=l+.325f*(1+a.index(3));
+                if(r>finish-.158f)r=finish;
+                float mid=.5f*(l+r),z=a.range(.249f,.311f);
+                float heel=std::min(line(l)+.315f,line(r)+.403f);
+                slab(skew,{l,heel,z},{r,heel,z},{r,line(r)+.804f,z},
+                    {l,line(l)+.804f,z},.53f,LIMESTONE,.021f,pale(a.range(.657f,.967f)));
+                if(heel>line(r)+.343f){
+                    float x0=std::max(l,r-(heel-line(r)-.32f)/-fall);
+                    slab(skew,{x0,line(x0)+.293f,z-.011f},{r,line(r)+.293f,z-.011f},
+                        {r,heel,z-.011f},{x0,heel,z-.011f},.51f,LIMESTONE,.006f,0xbab098);
+                }
+                if(a.chance(.16f)){
+                    y.repeat(y.herbs[a.index(4)],bend,f*translate({mid,line(mid)+.781f,z})*
+                        rotX(1.05f)*scale(a.range(.55f,1.26f)));
+                }
+                l=r;
+            }
+            y.put(bend,std::move(skew),f);
+        }
+    };
+    span(0,13,0,index?-7.f/13:0);
+    if(index!=6)span(13,15.871f,index?-7:0,0);
     auto header=[&](float x,float h,float l){
         // The high backing keys into the cut. Behind a low continuous
         // kerb the darker invert pitches down to the flat landing.
@@ -829,13 +882,14 @@ void tieCourse(Yard& y,Affine f,int index){
             y.repeat(y.stone[k][g.index(16)],bend,f*run*scale({l-.002f,deep,width}),
                      pale(shade*g.range(.81f,1),g.range(.91f,1.052f)));
         };
-        stone(Masonry,.088f,.29f,.53f,.83f,.73f);
-        stone(Masonry,.083f,.663f,.51f,.383f,.86f);
-        stone(Coping,.094f,.798f,.543f,.14f,1.015f);
+        // The old three headers consumed nine draws per station.
+        // Preserve the approved gutter, sediment and tufts exactly.
+        for(int i=0;i<9;i++)g.next();
         Rng flakes(16172+index*8392+int(211*x));
         for(int n=0;n<4;n++){
             float r=flakes.range(.012f,.044f);
-            V3 p{x+l*flakes.range(.08f,.9f),h+.795f,flakes.range(.203f,.271f)};
+            float dx=l*flakes.range(.08f,.9f);
+            V3 p{x+dx,h+.962f+slope*dx,flakes.range(.156f,.249f)};
             y.repeat(y.stones[flakes.index(17)],bend,f*translate(p)*rotY(flakes.range(-.51f,.51f))*
                 scale({1.45f*r,.383f*r,.812f*r}),pale(flakes.range(.551f,.82f)));
         }
@@ -920,19 +974,132 @@ void bench(Yard& y,const char* label,Affine f,Rng& g,float x0,float x1,
     }
 }
 
+// A spur left outside the gallery when cutting back the older hill.
+// Three oblique fractures pass right across the joints in the dressed
+// shelf. Lift the spur to meet the next return at alternating heights.
+// Each turn uses one continuous face. The back enters the packed core.
+void spurHeel(Yard& y,Affine f,int index,float length,float drop){
+    Rng g(582555+index);
+    constexpr float profile[][7]={
+        {5.8f,3.9f,4.7f,2.9f,4.4f,2.8f,1.95f},
+        {8.3f,6.1f,5.4f,2.6f,4.1f,2.1f,3.6f},
+        {7.2f,5.8f,2.4f,4.2f,2.4f,3.4f,1.36f},
+        {6.9f,3.3f,4.9f,2.9f,5.1f,3.7f,1.39f},
+        {5.8f,3.8f,4.7f,3.8f,2.65f,3.18f,1.42f},
+        {8.3f,4.4f,2.8f,4.5f,2.67f,2.2f,2.91f}
+    };
+    const float phase=g.range(0,6.28f),tilt=g.range(.119f,.32f)*(index%3==1?-1:1);
+    const float shelf=g.range(.14f,.42f);
+    auto skin=[&](float a,float b){
+        float u=a*5.99999f;
+        int k=int(u);
+        float x=a*length;
+        float j=phase+2.24f*x+.31f*sinf(5.43f*x+phase);
+        float head=mix(profile[index][k],profile[index][k+1],u-k)
+            +.24f*sinf(2*j)+.09f*sinf(8*j);
+        // Drop the lower edge into the bank even at the fault between
+        // successive returns. Leave the cap clear of the upper route.
+        float h=-mix(head,drop+1.51f,b);
+        float grain=.13f*sinf(2*x+3.4f*h+phase)+.03f*sinf(11*x-4*h);
+        float p=x+tilt*h+grain+.08f*sinf(4.51f*h);
+        float q=h-shelf*x+grain+.16f*sinf(1.91f*p+phase);
+        float fault=std::abs(sinf(1.62f*p+phase));
+        float dip=std::abs(sinf(1.946f*q-phase));
+        float joint=.416f*sq(saturate(1-3.2f*fault))+.239f*sq(saturate(1-3.91f*dip));
+        float broad=.39f*sinf(.983f*p+phase)+.289f*sinf(1.941f*q)+
+            .353f*sinf(.817f*q-1.261f*p);
+        float relief=.072f*sinf(6.71f*p+2.36f*q)+.056f*sinf(9*q+phase)+
+            .029f*sinf(23*p+9*q)+.034f*sinf(14*q-6*p);
+        float jut=saturate((b+.047f)*7.43f)*saturate((a+.019f)*7.61f);
+        float reach=.315f+jut*(1.614f+broad-joint)+relief;
+        if(index==4)reach=std::min(reach,1.43f+.21f*x+.17f*sinf(2.71f*p));
+        float rake=saturate(std::min(x,length-x)*1.97f);
+        return V3{x+rake*(.189f*sinf(.652f*h+phase)+.39f*grain),h+relief,reach};
+    };
+    Mesh m;
+    constexpr int n=68,v=81;
+    auto at=[&](int i,int j){return skin(float(i)/n,float(j)/v);};
+    auto back=[](V3 p){p.z=-.11f;return p;};
+    for(int i=0;i<n;i++)for(int j=0;j<v;j++){
+        auto a=at(i,j),b=at(i,j+1),c=at(i+1,j+1),d=at(i+1,j);
+        float light=.825f+.093f*sinf(3.97f*(a.y-shelf*a.x)+phase)+g.range(-.056f,.077f);
+        auto ink=pale(light,.97f);
+        if((i+3*j)%5<3)m.quad(a,b,c,d,CRAG,ink);
+        else m.quad(b,c,d,a,CRAG,ink);
+        if(!i)m.quad(a,back(a),back(b),b,CRAG,ink);
+        if(!j)m.quad(d,back(d),back(a),a,CRAG,ink);
+        if(i==n-1)m.quad(c,back(c),back(d),d,CRAG,ink);
+        if(j==v-1)m.quad(b,back(b),back(c),c,CRAG,ink);
+    }
+    m.quad(back(at(n,0)),back(at(n,v)),back(at(0,v)),back(at(0,0)),CRAG);
+    y.put(bend,std::move(m),f);
+    for(int i=0;i<int(length*14);i++){
+        float t=g.range(.053f,.965f);
+        auto p=skin(t,g.range(.03f,.89f));
+        float r=g.range(.103f,.479f);
+        float w=g.range(.62f,1.64f)*r;
+        if(index==4)w=std::min(w,p.x*.68f);
+        Affine leaf{X+Y*shelf,Y-X*tilt,Z-Y*.227f,p-Z*(.518f*r)};
+        y.repeat(y.stones[g.index(17)],bend,f*leaf*scale({w,r*.82f,r*.994f}),
+            pale(g.range(.67f,1),.966f));
+    }
+    for(int i=0;i<21;i++){
+        auto p=skin(g.range(.152f,.936f),0);
+        float r=g.range(.102f,.349f);
+        Affine leaf{X-Y*.26f,Y+X*.31f,Z,p+Z*.179f-Y*.094f};
+        y.repeat(y.stones[g.index(17)],bend,f*leaf*scale({1.97f*r,.58f*r,1.313f*r}),
+            pale(g.range(.61f,.978f)));
+    }
+    // Root mats nest in open joints where the bed steps away. Leave
+    // the lee side of the two highest eastern faces bare.
+    if(index==1 || index==3 || index==5){
+        float crest=index==1?.339f:index==3?.712f:.49f;
+        for(int i=0;i<(index==3?7:4);i++){
+            auto p=skin(crest+g.range(-.125f,.151f),g.range(.047f,.166f));
+            auto root=f*translate(p-Z*.096f)*rotY(g.range(-.66f,.615f));
+            pocket(y,bend,root,g.range(.59f,index==3?1.57f:1.27f),g);
+        }
+    }
+    // The old west edge dips out of the trench, towards the market.
+    // Large overlapping beds wind around the southern ends of the
+    // three retaining walls. Keep each head below the projecting drain.
+    if(index&1){
+        float high=index==1?3.67f:index==3?2.87f:5.21f;
+        for(int i=0;i<4;i++){
+            float x=.395f-.304f*i,depth=high+2.73f*i;
+            float tip=g.range(1.32f,2.03f);
+            Affine face{X+.242f*Y,Y+.2f*X-.181f*Z,Z-Y*.26f,{x,-depth-1.74f,1.281f}};
+            auto base=f*face;
+            y.repeat(y.beds[g.index(14)],bend,base*scale({tip,2.148f,1.241f}),
+                pale(g.range(.713f,.945f),.963f));
+            for(int n=0;n<12;n++){
+                V3 p{g.range(-.88f,.97f)*tip,g.range(-1.705f,1.981f),.968f};
+                float r=g.range(.213f,.584f);
+                y.repeat(y.stones[g.index(17)],bend,base*translate(p)*
+                    scale({1.19f*r,r,.936f*r}),pale(g.range(.58f,.945f)));
+            }
+            if(i==0 || (index==3 && i==1))
+                pocket(y,bend,base*translate({-.53f*tip,1.546f,.852f}),g.range(.942f,1.599f),g);
+        }
+    }
+}
+
 // At the six changes of direction the land falls at different
 // rates. Build up from the surveyed side cut in a sequence of
 // exposed seats and headers. The taller outcrops need less masonry.
 void buttress(Yard& y,Affine f,int index,float length,float drop){
     Rng g(63291+index);
-    constexpr int low[]={9,15,9,21,17,11};
+    constexpr int low[]={8,10,8,12,10,9};
     constexpr float beat[]={1.61f,1.38f,2.28f,1.44f,1.68f,1.29f};
     float along=.003f;
     int count=0;
+    struct Seat { float x; int rows; };
+    std::vector<Seat> seats;
     while(along<length-.01f){
         float w=std::min(length-along,beat[index]*g.range(.79f,1.21f));
         if(length-along-w<.759f)w=length-along;
-        int n=std::max(4,low[index]-count*2+int(g.index(5))-2);
+        int n=std::max(3,low[index]-count+int(g.index(5))-3);
+        seats.push_back({along,n});
         float pitch=.445f,top=-.589f;
         float reach=g.range(.561f,.606f);
         float floor=top-pitch*n;
@@ -942,35 +1109,36 @@ void buttress(Yard& y,Affine f,int index,float length,float drop){
             bottom=std::min(bottom,ground(p.x,p.z)-f.p.y);
         }
         bench(y,bend,f,g,along,along+w,floor,reach,floor-bottom+.18f,1);
-        auto set=[&](float left,float width,float h,float t,float extent,Cut k,float tone){
-            V3 p{left+width*.5f,h,(extent+.018f)*.5f};
-            y.repeat(y.stone[k][g.index(16)],bend,f*translate(p)*scale({width-.006f,t,extent-.018f}),
-                  pale(tone*g.range(.87f,1.051f),g.range(.932f,1.054f)));
-        };
-        for(int j=0;j<n;j++){
-            float drop=j/float(n),h=top-j*pitch;
-            bool bond=(j==n-1 || j==0 || (j+index)%6==1);
-            float out=.26f+.123f*drop+g.range(-.021f,.023f);
-            if(bond)out+=.076f;
-            if(!bond && j%2 && w>1.37f){
-                float l=w*g.range(.37f,.58f);
-                set(along,l,h,pitch+.004f,out,Masonry,.93f);
-                set(along+l,w-l,h,pitch+.004f,out-.028f,Masonry,.83f);
-            }else set(along,w,h,pitch+.004f,out,bond?Coping:Masonry,bond?.733f:.94f);
-        }
-        set(along,w,-.382f,.212f,.448f,Coping,1.054f);
-        set(along,w,-.14f,.246f,.312f,Masonry,.767f);
-        set(along,w,.007f,.154f,.349f,Coping,1.02f);
-        if(index!=4 && (count+index*3)%4==1){
-            for(int i=0;i<4;i++){
-                auto root=f*translate({along+w*g.range(.22f,.79f),floor-.04f,reach-.073f});
-                y.repeat(y.scrub[g.index(6)],bend,root*rotY(g.range(-2,2))*scale(g.range(.58f,1.33f)),
-                     pale(g.range(.75f,.96f),1.08f));
-            }
-        }
         along+=w;
         count++;
     }
+    // Where one ledge runs out run the bond on over the neighbouring
+    // ledge. The next row moves its break back by at least a hand.
+    seats.push_back({length,0});
+    auto runs=[&](float l,float r,float h,float thick,float out,Cut k,float tone){
+        while(l<r-.005f){
+            float end=l+g.range(.936f,2.11f);
+            if(end>r-.47f)end=r;
+            float ext=out+g.range(-.019f,.024f);
+            V3 p{.5f*(l+end),h,.5f*ext-.061f};
+            y.repeat(y.stone[k][g.index(16)],bend,f*translate(p)*scale({end-l-.004f,thick,ext+.122f}),
+                 pale(tone*g.range(.762f,1.036f),g.range(.936f,1.037f)));
+            l=end;
+        }
+    };
+    for(int j=0;j<16;j++)for(int i=0;i<count;){
+        if(seats[i].rows<=j){i++;continue;}
+        float l=seats[i].x;
+        while(seats[i].rows>j)i++;
+        float r=seats[i].x;
+        bool tie=(j+index)%4==1;
+        runs(l,r,-.589f-j*.445f,.452f,.29f+.019f*j+(tie?.068f:0),
+            tie?Coping:Masonry,tie?.732f:.946f);
+    }
+    runs(0,length,-.382f,.212f,.448f,Coping,1.054f);
+    runs(0,length,-.14f,.246f,.312f,Masonry,.767f);
+    runs(0,length,.007f,.154f,.349f,Coping,1.02f);
+    spurHeel(y,f,index,length,drop);
 }
 
 // At the southeast notch the diagonal bed has three risers. The
@@ -980,6 +1148,9 @@ void diagonalBed(Yard& y,Affine ret){
     Rng rock(149861);
     Affine cut=ret*translate({.579f,0,-.161f})*rotY(.25f*PI);
     const float left[]={0,1.51f,2.631f,4.027f};
+    // One projecting tongue sweeps across the feet of the three
+    // shelves, dying out before the column sightline to the east.
+    spurHeel(y,cut*translate({0,-6.128f,0})*scale({.842f,.821f,.492f}),4,4.26f,9.31f);
     for(int i=0;i<3;i++){
         int rows=9-2*i;
         float a=left[i],b=left[i+1],w=b-a;
@@ -1010,7 +1181,7 @@ void trussing(Yard& y){
         // before the end of the stair. Show the bonded corner here
         // and keep the notch to the south of the temple open.
         bool east=i==4;
-        Affine front=f*scale({east?.812f:1,1,.55f});
+        Affine front=f*scale({east?.812f:1,1,.398f});
         Affine natural=f*translate({0,0,-.143f})*scale({east?.718f:.958f,1,.134f});
         revetment(y,bend,front,g,16.46f,7,depth,k,i?k:0,.79f);
         shoulder(y,bend,natural,g,16.44f,7,depth,k,i?k:0,i?.911f:.70f);
@@ -1027,7 +1198,7 @@ void trussing(Yard& y){
         if(east)diagonalBed(y,ret);
         // Return the moulding behind the channel's back wall where
         // the two opposing slopes converge at the first step.
-        band(y,bend,f*scale({1,1,.735f}),13,k);
+        band(y,bend,f*scale({1,1,.636f}),13,k);
         band(y,bend,ret,3.46f,0,1.47f);
         outlet(y,bend,ret*translate({1.47f,0,0}),1.08f,.524f);
     }
@@ -1037,7 +1208,7 @@ void trussing(Yard& y){
     shoulder(y,bend,head*translate({0,0,-.143f})*scale({.941f,1,.134f}),g,13.45f,0,7.5f,0,k,.874f);
     tieCourse(y,head,6);
     ledge(y,head,6);
-    band(y,bend,head,13.47f,0,11.045f);
+    band(y,bend,head*scale({1,1,.627f}),13.47f,0,11.045f);
     outlet(y,bend,head*translate({11.045f,0,0}),1.03f,.58f);
     // The lower flanks overlap a ragged rock shoulder. Outcrops die
     // away under the toe. Keep the outermost edges in the reservation.
@@ -1119,19 +1290,52 @@ void apron(Yard& y){
         for(int i=0;i<32;i++){
             float l=.25f+i*.5f;
             float h=grade(.5f*i)-.153f;
-            auto footing=[&](Cut k,float v,float r,float width,float tone){
-                auto p=translate({x+.045f*sign,h+v,42-l});
-                y.repeat(y.stone[k][g.index(16)],entry,p*scale({width,r,.502f}),
-                    pale(g.range(.71f,1)*tone));
-            };
-            float seat=h-.433f;
+            float seat=h-.465f;
             float below=seat-.286f;
             for(int j=0;j<=3;j++)
                 below=std::min(below,ground(x+sign*.47f,42-l-.25f+j/6.f)-.111f);
             bench(y,entry,bank,key,l-.25f,l+.25f,seat,key.range(.43f,.464f),seat-below,.53f);
-            footing(Masonry,-.291f,.145f,.647f,.712f);
-            footing(Masonry,-.131f,.164f,.508f,.861f);
-            footing(Coping,0,.14f,.569f,1);
+            // A level bearing below each skew stretcher. Deep pieces
+            // enter the bank on the uphill side of the quarried step.
+            float foot=.5f*i,z=key.range(.301f,.386f);
+            float delta=grade(foot+.5f)-grade(foot);
+            Mesh s;
+            slab(s,{foot,seat,z},{foot+.5f,seat,z},{foot+.5f,h-.313f+delta,z},
+                    {foot,h-.313f,z},.612f,LIMESTONE,.016f,pale(key.range(.57f,.798f)));
+            y.put(entry,std::move(s),bank);
+            for(int j=0;j<5;j++){
+                float r=key.range(.035f,.126f);
+                auto p=bank*translate({l+key.range(-.181f,.184f),seat-.023f,z+.051f});
+                y.repeat(y.stones[key.index(17)],entry,p*rotY(key.range(-.54f,.47f))*
+                    scale({1.56f*r,.65f*r,r}),pale(key.range(.61f,.995f)));
+            }
+            if(i>4 && i<29 && (sign==-1 || i%6>2)){
+                float size=key.range(.148f,.352f);
+                Affine face{X+.32f*Y,Y-X*.381f,Z,{l,seat-size*key.range(.39f,.97f),.399f}};
+                y.repeat(y.beds[key.index(14)],entry,bank*face*scale({size*1.48f,size,.84f*size}),
+                    pale(key.range(.63f,.96f)));
+            }
+        }
+        // Two staggered chains lock a dozen short seats under each
+        // run. Hold the riser changes at the two ends of the landings.
+        for(float start:{0,6,8,14}){
+            float end=start+(start==0||start==8?6:2);
+            float slope=(grade(end)-grade(start))/(end-start);
+            Affine packing{X+slope*Y,Y,Z,{start,grade(start),0}};
+            y.fill(entry,bank*packing,{0,-.346f,.034f},{end-start,-.131f,.284f});
+            for(int row=0;row<2;row++){
+                for(float a=start;a<end-.01f;){
+                    float b=a+key.range(.81f,1.84f);
+                    if(b>end-.39f)b=end;
+                    float l=.5f*(a+b),h=grade(l)-(row?.11f:.30f);
+                    float reach=key.range(-.027f,.017f)+(row?.384f:.306f);
+                    Affine p{X+Y*slope,Y,Z,{l,h,reach-.291f}};
+                    y.repeat(y.stone[row?Coping:Masonry][key.index(16)],entry,bank*p*
+                        scale({b-a-.004f,row?.193f:.171f,.582f}),
+                        pale(key.range(.764f,1.018f)*(row?1:.91f)));
+                    a=b;
+                }
+            }
         }
         for(int j=0;j<(sign==1?421:1372);j++){
             float l=g.range(.169f,15.877f),t=g.range(.04f,.943f);
