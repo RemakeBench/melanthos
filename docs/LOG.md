@@ -3058,3 +3058,24 @@ Prioritise **call and reply, gate and harbour**. Isolate the raised palm, stagge
 | Visibility | 3 | 3 | Shore, Helm, Lights, Orchestra and Bowl. Lit transfers and cue read. Daytime dock work and steering still small. |
 
 Prioritise **working silhouettes, costume across the cut and compression**. Separate the steersman from the rail, open the market path and vary timing and angles of the responses. Preserve the mantle and elbow shape across 719–720. Vary knuckle flex and rope bite, expose closures and rub marks like those in 6. Compare 1, 3 and 8 for the silhouettes and 5 for grouping. The [continuous-cycle samples](../out/scratch/life-r6/bearings.txt) test grip and bearing between pictures. Still panels cannot show hidden fastenings or behaviour between samples.
+
+## 125 · Through the roots from below
+
+**Minimum 2/5 clay and final.** A fresh judge locked all eight [neutral sheets](../out/scratch/vegetation-r9/clay/) before [colour](../out/scratch/vegetation-r9/colour/), both target sheets and the eight originals. [Guide](evidence/vegetation.md#torn-limbs-and-rock-sockets--planting-inspection-9) for `da0d755`. Panels read across then down.
+
+| Subject | Clay | Final | Visible form, support and use |
+| --- | ---: | ---: | --- |
+| Spur break | 3 | 3 | Break 1–5. Deep torn hollow, angular rim and repeated teeth. |
+| Hillside break | 3 | 3 | Break 6–10. Vertical scar, straight fibres with a freshly cut lip. |
+| Spur seat | 2 | 2 | Seat 1–4 and 9–10. Thick blunt roots, dark space and long flat strips across rock in 10. |
+| Hillside seat | 3 | 3 | Seat 5–8. Trunk meets grade, fingers lie over slope with abrupt ends. |
+| Workshop, wild and sacred blades | 3 each | 3 each | Blade pairs. Taper and ribs on twigs, smooth faces and angular edges. Some curl. Limited underside colour. |
+| Workshop, wild and sacred fruit | 4 each | 3, 3, 4 | Fruit pairs. Lobed calyx over olive. Smooth yellow skin, thick stalk and even grain in first two. Tapered attachment and varied ripeness in third. |
+| Spur, hillside | 4 each | 4 each | Court 1–2. Heavy fork carries open crown. Split trunk with upright regrowth. |
+| Workshop | 4 | 3 | Court 3–4. Thin pale shade over stairs beside 4. |
+| Plane, lane and court | 3 each | 3 each | Court 5–14. Large shade tree with smooth angular fork. Regular high crowns along open walks. |
+| Pine, spire | 3 each | 3 each | Fans 1–6, 7–12. Needle spokes and short root stubs. Branching scales on cypress, porous taper beside 3, 5 and 8. |
+| Wind, all four rows | 3 each | 3 each | Shoot and tip displacement with stable limbs. Needles and flex lower down unclear. |
+| Route | 3 | 3 | Exterior 1–6. Strongest at 7 and adjacent rim view. Repeated groups against 1, 7 and 8 and weak frame at 4. |
+
+Prioritise **spur bearing, wound edges and crowns**. The [tip test](../out/scratch/vegetation-r9/ends.txt) finds the ends below terrain, yet the span in Seat 10 still appears unsupported. Fork and taper roots into the rock fissures and bed them continuously. Roll callus over weathered edges with varied fracture paths. Vary heights and mass between roofs, silver the blade undersides and cluster growth along the lane. The half-second samples over two seconds cannot establish continuous wind motion. Several public precincts appear only in the distance.
