@@ -3474,3 +3474,28 @@ Prioritise **reveal, bowl separation and highlights**. Establish more of the eav
 [Walking and greeting](../out/scratch/closing/reply.png) each score 3/3. In 710–719 the man in red steps and raises his right hand. Turquoise and yellow overlap while a basket moves right. The intended recipient remains unclear. The [red leader](../out/scratch/closing/colour-call.png) drops his hands by 729–734 while the [others answer](../out/scratch/closing/answers.png). The [passage](../out/scratch/closing/passage.png) scores 4/4. Across [1044–1058](../out/scratch/revision/gate1044.png) and [1059–1073](../out/scratch/revision/gate1059.png) the sunlit court stays stable as the foreground fills with shadow. No visible flash or collision. The [change of scale at 1296](../out/scratch/closing/colour-rims.png) is strongest, a two-beat detail opening into four bars of harbour. The [last mast](../out/scratch/closing/skyline.png) jumps in scale.
 
 Prioritise **the signal, mast and contact**. Separate the walkers, give one a clear response and move the hand against an uncluttered background. Ease changes of apparent yard size and angle. Deepen the jars and clarify weight on the fingers. Compare 1, 4, 5, 6, 7 and 8 for the locations and 2 for the bronze. The critic saw sampled images and cue times, with no audio or continuous gait assessment.
+
+## 146 · Eight views of Melanthos
+
+**Minimum 3/5 clay and 3/5 final.** A fresh judge scored the entire compositions. The reader locked the two [clay plates, eight full studies and pose sheets](../out/scratch/closing/clay/) and [clay C](../out/scratch/revision/clay/poses-c.png) before [colour](../out/scratch/closing/colour/), [colour C](../out/scratch/revision/colour/poses-c.png), the eight pairs below, both reference boards and all eight originals. The 1920 × 1080 studies and sheets A and B use the assembly at `968af6d`. C uses the edit at `a4a04ae`. Locations follow the site plan. Scores for connections and wear at native size follow separately.
+
+| Comparison | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| [1 Landfall](../out/scratch/closing/pair-1.png) | 3 | 3 | Inbound trader, rubble backed moles and sheds read. Straight quay, roof rows and angular hills flatten the town. Market hard to locate. |
+| [2 Painted eaves](../out/scratch/closing/pair-2.png) | 4 | 4 | Fluted drums support capitals, sculpted frieze and pediment. Votives and scorched altar on pale paving. Faint smoke. |
+| [3 Market day](../out/scratch/closing/pair-3.png) | 4 | 3 | Lashed shade, woven stalls, chocks and stoa frame trade. Bright smooth goods and stiff figures. The cliff obscures the broad skyline. |
+| [4 Potters’ stair](../out/scratch/closing/pair-4.png) | 4 | 4 | Tile over rafters, working shutters, seated jars, tied washing, loaded donkey and worn paving. Too clean around the lintels and street. |
+| [5 Before the chorus](../out/scratch/closing/pair-5.png) | 3 | 3 | Radial stairs divide seating facing a braced stage. Poses and seat edges repeat. Too much open sea for the inhabited slope. |
+| [6 Unloading](../out/scratch/closing/pair-6.png) | 4 | 4 | Fastened planks, bundled sail, tackle, mooring, ramp and supported jars. Repeated freight, fresh wood and sparse far shore. |
+| [7 Last sun](../out/scratch/closing/pair-7.png) | 3 | 3 | Courses, parapet, towers with decks and hatches. Wall fills the lower edge, theatre floor hidden, roofs repetitive. Too little growth. |
+| [8 Lights on the quay](../out/scratch/closing/pair-8.png) | 3 | 3 | Rigged and framed hulls, dock activity and warm reflections. Small craft, repeated frontage and crowded turns on the uphill route. |
+
+For the motion samples read frame, clay/final. The two values for 1206 refer to different paths.
+
+| Set | Grades | Findings |
+| --- | --- | --- |
+| [A](../out/scratch/closing/colour/poses-a.png) | 108 3/3 · 252 4/4 · 324 3/3 · 431 4/4 · 432 3/3 · 540 4/4 · 648 4/3 · 792 3/3 | Ropes and basket supports convincing. Rowers too similar. Soft clay lips, abrupt cliff and staged performers. |
+| [B](../out/scratch/closing/colour/poses-b.png) | 936 3/3 · 1068 3/3 · 1206 first 3/3 · 1295 3/3 · 1296 3/3 · 1512 3/3 · 1620 4/4 · 1764 3/3 | Theatre and sacred court read, cloth hangs from its ties. Repeated roofscape, blur and stiff fingers on bronze. |
+| [C](../out/scratch/revision/colour/poses-c.png) | 1008 3/3 · 1038 3/3 · 1188 3/3 · 1206 edit 3/3 · 1224 3/3 · 1251 3/3 | Built stair and portal lead to the full offering on a stepped base. The edit reveals more of it. Streaks, stiff folds and bright metal persist. |
+
+Prioritise **the approach, inhabited slopes and contacts**. In 1, 3 and 8 separate the gateway, stair and temple, interrupt the scarp with ledges and plants. Vary courts, trees, roofs, craft and hills, bringing a slope back into 5 and 7. Work on wear, active porters and the grip of the bronze. Only sampled images were available.
