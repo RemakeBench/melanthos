@@ -1,5 +1,32 @@
 # Camera checks on the assembled city
 
+## Round 10 · One beat for the bronze
+
+**C is the selected path.** Read the [B and C views](../../out/scratch/director-r10/bc-clay.png) and [detail crops](../../out/scratch/director-r10/push-clay.png) in clay first, then the [same views](../../out/scratch/director-r10/bc-colour.png) and [crops](../../out/scratch/director-r10/push-colour.png) in colour. C is on the right. These isolated views use the [closing assembly](../../out/scratch/closing/inputs.txt), with the [placement labels](../../out/scratch/closing/labels.tsv) `sculpture.libation` for the figure, `sculpture.libation.base` for the pedestal and `sculpture.libation.phiale` for the bowl.
+
+| Row | B and C views | What to follow |
+| --- | --- | --- |
+| 1–2 | 1188, 1206 | The eaves lift away. The base enters as the procession passes right. |
+| 3–5 | 1215, 1224, 1233 | In C the figure fills about seven tenths of the frame height for the beat around bar 18. The remaining worshipper stays near the right edge. |
+| 6–10 | 1241, 1246, 1251, 1254, 1258 | The two approaches converge on the hand. Compare the blur on the face and wrist in row 8. These five times also appear in order in the crops at (180,80), 284 × 288, at source scale. |
+
+Round 9 kept the bowl centred across the cut but cropped the plinth on the approach. The first study compared that path with **A**, lowering only the aim, and **B**, slowing both the eye and the turn. See the [approach](../../out/scratch/director-r10/approach-clay.png) and [details](../../out/scratch/director-r10/detail-clay.png) in clay, then the [approach](../../out/scratch/director-r10/approach-colour.png) and [details](../../out/scratch/director-r10/detail-colour.png) in colour. Columns are round 9, A, B. Rows are 1152, 1188, 1206, 1215, 1224, 1233, 1241, 1251, 1259. Details show 1224, 1233 and 1241 cropped to 278 × 432 at (208,0). B gives the figure more space and time, then advances quickly through 1251.
+
+In C the full figure comes into view earlier. The eye eases around the downbeat at 1224, leaving 26 frames from 1233 to 1259 to approach the hand. The [motion comparison](../../out/scratch/director-r10/motion.log) projects the start and end of each shutter onto the 768 × 432 gate. From 1233 onward the peak turn drops from 41.32°/s in B to 23.99°/s in C. At 1251, motion of the bowl centre during the shutter falls from 4.13 px to 2.90 px. The tradeoff is the faster early sweep, peaking at 39.40°/s on the way around the colonnade. Some motion blur remains.
+
+### Measurement and repeatability
+
+The [animated survey](../../out/scratch/director-r10/c3-dynamic.log) updated the whole city for every frame of the 108-frame approach. In this log 0 is round 9, **1 is C** and 2 is B. The survey projected every vertex of the figure, base and bowl at both shutter limits and at the centre. C keeps at least 5% clearance to all four edges for 34 consecutive frames, 1203–1236. Over 1215–1233 the minimum headroom is 12.21%, minimum room beneath the plinth 9.43% and height range 68.53–78.36%. The camera clears `acropolis.curtain` by 1.6235 m at its nearest approach. All 36 centre rays from 1224 through 1259 reach the bowl first. The closest guarded living head on the approach is 13.852 m away. Separately, [life round 7](../../out/scratch/life-r7/measure.txt) moves the nearest guarded head in still 5 to 14.875 m.
+
+The [first trial](../../out/scratch/director-r10/third.cpp) and [B/C trial](../../out/scratch/director-r10/c3.cpp) use the round 9 endpoints including velocities. The [selected path](../../src/world/cameras.cpp) stores them at shutter centres 1152 and 1259, with shared velocities at 1200, 1215 and 1233. The 35 mm lens, 15 shots, two holds and score clock stay fixed. These measurements use the temporary study. Verify the integrated source with `director_check` on the complete assembly and compare the early and late motion in the scored rehearsal.
+
+The [first](../../out/scratch/director-r10/third-frames.log) and [second](../../out/scratch/director-r10/c3-frames.log) traces used six samples in clay at −0.75 EV then twelve in colour at 0 EV, three bounces, denoising and a centred 1/60 s shutter. The 4090 runs took [23.112 s](../../out/scratch/director-r10/third-trace.time) and [18.571 s](../../out/scratch/director-r10/c3-trace.time). The corresponding animated surveys took [32.248 s](../../out/scratch/director-r10/dynamic.time) and [31.800 s](../../out/scratch/director-r10/c3-dynamic.time). The frozen diagnostics on closing use `build/closing/city.bin` and its cast log. The second trace numbers B and C images 1 and 2 respectively, in sheet order.
+
+```sh
+POD=closing ops/remote --noslot 'build/director-r10/c3 dynamic'
+POD=closing ops/remote 'build/director-r10/c3 proof 768 12'
+```
+
 ## Round 9 · The bronze bowl and the two yards
 
 Start with the clay **[corner and offering](../../out/scratch/director-r9/bronze-clay.png)**, **[east mole](../../out/scratch/director-r9/mole-clay.png)**, [details](../../out/scratch/director-r9/detail-clay.png) and [landing](../../out/scratch/director-r9/pair-clay.png). Compare the same frames in colour **[corner and offering](../../out/scratch/director-r9/bronze-colour.png)**, **[east mole](../../out/scratch/director-r9/mole-colour.png)**, [details](../../out/scratch/director-r9/detail-colour.png) and [landing](../../out/scratch/director-r9/pair-colour.png). These 24 isolated views use the [steps assembly](../../out/scratch/steps/inputs.txt) and its [placement labels](../../out/scratch/steps/labels.tsv). The cameras come from the revised [edit](../COMPOSITION.md), except for the last right-hand panel at the mole, which uses the previous still.

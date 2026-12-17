@@ -2,6 +2,7 @@
 #include "scene.hpp"
 
 #include <cmath>
+#include <span>
 #include <stdexcept>
 #include <string>
 
@@ -42,6 +43,31 @@ constexpr Track drift(V3 a,V3 d,float start=.7f,float end=.7f) {
 }
 constexpr Track hold(V3 a) { return {a,a,a,a}; }
 
+// The end marks are at shutter centres. Store both derivatives so unequal
+// intervals share the same world velocities at a key.
+struct Key {
+    int frame;
+    V3 eye,aim,velocity,targetVelocity;
+};
+
+Key interpolate(std::span<const Key> keys,int frame) {
+    if(frame==keys.front().frame) return keys.front();
+    if(frame==keys.back().frame) return keys.back();
+    while(frame>=keys[1].frame) keys=keys.subspan(1);
+    const auto& a=keys[0];
+    const auto& b=keys[1];
+    float duration=(b.frame-a.frame)/float(FILM_FPS);
+    float u=(frame-a.frame)/float(b.frame-a.frame);
+    auto spline=[&](V3 x,V3 v,V3 y,V3 w,V3& velocity) {
+        return Track{x,x+v*(duration/3),y-w*(duration/3),y}.sample(u,duration,velocity);
+    };
+    Key k{};
+    k.frame=frame;
+    k.eye=spline(a.eye,a.velocity,b.eye,b.velocity,k.velocity);
+    k.aim=spline(a.aim,a.targetVelocity,b.aim,b.targetVelocity,k.targetVelocity);
+    return k;
+}
+
 struct Move {
     int endBeat; // exclusive, counted from beat zero
     float mm,fNumber,focus;
@@ -51,11 +77,27 @@ struct Move {
     // optical axis places the focal plane through the lip rather than the
     // centre of the group. The market alone has a variable focal length.
     float focusOffset=0;
+    std::span<const Key> keys{};
 };
 
 constexpr V3 quayEye{54.45f,3.65f,243.29f},quayAim{14.82f,8.65f,145};
 constexpr float quayLens=28;
 constexpr V3 bowl{100.98f,86.125f,-75.963f},insertEye{103.69f,85.948f,-74.14f};
+
+// Preserve the cornice and bowl cuts, including their shutter motion.
+// Keep the full pedestal in view for the beat centred on frame 1224.
+constexpr Key offeringKeys[]={
+    {1152,{84,91,-61},{93.7129898f,94.5321274f,-80.9857941f},
+          {13.5833368f,-1.66666675f,0},{4.64501715f,-1.47020984f,.309651703f}},
+    {1200,{104.73f,87.81f,-67.21f},{100.06f,86.29f,-77.48f},
+          {4.18f,-3.15f,-8.08f},{1.34f,-3.25f,3.72f}},
+    {1215,{105.42f,86.45f,-70.86f},{100.65f,85.36f,-76.23f},
+          {-.45f,-1.35f,-2.83f},{.43f,-.32f,.82f}},
+    {1233,{105.10f,86.10f,-71.69f},{100.765f,85.302f,-76.115f},
+          {-.94f,-.43f,-2.43f},{.22f,.43f,.09f}},
+    {1259,{103.736893f,85.946106f,-74.104332f},{100.979996f,86.1250153f,-75.9630051f},
+          {-1.46186841f,.0338490829f,-1.23784387f},{.000432332366f,-.00158945727f,.000877380429f}}
+};
 
 // The Last Crossing. The edit lives in beats. The last two keys of a shot
 // never participate in interpolation with a different shot.
@@ -103,15 +145,8 @@ constexpr Move edit[]={
     {64,24,11,12,10,
         {{48,86.5f,-52.2f},{48,86.5f,-56.3f},{49.7f,87.8f,-56.5f},{52,89,-57.2f}},
         {{48.5f,86.8f,-65.2f},{48.7f,86.9f,-67.4f},{60,88.9f,-72.4f},{81,91,-81}}},
-    // 17–18. Keep the southeast cornice on its mark without crossing its
-    // axis at the cut. Both three-beat arcs share tangents at beat 67.
-    // Round the corner, lower the lens and settle onto the insert axis.
-    {67,35,6.3f,0,10,
-        {{84,91,-61},{92.15f,90,-61},{99.6f,89.4f,-62.9f},{103.4f,88,-65.2f}},
-        {{93.71299f,94.53213f,-80.985794f},{96.5f,93.65f,-80.8f},{99.46f,91.675f,-79.037f},{100.22f,88.9f,-77.5f}}},
-    {70,35,6.3f,0,10,
-        {{103.4f,88,-65.2f},{107.2f,86.6f,-67.5f},{104.5f,85.9f,-73.6f},insertEye},
-        {{100.22f,88.9f,-77.5f},bowl,bowl,bowl}},
+    // 17–18. Round the corner, settle on the figure, then approach the hand.
+    {70,35,6.3f,0,10,{},{},0,offeringKeys},
     {72,180,5.625f,0,10,
         drift(insertEye,{103.46f,85.94f,-74.30f},1.25f,.05f),
         hold(bowl),.009f},
@@ -137,6 +172,13 @@ static_assert([]{
     int beat=0;
     for (const auto& move:edit) {
         if (move.endBeat<=beat) return false;
+        auto keys=move.keys;
+        if (!keys.empty()) {
+            if (keys.front().frame!=beat*FILM_BEAT ||
+                keys.back().frame!=move.endBeat*FILM_BEAT-1) return false;
+            for (std::size_t i=1;i<keys.size();++i)
+                if (keys[i].frame<=keys[i-1].frame) return false;
+        }
         beat=move.endBeat;
     }
     return beat*FILM_BEAT==FILM_FRAMES;
@@ -151,9 +193,17 @@ Camera sampleFilm(int frame) {
         if (frame>=start && frame<end) {
             float u=float(frame-start)/(end-start);
             float duration=float(end-start)/FILM_FPS;
-            V3 velocity,targetVelocity;
-            V3 eye=move.eye.sample(u,duration,velocity);
-            V3 aim=move.aim.sample(u,duration,targetVelocity);
+            V3 velocity,targetVelocity,eye,aim;
+            if (move.keys.empty()) {
+                eye=move.eye.sample(u,duration,velocity);
+                aim=move.aim.sample(u,duration,targetVelocity);
+            } else {
+                auto k=interpolate(move.keys,frame);
+                eye=k.eye;
+                aim=k.aim;
+                velocity=k.velocity;
+                targetVelocity=k.targetVelocity;
+            }
             float focus=move.focus>0 ? move.focus : length(aim-eye)+move.focusOffset;
             float mm=move.mm;
             // Two beats to read the market, six to pick out the raised
