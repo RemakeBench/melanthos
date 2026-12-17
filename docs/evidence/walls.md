@@ -175,3 +175,65 @@ Use morning light for closed and braces. Elsewhere keep the registered preset. T
 The approach in 1 shows both arms and the stair through the built waterfront. Individual footing blocks are too small to resolve at that distance. In 7 the raised camera looks across the wall to the theatre and the bright gap beyond the bough. Compared with the reference, the nearest tower is still smaller and the slope hides more of its base. The ground views show the turn without moving the tower or clearing the foreground.
 
 The colour renders for context 1–4 took 3.217, 4.562, 1.297 and 1.702 seconds each including PNG output on the shared device. The six closed gate views took 0.344–0.486 seconds each after loading. These rates describe the inspection resolution. The fifteen sheets in each pass hold 64 panels. Source changes are confined to `src/world/walls.cpp` and this evidence file.
+
+## Third inspection · crossfall, bearings and deck
+
+Read the [clay](../../out/scratch/walls-r3/clay/) sheets before [colour](../../out/scratch/walls-r3/colour/). The [inventory](../../out/scratch/walls-r3/labels.tsv), [camera table](../../out/scratch/walls-r3/views.tsv) and [sweep survey](../../out/scratch/walls-r3/survey.txt) accompany them. This is a focused return to reviews 68, 96 and 104. The earlier keys still cover the west and harbour leaves, eyes with staff, stair, walk and roof.
+
+### Panel order
+
+Read across two columns. Use these same exact names and panel numbers for both passes. Foot 1 is the view 7 eye at time zero with terrain, walls and housing. Other town modules, including plants and theatre, are absent here. Use [the previous assembly](../../out/scratch/assembly111/pair-7.png) for the occupied sightline. The entry from the sea in 1 and 8 is too distant for these joints.
+
+| Sheet | Panels | Cameras |
+| --- | --- | --- |
+| foot.png | 1–2 | 7, walls-ridge |
+| foot.png | 3–6 | walls-crag-foot, walls-crag-pad, walls-cape-pad, walls-bend-pad |
+| foot.png | 7–8 | houses-bank-face, houses-bank-oblique |
+| deck.png | 1–2 | walls-deck-oblique, walls-pin |
+| deck.png | 3–4, 5–6, 7–8 | walls-lid, walls-knuckle repeated open, upright and shut. For 8 move the eye to (−211.925, 53.803, −81.29) with the same target to see the far side of the closed knuckle |
+| deck.png | 9–10 | walls-deck-join open, walls-soffit shut |
+| east.png | 1–4 | walls-swing, walls-grade, walls-east-sill, walls-east-second open |
+| east.png | 5–6, 7–8 | walls-swing, walls-grade at 45° and then shut |
+| east.png | 9–12 | walls-east-lock, walls-toe, walls-rake, walls-overlap shut |
+
+| Inventory label | Bearing or use | Both passes |
+| --- | --- | --- |
+| walls.tower | Stepped heel in the slope, chocked under the lower course | Foot 1–6 |
+| walls.curtain | Battered face between the towers | Foot 1–2 |
+| walls.parapet | Cap and skyline at the change of level | Foot 1–2 |
+| walls.gallery | Exposed upper storey and raised stone rim beside the ladder | Foot 1–2 and deck 1, 3 |
+| walls.land | Gate jamb, lintel and spread at the outer edge of the ramp | East 1, 5, 7, 11 and foot 7–8 |
+| walls.leaves | Shoes at both pivots, rising leaf, bar through staples, stepped heel cut and lapped meeting edge | East 1–12 |
+| walls.deck | Tapered pins with crush marks, grain and joists | Deck 1–3, 5, 7, 9–10 |
+| walls.hatch | Ladder, curb, bronze straps, pivot and cross ledges | Deck 1, 3–10 |
+
+### Measurements and changes
+
+The high pivot leans towards the opening by 79.29 mm per metre of rise. The two bronze seats share its axis. This lets the outer end rise as the leaf swings towards the higher ground. The heel boards and ledges taper into that post. The head is trimmed back for the rise. The opposite pivot remains vertical. The two meeting edges stay plumb at closure.
+
+Sample each board edge at 97 orientations and three positions across the thickness, take the highest grade in leaf coordinates with a 52 mm allowance, then relieve the corners near the stone socket. Dress the broken ends to the line between the two cuts. The check samples 73 angles, eleven stations per board and three depth positions, including the lowest deviation of the dressed end. The least clearances over bare earth were **50.5 and 50.3 mm**. Both meeting tips now reach **Y 17.5603**. The first inclined test still had a 12.5 mm step. The previous inspection had 170.2 mm. The bar still travels 819 mm at Y 18.929. The west and quay surveys repeat the previous minima.
+
+The first shut inspection revealed a line of sky. A pegged cover on the weather side now overlaps the 9 mm meeting gap. Retract the bar and swing the high leaf inward first. The road remains open under the trimmed boards. The measurements describe sampled board clearance against the bare bed. They exclude loose road metal and do not establish continuous contact between all metal parts.
+
+The hatch turns about a spindle 154 mm above the deck. With the cover down, the short stops and end strips bear on the curb. Independent angles, widths and wedge cuts vary the deck pegs. Graded earth and broken flakes fill the edge of the tower trench. Crushed rock also runs into the soil outside the 3.2 m passage beside both housing ramps. The exposed headers on the western spur project at different depths with the upper edges cut back towards the course above.
+
+### Repeat the checks
+
+Use the frozen `build/walls-r3/shot` renderer on the dev RTX A4500. The open scene uses `--only terrain,walls,houses` with `POLIS_WALL_BED=1`. Build the two test caches with `--only terrain,walls` and set either `POLIS_WALL_HALF=1` or `POLIS_WALL_SHUT=1`. These are static checking positions. Leave both variables unset in the film. The open scene took 33.652 s for 18,913,697 unique triangles, 1,315,105 placements. Shut and half took 29.423 and 28.892 s with 13,755,667 triangles and 881,950 placements each. These last builds used the frozen builder `finish` to include the overlap strip. The deck, footing and ramp studies use the earlier caches before that change, with identical local geometry. The first open cache took 34.031 s. View 7 cost 0.432 s and the ridge 0.492 s in colour with PNG output.
+
+Use preview at 928 × 522, two indirect bounces, denoising on, renderer seed 42, wall seed `0x2106fea9`, centred 1/60 s shutter at time zero. Use light 1 for all east panels, otherwise the registered lighting. The two-column sheets have 287 px panels for foot, 308 for deck and 282 for east. Table entries give samples per pixel and EV.
+
+| Panels | Clay | Colour |
+| --- | --- | --- |
+| Foot 1–2 and deck 1–7 | 9 / −0.62 | 14 / 0 |
+| Foot 3–4, 7–8 | 9 / −0.62 | 15 / +0.94 |
+| Foot 5–6 | 10 / +1.04 | 16 / +0.48 |
+| Deck 8 | 10 / −0.28 | 14 / 0 |
+| Deck 9 | 13 / +2.42 | 20 / +4.38 |
+| Deck 10 | 20 / +4.06 | 24 / +5.91 |
+| East 1–4 | 11 / +0.82 | 16 / +1.04 |
+| East 5–8 | 11 / +0.82 | 16 / +1.68 |
+| East 9–11 | 11 / +0.82 | 20 / +2.73 |
+| East 12 | 11 / −0.97 | 16 / +0.74 |
+
+The repeated hinge view first looked into the closed cover. Moving across the hinge reveals both fixed ends and the central barrel in deck 8. Light still filters between adjacent boards and through the clearance at the head of the rising door. Narrow streaks mark the ground at the bottom bevels. Compare the distinct pale headers in foot 2 with the broad plane in the earlier 7. The stonework still receives less direct light than the reference, especially at the tower front. Some angular chips remain visible above the packing in foot 4. The bank on the east is mostly in shade.
