@@ -387,3 +387,57 @@ The initial side view into the bay hit a shed support. Moving inside the column 
 At the catch, the lower sole remains dry and the foot bears through the leading edge of the sandal. The peg and the change of level are clearest from outside the foot in Stop 3–5. At the finish in Men 3–4, the raised arm brings the clasp forward and the returning cloth compresses above the thigh. At 1.8 s in Men 7–8 the shoulders reach forward and the loose return under the belt settles against the lap. Some narrow fold intersections remain visible in the tight views. At the scale of Film the alternating silhouettes, shoulder line and blade spacing carry the movement.
 
 On the RTX A4500 the two Film panels came from a single frame per pass, 1.710 s in clay and 3.433 s in colour including PNG output after scene loading. The Stop 5 close view took 2.114 and 1.453 s respectively. Bearing 4 took 0.611 and 1.656 s. Timings are for individual shots on a shared device. The first trial sheets in the parent directory predate the final geometry or camera edits. Use the paired sheets in the two pass directories for this round.
+
+## Round 5 · Recovery and the supported hull
+
+The [first rehearsal board](../../out/scratch/rehearsal/colour-1.png) shows a parallel line of nearly identical backs in its third row. The revised camera passes from the bow quarter towards the broadside. At 324 the eye is at (−52.0625, 7.5, 237.875) aimed at (−68.4937, 2.215, 210), 34.114° vertical. Both ends of the hull fit. The lens test now checks a box moving with the entire ship, including the ends of both yards and the oar sweep. The box extends 19 m fore and aft, 8 m either side and 13 m above sea level.
+
+Each of the 170 rowers has a separate head drawn without replacement. A moving span from the clavicle to the upper arm follows the advance of each shoulder. The clasp sits closer to the neck, with a sewn edge as the cloth turns over the shoulder. The cloth takes a diagonal pull from the tucked side of the waist towards the thigh. Its underside flattens into the tied cushion. The rear of each sandal now has a folded and pinned heel strap. The main variations in the return stroke are the time at which the man pitches forward again, the advance of either shoulder, wrist roll, elbow spread and whether he looks down the rank or out across the sweep. The 72 keys still run over 2.4 s. The checks on the grip, joint centres, hull clearance and blade separation still run as part of scene construction. I kept the pin, angle, phase and blade envelope of every oar. Six different lengths or positions of serving and paint, and differences in wood colour, break up the regularity of the ranks.
+
+In the sheds the outer 26 mm of the 92 mm shoe form a series of sacrificial lengths. These sit centrally on the way between the lined cheeks. Each lateral foot now has four hooked oak dogs. Two cross pins pass through the rail, with washers and tapered keepers projecting out of the dogs. There is a second, smaller peg through the upper shoulder of each hook. Marks on the outer faces run with the grain. Curved grease marks follow the loaded pivot collars. The dry hull retains the original bearing elevation. The [probe log](../../out/scratch/galleys-r5/contact.txt) matches the three round 4 sets, including the remaining gaps in deep scores.
+
+### Inspection cuts
+
+The stepped sections use the actual assembled placements in occupied bay 4. They clip triangles to the station and close each pair of crossings at the cut, using the material of the intersected lower edge. The plane steps by millimetres so adjacent pieces still separate in clay. All vertical and lateral positions are unchanged. In the first cut, X in vessel coordinates is 10.017 m at the hull, 10.035 m at the removable fittings, 10.054 m at the rail and 10.081 m at the sleeper. That exposes the pair of cheek pegs and the end of a lateral foot. The second cut advances all four planes by 307 mm to pass through the middle of the inclined prop. As a result the first cut omits the body of the prop and leaves the tip of its axle above the base. The second cut shows the whole load path. Overlapping solids can conceal the internal pin faces in this section. See Locks for the outside keepers.
+
+Use `--only harbour,galleys` and `POLIS_GALLEYS_OPEN_WAYS=1` for the open scene from round 4. Also set `POLIS_GALLEYS_SECTION=1` for the first section, or `=2` for the middle of the prop. These switches are for the inspection caches alone.
+
+### Round 5 panel key
+
+See the [camera register](../../out/scratch/galleys-r5/views.tsv). Each name in the table takes the prefix `galleys-`. Read the matched [clay](../../out/scratch/galleys-r5/clay/) and [colour](../../out/scratch/galleys-r5/colour/) sheets across each row of two. Numbered context is still 1 and 6. See the completed waterfront at [1](../../out/scratch/assembly111/pair-1.png) and from the landing at [6](../../out/scratch/assembly111/pair-6.png) for the scale and location. The focused departure study omits the surrounding city buildings.
+
+| Label | Sheet and camera order | Construction and action |
+| --- | --- | --- |
+| `galleys.rowers` | Draw · load-0, waist-0, load-2, waist-2, load-4, waist-4, load-6, waist-6 | Each row is the same pair of eyes fixed relative to the vessel. Times 0, .6, 1.2 and 1.8 s. Shoulder advance and hand purchase at left, compressing drape at right. |
+| `galleys.rowers` | Work · neck-2, neck-6, rowers-seat, knees-6, pull-0, pull-4 | Shoulder at .6 and 1.8 s, cushion at 0 and lap at 1.8 s, adjacent grips at 0 and 1.2 s. |
+| `galleys.oars` | Stroke · ride-0, wake-0, ride-2, wake-2, ride-4, wake-4, ride-6, wake-6 | Same row times as Draw. Body recovery, draw and shoulder lead at left, shaft angles, immersion and wake at right. |
+| `galleys.banks` | Heels · heel-grip, heel-sole, heel-lock, heel-step | Rear strap, leather against timber, housed stop and loaded board on its bearers. |
+| `galleys.hauled` | Section · cut-load, cut-span, cut-keel, cut-core, cut-yoke, cut-heel | Mid-prop section in 1, 2 and 6. Section at forward cheek fasteners in 3–5. Check the broad central wearing piece and the liner on both sides. |
+| `galleys.shores` | Locks · clamp-pair, clamp-face, clamp-pin, clamp-thrust, clamp-return, clamp-lock, clamp-foot, clamp-sole | Both sides, end view of the driven keeper and through pin, other heel, interior pivot and sole at the centre. |
+| `harbour.slip` | Shed · way-span, way-seat, clamp-pair, clamp-face, clamp-sole, way-nose | Inside the covered berth, down the line of supports, then Locks 1, 2 and 8 under the roof and a closer end angle. |
+| `galleys.rowers` | Track · film-288, film-324, crop from film-324, film-342 | Director eyes at 9.6, 10.8 and 11.4 s. Crop from (478, 397), width 704, height 396. |
+
+### Round 5 settings and observations
+
+Studio A40, C++20 release build. The private renderer `build/galleys-r5/frozen` has SHA-256 `7430be7fa32bd84f98a89e382f76726c52020694e245760c6cd59d916fb0c5f6`. The final inspection cut builder `section` has SHA-256 `fc9327627684a354dcc2fad02c2aee4488c691a63976d6542b8e95c811dead1e`. The latter adds the second cutting plane option and steps the sleeper forward. The hull geometry, postures, surface assignments and cameras in the ordinary scene are unchanged between these builds.
+
+The [covered](../../out/scratch/galleys-r5/joint.tsv) cache `joint.bin` uses `--only harbour,galleys`. The [open](../../out/scratch/galleys-r5/open.tsv) cache `open.bin` keeps the actual ways without the surrounding port. The two clipped studies are [profile.bin](../../out/scratch/galleys-r5/cut.tsv) and [yoke.bin](../../out/scratch/galleys-r5/yoke.tsv). The [departure cache](../../out/scratch/galleys-r5/departure.tsv) `departure.bin` uses `--only terrain,harbour,galleys,ships,life` to include the water, architectural setting of the six slips and both standing crew. It [built in 71.488 s](../../out/scratch/galleys-r5/departure.txt). The first study left the blades out of water by omitting terrain. The submitted stroke samples all use the departure scene. The early trial images outside the two pass directories are superseded.
+
+Geometry seed `0xacedcc31`, render seed 42. Use the camera defaults with denoising on, time zero unless specified in the panel key and zero shutter except for Track at 1/60 s. Read the settings in clay / colour order.
+
+| Sheet | Cache | Pixels | Indirect | Samples | EV | Panel width |
+| --- | --- | --- | --- | --- | --- | --- |
+| Draw | Departure | 944 × 531 | 2 | 11 / 16 | −0.54 / +0.21 | 352 |
+| Work, Stroke | Departure | 944 × 531 | 2 | 11 / 16 | −0.54 / +0.21 | 336 |
+| Track | Departure | 1664 × 936 | 2 | 9 / 14 | −0.62 / +0.10 | 384 |
+| Heels | Open | 864 × 486 | 2 | 10 / 16 | +0.37 / +1.41 | 352 |
+| Section | Yoke for 1, 2, 6 and Profile for 3–5 | 864 × 486 | 2 | 11 / 17 | −0.29 / +0.59 | 352 |
+| Locks 1–4, 6 | Open | 864 × 486 | 2 | 11 / 17 | +1.53 / +3.17 | 336 |
+| Locks 5 | Open | 864 × 486 | 2 | 11 / 17 | −0.48 / +0.26 | 336 |
+| Locks 7–8 | Open | 864 × 486 | 2 / 3 | 10 / 21 | +1.72 / +4.51 | 336 |
+| Shed 1–4 | Covered | 864 × 486 | 3 | 21 / 29 | +2.63 / +5.71 | 336 |
+| Shed 5–6 | Covered | 864 × 486 | 3 | 24 / 34 | +3.92 / +6.87 | 336 |
+
+Including PNG after loading, frame 324 took .736 / 1.728 s, Stroke 6 took .541 / 2.526 s, Section 4 took .053 / .165 s, and Shed 6 took .529 / 2.425 s. These are shared-device inspection timings.
+
+The near clasp falls partly behind the arm as it advances. See Draw 7 to follow the fingertips through that part of the stroke. In Work 2 the crop loses the grip. A few sharp creases remain at the tucked edge. Stroke 6 shows the exposed paddles mid-return and Stroke 8 their next entry. Their intervals remain regular because they rotate from fixed tholes. In Section 4 the small dark slots under the lighter wearing piece line up with checks in the runner. The diagonal struts and their pins stand out better on the sunlit side in Locks 5 than inside the shed. At the latter inspection exposure the shaded planks still show some grain.
