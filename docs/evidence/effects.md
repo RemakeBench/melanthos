@@ -203,3 +203,65 @@ Effects seed `0xcbad749a`, sample seed 42, centred 1/60 s shutter, three indirec
 [Camera 8 comparison](../../out/scratch/effects-r2/dusk.png) shows the first dusk revision above the final pass. The [display measurements](../../out/scratch/effects-r2/levels.txt) compare the brightest pixel and 3 × 3 mean in six 19-pixel-wide strips across the sources and water below them. The 1280 × 720 originals use rows 381–398 over the quay and 415–505 on the sea. Display luma uses the weights 0.2126, 0.7152 and 0.0722 on the 8-bit channels. All six final peak values are higher at the fires. At X = 163 the 3 × 3 mean still favours the reflection. This comparison depends on the camera, wake, framing and partial occlusion at time zero.
 
 The final dusk render took 3.351 s including the PNG on the A4500, against 3.366 s in the first revision. The first three colour views 1, 2 and 7 took 3.408, 2.021 and 5.480 s at 1280 × 720. These shared timings exclude scene loading. The deepest chamber still has grain in clay. The brightest flame edges and emissive seams can still reveal the faceted envelope at close range. Timed pairs show samples of the movement, with no continuous playback check.
+
+## Round 3 · The firebed and the water gate
+
+[Clay](../../out/scratch/effects-r3/clay/) · [Colour](../../out/scratch/effects-r3/colour/) · [Camera table](../../out/scratch/effects-r3/views.tsv) · [Inventory](../../out/scratch/effects-r3/labels.tsv) · [Construction](../../src/world/effects.cpp)
+
+This check follows reviews 76, 88, 104, 108 and 114. It covers the changes in `178a622` and `744ce22`. Read A and B across the first row, C and D across the second and so on. Each name below has the prefix `effects-` except the numbered views and `life-f1764`. A pair means the same eye at 0 and 0.73 seconds. Single views use 0 seconds unless marked otherwise.
+
+| Sheet | Cameras in reading order | Labels within `effects.` and what to inspect |
+| --- | --- | --- |
+| tools | bench-face, bench-oblique, rail, pin, strike, haft, stake, pan | `bench` A–D shows the boards on braced timbers and pinned joints. `repairs` A–B and E–H shows the wedged hammer eye, forming stake, stump, cracked pan, patch and peened rivets. |
+| base | hearth-face, forge-face, kiln-face, lower-vent | The `coals` in the courtyard, the attendant at the `forge` between the `bellows` and `bench`, the upper `kiln` from its mouth and the lower kiln flue. |
+| fuel | hearth-detail pair, hearth-join, potters-fire, altar-detail pair | `coals` and `hearth-fire` A–D among split fuel in a house and at the potters’ court. `altar` and `altar-fire` E–F among the summit billets. |
+| heat | firebox pair, smoulder pair, rake pair, stoke, lowbox | `kiln` and `kiln-fire` A–D and H below and beyond the crossing logs. `forge` and `forge-fire` E–G at the air inlets beside the attendant. |
+| smoke | plume-altar, plume-court, plume-forge, upper-vent, each a pair | Air above the four fires, from the first visible wisp at the altar to the stream at a kiln mouth. Plumes have no placement labels. Use the colour pass for them. |
+| wick | oil-level, window-detail, quay-detail, each a pair | `lamp`, `saucer` and `wick` A–D show the charred tip under the flame and the dish resting on the sill. `brazier` and `quay-fire` E–F show the large fire from across the bowl. |
+| shore | landing-face, landing-oblique, landing-join, landing-detail, jamb-face, jamb-oblique, gate-view, water-gate, all at 58.8 s | `tripod`, `brazier` and `quay-fire` A–D from the landing to the feet and fuel, E–G at both jambs, H from the eye offshore with a narrow lens. |
+| people | east-light, goods, end-light, eastern-quay, quay-cross, town-water, all at 58.8 s | The same three labels among the workers. A–B at X = 19, C–D at X = 48, E across the bright bowl towards the sea, F across the reflections toward land. |
+| water | water-gate pair, town-water pair | Follow reflections below the two jambs, landing and brightest coping light with the camera held still. |
+| city | 7, 2, 8 at 0 s, life-f1764 at 58.8 s | A–B show the haze and altar in context. C–D show the lights and their reflections in the two dusk views. |
+
+### Changes and anchors
+
+Each split of char has a separate crust around a broken hot interior. Small sticks cross the coals beneath the household fuel. The nearer kiln light falls on the underside of the stoking log and through the gap in front of it. The two kiln plumes begin 48 mm inside their vents and rise 19.4 and 12.8 m. Household smoke rises 7.1–21.8 m at lower opacity. The forge and altar have individual 15.8 m and 3.65 m plumes. The 40 samples of each flame vary its height, width, twist, shear and lean about its own fixed origin. A first probe found gaps over the irregular kindling. The final stems reach farther into the bed while preserving the path of each tip.
+
+The five new bronze tripods stand inland of the mooring line on Y = 1.5. Their heights and fire sizes vary. A stronger light at the main berth contrasts with the small light beyond the porters. There is no change to water shading or the movement of the figures. The original nine waterfront sites, the summit and stair approach, the windows and the three offerings beside the temple door keep their supports. See the round 2 sheets for those fittings.
+
+| X | Z | Vertical scale | Relative fire output before the common multiplier |
+| ---: | ---: | ---: | ---: |
+| −15 | 146.61 | 0.871 | 3.92 |
+| 19 | 146.61 | 0.745 | 2.57 |
+| 48 | 146.61 | 0.582 | 0.89 |
+| −15 | 138.38 | 0.710 | 2.68 |
+| −5 | 138.38 | 0.759 | 3.13 |
+
+### Reproduction
+
+The studio A40 uses `build/effects-r3/final` and `build/effects-r3/final.bin`. Save with `--cache`, `--inventory` and `--list-cameras` together. Load the same cache for each pass. Render [clay](../../out/scratch/effects-r3/clay.log) before [colour](../../out/scratch/effects-r3/colour.log), including for the supplemental base sheet. Use seed 42, effects seed `0xcbad749a`, 1/60 s centred shutter, two indirect bounces, denoising and 832 × 468 frames. The C++ sheet tool reduces each frame to 312 pixels across, 292 in base and 540 in city. Both passes contain 62 panels.
+
+| Panels | Clay samples and EV | Colour samples and EV |
+| --- | --- | --- |
+| Default | 12, −0.64 | 22, 0 |
+| heat A–D and H | 27, +3.55 | 22, +0.85 |
+| wick A–D | 27, +3.55 | 22, −0.83 |
+| wick E–F | 12, −0.64 | 22, −0.83 |
+
+The [city build](../../out/scratch/effects-r3/build.log) took 186.685 s before the cache write, with 48,137 meshes, 85,369,964 triangles, 2,376,361 placements and 94 lights. The effects subset contains 35 shared or individual meshes, 1,416,226 unique triangles and 831 placements. All five [CTest cases](../../out/scratch/effects-r3/tests.log) passed.
+
+[Contact and motion test](../../tests/effects.cpp) · [Results](../../out/scratch/effects-r3/checks.txt) · [Shore clearance](../../out/scratch/effects-r3/quay.log)
+
+Build the stand-alone test against the same library on the pod with `g++ -std=c++20 -O2 -Isrc -Itests tests/effects.cpp build/libscene.a -o build/effects-r3/effects_check`. Pass the full cache path to this executable and to `build/quay_check`. The tests found the following.
+
+- Every foot of each new tripod reached the pavement at 8–13 of 13 samples. The least seated foot at each new site reached 3.49–5.23 mm into the nominal support. Each 17 × 17 grid spanning 928 mm around a stand had clear overhead rays up to 4 m above the pavement. These rays exclude people, who are checked separately.
+- The [quay test](../../tests/quay.cpp) compared moving figures and their carried goods against stands and bowls at 181 shutter centres. The lower bounds were 160.0 and 160.1 mm respectively. Narrow obstructions between rays and motion between samples remain unverified.
+- At time zero, downward rays over 627 roots found no positive gap to the first surface outside the flame envelopes. A crossing log can also be the first surface, so check the side views in heat and fuel. At 0.23, 0.73, 1.27 and 58.8 s, maximum displacement of any root was 0.0666 mm. At least 626 tips moved more than 0.2 mm at each sample relative to time zero.
+
+### Reading the results
+
+The white layer that hid most of the domestic fire now leaves the coals visible in fuel A–B. Compare the thinner plume against the darker wall in fuel C with the broad column over the lower kiln in base D. In heat A–D the fire lights both sides of the crossing log. The deepest seams still resolve as small bright facets. In wick A–B the luminous core sits above a dark translucent neck. Use the clay pair to see contact at the blackened end. In wick E–F the large flame overlaps the canopy in projection. People E looks back through the gap from the other side.
+
+In [reference 2](../../refs/ref2.png) the smoke stands out against the temple steps. Here the altar burns low and its smoke is faint against the pale pavement. The three doorway lights remain visible in city B. Compare [reference 8](../../refs/ref8.png) with city C–D and water A–D. The returns break into changing lengths with dark gaps between them. The brightest landing light and its pool on the stall still dominate from offshore. The open gate reads best in shore E. At full harbour scale the stair and individual gestures remain small. In people C a porter hides the smallest stand. D separates the carrier from it.
+
+The four colour views in city took 2.005, 0.791, 1.362 and 1.411 s respectively, including PNG output after scene upload on the shared A40. These are inspection frames. They test individual moments and cannot establish continuity between them.
