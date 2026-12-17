@@ -2927,3 +2927,23 @@ Prioritise **helmsman, handoff and cue**. Use pale clothing against stern timber
 | rudders | 4 | 4 | Water 1–2 and 4–6. Quarter oar held by turns. Spine, thin blade edge and pins below surface. Little wear at tip. |
 
 Prioritise **water exclusion, jars, collars**. Investigate the blue and white crests over the floor in Load 3–4 at high waves. Blend the handle roots into the shoulder and keep slip damage close to contacts as in 3, 4 and 6. Round turns and show a finished end at Oars 11–12. At 1584, 1620 and 1655 the visible lashings and axle hold with the moving yard and bridge. Continuous motion, steering travel and loading under weight remain unverified.
+
+## 119 · Gusts above the stalls
+
+**Minimum 3/5 clay and final.** A fresh judge locked all five [clay sheets](../out/scratch/market-r4/clay/) before [colour](../out/scratch/market-r4/colour/), both target sheets and all eight originals. [Panels and time key](evidence/market.md#round-4--a-travelling-fold-and-a-loaded-cart) for `2c913fc`. Use the prefix `market.`. Compare 3 and 6. This focused assembly omits other buildings and planting.
+
+| Subject | Panels | Clay | Final | What reads |
+| --- | --- | ---: | ---: | --- |
+| madder | 1A–D | 4 | 3 | Fringed stitched shade slopes above produce to gathered ties. Opaque red and very even fringe. |
+| stripe | 1E–H | 3 | 3 | Seamed pottery shade on braced posts. Scallops inflated, upper lip thick. |
+| Header and lashing | 1I–L | 3 | 3 | Turns about rail at seams. Frayed tails turn sharply, little gathering under wraps. |
+| poles | 2A–D | 3 | 3 | Staked foot with stones, pegs and rope. Round stones, sharp cuts and stiff tails. |
+| bales | 2E–H | 4 | 4 | Whipstitched wrapper bulges along compressed channels. Regular and clean. |
+| linen | 2I–L | 3 | 3 | Stripes folded into pegged chest with rope pull. Thick folds and repeated gaps. |
+| cargo ties, linen, bales | 3A–H | 3 each | 3 each | Parallel ropes on pegs. Similar angular hitches. Separated folds under rope. Parcel pressure against neighbours hard to see. |
+| Contacts | 3I–L | 4 | 4 | Wheels and shaft prop bear cart. Basket weights cloth over trestle. Crate and bale on ground. |
+| 3, moving eye | 4A–D, M–P | 4 each | 3 each | Stall and cart open to trading aisle. Occlusion changes with movement. Red corner dominates then leaves by 648. Striped canopy outside frame. |
+| Madder motion | 4E–H, 5A–C | 3 | 3 | Lifts at 594, recedes at 612–627, swells by 648–681. Broad facets, stiff fringe. |
+| Stripe motion | 4I–L, 5D–F | 3 | 3 | Right edge rises at 594–612 and 681. Closely repeated folds at 576, 648 and 719. |
+
+Prioritise **cloth, hitches and linen**. Transmit more light, break up threads and propagate small tension folds from fixed ties. Curve loaded hitches and relax their ends over worn stakes and rails. Thin and stagger layers, close the gaps beneath ties. The [432-sample probe](../out/scratch/market-r4/checks.txt) measures attachment and travel. It cannot settle hidden compression or timing between the seven rendered samples.
