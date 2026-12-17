@@ -3039,3 +3039,22 @@ Prioritise **harbour framing, skyline and repetition at human scale**. Enlarge t
 | III.5 | 1656–1799 | 3 | 3 | Bows carry rigging into reflections. Distant workers and clipped summit. |
 
 Prioritise **call and reply, gate and harbour**. Isolate the raised palm, stagger gestures and weight. Hold a line along the ramp and match travel across 1151–52. Increase progress of the arriving sail and draw close enough to see workers by the fires. The 25-bar grid puts cuts at bar entrances except the two-beat pickup on frame 1260. The strongest observed visual phrase is the change of scale at 1296. No listening test or claim of continuous motion from the sampled panels.
+
+## 124 · Release and take the weight
+
+**Minimum 3/5 clay and final.** A fresh judge locked the eleven [neutral sheets](../out/scratch/life-r6/clay/) and seven [neutral windows](../out/scratch/life-r6/native/clay/) before [colour](../out/scratch/life-r6/colour/) and its [windows](../out/scratch/life-r6/native/colour/), both boards and all eight originals. [Sample order and label map](evidence/life.md#round-6--four-hands-on-the-lifting-bars) for `1078442` in the `da0d755` assembly.
+
+| Subject | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| Giver, receiver | 3 each | 3 each | Freight, Brace and Purchase. Blue worker bends and releases to white worker in strapped sandals. Stiff shoulders and wrists, weak torso strain. |
+| Transfer | 4 | 4 | Overhead 166, 0, 11 and 21, Freight 42. Both share weight before one opens his hands and the other takes it away. |
+| Load, grip | 3 each | 3 each | Purchase and Bindings. Bale hangs from two grips in thick loops. Visible fingers open and clear wood. Regular folds, unclear closures, little compression at palms. |
+| Helmsman | 3 | 3 | Helm 0, 48 and 143. Braced hands and planted feet on steering duty. Rail and rigging hide him in 1. |
+| Crossing | 3 | 3 | Market 696, 707 and 719. Signalling man beside carrier. Path through passers uncertain. |
+| Match | 3 | 3 | Last to First, Cue. Raised palm connects red figures. Scale, elbows and back drape jump at cut. |
+| Leader | 3 | 3 | First, Orchestra and Cue. Belted red garment, thick mantle and regular folds. Arms stiff. |
+| Step | 4 | 4 | Steps 774, 781, 784 and 792. Supporting knee bends. Tilted sandal lifts and plants. |
+| Answers | 3 | 3 | Replies 720, 747, 792 and Context. Steps, crouches, palms meeting. Several similar forward reaches. |
+| Visibility | 3 | 3 | Shore, Helm, Lights, Orchestra and Bowl. Lit transfers and cue read. Daytime dock work and steering still small. |
+
+Prioritise **working silhouettes, costume across the cut and compression**. Separate the steersman from the rail, open the market path and vary timing and angles of the responses. Preserve the mantle and elbow shape across 719–720. Vary knuckle flex and rope bite, expose closures and rub marks like those in 6. Compare 1, 3 and 8 for the silhouettes and 5 for grouping. The [continuous-cycle samples](../out/scratch/life-r6/bearings.txt) test grip and bearing between pictures. Still panels cannot show hidden fastenings or behaviour between samples.
