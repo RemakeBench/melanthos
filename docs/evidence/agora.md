@@ -214,3 +214,79 @@ The [statistics](../../out/scratch/agora-r2/stats.txt) use the native 1672 × 94
 Notice the wheel turn across the older grooves in 3A–B and E, the chocks in 3F–G and the rust mantle and lifted hand at 17A–B. Individual chips and shadows read under feet in 17D–F. In colour some of the shallow foot marks merge with the warm mottling. Small bright grains remain on the sheltered paths. The threshold joints at 2C–D are filled with dust, but the exposed edges still catch a pale rim of light. These tests sample the crossing at the film shutter. They cannot establish foot sliding between poses.
 
 In pilot views, pale radial seams on the rear blocks of the fountain traced the boundaries between wedges. The revised backing has a continuous bored face with no visible radiating seams in 10C. The shallow basin camera looks along the floor to the whole bed of the jar support in 12E. Tracing the drain from 14B to 15C requires a large exposure change, which clips the sunlit exit in 15C. The secondary drop clears the wall and both steps in 15A. The shared freshwater response leaves a milky highlight on the full jar and faceted reflections over the brown bed of the flume. Spray blurs at the film shutter in 18A–H. No changes to the shader were made in this round.
+
+# Agora · round 3
+
+The scope of [review 49](../LOG.md#49--market-traffic-and-the-working-fountain) here is the aprons, feeds, water and the gravel they wet. The other twelve [inventory rows](../../out/scratch/agora-r3/labels.tsv) have the same counts and bounds as [round 2](../../out/scratch/agora-r2/labels.tsv). The [previous contact map](#round-2-inventory-map) still identifies them.
+
+The [new work](../../src/world/agora.cpp) follows the two repaired walks and the collection of water.
+
+- Each short repair uses different lengths, row widths, gaps, tipped stones and broken corners. The thick beds of these fragments disappear under packed soil, with grains in the low joints. Broad dragged marks cross their margins. The paving at both ends of the square has the same kind of worn edge. Fine gravel strays up to 9 mm across the join to the sacred way.
+- A fired bend returns over the bronze sleeve. Its 72-sided hollow section follows 56 curved intervals round the elbow. A single continuous lime collar spreads over the stone. It seals the sleeve and extends a little further down the wall. The dressed stone cheeks taper near the front, under the bands. The keys and bearing plates retain their previous positions.
+- At the pool, jar, drain and gravel pit, sheets rise from the disturbed surface. Each tongue stretches towards a flying drop. The two reach the same tip at separation. A drop continues along the arc under 9.81 m/s² while the supporting sheet retracts. Independent secondary drops follow their own launches. Moving droplets leave the rolled jar rim, overflow and projecting outlet. Smooth normals follow the channel surface and the full jar. The outlet meets a shallow, irregular surface among rounded, dark, wet stones.
+- The first [paving and bend trial](../../out/scratch/agora-r3/start-clay.png) and [colour match](../../out/scratch/agora-r3/start-colour.png) showed a regular soil pattern. I broke up the deposited earth and added loose chips at its edges. The first [outlet trial](../../out/scratch/agora-r3/drops-clay.png) and [colour match](../../out/scratch/agora-r3/drops-colour.png) at 0.42 s showed three straight tails. The final curtain varies in width and carries more drops. Use the assembled sheets below for review.
+
+## Round 3 setup
+
+On the light pod, GeForce RTX 4090, the isolated precinct built in 4.17 s with 538 meshes, 3,595,632 triangles and 37,220 placements. The seven-module test built in 61.29 s with 24,329 meshes, 30,539,187 triangles, 1,322,596 placements and 196 people. This brings in the adjacent sacred way, the housing flight, the covered stalls and the shadow cast by the houses behind the fountain.
+
+Use `POD=light ops/remote --noslot` for the shared build and cache with inventory. The two linked TSV files select the rows beginning with `agora.` for objects and `agora-` for lenses, and the numbered camera 3. The [lens table](../../out/scratch/agora-r3/views.tsv) gives the exact poses. The module seed is `0xa60aa421`.
+
+```sh
+B=build/agora-r3
+mkdir -p "$B"
+flock build/build.lock cmake --build build -j10
+cp build/render "$B/render"
+"$B/render" --only terrain,acropolis,temple,agora,houses,market,life \
+    --cache "$B/scene.bin" --inventory "$B/base.tsv" --list-cameras "$B/lenses.tsv"
+```
+
+The render calls use a GPU slot with `POD=light ops/remote`, the frozen binary, seed 42, 640 × 360 sources, two indirect bounces and the default denoiser. The static sheets show the centred 1/60 s shutter at 0 s. Each time column has zero shutter to show the breakup of the streams. Use one comma-separated `--shot` list per setting in the table, with `--clay` for the first pass only. For instance, the second time column in colour uses
+
+```sh
+"$B/render" --load "$B/scene.bin" --w 640 --spp 28 --bounces 2 --time .0333 \
+    --shutter 0 --exposure 2.73 --out "$B/colour-1" \
+    --shot agora-flow-detail,agora-fill-oblique,agora-spill-join,agora-spray-join
+```
+
+| Panels | Samples, clay / colour | EV, clay / colour |
+| --- | --- | --- |
+| Street A–H, risers A, C, E, F, H | 12 / 18 | −0.64 / 0 |
+| Risers G, water F–H | 14 / 20 | +0.97 / +1.69 |
+| Water A–E | 20 / 28 | +2.70 / +2.93 |
+| Risers B, D | 28 / 28 | −0.57 / +0.43 |
+| Time 1–3 | 28 / 28 | +3.68 / +2.73 |
+| Time 4 | 20 / 28 | +2.44 / +2.73 |
+| Low A | 28 / 28 | −0.91 / 0 |
+
+## Round 3 panel map
+
+Read across, then down. The static sheets use `build/analyze sheet OUTPUT.png 4 240 INPUTS...`. Prefix each name below with `agora-` except for 3. Each sheet matches in both passes.
+
+| Sheet | A–D | E–H |
+| --- | --- | --- |
+| Street [clay](../../out/scratch/agora-r3/clay/street.png) · [colour](../../out/scratch/agora-r3/colour/street.png) | 3, square-join, square-detail, walk-join | repairs-face, repairs-oblique, repairs-join, repairs-detail |
+| Risers [clay](../../out/scratch/agora-r3/clay/risers.png) · [colour](../../out/scratch/agora-r3/colour/risers.png) | supply-face, supply-oblique, supply-join, supply-detail | sleeve-face, sleeve-oblique, shoe-join, shoe-detail |
+| Water [clay](../../out/scratch/agora-r3/clay/water.png) · [colour](../../out/scratch/agora-r3/colour/water.png) | basin-oblique, flow-oblique, fill-face, drain-oblique | spill-face, outfall-face, outfall-detail, spray-oblique |
+
+The [low clay view](../../out/scratch/agora-r3/clay/low.png) and [colour view](../../out/scratch/agora-r3/colour/low.png) use two columns at 304 pixels. A uses `--shot agora-repairs-face --pos -24.737,15.243,43.614 --target -23.354,15.004,43.164 --vfov 19`. B repeats street H at a larger size.
+
+The [time series in clay](../../out/scratch/agora-r3/clay/time.png) and [time series in colour](../../out/scratch/agora-r3/colour/time.png) have five columns at 208 pixels. A–E are 0, 0.0333, 0.1, 0.42 and 1.2 s. Rows 1–4 are `agora-flow-detail`, `agora-fill-oblique`, `agora-spill-join` and `agora-spray-join`.
+
+| Label | What to trace | Panels in both passes |
+| --- | --- | --- |
+| `agora.aprons` | Paving to sacred way and harbour flight, tipped repair and accumulated sediment | Street B–H, low A–B |
+| `agora.feeds` | Both lines, ceramic throats, lime collars on backing stone, pressure pad, bearing and restraints | Risers A–H |
+| `agora.water` | Jet departure, splash, rim spill, upper fall and wetting at outlet | Water A–H, time 1A–4E |
+| `agora.drain` | Gravel under the outlet, in context of the original grate, channel and falling sheet | Water D–H, time 3A–4E |
+
+
+## Round 3 observations
+
+The original eight static and timed render batches per pass took 26.36 s in clay and 35.27 s in colour, including loading the cache for each batch. The underlying scene, lens and time match across the two passes. A later pass reduced the exposure of risers B and D and increased it for the first three rows of time in clay. The low view is a separate inspection. The time measurements above exclude these extra checks.
+
+Street A should be read alongside the [assembled market comparison](../../out/scratch/assembly85/pair-3.png), original at left. The new paving lies mostly outside the numbered field of view. The same open lane and sheltered flanks remain. The full assembly has more trees, animals and smoke. The reference has more shade in front, less exposed sky and more contrast between small scuffs on the ground. See [round 2](#round-2-sheets) for the footprint, wheel and wide context of the fountain at shots 1 and 7.
+
+The varied jet crowns in time 1 and gravel in time 4 show where the moving water breaks up. The smaller drops over the jar are harder to see. The emitter surfaces, flowing particles and reflections are procedural. The main sheets have fixed mean shapes, the underground source is beyond the exposed plumbing and the shallow wet gravel does not model percolation. The five instants show contact at those times only.
+
+In low A the grazing view reveals how little of each edge stands proud. Some of the shallow soil deposits are nearly invisible from above in clay. The key still shows a few planar facets in risers D. The meniscus on the full jar catches a broad, milky highlight.

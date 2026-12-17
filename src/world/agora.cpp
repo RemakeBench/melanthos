@@ -72,6 +72,7 @@ struct Square {
     void conduit(const Affine&);
     void fill(const Affine&,V3);
     void splash(const Affine&,V3,int,float,float,uint32_t);
+    void runoff(const Affine&,V3,V3,int,float,uint32_t);
     void feed(const Affine&,int);
     void lion(const Affine&);
     void water(const Affine&);
@@ -216,6 +217,51 @@ Square::Square(World& world):w(world),s(w.s),roof(s),ware(s){
     }
 }
 
+// A salvaged setting stone. A knock on a corner exposes a short facet
+// on the edge below the tread. Keep the unseen setting bed flat and
+// deep. The upper plane tips independently as each fragment settles.
+void sett(Mesh& m,Rng& r,float x0,float x1,float z0,float z1,float y,float depth,Tint c){
+    float halfW=(x1-x0)*.5f,halfD=(z1-z0)*.5f;
+    float lean=r.range(-.003f,.003f),pitch=r.range(-.0027f,.0027f);
+    float bevel=r.range(.004f,.012f);
+    V3 p{(x1+x0)*.5f,y,(z1+z0)*.5f};
+    constexpr int cuts=26,n=cuts*4;
+    V3 edge[n],last[n];
+    float notch[4],chisel[4],breaks[4];
+    for(int i=0;i<4;i++){
+        notch[i]=r.range(.011f,.058f);
+        chisel[i]=r.range(.06f,.95f);
+        breaks[i]=r.range(.008f,.033f);
+    }
+    float phase=r.range(0,TAU);
+    for(int j=0;j<=5;j++){
+        for(int k=0;k<n;k++){
+            int side=k/cuts;
+            float t=(k%cuts)/float(cuts);
+            float ang=k*TAU/n;
+            float u=2*t-1;
+            float x=side==0?u:side==1?1:side==2?-u:-1;
+            float z=side==0?-1:side==1?u:side==2?1:-u;
+            float corner=notch[side]*hill(t*9.f)+notch[(side+1)%4]*hill((1-t)*9.f);
+            float strike=breaks[side]*hill((t-chisel[side])*12.f);
+            float drift=.0027f*cosf(5*ang+phase)+.0018f*sinf(11*ang-phase);
+            float loss=.34f*corner+strike*(.71f+.24f*cosf(17*ang+phase))+.0045f+drift;
+            float shift=j==0?.011f:j==1?0:j==2?.12f:j==3?.39f:j==4?.7f:1;
+            float xz=loss*(.29f+.71f*shift)+shift*bevel;
+            float down=j==0?depth:j==1?.058f:(1-shift)*(bevel+.9f*loss);
+            float h=j==0?0:(lean*x+pitch*z-.0009f*(x*x+z*z));
+            edge[k]=p+V3{x*(halfW-xz),h-down,z*(halfD-xz)};
+        }
+        for(int k=0;k<n;k++){
+            int l=(k+1)%n;
+            if(j==0)m.tri(p-Y*depth,edge[k],edge[l],LIMESTONE,c);
+            else m.quad(last[k],edge[k],edge[l],last[l],LIMESTONE,j<4?tone(c,.82f):c);
+            if(j==5)m.tri(p,edge[l],edge[k],LIMESTONE,c);
+        }
+        std::copy_n(edge,n,last);
+    }
+}
+
 // Staggered ground courses, worn into the earth. A thin layer of backing
 // lies below the top stones even where the public cut is very shallow.
 void Square::flag(Name name,const Affine& f,float x0,float x1,float z0,float z1,
@@ -225,6 +271,28 @@ void Square::flag(Name name,const Affine& f,float x0,float x1,float z0,float z1,
     float setback=name==edging?0.f:.079f;
     geo::block(pack,{(x0+x1)*.5f,y-.044f-depth*.5f,(z0+z1)*.5f},
                {x1-x0-setback,depth,z1-z0-setback},SOIL,.009f,0xb39876);
+    if(name==edging){
+        Rng patch(seed+uint32_t((x0+61)*937.f));
+        // Break bond at the stair, while keeping a single walking
+        // height on both its interfaces and a bed of compacted fines.
+        geo::block(pack,{(x0+x1)*.5f,-.034f,(z0+z1)*.5f},
+                   {x1-x0-.003f,.061f,z1-z0-.002f},SAND,.002f,0xd6b58b);
+        int rows=std::max(1,int(std::round((z1-z0)/dz)));
+        float a=z0;
+        for(int j=0;j<rows;j++){
+            float end=j==rows-1?z1:mix(z0,z1,(j+1.f)/rows)+patch.range(-.128f,.107f);
+            for(float x=x0;x<x1-.02f;){
+                float b=x+dx*patch.range(.48f,1.24f);
+                if(b>x1-.381f)b=x1;
+                sett(pack,patch,x+.001f,b-.001f,a+.001f,end-.001f,
+                     y+patch.range(-.0019f,.002f),h,tone(0xddc6a1,patch.range(.78f,1.f)));
+                x=b;
+            }
+            a=end;
+        }
+        add(name,pack,f);
+        return;
+    }
     add(name,pack,f);
     int rows=std::max(1,int(std::round((z1-z0)/dz)));
     for(int i=0;i<rows;i++){
@@ -308,7 +376,7 @@ void Square::wall(Name name,const Affine& f,float l,float r,float h,float d,Tint
             // A plaster patch built up from the bottom, feathered top edge.
             if(g.chance(.69f)){
                 std::vector<V3> patch;
-                float d=std::min(w*.46f,g.range(.36f,1.15f));
+                float d=std::min(w*.59f,g.range(.36f,1.15f));
                 for(int j=0;j<=2;j++)for(int i=0;i<=15;i++){
                     float t=(i-7.5f)/7.5f;
                     float a=std::sqrt(hill(t));
@@ -955,7 +1023,7 @@ void Square::splash(const Affine& f,V3 p,int count,float reach,float power,uint3
            {-.001f,.0037f},{.001f,.0036f},{.003f,.0031f},{.0047f,.0021f},
            {.0059f,.0007f}},WATER,11);
     MeshId bead=s.addMesh(stream,std::move(m));
-    for(int i=0;i<count;i++){
+    for(int i=0;i<count*2/3;i++){
         float angle=spray.range(0,TAU);
         V3 radial=rotY(angle).z;
         V3 along=rotY(angle).x;
@@ -981,30 +1049,96 @@ void Square::splash(const Affine& f,V3 p,int count,float reach,float power,uint3
         auto id=s.place(bead,f,INHERIT,WHITE,{},stream);
         s.animate(id,frames,.75f/time,spray.range(0,TAU));
     }
-    // Short, torn tongues rise in groups from the free surface. Their
-    // roots stay immersed while the ragged upper edges pitch outward.
-    for(int i=0;i<13;i++){
+    // A sheet of ejecta thins and draws into a tongue. At break-up
+    // the head continues along the original ballistic arc, leaving
+    // the base to contract below the surface. Stagger successive arcs
+    // so that low and open sides of the crown exchange positions.
+    int groups=count>=50?15:9;
+    for(int i=0;i<groups;i++){
+        float a=TAU*(i+spray.range(-.41f,.59f))/groups;
+        float width=reach*spray.range(.0062f,.0141f);
+        float base=reach*spray.range(.011f,.024f);
+        float height=power*spray.range(.019f,.062f);
+        float run=reach*spray.range(.034f,.136f);
+        float curl=width*spray.range(-.66f,.85f);
+        float size=spray.range(.52f,1.01f)*sqrtf(power);
+        float flight=sqrtf(8*height/9.81f);
+        float phase=spray.range(0,TAU);
+        float radius=sqrtf(power)*.0014f;
+        float split=spray.range(.16f,.289f);
+        float stop=split+spray.range(.23f,.48f);
         Mesh tongue;
-        float a=TAU*(i+spray.unit())/13;
-        float length=power*spray.range(.026f,.062f);
-        float width=reach*spray.range(.0042f,.011f);
         std::vector<V3> skin;
-        for(int r=0;r<=5;r++)for(int k=-3;k<=3;k++){
-            float t=r*.2f,u=k/3.f;
-            float spread=width*mix(1.f,.19f,t);
-            skin.push_back({u*spread,-power*.014f+t*length*(1+.27f*cosf(u*3+a)),
-                              reach*(.014f*t+.018f*t*t+.002f*u*u)});
+        for(int j=0;j<=14;j++)for(int k=-7;k<=7;k++){
+            float v=j/14.f,u=k/7.f;
+            float span=mix(1.f,.094f,sqrtf(v));
+            float x=u*width*span+curl*v*v;
+            float y=v*(1-.28f*u*u+.031f*sinf(7*u+a)*u);
+            float rim=width*(.32f*(1-v)*u*u-.26f*sinf(v*PI)+.09f*sinf(v*8+a)*u);
+            skin.push_back({x,y,rim});
         }
-        geo::sheet(tongue,7,6,skin,.0012f*power,WATER);
+        geo::sheet(tongue,15,15,skin,radius,WATER);
+        std::vector<Affine> plumes,drops;
+        auto frame=rotY(a);
+        V3 dir=frame.z,along=frame.x;
+        V3 source=p+dir*base-Y*(.008f*power);
+        constexpr int keys=48;
+        float hz=.75f/flight;
+        for(int k=0;k<keys;k++){
+            float u=k/36.f;
+            float loss=sCurve((u-split)/(stop-split));
+            float growth=sCurve(u*7);
+            float widthFactor=.22f+.78f*growth-.12f*loss;
+            float h=std::max(.00031f,4*height*u*(1-u)*(1-loss));
+            float offset=run*std::min(u,.74f)*(1-loss);
+            V3 root=source+dir*(.011f*reach*loss*(1-sCurve((u-.85f)*3)));
+            plumes.push_back({along*widthFactor,Y*h+dir*offset,dir,root});
+            float t=std::min(1.f,u);
+            V3 pos=source+dir*(run*t)+Y*(4*height*t*(1-t))+along*curl;
+            if(k>=36)pos=source+(dir*run+along*curl)*((48-k)/12.f);
+            V3 axis=normalize(dir*run+Y*(4*height*(1-2*t)));
+            float r=size*(.05f+.95f*sCurve((u-split+.065f)*17.f)*(1-sCurve((u-.97f)*13)));
+            float stretch=.7f+.62f*sq(1-2*t)+.19f*sinf(15*u+a);
+            drops.push_back({along*r,axis*(r*stretch),cross(along,axis)*r,pos});
+        }
         auto id=s.place(s.addMesh(stream,std::move(tongue)),f,INHERIT,WHITE,{},stream);
-        std::vector<Affine> frames;
-        for(int k=0;k<24;k++){
-            float phase=TAU*k/24;
-            float swell=.47f+.58f*sq(cosf(phase))+.17f*sinf(phase);
-            V3 c=p+rotY(a).z*(reach*(.018f+.003f*sinf(phase)))-Y*(power*.008f);
-            frames.push_back(translate(c)*rotY(a+.19f*sinf(phase))*scale({1,swell,.61f+.46f*swell}));
+        s.animate(id,plumes,hz,phase);
+        id=s.place(bead,f,INHERIT,WHITE,{},stream);
+        s.animate(id,drops,hz,phase);
+    }
+}
+
+// Portions of the film leave the rolled lip with different speeds.
+// Draw out each drop in the direction of motion, growing from the
+// water at release and rejoining it under the receiving surface.
+void Square::runoff(const Affine& f,V3 lip,V3 foot,int count,float spread,uint32_t salt){
+    Rng rng(seed+42359+salt);
+    Mesh drop;
+    geo::lathe(drop,{},{{-.0045f,.0006f},{-.0038f,.0022f},{-.0028f,.0034f},
+          {0,.0035f},{.002f,.0031f},{.004f,.0016f},{.006f,.0004f}},WATER,12);
+    auto id=s.addMesh(stream,std::move(drop));
+    V3 line=foot-lip;
+    float high=-line.y;
+    line.y=0;
+    V3 across=normalize(cross(Y,line));
+    float duration=sqrtf(2*high/9.81f);
+    for(int i=0;i<count;i++){
+        float strand=rng.range(-1.f,1.f);
+        float r=rng.range(.48f,1.19f);
+        V3 start=lip+across*(strand*spread);
+        V3 run=line*rng.range(.887f,1.092f)+across*(spread*(rng.range(-.45f,.46f)-.24f*strand));
+        std::vector<Affine> cycle;
+        for(int k=0;k<48;k++){
+            float u=k/36.f;
+            V3 p=start+run*u-Y*(high*u*u);
+            float size=r*(.034f+.966f*sCurve(u*7)*(1-sCurve((u-.952f)*19)));
+            if(k>36)p=start+(run-Y*high)*(48-k)/12.f;
+            V3 axis=normalize(run-Y*(2*high*u));
+            V3 side=normalize(cross(across,axis));
+            cycle.push_back({across*size,axis*(size*(.92f+2.7f*u)),side*size,p});
         }
-        s.animate(id,frames,spray.range(3.28f,7.6f),spray.range(0,TAU));
+        auto place=s.place(id,f,INHERIT,WHITE,{},stream);
+        s.animate(place,cycle,.75f/duration,rng.range(0,TAU));
     }
 }
 
@@ -1013,16 +1147,31 @@ void Square::splash(const Affine& f,V3 p,int count,float reach,float power,uint3
 void Square::fill(const Affine& f,V3 jar){
     Mesh m;
     constexpr float y=1.068f;
-    auto top=[&](float r,float a){
-        return jar+rotY(a).z*r+Y*(y+.0019f*sinf(231*r+2.7f*cosf(a))-
-                  .004f*hill(r/.019f)+.002f*hill((r-.022f)/.012f));
+    auto surface=[&](float x,float z){
+        float r=hypotf(x,z),a=atan2f(x,z);
+        float phase=231*r+1.12f*cosf(3*a)+.49f*cosf(7*a);
+        float ripple=.0016f*sinf(phase)*sCurve(r/.024f);
+        float dimple=-.004f*expf(-sq(r/.011f))+.002f*expf(-sq((r-.022f)/.012f));
+        float curve=.0042f*expf(-sq((r-.088f)/.0047f));
+        return jar+V3{x,y+dimple+curve+ripple,z};
     };
-    for(int k=0;k<78;k++){
-        float a=TAU*k/78,b=TAU*(k+1)/78;
-        m.tri(jar+Y*(y-.004f),top(.005f,a),top(.005f,b),WATER);
-        for(int r=1;r<=17;r++){
-            float radius=.005f*r;
-            m.quad(top(radius,a),top(radius+.005f,a),top(radius+.005f,b),top(radius,b),WATER);
+    auto normalAt=[&](V3 p){
+        V3 v=p-jar;
+        V3 x=surface(v.x+.0003f,v.z)-surface(v.x-.0003f,v.z);
+        V3 z=surface(v.x,v.z+.0003f)-surface(v.x,v.z-.0003f);
+        return normalize(cross(z,x));
+    };
+    V3 centre=surface(0,0);
+    for(int k=0;k<88;k++){
+        float a=TAU*k/88,b=TAU*((k+1)%88)/88;
+        V3 u=rotY(a).z,v=rotY(b).z;
+        V3 left=centre,right=centre;
+        for(int j=1;j<=36;j++){
+            float radius=.0025f*j;
+            V3 p=surface(u.x*radius,u.z*radius),q=surface(v.x*radius,v.z*radius);
+            m.smooth(left,p,q,normalAt(left),normalAt(p),normalAt(q),WATER);
+            if(j>1)m.smooth(left,q,right,normalAt(left),normalAt(q),normalAt(right),WATER);
+            left=p;right=q;
         }
     }
     for(int side:{-1,1}){
@@ -1042,10 +1191,12 @@ void Square::fill(const Affine& f,V3 jar){
             }
         }
         geo::sheet(m,15,46,run,.0023f,WATER);
+        runoff(f,jar+rotY(a).z*.107f+Y*1.062f,
+               jar+rotY(a).z*.245f+Y*.543f,22,.017f,1722+side);
         splash(f,jar+rotY(a).z*.245f+Y*.56f,18,.34f,.32f,1072+side);
     }
     add(stream,m,f);
-    splash(f,jar+Y*y,22,.325f,.24f,9626);
+    splash(f,jar+Y*y,31,.277f,.39f,9626);
 }
 
 void Square::water(const Affine& f){
@@ -1112,9 +1263,10 @@ void Square::water(const Affine& f){
         float r=hypotf(u,v);
         float a=atan2f(u,v);
         float lobe=.0035f*cosf(a*7)+.0021f*sinf(13*a);
-        float crater=-.0164f*hill(r/.022f)+hill((r-.027f-lobe)/.019f)*(.011f+1.53f*lobe);
+        float crater=-.013f*expf(-sq(r/.018f))+
+            expf(-sq((r-.027f-lobe)/.014f))*(.006f+.92f*lobe);
         float phase=.51f*sinf(x*14+z*17)+.36f*cosf(z*23);
-        float ripple=.0057f*sinf(r*67.f-1.4f+phase)*expf(-3.4f*r);
+        float ripple=.0037f*sinf(r*67.f-1.4f+phase)*expf(-3.4f*r);
         float echo=.0016f*cosf(89.f*hypotf(u,v+.071f))*.49f;
         return V3{x,surface+crater+ripple+echo+.001f*cosf(9*x)*sinf(17*z),z};
     };
@@ -1238,29 +1390,35 @@ void Square::conduit(const Affine& f){
     geo::ashlar(m,{6.963f,-.273f,0},{.067f,.146f,.462f},LIMESTONE,g.next(),.01f,0xcbab7c);
     geo::ashlar(m,{6.794f,-.325f,0},{.389f,.067f,.473f},WET_ROCK,g.next(),.009f);
     Rng r(seed+588);
-    for(int i=0;i<94;i++){
-        float size=r.range(.018f,.053f);
+    for(int i=0;i<138;i++){
+        float dx=r.range(6.642f,6.914f),dz=r.range(-.205f,.205f);
+        float spill=sCurve((fabsf(dz)-.069f)*8);
+        float size=r.range(.019f,.044f);
+        float depth=r.range(-.298f,-.289f)+.006f*spill;
+        float height=size*r.range(.37f,.68f);
         Mesh cobble;
-        V3 top[7],edge[7],foot[7];
-        float dx=r.range(.68f,1.42f);
-        for(int k=0;k<7;k++){
-            float a=TAU*(k+r.range(-.21f,.19f))/7;
-            V3 radial=V3{dx*cosf(a),0,sinf(a)}*r.range(.41f,.81f);
-            top[k]=(radial*r.range(.45f,.89f)+Y*r.range(.26f,.54f))*size;
-            edge[k]=(radial+Y*r.range(-.17f,.14f))*size;
-            foot[k]=(radial*.71f-Y*.48f)*size;
+        auto mat=spill>.76f&&r.chance(.4f)?LIMESTONE:WET_ROCK;
+        Tint c=tone(0xc4a686,r.range(.32f,.72f));
+        float rx=r.range(.43f,.88f),rz=r.range(.42f,.76f);
+        float phase=r.range(0,TAU);
+        auto pebble=[&](float a,float v){
+            float u=cosf(v);
+            float w=u*size*(1+.097f*cosf(4*a+phase)+.068f*sinf(7*a-v));
+            float h=height*(sinf(v)+.128f*cosf(2*a+phase)*u);
+            return V3{rx*w*sinf(a),h,rz*w*cosf(a)};
+        };
+        auto normalAt=[&](float a,float v){
+            return normalize(V3{sinf(a)*cosf(v)/rx,sinf(v)*size/height,cosf(a)*cosf(v)/rz});
+        };
+        for(int j=0;j<14;j++)for(int k=0;k<7;k++){
+            float a=j*TAU/14,b=(j+1)*TAU/14;
+            float v=k*PI/7-quarterTurn,w=(k+1)*PI/7-quarterTurn;
+            if(k!=0)cobble.smooth(pebble(a,v),pebble(b,v),pebble(b,w),
+                                      normalAt(a,v),normalAt(b,v),normalAt(b,w),mat,c);
+            if(k!=6)cobble.smooth(pebble(b,w),pebble(a,w),pebble(a,v),
+                                      normalAt(b,w),normalAt(a,w),normalAt(a,v),mat,c);
         }
-        Tint c=tone(0xccb997,r.range(.52f,.91f));
-        auto mat=i%3?WET_ROCK:LIMESTONE;
-        for(int k=0;k<7;k++){
-            int j=(k+1)%7;
-            cobble.tri(top[k],Y*(.56f*size),top[j],mat,c);
-            cobble.quad(top[k],top[j],edge[j],edge[k],mat,c);
-            cobble.quad(edge[k],edge[j],foot[j],foot[k],mat,c);
-            cobble.tri(foot[j],-Y*(.48f*size),foot[k],mat,c);
-        }
-        auto placement=at(r.range(6.684f,6.918f),-.29f,r.range(-.205f,.205f))*rotY(r.range(0,5))*rotZ(r.range(-.56f,.69f));
-        geo::append(m,cobble,placement);
+        geo::append(m,cobble,at(dx,depth,dz)*rotY(r.range(0,TAU))*rotZ(r.range(-.34f,.37f)));
     }
     add(outfall,m,t);
     // The upper part clings to the chute. At release the wide curtain
@@ -1277,6 +1435,7 @@ void Square::conduit(const Affine& f){
         nappe.push_back({x+rib,y+edge-.002f*cosf(9*w+6*u),w*(.089f-gather)+edge});
     }
     geo::sheet(m,31,85,nappe,.0043f,WATER);
+    runoff(t,{3.041f,.535f,0},{3.212f,.091f,0},53,.083f,621);
     for(float side:{-1,1})for(int i=0;i<2;i++){
         std::vector<geo::Knot> fall;
         for(int j=0;j<=32;j++){
@@ -1286,34 +1445,64 @@ void Square::conduit(const Affine& f){
         }
         geo::tube(m,fall,WATER,8);
     }
-    auto film=[&](float x,float z){
-        float u=x-3.208f,r=hypotf(u,z);
-        float riffle=.0033f*sinf(38*x+17*z+sinf(31*z))+.0027f*cosf(59*x-22*z);
-        float kick=.0083f*expf(-7.f*r)*cosf(98*r)+.0071f*hill((u-.165f)*11.f)+.0051f*hill((r-.072f)*31.f);
-        float loss=hill((x-6.38f)*11.f)*.008f;
-        return V3{x,waterline(x)+kick+riffle*(.314f+expf(-2*r))-loss,z};
+    // Smooth the film across each cell. Concentrate the sampling near
+    // the two falls so the reflected sky follows a continuous wave.
+    auto skin=[&](auto surface,int nx,int nz,float x0,float x1,float w){
+        auto norm=[&](V3 a){
+            return normalize(cross(surface(a.x,a.z+.0006f)-surface(a.x,a.z-.0006f),
+                                   surface(a.x+.0006f,a.z)-surface(a.x-.0006f,a.z)));
+        };
+        for(int j=0;j<nx;j++)for(int k=0;k<nz;k++){
+            float u=mix(x0,x1,j/float(nx)),v=mix(x0,x1,(j+1.f)/nx);
+            float l=mix(-w,w,k/float(nz)),r=mix(-w,w,(k+1.f)/nz);
+            V3 a=surface(u,l),b=surface(u,r),c=surface(v,r),d=surface(v,l);
+            V3 e=norm(a),f=norm(b),g=norm(c),h=norm(d);
+            m.smooth(a,b,c,e,f,g,WATER);
+            m.smooth(a,c,d,e,g,h,WATER);
+        }
     };
-    for(int i=0;i<316;i++)for(int k=-15;k<15;k++){
-        float x=2.734f+i*.01146f,z=k*.0103f;
-        m.quad(film(x,z),film(x,z+.0103f),film(x+.01146f,z+.0103f),film(x+.01146f,z),WATER);
-    }
+    auto film=[&](float x,float z){
+        float u=x-3.208f;
+        float r=std::sqrt(.000064f+sq(u)+sq(z));
+        float riffle=.0022f*sinf(38*x+17*z+sinf(31*z))+.0017f*cosf(59*x-22*z);
+        float kick=-.0061f*expf(-9*r)*cosf(91*r)+.0048f*expf(-sq((u-.172f)*14.f))+
+                   .0036f*expf(-sq((r-.061f)*36.f));
+        float loss=.008f*expf(-sq((x-6.38f)*11.f));
+        return V3{x,waterline(x)+kick+riffle*(.287f+expf(-2*r))-loss,z};
+    };
+    skin(film,231,52,2.734f,3.66f,.1545f);
+    skin(film,217,52,3.66f,6.355f,.1545f);
+    auto pit=[&](float x,float z){
+        float h=0;
+        for(int k=-1;k<=1;k++){
+            float r=hypotf(x-6.77f-.018f*k,z-.063f*k);
+            h+=.0029f*expf(-16*r)*cosf(106*r+1.4f*k);
+        }
+        float edge=sCurve((fabsf(z)-.153f)*17)+sCurve((fabsf(x-6.777f)-.104f)*19);
+        float level=-.278f-.0127f*edge+.002f*cosf(108*x+63*z);
+        return V3{x,level+h,z};
+    };
+    skin(pit,62,82,6.609f,6.933f,.211f);
     // Overhang the step below before landing among the small stones.
     for(int k=-1;k<=1;k++){
         std::vector<V3> fall;
         for(int j=0;j<=34;j++)for(int i=-9;i<=9;i++){
             float u=i/9.f,v=j/34.f;
             float rib=.008f*sinf(3*u+6*v+11*k)+.0045f*cosf(9*u+8*v);
-            float spread=mix(.053f,.024f,v);
+            float spread=mix(.053f,.024f,v)+.0063f*v*cosf(18*v+3*k);
             float x=6.344f+(.426f+.018f*k+rib)*v;
             float y=.0179f-.003f*u*u-.309f*v*v+rib*v;
-            float z=k*(.094f-.031f*v)+spread*u+.009f*cosf(8*v+k)*v;
+            float z=k*(.094f-.033f*v)+spread*u+.012f*cosf(9*v+1.53f*k)*v;
+            x+=v*(.004f*sinf(19*v+6*u)+.0019f*cosf(31*v-11*u));
             fall.push_back({x,y,z});
         }
         geo::sheet(m,19,35,fall,.004f,WATER);
+        runoff(t,{6.345f,.015f,k*.094f},{6.772f+.018f*k,-.293f,.063f*k},34,.051f,731+k);
     }
     add(stream,m,t);
     splash(t,{3.216f,waterline(3.216f),0},64,.761f,.712f,422);
-    splash(t,{6.774f,-.274f,.008f},46,.72f,.526f,423);
+    for(int k=-1;k<=1;k++)
+        splash(t,{6.77f+.018f*k,-.276f,.063f*k},45,.57f,.87f,633+k);
 }
 
 // The risers use deliberately unequal lengths of fired ceramic. A
@@ -1352,58 +1541,99 @@ void Square::feed(const Affine& riser,int side){
     }
     // Hand formed hollow bend. Carry the line across a curved return
     // into the rear of the bronze lion sleeve, buried in a clay socket.
-    constexpr int N=28;
-    V3 last[N],rib[N];
+    // Draw the outer curve over the same former as the inner throat.
+    // Include the rolled shoulders, the socket and the two return faces.
+    constexpr int N=72;
+    using Ring=std::array<V3,N>;
+    auto close=[&](const std::vector<Ring>& rings,Mat mat,Tint tint){
+        int n=int(rings.size());
+        auto normalAt=[&](int i,int k){
+            return normalize(cross(rings[i][(k+1)%N]-rings[i][(k+N-1)%N],
+                                   rings[(i+1)%n][k]-rings[(i+n-1)%n][k]));
+        };
+        for(int i=0;i<n;i++)for(int k=0;k<N;k++){
+            int j=(i+1)%n,l=(k+1)%N;
+            V3 a=normalAt(i,k),b=normalAt(i,l),c=normalAt(j,l),d=normalAt(j,k);
+            m.smooth(rings[i][k],rings[i][l],rings[j][l],a,b,c,mat,tint);
+            m.smooth(rings[i][k],rings[j][l],rings[j][k],a,c,d,mat,tint);
+        }
+    };
     struct Course{float a,dy,dz,r;};
-    std::vector<Course> bend={{0,-.067f,0,.087f},{0,-.063f,0,.101f},{0,-.016f,0,.103f},
-                              {0,-.008f,0,.09f},{0,0,0,.086f}};
-    for(int i=1;i<=17;i++)
-        bend.push_back({quarterTurn*i/17,0,0,.082f+.004f*sinf(.65f*i)});
-    bend.insert(bend.end(),{{quarterTurn,0,.031f,.087f},{quarterTurn,0,.044f,.098f},
-                     {quarterTurn,0,.105f,.102f},{quarterTurn,0,.118f,.087f},
-                     {quarterTurn,0,.118f,.067f},{quarterTurn,0,.023f,.068f}});
-    for(int i=17;i>=0;i--)bend.push_back({quarterTurn*i/17,0,0,.048f});
-    bend.push_back({0,-.067f,0,.069f});
-    bend.push_back(bend.front());
-    bool first=true;
+    std::vector<Course> bend={{0,-.067f,0,.085f},{0,-.066f,0,.093f},{0,-.062f,0,.100f},
+               {0,-.054f,0,.103f},{0,-.028f,0,.104f},{0,-.018f,0,.102f},{0,-.012f,0,.097f},
+               {0,-.008f,0,.09f},{0,-.004f,0,.087f}};
+    for(int i=0;i<=56;i++){
+        float a=quarterTurn*i/56;
+        bend.push_back({a,0,0,.086f+.0015f*sinf(4*a+side)-.0031f*sinf(2*a)});
+    }
+    for(auto [z,w]:std::initializer_list<std::pair<float,float>>{
+            {.023f,.086f},{.034f,.088f},{.041f,.094f},{.045f,.1f},{.05f,.102f},
+            {.061f,.103f},{.099f,.102f},{.11f,.099f},{.116f,.094f},{.119f,.088f},
+            {.12f,.072f},{.118f,.067f},{.11f,.066f},{.056f,.066f},{.029f,.048f}})
+        bend.push_back({quarterTurn,0,z,w});
+    for(int i=35;i>=0;i--)bend.push_back({quarterTurn*i/35,0,0,.048f});
+    bend.push_back({0,-.064f,0,.069f});
+    std::vector<Ring> turned;
     for(auto c:bend){
         V3 p{0,1.146f+.174f*sinf(c.a)+c.dy,.174f*(1-cosf(c.a))+c.dz};
+        Ring& rib=turned.emplace_back();
         for(int j=0;j<N;j++){
             float a=TAU*j/N;
-            float var=.0031f*sinf(3*a+c.a*4)+.0011f*cosf(7*a-1.07f*side);
+            float var=.0024f*sinf(3*a+c.a*2)+.0008f*cosf(7*a-1.07f*side);
             V3 radial=X*cosf(a)+V3{0,sinf(c.a),-cosf(c.a)}*sinf(a);
             rib[j]=p+radial*(c.r+var);
         }
-        if(!first)for(int j=0;j<N;j++){
-            int k=(j+1)%N;
-            m.quad(last[j],last[k],rib[k],rib[j],TERRACOTTA,side<0?0xe8b889:0xb69069);
-        }
-        std::copy_n(rib,N,last);first=false;
     }
-    // Close the bore on the outside with a packed lime fillet.
-    for(int course=0;course<2;course++){
-        std::vector<geo::Knot> seam;
-        for(int k=0;k<=73;k++){
-            float a=TAU*(k%73)/73;
-            float r=.081f+.024f*course+.008f*sinf(5*a+side)+.006f*cosf(9*a);
-            seam.push_back({{r*cosf(a),1.32f+r*sinf(a),.521f-.008f*sinf(7*a)},
-                           fire.range(.019f,.032f)});
+    close(turned,TERRACOTTA,side<0?0xe8b889:0xb69069);
+    // Lime pushed under the sleeve, trowelled out onto the stone and
+    // smeared downwards at the foot. Its inner edge seals the bronze.
+    std::vector<Ring> pack;
+    for(auto [z,r]:std::initializer_list<std::pair<float,float>>{
+            {.528f,.052f},{.505f,.053f},{.486f,.059f},{.483f,.066f},{.49f,.072f},
+            {.506f,.079f},{.513f,.092f},{.518f,.104f},{.521f,.114f},
+            {.525f,.128f},{.533f,.137f},{.54f,.115f},{.541f,.057f}}){
+        Ring& rib=pack.emplace_back();
+        for(int j=0;j<N;j++){
+            float a=TAU*j/N, smear=sCurve((r-.063f)*19.f);
+            float dr=.006f*sinf(3*a+side)+.007f*cosf(8*a)+.002f*sinf(17*a);
+            float dz=.0036f*sinf(3*a+side)+.0013f*cosf(11*a-r*22)+.0008f*cosf(17*a);
+            float u=r+smear*(dr+.028f*hill((a-4.91f)*2.2f));
+            rib[j]={u*cosf(a),1.32f+u*sinf(a),z+dz};
         }
-        seam.back()=seam.front();
-        geo::tube(m,seam,LIMESTONE,11,course?0xc6b89b:0x958162);
     }
+    close(pack,LIMESTONE,0xc8bba0);
+    // Rub the upper bed flat. A narrow chisel margin survives around
+    // the contact faces, with broken flakes on the exposed returns.
+    Rng quarry(seed+5171+side);
+    auto bracket=[&](V3 p,V3 dim,Tint c){
+        auto stone=dressed(quarry);
+        // Splayed returns under the pipe, with a level bearing
+        // about the key and an eased arris below it.
+        float slope=quarry.range(.04f,.078f),rough=quarry.range(0,TAU);
+        auto rub=[&](V3 v){
+            float lip=sCurve((-v.z-.4f)*12);
+            float wear=.0034f*sinf(v.x*21+rough)*cosf(v.y*27-rough);
+            v.x*=1-slope*lip*sq(v.y+.37f);
+            v.z+=lip*(wear+.019f*hill((v.y+.24f)*6)*hill((v.x-.25f)*8));
+            return p+v*dim;
+        };
+        for(auto& tri:stone.tris)
+            m.tri(rub(tri.a),rub(tri.a+tri.e1),rub(tri.a+tri.e2),LIMESTONE,c);
+    };
     // Interlocking blocks bed the pipes into the pier. Leave the
     // shoulders visible around a bent strap held by hammered wedges.
     for(int j=0;j<5;j++){
         float y=-.289f+j*.255f;
         float span=.548f-.048f*j;
         float depth=.381f+.016f*(j%2);
-        geo::ashlar(m,{0,y+.128f,.534f-depth*.5f},{span,.256f,depth},
-                   LIMESTONE,fire.next(),.022f,tone(0xddc395,fire.range(.72f,.94f)));
+        float shift=fire.range(-.011f,.013f);
+        bracket({shift,y+.128f,.534f-depth*.5f},{span,.256f,depth},
+                tone(0xddc395,fire.range(.72f,.94f)));
+        if(j==4)bracket({shift,y+.262f,.319f},{span+.038f,.028f,.421f},0xe0cd9f);
         if((j+side)%2!=0)continue;
         for(float sign:{-1,1}){
-            geo::ashlar(m,{sign*.133f,y+.115f,.097f},{.103f,.202f,.231f},
-                        LIMESTONE,fire.next(),.012f,0xbcaa87);
+            bracket({sign*.133f,y+.115f,.097f},{.103f,.202f,.231f},0xbcaa87);
+            bracket({sign*.134f,y+.008f,.12f},{.111f,.022f,.219f},0xc4af90);
             // A cast tongue driven into a stone cheek retains a folded
             // ear of the band. Its eye takes a tapered, hot-bent key.
             V3 stop{sign*.137f,y+.11f+.005f*sign,-.04f};
@@ -1433,10 +1663,11 @@ void Square::feed(const Affine& riser,int side){
         }
         geo::sheet(m,49,2,band,.013f,BRONZE,0xb59468);
     }
-    geo::ashlar(m,{0,-.293f,0},{.63f,.217f,.546f},LIMESTONE,fire.next(),.019f);
-    geo::ashlar(m,{0,-.141f,0},{.48f,.128f,.366f},LIMESTONE,fire.next(),.016f);
-    geo::lathe(m,{},{{-.114f,.184f},{-.081f,.191f},{-.068f,.164f},{-.056f,.16f},
-                 {-.045f,.128f},{-.044f,.086f},{-.109f,.081f}},LIMESTONE,13,0xc1ab8a);
+    bracket({0,-.293f,0},{.63f,.217f,.546f},0xd5c3a7);
+    bracket({0,-.141f,0},{.48f,.128f,.387f},0xe4d2b1);
+    geo::lathe(m,{},{{-.114f,.174f},{-.081f,.18f},{-.077f,.179f},{-.073f,.174f},
+                 {-.068f,.164f},{-.059f,.156f},{-.052f,.15f},{-.047f,.14f},
+                 {-.045f,.128f},{-.044f,.086f},{-.109f,.081f}},LIMESTONE,52,0xc1ab8a);
     add(feeder,m,riser);
 }
 
@@ -1869,9 +2100,16 @@ void Square::earth(){
             for(int k=0;k<=n;k++){
                 float x=k/float(n),s=u+extent*x;
                 float h=sinf(x*PI)*(.691f+.27f*sinf(17*s)+grit.range(-.08f,.17f));
-                float w=(.1f+.16f*h)*(.41f+.45f*hill(x*2-1))+.014f*grit.unit();
+                float w=(.22f+.27f*h)*(.51f+.43f*hill(x*2-1))+.042f*grit.unit();
+                float scuff=.53f+.47f*sCurve(.64f+.93f*cosf(5.81f*s+z));
+                h*=scuff;
+                if(k%2==0){
+                    float d=grit.range(-.28f,.28f)*w;
+                    put(edging,single[grit.index(16)],f*t*at(s,h*.006f-.0017f,d)*
+                        rotY(grit.range(0,TAU))*scale(grit.range(.19f,.57f)),0xb89670);
+                }
                 roll.push_back({s,-.009f,w*.79f});
-                roll.push_back({s,h*.0041f-.0019f,w*.46f});
+                roll.push_back({s,h*.008f-.0011f,w*.46f});
                 roll.push_back({s,h*.0134f,-.006f});
                 roll.push_back({s,.0061f*h-.001f,-w*.63f});
                 roll.push_back({s,-.008f,-w});
@@ -1889,24 +2127,72 @@ void Square::earth(){
     feather(31.61f,2.38f,40,0);
     feather(34,2.38f,44,PI);
     add(edging,dust,f);
-    // Low salvaged flags have settled into the old tread. Soften the
-    // change of level with the loose bedding at the outer blocks.
+    // Break bond at each course. Irregular courses taper towards the
+    // broken edges of the old repair. A broad smear of earth has swept
+    // over and between the old flags leaving a cleaner path across them.
     for(V3 centre:std::array<V3,4>{{{-23,0,43},{8,0,41},{-28,0,63},{27,0,29}}}){
-        auto patch=f*translate(centre)*rotY(grit.range(-.32f,.32f));
-        for(int j=-2;j<=2;j++)for(int k=-3;k<=3;k++){
-            float outside=j*j*.14f+k*k*.107f;
-            if(outside+grit.range(-.21f,.19f)>1.046f) continue;
-            float top=grit.range(.0037f,.009f)-outside*.003f;
-            float wid=grit.range(.351f,.374f);
-            auto loc=patch*at(k*.381f+j*.093f,-.074f+top,j*.301f)
-                          *rotY(grit.range(-.022f,.022f))*rotX(grit.range(-.021f,.018f));
-            block(edging,loc,{}, {wid,.148f,.289f},tone(0xe9cbab,grit.range(.71f,.973f)));
-            for(int i=0;i<4;i++){
-                put(edging,multiple[grit.index(16)],
-                    loc*at(grit.range(-.187f,.182f),.073f-top,grit.chance(.5f)?.144f:-.144f)*
-                    rotY(grit.range(-.2f,.2f))*scale(grit.range(.44f,.76f)),0xb9a385);
+        auto patch=translate(centre)*rotY(grit.range(-.32f,.32f));
+        Mesh bedded;
+        std::vector<V3> gap;
+        for(float z=-.743f;z<.69f;){
+            float end=std::min(.765f,z+grit.range(.182f,.406f));
+            if(end>.594f)end=.765f;
+            float reach=1.23f-.81f*sq((z+end)*.5f);
+            float right=reach+grit.range(-.17f,.17f);
+            for(float x=-reach+grit.range(-.12f,.19f);x<right;){
+                float b=x+grit.range(.19f,.652f);
+                if(b>right-.175f)b=right;
+                float t=(b+x)*.5f;
+                float height=grit.range(.0061f,.0119f)-.0036f*(t*t+1.8f*z*z);
+                sett(bedded,grit,x+grit.range(.001f,.011f),b-.002f,z+.003f,
+                     end-grit.range(.001f,.012f),height,.137f,
+                     tone(grit.chance(.17f)?0xa7947a:0xd5b890,grit.range(.69f,.99f)));
+                for(int j=0;j<=6;j++){
+                    gap.push_back({mix(x,b,j/6.f),0,z});
+                    gap.push_back({b,0,mix(z,end,j/6.f)});
+                }
+                x=b;
             }
+            z=end;
         }
+        float phi=grit.range(0,TAU);
+        auto earth=[&](float x,float z){
+            float u=x-.48f*z,v=z+.48f*x;
+            float toe=v+.11f*sinf(4*u+phi);
+            float drag=.0042f*hill((toe-.135f)*9)+.0028f*hill((toe+.081f)*14);
+            float edge=std::max(fabsf(x)*.73f,fabsf(z)*1.12f);
+            float drift=.31f*sinf(11*u+8*v+phi)+.22f*sinf(7*v-17*u)+.27f*cosf(19*v+14*u+phi);
+            float perimeter=std::sqrt(.47f*x*x+.832f*z*z)+.085f*drift;
+            float h=.0039f+.004f*drift+.00091f*cosf(34*v+20*u+5*drift)
+                    +.00074f*sinf(49*u-22*v+phi-9*drift);
+            h+=.003f*hill((perimeter-.69f)*5.5f)-drag;
+            return mix(h,-.006f,sCurve((perimeter-.775f)*6.1f)+
+                        (1-sCurve((perimeter-.775f)*6.1f))*sCurve((edge-.86f)*7));
+        };
+        std::vector<V3> fines;
+        for(int k=-43;k<=43;k++)for(int i=-65;i<=65;i++){
+            float x=(i+grit.range(-.198f,.198f))*.024f,z=-(k+grit.range(-.198f,.198f))*.024f;
+            fines.push_back({x,earth(x,z)+grit.range(-.00074f,.00074f),z});
+        }
+        geo::sheet(bedded,131,87,fines,.011f,SAND,0xf0d2a2);
+        for(int k=0;k<350;k++){
+            float x=grit.range(-1.58f,1.58f),z=grit.range(-.96f,.96f);
+            if(.46f*x*x+.83f*z*z<.43f)continue;
+            float y=std::max(0.f,earth(x,z))-.0021f;
+            put(edging,single[grit.index(16)],f*patch*at(x,y,z)*rotY(grit.range(0,TAU))*
+                     scale(grit.range(.29f,1.018f)),tone(0xcab08c,grit.range(.45f,1.08f)));
+        }
+        for(auto q:gap){
+            if(grit.chance(.31f))continue;
+            q.x+=grit.range(-.021f,.023f);
+            q.z+=grit.range(-.026f,.019f);
+            q.y=earth(q.x,q.z)-.0016f;
+            put(edging,single[grit.index(16)],f*patch*translate(q)*rotY(grit.range(0,TAU))*
+                     scale(grit.range(.212f,.619f)),tone(0xc9a97e,grit.range(.48f,.94f)));
+        }
+        Mesh combined;
+        geo::append(combined,bedded,patch);
+        add(edging,combined,f);
     }
 }
 
@@ -2049,6 +2335,10 @@ void views(World& w){
          {{-1.631f,1.209f,-2.61f},{-1.46f,1.053f,-2.815f},46});
     show("drain",t,{{4,1.05f,-.21f},{4,.38f,-2.723f},38},{{5.07f,1.317f,-2.131f},{3.436f,.31f,-2.735f},49},
          {{3.48f,.81f,-2.383f},{2.793f,.539f,-2.714f},39},{{4.339f,.635f,-2.47f},{5.066f,.11f,-2.74f},36});
+    show("sleeve",t,{{-1.84f,1.566f,-4.93f},{-1.424f,1.203f,-4.213f},44},
+         {{1.88f,1.573f,-4.219f},{1.412f,1.302f,-4.04f},43},
+         {{-1.69f,1.42f,-3.954f},{-1.461f,1.307f,-3.884f},43},
+         {{1.653f,1.358f,-3.922f},{1.491f,1.26f,-3.864f},37});
     show("supply",t,{{0,1.35f,-5.963f},{0,.71f,-4.364f},76},{{-2.572f,.98f,-5.766f},{-1.42f,.58f,-4.326f},57},
          {{-2.047f,1.881f,-4.329f},{-1.42f,1.288f,-4.02f},39},
          {{-1.733f,.202f,-4.666f},{-1.531f,.092f,-4.414f},37});
@@ -2067,11 +2357,15 @@ void views(World& w){
     show("outfall",t,{{7.061f,1.221f,-1.582f},{6.327f,-.097f,-2.707f},39},
          {{6.85f,.219f,-2.617f},{5.652f,.09f,-2.757f},34},
          {{4.072f,.176f,-2.733f},{5.487f,.098f,-2.729f},24},
-         {{6.828f,.064f,-2.437f},{6.745f,-.21f,-2.75f},43});
+         {{6.884f,-.047f,-2.431f},{6.773f,-.245f,-2.731f},35});
     show("spill",t,{{3.791f,.447f,-2.21f},{3.104f,.342f,-2.735f},43},
          {{3.781f,.201f,-2.696f},{3.188f,.173f,-2.739f},34},
          {{3.129f,.301f,-2.478f},{3.204f,.117f,-2.736f},33},
          {{2.921f,.892f,-2.449f},{2.67f,.524f,-2.737f},38});
+    show("spray",t,{{6.972f,.157f,-2.596f},{6.616f,-.131f,-2.701f},55},
+         {{7.014f,-.104f,-2.948f},{6.764f,-.232f,-2.736f},37},
+         {{6.956f,-.134f,-2.65f},{6.775f,-.267f,-2.677f},32},
+         {{6.869f,-.161f,-2.76f},{6.756f,-.261f,-2.77f},37});
     show("shoe",t,{{1.934f,.801f,-6.065f},{1.407f,.546f,-4.331f},61},
          {{1.978f,.278f,-4.736f},{1.418f,.511f,-4.387f},67},
          {{1.875f,-.021f,-4.717f},{1.433f,-.081f,-4.367f},43},
