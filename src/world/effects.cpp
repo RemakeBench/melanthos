@@ -14,6 +14,7 @@ using namespace geo;
 constexpr V3 X{1,0,0},Y{0,1,0},Z{0,0,1},breeze{-.47f,0,-.88f};
 constexpr uint64_t seed=0xcbad749a;
 using Name=std::string_view;
+float sq(float x) {return x*x;}
 Affine at(float x,float y,float z) {return translate({x,y,z});}
 Tint dim(Tint c,float s) {return tint(untint(c)*s);}
 
@@ -34,9 +35,9 @@ void bead(Mesh& m,float y,float r,float wire,Mat mat,Tint c=WHITE,int n=48) {
 void coal(Mesh& m,Rng& g,Affine pose,bool hot,bool dusk) {
     Mesh chip;
     Rng skin(seed+uint64_t(fabsf(pose.p.x*93481.f+pose.p.z*278347.f)));
-    float energy=g.range(.38f,.97f);
+    float energy=g.range(.34f,.865f);
     Tint glow=tint({energy,.32f*energy*energy,0});
-    Tint shell=g.chance(.12f)?0x625c5c:g.chance(.18f)?0x423938:0x18151b;
+    Tint shell=g.chance(.12f)?0x736b63:g.chance(.18f)?0x433e37:0x19151a;
     constexpr int n=8;
     V3 p[4][n];
     for(int i=0;i<n;i++) {
@@ -46,7 +47,7 @@ void coal(Mesh& m,Rng& g,Affine pose,bool hot,bool dusk) {
         p[0][i]=dir*(r*.67f)-Y*.68f;
         p[1][i]=dir*r+Y*g.range(-.54f,-.06f);
         p[2][i]=dir*(r*.89f)+Y*g.range(.22f,.57f);
-        p[3][i]=dir*(r*g.range(.46f,.77f))+Y*g.range(.53f,.79f);
+        p[3][i]=dir*(r*g.range(.44f,.81f))+Y*g.range(.53f,.79f);
     }
     V3 top{.07f,g.range(.71f,1.f),.08f};
     for(int i=0;i<n;i++) {
@@ -86,25 +87,81 @@ void coal(Mesh& m,Rng& g,Affine pose,bool hot,bool dusk) {
             }
         }
     }
+    // Flakes lie across the crest. Follow each piece's longest axis.
+    if(hot && !dusk) for(int j=0;j<7;j++) {
+        int i=skin.index(n);
+        V3 c=mix(p[3][i],top,skin.range(.02f,.84f));
+        V3 radii{skin.range(.074f,.169f),skin.range(.033f,.087f),skin.range(.109f,.267f)};
+        ellipsoid(chip,c,radii,SOIL,7,3,skin.chance(.27f)?0x857d72:0x241d1b);
+    }
     append(m,chip,pose);
+}
+
+// A cracked stick burnt through along the grain. Two close vertices
+// either side of each split form a carbon lip, with red heat down in
+// the trough. The fracture pinches out in patches below the ash.
+void clinker(Mesh& m,Rng& g,V3 a,V3 b,float radius) {
+    V3 along=normalize(b-a);
+    V3 side=normalize(cross(Y,along)),up=cross(along,side);
+    constexpr int n=9,rows=19;
+    V3 edge[rows+1][n*3];
+    float start[n],length[n],depth[n],phase[n];
+    for(int i=0;i<n;i++) {
+        start[i]=g.range(.02f,.59f);
+        length[i]=g.range(.18f,.54f);
+        depth[i]=g.range(.73f,1.08f);
+        phase[i]=g.range(0,TAU);
+    }
+    for(int j=0;j<=rows;j++) {
+        float t=float(j)/rows;
+        V3 axis=mix(a,b,t)+side*(radius*.161f*sinf(4*t));
+        for(int i=0;i<n;i++) {
+            float q=TAU*i/n+.063f*sinf(11*t+phase[i])+.21f*t;
+            float width=.043f+.063f*(.5f+.5f*sinf(23*t+phase[i]));
+            float r=radius*depth[i]*(1-.22f*t)*g.range(.88f,1.06f);
+            for(int k=0;k<3;k++) {
+                float u=q+width*(k-1);
+                V3 lip=axis+(side*cosf(u)+up*sinf(u))*(k==1?.814f*r:r);
+                if(j==0||j==rows) lip+=along*(radius*g.range(-.14f,.14f));
+                edge[j][3*i+k]=lip;
+            }
+        }
+    }
+    for(int i=0;i<3*n;i++) {
+        int h=(i+1)%(3*n);
+        m.tri(a,edge[0][h],edge[0][i],SOIL,0x312722);
+        m.tri(b,edge[rows][i],edge[rows][h],SOIL,0x53453b);
+        for(int j=0;j<rows;j++) {
+            int sector=i/3; float s=float(j)/rows-start[sector];
+            bool ember=i%3!=2 && s>0 && s<length[sector] && g.chance(.92f);
+            Tint colour=i%3==2?(g.chance(.12f)?0x80786f:0x2a201c):0x110c0a;
+            if(ember) colour=tint({g.range(.51f,.96f),.12f,0});
+            m.quad(edge[j][i],edge[j][h],edge[j+1][h],edge[j+1][i],
+                ember?EMITTER:SOIL,ember?colour:dim(colour,g.range(.48f,1.01f)));
+        }
+    }
 }
 
 // Wavering gas envelope, rising along local Y. Curved faces are useful in
 // clay. In colour the hot core shifts towards yellow, thinning at the tip.
 Mesh tongue(int variant) {
     Mesh m;
-    constexpr int n=17,k=27;
+    constexpr int n=24,k=40;
     V3 grid[k+1][n];
     for(int j=0;j<=k;++j) {
         float t=float(j)/k;
-        float radius=powf(1-t,.79f)*(.34f+.86f*(1-expf(-19*t)));
+        float radius=powf(1-t,variant?.89f:1.16f)*(.184f+1.05f*(1-expf(-13*t)));
         float a=variant*1.71f;
         float q=(5.8f+.66f*variant)*t;
-        V3 centre{t*(1.13f*sinf(q+a)+.33f*cosf(2.5f*q)),t,.85f*t*cosf(q*1.19f-a)};
-        if(variant==0) centre={.17f*t*sinf(5*t),t,-.27f*t*t};
+        V3 centre{t*(.71f*sinf(q+a)+.32f*cosf(2.39f*q)),t,.59f*t*cosf(q*1.19f-a)};
+        if(!variant) {
+            centre={t*(.53f*sinf(8*t)+.17f*sinf(13*t)),t,-.562f*t*t+.15f*t*cosf(10*t)};
+            radius*=.69f+.263f*expf(-44*(t-.28f)*(t-.28f))+.074f*sinf(15*t);
+        } else radius*=1+.156f*sinf(1.84f*q+a)+.127f*sinf(3.12f*q);
         for(int i=0;i<n;++i) {
             float u=TAU*i/n;
-            float swell=variant?.24f*cosf(3*u-8*t+a)+.12f*cosf(4*u+14*t)+.17f*cosf(2.29f*q+u):0;
+            float swell=variant?.197f*cosf(3*u-8*t+a)+.105f*cosf(4*u+14*t)+.17f*cosf(2.29f*q+u):
+                .16f*cosf(2*u-4*t)+.091f*cosf(3*u+8*t);
             grid[j][i]=centre+V3(cosf(u),0,sinf(u))*(radius*(1+swell));
         }
     }
@@ -447,12 +504,18 @@ Mesh furnace() {
     }
     lathe(m,{},{{.453f,.351f},{.51f,.36f},{.55f,.334f},{.583f,.251f},
         {.599f,.136f}},SOIL,48,0x292227);
-    for(int j=0;j<243;++j) {
+    for(int j=0;j<294;++j) {
         float a=g.range(0,TAU),d=.302f*sqrtf(g.unit());
         float h=.638f-.55f*d*d+g.range(-.031f,.005f);
-        float r=g.range(.029f,.083f);
+        float r=g.range(.017f,.063f);
         coal(m,g,at(d*cosf(a),h,d*sinf(a))*rotY(a+g.range(-1,1))*
             scale({r,.841f*r,.75f*r}),d<.217f||cosf(a)<-.71f||g.chance(.34f),false);
+    }
+    for(int i=0;i<27;i++) {
+        float angle=g.range(0,TAU),r=.241f*sqrtf(g.unit());
+        V3 p{r*cosf(angle),.622f-.49f*r*r,r*sinf(angle)};
+        V3 dir=normalize(V3(sinf(angle),g.range(-.21f,.21f),-cosf(angle)));
+        clinker(m,g,p-dir*.081f,p+dir*g.range(.033f,.108f),g.range(.013f,.031f));
     }
     // A short hot seam runs from each air inlet into the fuel.
     for(int side:{-1,1}) for(int i=0;i<32;++i) {
@@ -591,41 +654,120 @@ Mesh pan(bool patched) {
     handle.push_back({{-.169f,.154f,0},.005f});
     tube(m,handle,BRONZE,11);
     for(int s:{-1,1}) ellipsoid(m,{s*.168f,.154f,0},{.007f,.009f,.009f},BRONZE,16,8);
+    // Shallow depressions left beneath the hammer face while raising
+    // the pan. Carry a few long dents around the rolled edge.
+    auto planished=[&](V3 p) {
+        float a=atan2f(p.x,p.z),t=saturate((p.y-.007f)/.064f);
+        float strike=.0014f*sinf(29*a+7*p.y)*sinf(114*p.y-3*a);
+        float edge=.0057f*expf(-93.f*(1-cosf(a+.81f)));
+        if(!patched) edge+=.012f*expf(-185.f*(1-cosf(a-.46f)));
+        return p+V3{sinf(a),.16f,cosf(a)}*((strike-edge)*t);
+    };
+    for(auto& tri:m.tris) {
+        V3 a=planished(tri.a),b=planished(tri.a+tri.e1),c=planished(tri.a+tri.e2);
+        tri.a=a; tri.e1=b-a; tri.e2=c-a;
+        float stain=.66f+.25f*saturate(a.y*9)+.06f*cosf(83*a.x+61*a.z);
+        tri.tint=dim(tri.tint,stain);
+    }
     if(!patched) return m;
-    auto skin=[](float a,float t) {
-        float r=.178f+.016f*t-.006f*t*t;
-        return V3{sinf(a)*r,.066f+.063f*t,cosf(a)*r};
+    auto skin=[&](float a,float t) {
+        float r=.180f+.016f*t-.006f*t*t+.0021f*cosf(32*a)*sinf(11*t);
+        return planished({sinf(a)*r,.066f+.063f*t+.001f*cosf(a*19),cosf(a)*r});
     };
     std::vector<V3> patch;
-    for(int j=0;j<=6;j++) for(int i=-10;i<=10;i++) patch.push_back(skin(.033f*i,j/6.f));
-    sheet(m,21,7,patch,.003f,BRONZE,0xffd8b8);
+    for(int j=0;j<=6;j++) for(int i=-10;i<=10;i++) patch.push_back(skin(
+        .033f*i*(1-.17f*powf(fabsf((j-3)/3.f),7)),j/6.f));
+    sheet(m,21,7,patch,.0036f,BRONZE,0xfbb97b);
     for(int j:{1,5}) for(int i=-8;i<=8;i+=4) {
         V3 p=skin(.033f*i,j/6.f);
         ellipsoid(m,p,{.005f,.005f,.004f},BRONZE,12,6);
-        ellipsoid(m,p*.95f,{.005f,.005f,.004f},BRONZE,12,6);
+        V3 q=p-V3{p.x,0,p.z}*.062f;
+        post(m,q,p,.0024f,.0027f,BRONZE,11,.0003f);
+        ellipsoid(m,q,{.005f,.005f,.004f},BRONZE,12,6);
     }
+    tube(m,{{skin(-.22f,.52f)-.012f*Z,.0017f},{skin(-.11f,.44f)-.011f*Z,.0021f},
+        {skin(-.037f,.591f)-.011f*Z,.0022f},{skin(.113f,.37f)-.011f*Z,.001f}},
+        SOIL,7,0x341b16);
     return m;
+}
+
+// Broad worn boards. Roll back the outside edge under the worker's
+// hand and cut a deeper hollow where metal is dragged to the stake.
+void board(Mesh& m,int lane,Rng& g) {
+    constexpr int n=86,top=11,cols=top+9;
+    using Section=std::array<V3,cols>;
+    Section prev{};
+    float z=lane*.231f;
+    for(int j=0;j<=n;j++) {
+        float x=(2*j-float(n))*(.725f/n);
+        float gouge=lane==1?expf(-sq((x+.39f)/.083f)):.08f;
+        float worn=.004f+.007f*gouge+g.range(.0002f,.0027f);
+        float rear=z-.113f+g.range(-.0012f,.0015f);
+        float front=z+.113f-gouge*.0082f+g.range(-.003f,.001f);
+        float y=.7065f-.002f*powf(fabsf(x/.725f),20);
+        Section row{};
+        row[0]={x,.6521f,rear+.006f};
+        row[1]={x,.6571f,rear};
+        row[2]={x,y-.009f,rear};
+        row[3]={x,y-.0031f,rear+.002f};
+        for(int i=0;i<=top;i++) {
+            float t=float(i)/top;
+            row[4+i]={x,y-gouge*t*t*.0041f,mix(rear+.008f,front-worn,t)};
+        }
+        row[5+top]={x,y-.48f*worn,front-.25f*worn};
+        row[6+top]={x,y-worn*1.42f,front};
+        row[7+top]={x,.659f,front-.0009f};
+        row[8+top]={x,.6521f,front-.007f};
+        if(j==0||j==n) for(auto& p:row) p.x+=g.range(-.003f,.003f);
+        for(int i=0;i<cols;i++) {
+            int k=(i+1)%cols;
+            if(j>0) {
+                V3 p=(row[i]+prev[k])*.5f;
+                float d=sqrtf(sq(p.x+.48f)+sq(p.z+.073f));
+                float burn=expf(-sq(d/.191f))*(.85f+.12f*sinf(199*p.z+56*p.x));
+                Tint c=dim(lane==-1?0xad845d:lane?0xb98a63:0xc6a176,(1-burn)*g.range(.903f,1.11f));
+                m.quad(prev[i],prev[k],row[k],row[i],WOOD,c);
+            }
+            if(j==0||j==n) m.tri({x,.68f,z},row[j?i:k],row[j?k:i],WOOD,dim(0xbf906b,g.range(.78f,1)));
+        }
+        prev=row;
+    }
 }
 
 Mesh bench() {
     Mesh m;
+    Rng g(seed+722);
     // Splayed legs, crossheads and tenoned long stretcher.
     for(float side:{-1,1}) {
         float x=side*.521f;
         for(float sign:{-1,1}) {
             float z=sign*.237f;
-            beam(m,{x,-.008f,z+.048f*sign},{x,.654f,z},.098f,.103f,WOOD,.007f);
-            post(m,{x-.064f,.552f,z},{x+.063f,.552f,z},.011f,.012f,DARK_WOOD,11);
+            beam(m,{x,-.008f,z+.048f*sign},{x,.554f,z+.006f*sign},.098f,.103f,WOOD,.009f);
+            block(m,{x,.599f,z},{.063f,.111f,.065f},WOOD,.004f,0x845638);
+            post(m,{x-.064f,.579f,z},{x+.063f,.579f,z},.011f,.012f,DARK_WOOD,11);
+            beam(m,{x,.354f,z},{x-side*.181f,.652f,z},.051f,.056f,WOOD,.005f,0x926845);
+            post(m,{x-.059f,.387f,z},{x+.061f,.387f,z},.009f,.009f,DARK_WOOD,10);
+            block(m,{x,.225f,sign*.33f},{.061f,.061f,.098f},DARK_WOOD,.003f,0x996649);
+            post(m,{x-.052f,.226f,sign*.263f},{x+.054f,.226f,sign*.263f},.008f,.009f,DARK_WOOD,11);
         }
         beam(m,{x,.225f,-.354f},{x,.225f,.354f},.083f,.086f,WOOD,.006f,0xbb9267);
         beam(m,{x,.596f,-.344f},{x,.596f,.344f},.113f,.111f,WOOD,.007f,0xc7aa8b);
-        block(m,{x+side*.084f,.225f,0},{.022f,.136f,.036f},DARK_WOOD,.004f);
+        beam(m,{x+side*.074f,.167f,0},{x+side*.087f,.307f,0},.027f,.034f,DARK_WOOD,.003f,0x845737,Z);
+        block(m,{x+side*.066f,.225f,0},{.133f,.057f,.047f},WOOD,.004f,0x955f3e);
     }
-    beam(m,{-.652f,.225f,0},{.652f,.225f,0},.072f,.069f,WOOD,.005f);
+    beam(m,{-.492f,.225f,0},{.492f,.225f,0},.083f,.092f,WOOD,.007f);
     for(int j=-1;j<=1;++j) {
         float z=j*.231f;
-        beam(m,{-.725f,.679f,z},{.725f,.679f,z},.227f,.055f,WOOD,.006f);
+        board(m,j,g);
         for(int s:{-1,1}) post(m,{s*.521f,.632f,z},{s*.521f,.707f,z},.012f,.013f,DARK_WOOD,11);
+    }
+    for(int i=0;i<87;i++) {
+        float x=g.range(-.671f,-.087f),z=g.range(-.288f,.288f);
+        if(sq(x+.48f)+sq(z+.073f)<.033f) continue;
+        float angle=g.range(-.74f,.62f);
+        V3 a{x,.7067f,z},v{cosf(angle),0,sinf(angle)};
+        tube(m,{{a,.00032f},{a+v*.012f,.00123f},{a+v*g.range(.027f,.058f),.00027f}},
+            DARK_WOOD,5,0x64442b);
     }
     return m;
 }
@@ -635,8 +777,27 @@ Mesh repairs() {
     append(m,pan(true),at(-.013f,0,.074f)*rotY(.16f));
     append(m,pan(false),at(.439f,0,-.086f)*rotY(-.79f)*scale(.86f));
     // Round-faced stake bedded in a short, iron-bound timber block.
-    lathe(m,{-.48f,0,-.073f},{{0,.169f},{.014f,.174f},{.216f,.156f},
-        {.224f,.148f}},BARK,23,0x796151);
+    V3 foot{-.48f,0,-.073f};
+    lathe(m,foot,{{0,.169f},{.014f,.174f},{.216f,.156f},
+        {.224f,.148f}},BARK,36,0x55443b);
+    Rng g(seed+431);
+    for(int j=0;j<54;j++) {
+        float a=TAU*(j+g.range(-.43f,.43f))/54;
+        V3 normal{sinf(a),0,cosf(a)},side=cross(Y,normal);
+        float d=g.range(.0012f,.0051f);
+        V3 p=foot+normal*.174f+Y*.014f;
+        V3 q=foot+normal*.155f+Y*.214f;
+        tube(m,{{mix(p,q,g.range(0,.221f)),.0013f},{mix(p,q,.26f)+side*g.range(-.009f,.006f),d},
+            {mix(p,q,.51f)-side*g.range(-.004f,.012f),d*.77f},
+            {mix(p,q,.71f)+side*g.range(-.003f,.009f),d*.94f},
+            {mix(p,q,g.range(.74f,1)),.0011f}},BARK,7,dim(0x896147,g.range(.43f,1)));
+        if(j%3==0) {
+            float r=g.range(.043f,.114f);
+            tube(m,{{foot+Y*.224f+normal*r,.0006f},
+                {foot+Y*.224f+normal*(r+.021f)+side*.002f,.00144f},
+                {q+Y*.009f,.0006f}},SOIL,5,0x291811);
+        }
+    }
     for(float y:{.042f,.175f}) {
         float r=.176f-.085f*y;
         lathe(m,{-.48f,y,-.073f},{{0,r},{.026f,r-.002f},{.027f,r-.011f},
@@ -647,19 +808,51 @@ Mesh repairs() {
                 {.006f,.006f,.006f},IRON,9,5);
         }
     }
-    lathe(m,{-.48f,.214f,-.073f},{{0,.048f},{.096f,.044f},{.112f,.048f},
-        {.126f,.074f},{.147f,.094f},{.163f,.091f},{.174f,.079f},
-        {.186f,.058f},{.192f,.024f}},IRON,32);
-    // Small planishing hammer, worn wood grip and metal face.
-    post(m,{-.649f,.023f,.199f},{-.231f,.034f,.172f},.022f,.017f,WOOD,20,.003f);
+    lathe(m,foot+Y*.214f,{{0,.048f},{.014f,.052f},{.022f,.046f},{.079f,.039f},
+        {.096f,.044f},{.111f,.056f},{.121f,.074f},{.13f,.085f},
+        {.143f,.094f},{.153f,.094f},{.162f,.091f},{.17f,.085f},
+        {.178f,.074f},{.186f,.058f},{.192f,.024f},{.193f,.009f}},IRON,48,0xb2a495);
+    for(int j=0;j<3;j++) {
+        Mesh wedge;
+        block(wedge,{0,.225f,.049f},{.017f,.018f,.013f},WOOD,.002f,0xa06a38);
+        append(m,wedge,translate(foot)*rotY(TAU*j/3));
+    }
+    // Forged eye surrounds an oval haft. A hardwood wedge locks the
+    // protruding split. The face lies flat while the peen rises clear.
     V3 centre{-.277f,.036f,.175f};
+    Mesh handle;
+    lathe(handle,{},{{-.372f,.012f},{-.365f,.019f},{-.34f,.022f},
+        {-.305f,.021f},{-.249f,.018f},{-.204f,.016f},{-.112f,.017f},
+        {-.066f,.022f},{-.045f,.023f},{-.033f,.017f},{.032f,.018f},
+        {.042f,.019f},{.046f,.015f}},WOOD,26,0x99765a);
+    for(int i=0;i<6;i++) bead(handle,-.345f+i*.0069f,.0216f,.0037f,LEATHER,0x5c3728,23);
+    auto axis=translate(centre)*rotY(.067f)*rotZ(-1.535f);
+    append(m,handle,axis*scale({.86f,1,1.034f}));
+    Mesh eye;
+    lathe(eye,{},{{-.034f,.023f},{-.031f,.031f},{-.021f,.034f},
+        {.024f,.034f},{.031f,.03f},{.034f,.023f},{.034f,.017f},
+        {.028f,.016f},{-.026f,.016f},{-.034f,.017f}},IRON,32,0x89786e);
+    append(m,eye,axis*scale({.96f,1,1.16f}));
+    block(m,point(axis,{0,.046f,0}),{.009f,.004f,.028f},DARK_WOOD,.001f,0x66341d);
     Mesh head;
     lathe(head,{},{{-.094f,.031f},{-.091f,.036f},{-.071f,.034f},
-        {-.037f,.028f},{-.025f,.033f},{.024f,.033f},{.042f,.025f},
-        {.069f,.029f},{.078f,.026f},{.091f,.013f}},IRON,20);
-    append(m,head,translate(centre)*rotX(PI/2));
-    for(int j=0;j<4;j++) block(m,{.38f+.032f*j,.002f+j*.004f,.182f},
-        {.143f,.004f,.086f},BRONZE,.001f,0xbc9868);
+        {-.054f,.026f},{-.036f,.022f},{-.025f,.024f}},IRON,26,0x928476);
+    lathe(head,{},{{.026f,.023f},{.041f,.023f},{.062f,.021f},
+        {.08f,.017f},{.093f,.011f},{.097f,.005f}},IRON,20,0x89796b);
+    append(m,head,translate(centre)*rotY(.067f)*rotX(PI/2));
+    for(int j=0;j<4;j++) {
+        Mesh blank;
+        float size=g.range(.049f,.074f);
+        slab(blank,{-size,0,.041f},{size,0,.043f},{size-.004f,0,-.037f},
+            {-.83f*size,0,-.046f},.004f,BRONZE,.00086f,dim(0xc39a65,g.range(.61f,1)));
+        append(m,blank,at(.366f+.03f*j,.004f+j*.00396f,.196f)*rotY(g.range(-.24f,.26f)));
+    }
+    for(int i=0;i<6;i++) {
+        V3 p{.518f+g.range(.025f,.107f),.0047f,.172f+i*.017f};
+        V3 tip=p+V3(g.range(.019f,.04f),-.002f,g.range(-.019f,.019f));
+        post(m,p,tip,.0031f,.0027f,BRONZE,11);
+        ellipsoid(m,p,{.0051f,.0051f,.0051f},BRONZE,11,5);
+    }
     return m;
 }
 
@@ -675,7 +868,7 @@ struct Fires {
         s.lamps.push_back({p,radius,V3(1,.35f,.054f)*power,day});
     }
     void plume(V3 p,float height,float radius,float density,Rng& g,bool lamp=false) {
-        float wind=g.range(.203f,.435f);
+        float wind=lamp?g.range(.203f,.415f):g.range(.261f,.594f);
         s.plumes.push_back({p,height,breeze*(height*wind),radius,density,
             (lamp?-1:1)*g.range(1,217)});
     }
@@ -686,17 +879,17 @@ struct Fires {
         auto& mesh=tongues[type];
         if(mesh==NONE) mesh=s.addMesh("effects.tongue",tongue(type));
         auto id=s.place(mesh,translate(p),dusk?EMITTER:INHERIT,WHITE,{},label);
-        float a=g.range(-PI,PI),wander=oil?.74f:1.f;
+        float a=g.range(-PI,PI),wander=oil?.79f:1.f;
         std::array<Affine,40> frames;
         for(unsigned i=0;i<frames.size();i++) {
             float q=TAU*i/frames.size();
             float lift=wander*(.251f*sinf(3*q+a)+.207f*cosf(2*q)+.143f*sinf(5*q+a));
-            float width=r*(1-.43f*lift+.132f*sinf(q));
+            float width=r*(1-.53f*lift+.12f*sinf(q)+.079f*sinf(6*q+a));
             float tilt=.052f+.14f*sinf(q+a)+.094f*cosf(5*q);
             float gust=wander*(.16f+.146f*cosf(3*q)+.163f*sinf(q));
             V3 axis=breeze*gust+V3(.88f,0,-.47f)*(tilt*wander)+Y*(1+lift);
-            Affine f=rotY(a+.61f*sinf(2*q)+.4f*sinf(q));
-            frames[i]={f.x*width,axis*h,f.z*width,{}};
+            Affine f=rotY(a+.74f*sinf(2*q)+.45f*sinf(q)+.193f*cosf(4*q+a));
+            frames[i]={f.x*width,axis*h,f.z*(width*(.96f+.178f*sinf(4*q))),{}};
         }
         s.animate(id,frames,g.range(.84f,1.73f),g.range(-PI,PI));
     }
@@ -704,33 +897,33 @@ struct Fires {
         int count=h>.39f?23:h>.24f?17:h>.125f?12:6;
         for(int i=0;i<count;i++) {
             float d=i?g.range(.13f,.91f):0,a=g.range(0,TAU);
-            float width=r*g.range(.135f,.324f)*(1-.49f*d);
+            float width=r*g.range(.111f,.243f)*(1-.39f*d);
             V3 root=p+V3(cosf(a),0,sinf(a))*(r*d);
             flame(label,root,width,h*(1-.72f*d)*g.range(.68f,1.21f),dusk,false,g);
         }
     }
-    void brazierAt(Anchor anchor,bool gate=false) {
+    void brazierAt(Anchor anchor,bool gate=false,float landing=0,float output=0) {
         Rng g(seed+int(anchor.p.x+180)*241);
         if(bowlId==NONE) {
             tripodId=s.addMesh("effects.tripod",tripod());
             bowlId=s.addMesh("effects.brazier",brazier());
         }
         float x=anchor.p.x;
-        float scaleY=gate?.61f:g.range(.94f,1.06f);
-        float k=gate?.48f:1.f;
+        float scaleY=landing?landing:gate?.61f:g.range(.94f,1.06f);
+        float k=landing?landing*.87f:gate?.48f:1.f;
         float yaw=g.range(-.64f,.71f);
         if(x==0||x==32||x==127) yaw-=.16f; // clear the last coping joint
         Affine f=translate(anchor.p)*rotY(yaw)*scale({k,scaleY,k});
         s.place(tripodId,f,INHERIT,dim(WHITE,g.range(.61f,1)));
         s.place(bowlId,f,INHERIT,dim(WHITE,g.range(.72f,1)));
         V3 base=point(f,{.014f,1.406f,.032f});
-        float heat=gate?(anchor.p.y>80?2.45f:1.66f):
-            x==-58?1.37f:x==-24?2.51f:x==0?6.52f:x==32?5.13f:x==35?1.27f:
-            x==58?3.62f:x==91?2.67f:x==127?1.67f:2.39f;
+        float heat=landing?output:gate?(anchor.p.y>80?2.45f:1.66f):
+            x==-58?.93f:x==-24?3.74f:x==0?6.17f:x==32?4.34f:x==35?.67f:
+            x==58?2.41f:x==91?2.67f:x==127?1.67f:2.39f;
         float size=(.72f+.092f*heat)*scaleY;
         fire(gate?"effects.gate-fire":"effects.quay-fire",base,(.157f+.011f*heat)*k,.478f*size,true,g);
-        light(base+Y*(.236f*size),.14f*scaleY,heat*(gate?1.74f:2.62f));
-        plume(base,2.f*size,.132f*k,.094f,g,true);
+        light(base+Y*(.236f*size),landing?.128f:.14f*scaleY,heat*(gate?1.74f:2.62f));
+        plume(base,(gate?2.f:1.47f)*size,.132f*k,.064f,g,true);
     }
     void lampAt(Anchor a) {
         bool window=a.tag=="lamp-window", votive=a.tag=="votive";
@@ -755,10 +948,10 @@ struct Fires {
         s.place(dishId,f);
         Affine lampSeat=f*at(0,.015f,-.005f);
         s.place(lampId,lampSeat,INHERIT,dim(WHITE,g.range(.64f,.988f)));
-        V3 base=point(lampSeat,tip);
+        V3 base=point(lampSeat,tip+Y*.0023f);
         flame("effects.wick",base,(votive?.017f:.011f)*k,(votive?.092f:.062f)*k,!inside,true,g);
-        float power=votive?.22f*k*k:window?g.range(.192f,.579f):inside?.37f:sacred?.47f:civic?.154f:.084f;
-        light(base+Y*(.031f*k),.026f*k,power,votive?.21f:inside?.072f:0);
+        float power=votive?.22f*k*k:window?g.range(.146f,.393f):inside?.37f:sacred?.39f:civic?.154f:.084f;
+        light(base+Y*(.036f*k),(window?.032f:.026f)*k,power,votive?.21f:inside?.072f:0);
         // In the draught between the two open shutters the oil gives
         // off a small wisp. Keep the pool of scattered light inside.
         if(window) s.plumes.push_back({base-Y*.037f,.898f,breeze*.083f,
@@ -771,6 +964,16 @@ struct Fires {
         lampAt({"votive",threshold+V3{ .024f,1.64f,-.003f},PI*.5f+.203f});
         lampAt({"votive",threshold+V3{ .011f,1.64f, .303f},PI*.5f+.162f});
     }
+    // These floor-standing lights are inland of the mooring line.
+    // A pair picks out the jambs. Leave the cart route and the long
+    // east-west passage on the apron clear.
+    void landings() {
+        brazierAt({"landing",{-15,1.5f,146.61f}},false,.871f,3.92f);
+        brazierAt({"landing",{19,1.5f,146.61f}},false,.745f,2.57f);
+        brazierAt({"landing",{48,1.5f,146.61f}},false,.582f,.89f);
+        brazierAt({"landing",{-15,1.5f,138.38f}},false,.71f,2.68f);
+        brazierAt({"landing",{-5,1.5f,138.38f}},false,.759f,3.13f);
+    }
     void forge(V3 site) {
         Rng g(seed+96);
         Affine base=translate(site);
@@ -780,10 +983,10 @@ struct Fires {
         Affine table=base*at(1.875f,0,-.228f)*rotY(PI*.49f);
         put("effects.bench",bench(),table);
         put("effects.repairs",repairs(),table*at(0,.7065f,0));
-        V3 bed=site+Y*.634f;
-        fire("effects.forge-fire",bed,.199f,.36f,false,g);
-        light(bed+Y*.139f,.115f,1.47f,.217f);
-        plume(bed,18.1f,.123f,.46f,g);
+        V3 bed=site+Y*.614f;
+        fire("effects.forge-fire",bed,.199f,.309f,false,g);
+        light(bed+Y*.125f,.103f,1.48f,.354f);
+        plume(bed+.061f*Y,15.8f,.116f,.217f,g);
     }
     void kiln(V3 flue) {
         Rng g(seed+11+int(flue.x)*61);
@@ -795,7 +998,7 @@ struct Fires {
         // scatter comes forward between the stoking logs at the mouth.
         V3 across=cross(Y,mouth);
         for(int i=0;i<132;i++) {
-            float a=g.range(0,TAU),d=sqrtf(g.unit()),r=g.range(.019f,.053f);
+            float a=g.range(0,TAU),d=sqrtf(g.unit()),r=g.range(.014f,.043f);
             V3 p=across*(.219f*d*sinf(a))+mouth*(.257f*d*cosf(a)-.063f);
             p.y=g.range(-.018f,.041f)-d*d*.027f;
             if(i>=82) {
@@ -805,11 +1008,20 @@ struct Fires {
             }
             coal(embers,g,translate(p)*rotY(a)*scale({r,.73f*r,.71f*r}),i<108||g.chance(.29f),false);
         }
+        for(int j=0;j<22;j++) {
+            V3 root=mouth*g.range(-.122f,.291f)+across*g.range(-.173f,.148f);
+            root+=Y*(.016f-.142f*dot(root,mouth)+g.range(-.011f,.009f));
+            clinker(embers,g,root-.043f*across,root+across*g.range(.023f,.097f)+
+                mouth*g.range(-.061f,.103f),g.range(.009f,.027f));
+        }
         put("effects.kiln",std::move(embers),translate(bed));
-        fire("effects.kiln-fire",bed-.08f*mouth,.149f,.237f,false,g);
-        fire("effects.kiln-fire",bed+.15f*mouth-.077f*across,.054f,.11f,false,g);
-        light(bed+Y*.137f,.092f,1.125f,.247f);
-        plume(flue-.048f*Y,side>0?24.7f:14.2f,.077f,.646f,g);
+        fire("effects.kiln-fire",bed-.061f*mouth,.157f,.231f,false,g);
+        fire("effects.kiln-fire",bed+.163f*mouth-.061f*across-.026f*Y,.054f,.121f,false,g);
+        light(bed+Y*.142f,.093f,1.14f,.283f);
+        // Light admitted between two stoking logs catches the underside
+        // of the crossing billet, the lip and the near face of each log.
+        light(bed+.292f*mouth+.039f*Y-.061f*across,.039f,.472f,.388f);
+        plume(flue-.048f*Y,side>0?19.4f:12.8f,.069f,.313f,g);
     }
     void hearth(V3 p) {
         bool altar=p.y>80;
@@ -823,12 +1035,13 @@ struct Fires {
            !near(94,17) && !near(110,80)) return;
         Rng g(seed+int(p.x+200)*547+int(p.z+200)*73);
         Mesh embers;
-        for(int i=0;i<(altar?118:42);i++) {
+        for(int i=0;i<(altar?118:106);i++) {
             float a=g.range(0,TAU),d=sqrtf(g.unit()),r=g.range(.017f,.048f);
-            float x=cosf(a)*d*(altar?.476f:.165f);
-            float z=sinf(a)*d*(altar?.235f:.165f);
+            if(!altar) r*=g.range(.39f,.86f);
+            float x=cosf(a)*d*(altar?.476f:.174f);
+            float z=sinf(a)*d*(altar?.235f:.174f);
             float jitter=g.range(-.009f,.015f);
-            float h=jitter-(potter?.049f:.076f);
+            float h=jitter-(potter?.043f:.067f)-.026f*d*d;
             if(altar) {
                 // Follow the raked surface built by the acropolis mason.
                 auto sq=[](float v){return v*v;};
@@ -839,19 +1052,26 @@ struct Fires {
             coal(embers,g,at(x,h,z)*rotY(g.range(0,PI))*scale({r,.78f*r,.74f*r}),
                  g.chance(altar?.78f:.67f),false);
         }
+        if(!altar) for(int j=0;j<14;j++) {
+            float a=g.range(-PI,PI),d=g.range(.025f,.132f);
+            V3 centre=V3{d*cosf(a),potter?-.031f:-.049f,d*sinf(a)};
+            V3 dir{sinf(a),g.range(-.117f,.213f),-cosf(a)};
+            clinker(embers,g,centre-dir*g.range(.018f,.061f),centre+dir*g.range(.034f,.102f),
+                    g.range(.007f,.018f));
+        }
         put(altar?"effects.altar":"effects.coals",std::move(embers),translate(p));
-        V3 bed=p+Y*(altar?.028f:-.037f);
-        light(p+.091f*Y,.084f,altar?.52f:.54f,altar?.14f:.19f);
+        V3 bed=p+Y*(altar?.022f:potter?-.045f:-.063f);
+        light(p+.053f*Y,.071f,altar?.49f:.57f,altar?.151f:.334f);
         if(altar) {
             fire("effects.altar-fire",bed-.038f*X,.067f,.092f,false,g);
             fire("effects.altar-fire",bed+.077f*X+.022f*Z,.041f,.067f,false,g);
-            plume(p+.026f*Y,5.52f,.069f,.67f,g);
+            plume(p+.044f*Y,3.65f,.049f,.177f,g);
         }
         else {
-            fire("effects.hearth-fire",bed,.111f,g.range(.154f,.279f),false,g);
-            float density=g.range(.43f,.674f);
-            float radius=g.range(.072f,.143f);
-            plume(p,g.range(10.7f,26.7f),radius,density,g);
+            fire("effects.hearth-fire",bed,.126f,g.range(.164f,.249f),false,g);
+            float density=g.range(.117f,.231f);
+            float radius=g.range(.059f,.107f);
+            plume(p+.041f*Y,g.range(7.1f,21.8f),radius,density,g);
             auto label="effects-court-"+std::to_string(int(roundf(p.x)));
             w.view(label,p+V3{4.6f,11.2f,6.82f},p+V3{-.92f,5.6f,-1.01f},57,7);
         }
@@ -950,6 +1170,31 @@ void inspect(World& w) {
     w.view("effects-plume-altar",{113.1f,86.73f,-75.52f},{109.84f,86.38f,-79.4f},42,1);
     w.view("effects-potters-fire",{111.34f,17.28f,80.63f},{110.494f,16.591f,80.414f},44,1);
     w.view("effects-potters-kiln",{95.78f,14.60f,93.841f},{96.795f,14.54f,93.82f},33,1);
+    w.view("effects-landing-face",{-8.98f,3.71f,158.11f},{-11.26f,2.98f,143.29f},25,8);
+    w.view("effects-landing-oblique",{-18.87f,4.41f,149.44f},{-14.33f,2.24f,146.92f},36,8);
+    w.view("effects-landing-join",{-14.11f,1.799f,147.63f},{-15,1.574f,146.61f},27,8);
+    w.view("effects-landing-detail",{-13.76f,3.38f,146.26f},{-15,2.693f,146.61f},34,8);
+    w.view("effects-jamb-face",{-10.12f,3.21f,147.44f},{-10,3.65f,136},45,8);
+    w.view("effects-jamb-oblique",{-4.69f,3.06f,142.21f},{-5.52f,2.293f,138.38f},38,8);
+    w.view("effects-east-light",{18.481f,3.93f,153.1f},{19,2.17f,146.7f},35,8);
+    w.view("effects-end-light",{49.321f,3.52f,152.54f},{48,2.11f,146.74f},36,8);
+    w.view("effects-water-gate",{54.6f,4.1f,243},{-9.77f,3.14f,144},6.34f,8);
+    w.view("effects-oil-level",{36.079f,3.785f,132.985f},{35.919f,3.75f,132.832f},32,8);
+    w.view("effects-smoulder",{96.488f,14.532f,93.813f},{96.98f,14.49f,93.776f},24,1);
+    w.view("effects-quay-cross",{1.88f,3.32f,147.285f},{.01f,2.92f,149},33,8);
+    w.view("effects-gate-view",{-13.7f,2.41f,143.8f},{-14.65f,2.22f,138.64f},36,8);
+    w.view("effects-eastern-quay",{45.35f,3.35f,154.96f},{47.5f,2.21f,146.68f},24,8);
+    w.view("effects-goods",{23.73f,3.06f,149.66f},{18.56f,2.36f,147.36f},31,8);
+    auto table=translate(forge)*at(1.875f,0,-.228f)*rotY(PI*.49f);
+    auto onBench=[&](Name view,V3 eye,V3 centre,float fov) {
+        w.view(view,point(table,eye),point(table,centre),fov,1);
+    };
+    onBench("effects-rail",{.978f,.327f,.243f},{.559f,.235f,.041f},42);
+    onBench("effects-pin",{.94f,.438f,.552f},{.525f,.558f,.224f},38);
+    onBench("effects-strike",{-.186f,1.25f,.575f},{-.396f,.769f,.111f},37);
+    onBench("effects-haft",{-.162f,.864f,.41f},{-.295f,.742f,.179f},34);
+    onBench("effects-stake",{-.859f,1.184f,.212f},{-.478f,.916f,-.076f},47);
+    onBench("effects-pan",{.107f,.908f,.565f},{.022f,.809f,.247f},37);
 }
 
 void build(World& w) {
@@ -969,6 +1214,7 @@ void build(World& w) {
             if(a.p.x>58 && a.p.x<59 && a.p.z==-91) f.shrine();
             if(a.p.y==1.5f && a.p.z>=149) {
                 f.brazierAt(a);
+                if(a.p.x==0) f.landings();
                 if(a.p.x==91) f.forge({95.8f,1.5f,138.5f});
             } else if(a.p.x>42 && a.p.x<54 && a.p.z<0 && a.p.y>42)
                 f.brazierAt(a,true);
