@@ -2514,3 +2514,17 @@ Prioritise **fruit, horses and gestures**. Pack uneven translucent seeds in thin
 | Tighter from 8 | 4 | 4 | Scope F. Clear from porch to summit, triangular pockets repeat. |
 
 Prioritise **rock C and E–H, inner B–C and scope A–B**. Bed low courses on wider stepped ledges, break shelf projections, fit curb ends to each landing and show drainage through the slot. Keep the alignment and bring pale coping out against the cliff in 3 and 8. See refs 1, 3 and 8 for separation, others for local wear. No visual proof of hidden foundations, drainage continuity or pedestrian motion. The [survey](../out/scratch/acropolis-r6/access.txt) reports no failures in 1,100 coping checks and no blocked market rays.
+
+## 100 · Sampling at the scale of a seated spectator
+
+**Minimum 3/5 clay and final for each method.** A fresh independent reader saw both [clay views](../out/scratch/sampling100/clay-use.png) and [crops](../out/scratch/sampling100/clay.png) before their [colour views](../out/scratch/sampling100/colour-use.png) and [crops](../out/scratch/sampling100/colour.png), both target boards and originals 1–8. See [settings](HANDOVER.md#small-figures-leaf-edges-and-the-frequency-of-the-roof-tiles). Both columns show the same 520 × 300 regions at delivery size. The reader did not know which was which.
+
+| Frame and subject | Left clay / final | Right clay / final | Visible result |
+| --- | --- | --- | --- |
+| 1296 figures | 3 / 3 | 3 / 3 | Standing performers face a raised arm. Drape and feet merge. Left gives clearer arms. |
+| 1296 stair edges | 3 / 3 | 3 / 3 | Curved seat fronts beside access steps, separate stage stairs. Closer sunlit edges break into patches. Left smoother. |
+| 108 tiles | 3 / 3 | 3 / 3 | Pitched ridges project at eaves. Regular stripes obscure overlaps. |
+| 108 foliage | 3 / 3 | 3 / 3 | Distinct crowns on trunks, branch structure at upper left. Leaves become speckle particularly on right. |
+| 108 outlines | 4 / 4 | 4 / 4 | Projecting eaves, gables and stepped wall clear. Slightly cleaner diagonals on left. |
+
+Prioritise **tread and riser contrast, arms against drapery and leaf clusters**. Preserve continuous worn edges through curve, gaps from torsos and feet below hems, and space between uneven sprays. Refs 5 and 7 for performers and stairs, 1, 4 and 7 for tiling and trees. Keep native 4K. The reviewer preferred left with moderate confidence on 1296 and low confidence on 108. Right resolved no additional construction and showed more fine grain. No assessment of buried contacts or motion.
