@@ -938,3 +938,20 @@ The [full town above](../out/scratch/earthen/labels.tsv) includes cargo in house
 | [Display clay](../out/scratch/earthen/clay/display.png) · [colour](../out/scratch/earthen/colour/display.png) | `potters-sales`, trestle with two people | `potters-shop`, relation to door, high landing and stairs |
 
 Each group uses `-face`, `-oblique`, `-join`, `-detail` from the [registered poses](../out/scratch/earthen/views.tsv). Time zero, 1/60 s shutter, seed 42 and three bounces at 848 × 477 on an A40. The [initial survey](../out/scratch/earthen/trial.png) showed dark interiors. The [neutral set](../out/scratch/earthen/clay/) uses 11 samples and the [colour set](../out/scratch/earthen/colour/) uses 18. See batch0, batch1 and batch2 text files in each directory for the commands including local exposure adjustments. In order, the changes in stops were −0.5, +0.52 and +2.05 for neutral and +0.04, +1.15 and +2.75 in colour. The brighter last batch sacrifices detail outside the shade. Each study sheet is two columns at 397 pixels per panel.
+
+## Reading reviews 128–141 against the inventory
+
+The [inventory for the new rehearsal](../out/scratch/closing/labels.tsv) has 340 labels. The additions since [the earlier inventory](../out/scratch/coast/labels.tsv) are `theatre.walk` and `theatre.climb`. Use the [review log](LOG.md) for the clay and final results of each study. The observations below distinguish what works on screen from outstanding questions about the same objects in use.
+
+| Subject | Reviews | What changed and what to check |
+| --- | --- | --- |
+| [Terrain](evidence/terrain.md), [climb](evidence/acropolis.md) | 129, 132 | The rebates take the returning stair. Look under landing three and across the join in the cliff. Some of the worn stone has straight furrows. |
+| [Housing](evidence/houses.md) | 130 | The roof drains have fall and a route through the kerb. Check occupation of upper rooms, backing at damaged lime and the return into narrow openings. |
+| [Theatre](evidence/theatre.md) | 131 | The climb and crosswalk connect the upper end with the tiers. The opening and repeated stair notches still stand out. |
+| [Olives](evidence/vegetation.md) | 134 | Branches and seated roots carry the near views at the ridge. Wounds and transitions into the bole remain regular at close range. |
+| [Freight](evidence/props.md) | 135, 138 | Follow the kit from ship and quay to cart, stalls and houses. The cages, stoppers and restraint read clearly. The handle roots and narrow ties show facets. |
+| [Bronze and pediments](evidence/sculpture.md) | 136 | The hand visibly bears the dish. Look for the join at the index root, the carved wrists and bases under the reclining figures. |
+| [Potters](evidence/potters.md) | 137, 138 | The wider inspection shows the feet of the stand and passage past it. The shape of the pots repeats. The wheel bearing and channel outlet need clearer functional detail. |
+| [Cameras](evidence/director.md) | 128, 133, 139 | The east mole lines up the two bows and lamp trails. The western transfer is now seen behind a boat. The closer grip studies in 124 still describe the action. |
+| [People](evidence/life.md) | 140 | The red leader cues four nearby performers and seven opposite. The first answer reads in view 5. Hands and elbows remain stiff and movement at the edge of the crowd needs separate evidence. |
+| [Circuit](evidence/walls.md) | 141 | Under the tower the first courses take the grade. The hatch opens on a visible pin. The worn recess, gate clearance and vertical seams in the parapet remain weak. |
