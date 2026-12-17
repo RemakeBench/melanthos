@@ -681,3 +681,18 @@ For planning only, keep the sixteen weights above and substitute the [nine-frame
 | 1494–1800 | 3,579 | 3,851 |
 
 The mixed estimate is 21,991 seconds, 6.11 GPU-hours, $5.44 at the observed $0.89/h rate. The slowest device would take about 68 minutes, or about 90 minutes at 64 samples under linear scaling. Refresh the full set after changes to sky, coast and scene. Verify the visual cut and continuous motion across every worker boundary with the same settings on both sides.
+
+### Small figures, leaf edges and the frequency of the roof tiles
+
+Compare [the clay views](../out/scratch/sampling100/clay-use.png) and [native details](../out/scratch/sampling100/clay.png) before [colour views](../out/scratch/sampling100/colour-use.png) and [details](../out/scratch/sampling100/colour.png). The upper row is the cut at 1296. The lower row is 108. The left detail in each pair shows the native 3840 × 2160 run. The right shows a 7680 × 4320 render reduced to the same delivery size. Both use 132,710,400 camera rays per neutral image and 398,131,200 per colour image. The larger render resolves materials with smaller pixel footprints. The sampling pattern and bounce filter also change. This is a comparison of the complete paths to delivery.
+
+Use the [frozen driver and cache](../out/scratch/sampling100/inputs.txt) from the [stair tests](evidence/acropolis.md), with the initial-pose fix in `b719111`. The separate [revised temple feet](evidence/temple.md#east-temple--round-3) and the next changes to the wakes and pedestal are absent. Use 1296,108 in that order, seed 42, three bounces and denoising. Apply −0.70 EV in clay and zero in colour. The project's [linear sRGB box filter](../src/image.cpp) integrates four encoded source pixels after linearisation, then returns to sRGB. Use `analyze resize` to 3840 before `analyze crop`. Each detail covers 520 × 300 pixels. Start at (2120,1002) for the orchestra and (700,491) for the western wall.
+
+| Setting | Seconds in the two-frame loop, including PNG | Orchestra luma, mean ± sd | Wall luma, mean ± sd |
+| --- | ---: | ---: | ---: |
+| [Native clay, 16](../out/scratch/sampling100/clay-native.log) | 37.492 | [155.38 ± 35.37](../out/scratch/sampling100/clay-native.txt) | 135.56 ± 30.19 |
+| [Larger clay, 4](../out/scratch/sampling100/clay-tall.log) | 30.418 | [155.33 ± 35.44](../out/scratch/sampling100/clay-tall.txt) | 135.10 ± 30.34 |
+| [Native colour, 48](../out/scratch/sampling100/colour-native.log) | 138.679 | [133.46 ± 28.83](../out/scratch/sampling100/colour-native.txt) | 108.34 ± 34.72 |
+| [Larger colour, 12](../out/scratch/sampling100/colour-tall.log) | 130.163 | [133.12 ± 28.99](../out/scratch/sampling100/colour-tall.txt) | 108.16 ± 34.53 |
+
+The RTX A4500 was shared for development. These timings omit resizing and startup and cannot be used to rank throughput across different hosts. Check the elbows and arms above the sunlit floor, short edges of the stairs, back wall, fine roof lines and leaf clusters along the tower. The changes in average display luma are all below half a code value.
