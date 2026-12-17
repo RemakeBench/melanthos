@@ -3614,3 +3614,26 @@ The judge favoured B on the approach and C in the court for sampled legibility. 
 The sharper ornament at 1152 and clearer descent in 1188–1206 gave the preferred edit stronger landmarks. The change leaves the forms and framing intact.
 
 Prioritise **bronze, stone and dusk activity**. Hang narrower folds from shoulder and belt, deepen undercuts and reduce gold highlights. Break straight edges and vary joints and dirt at the plinth. Group dock workers, boats and freight more visibly. Compare 2 and 8. Still samples leave motion cadence, sound and concealed joints unverified.
+
+## 153 · Matched details in both exposures
+
+**Minimum 1/5 clay and final across the windows, 2/5 across the supports in each version.** A new judge inspected both sets of clay [windows](../out/scratch/shutter-cut/clay/windows-c.png) and [supports](../out/scratch/shutter-cut/clay/supports.png), including the corresponding [earlier clay](../out/scratch/revision/clay/). Only after locking those grades did the reader open [colour windows](../out/scratch/shutter-cut/colour/windows-c.png), [supports](../out/scratch/shutter-cut/colour/supports.png), [earlier colour](../out/scratch/revision/colour/), both boards and all eight originals. Poses served as locators. Each pair gives clay/final for the native crop.
+
+| Window | Earlier | Current | Reading |
+| --- | --- | --- | --- |
+| W1 1008 | 1/1 | 1/1 | Blurred rock and foliage. No rooting or fractures. |
+| W2 1038 | 2/2 | 2/2 | One butt joint in coping. Bedding lost. |
+| W3 1188 | 1/1 | 1/1 | Flat red area between shafts. |
+| W4 1206 | 2/2 | 3/3 | Arm, cuff and dish separate. Contact soft. |
+| W5 1224 | 3/3 | 3/3 | Belt and bracelets distinct. Flat palm and smooth elbow. |
+| W6 1251 | 2/2 | 3/3 | Thumb and rim emerge. Glare obscures fingers. |
+| S1 1008 | 4/4 | 4/4 | Deep lintel and pediment over capitals. Very clean stone. |
+| S2 1038 | 3/3 | 3/3 | Painted order through open door. Hinge and relief depth hard to read. |
+| S3 1188 | 3/3 | 3/3 | Slightly clearer joints. Soft profiles. |
+| S4 1206 | 3/3 | 3/3 | Sandal and projecting cap clearer, fixings hidden. |
+| S5 1224 | 3/3 | 3/3 | Strap, toes and studs visible. Thick sole and repeated rolled hem. |
+| S6 1224 | 2/2 | 2/2 | Box courses span open paving seams. Little visible bedding. |
+| S7 1251 | 2/2 | 3/3 | Recovered outlines of sandal and metal plate. Attachment still unclear. |
+| S8 1224 | 3/3 | 3/3 | Thumb and raised fingertips under fluting. Rigid palm, thin trailing finger. |
+
+Prioritise **foreground motion, fitted paving and weight**. Address the earlier smear independently and bring a return or joint into W3. Bed the shaft, break dressed edges and concentrate dirt near joints. Give the foot, hand and cloth an asymmetrical response to the load. Tone down reflections. Compare 2 and 3. No continuous playback or concealed joint assessment.
