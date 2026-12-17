@@ -1,5 +1,7 @@
 # The Last Crossing · production handover
 
+Start with the [current status](STATUS.md), [scored animatic and verification](#market-and-offering-in-the-scored-animatic) and [current 4K estimate](#4k-estimate-for-the-current-edit). This file records successive builds in order. Earlier budgets, poses and measurements refer to their respective builds.
+
 The current scope is in [PROMPT](PROMPT.md), [CINEMATIC](CINEMATIC.md) and the [pod instructions](../ops/README.md). The approval package comprises eight 3840 × 2160 stills, an original 48 kHz stereo score, the entire scored low-resolution animatic and the status report. The operator reviews these before the full 4K film. Check `cat ops/balance` for both time and rental limits. Waiting at the gate is excluded from the production clock.
 
 ## Integration
@@ -7,7 +9,7 @@ The current scope is in [PROMPT](PROMPT.md), [CINEMATIC](CINEMATIC.md) and the [
 | Delivery | Evidence or dependency |
 | --- | --- |
 | Site and references | [Plan](../refs/README.md), eight independent PNGs and their prompts in [sea](../refs/sea.md), [hill](../refs/hill.md) and [civic](../refs/civic.md). Only the comparisons use these files. |
-| Engine | Run the three CTest suites on the pod. The [art bible](ART_BIBLE.md) uses the reference statistics from the C++ analyzer. |
+| Engine | Run all five CTest suites on the pod. The [art bible](ART_BIBLE.md) uses the reference statistics from the C++ analyzer. |
 | City | Assemble registered C++ modules per [contract](CONTRACT.md). Start with the terrain cuts and common joinery, roof and cargo libraries. Check each producer's anchors with its consumers. |
 | Film | Camera samples in `src/world/cameras.cpp` share 25 four-beat bars at 100 BPM with the [score map](../audio/score_map.md). One frame spans 1,600 stereo sample frames. Check cuts, collisions, motion, payloads and the change to golden light at frame 1,296. |
 | Review | Each visible asset family needs identified clay and colour panels, plus an inventory check. Fresh independent judges see only evidence and rubric. Rebuild the weakest subjects, regenerate the evidence and repeat. |
@@ -991,3 +993,56 @@ For playback the rehearsal uses 960 × 540, 28 samples, three bounces, denoising
 All 88 source hashes in the second manifest match the first except `src/world/cameras.cpp`. The assembly, placements and numbered views stay fixed. The movie takes its motion from the executable. The [first comparison](LOG.md#142--a-beat-with-the-full-figure) found the missing plinth. The [follow-up](LOG.md#144--a-longer-approach-to-the-hand) led to the longer push in the second edit. The camera slows into the 18-frame beat centred on 1224. The review of [all the joins](LOG.md#145--the-full-scored-edit) gives the move 4/5 with a remaining concern in the detail shot immediately afterwards. See [native views](LOG.md#147--native-detail-during-travel) and [supports](LOG.md#148--supports-from-porch-to-plinth) for the dark gaps under the pedestal, the sole and the grip.
 
 The [per-frame measurements](../out/scratch/revision/metrics.tsv) flag possible flashes at 1049 and 1062 and changes in brightness at 1058 and 1070. Across [1044–1058](../out/scratch/revision/gate1044.png) and [1059–1073](../out/scratch/revision/gate1059.png), the sides of the entrance and then the lintel cross the frame with the sunlit court still visible. See 145 for the independent reading. The 14 scheduled cuts pass. The original and revised checks report the same four warnings and no errors.
+
+## Market and offering in the scored animatic
+
+[Screening copy](../out/final/melanthos_animatic.mp4) · [Fifteen moments](../out/scratch/shutter-cut/arc-colour.png) · [Cue sheet](../audio/score_map.md) · [Exact path](COMPOSITION.md)
+
+**Market.** [The new movement](evidence/director.md#round-11--the-raised-hand) at `fbf51ca` changes only the camera source in the [88 inputs](../out/scratch/market-cut/inputs.txt). The [five tests](../out/scratch/market-cut/compile.log) and [all-frame survey](../out/scratch/market-cut/director_check.log) passed. Clearance at frame 576 was 0.9586 m. The camera reaches 1.403 m/s, turning at up to 9.8°/s. The shift puts the palm over clear earth on every one of 450 sampled rays. At 719/720 its centre moves 0.002 px against a 4K frame, changing local scale by 1.261. The minimum moving clearance remains 0.7521 m, on the gateway track. See [the signal](LOG.md#149--above-the-produce-stall) and [the response](LOG.md#150--from-the-lane-to-the-reply).
+
+Replacing [575–720](../out/scratch/market-cut/colour.log) took 95.78 s. Both adjacent images match. The [restart](../out/scratch/market-cut/resume.log) verified all 144 in the shot and [71 files](../out/scratch/market-cut/different.txt) changed from 649 to 719. The [third edit](../out/scratch/market-cut/review.mp4) passed the [frame checks](../out/scratch/market-cut/checks.log) with the same four flags and the [container check](../out/scratch/market-cut/movie.txt). The [original hash](../out/scratch/market-cut/signature.txt) now applies to this archived copy.
+
+**Offering.** The [shutter change](evidence/director.md#round-12--the-offering-shutter) at `4b08a3a` affects the film driver and one header comment in the [manifest](../out/scratch/shutter-cut/inputs.txt). No camera position, velocity or cut changed. The full sweep retains the longer shutter as a conservative bound. All [five tests](../out/scratch/shutter-cut/compile.log) passed. For the rehearsal render use 48 samples on 1152–1259 at 1/90 s, 28 on all others at 1/60 s, with the same denoising, seed, bounces and colour settings as the first cut. The higher sample count reduces noise at moving edges in this section. [All 108 images](../out/scratch/shutter-cut/different.txt) in the shot changed. The [render](../out/scratch/shutter-cut/colour.log) took 84.79 s including setup. The [two neighbours](../out/scratch/shutter-cut/boundary.log) matched the preceding edit and [all 108 verified on restart](../out/scratch/shutter-cut/resume.log). See [151–153](LOG.md#151--three-exposures-of-the-same-turn) for the comparison and effect on detail.
+
+**Reproduction check.** The [last executable](../out/scratch/shutter-cut/crosscheck.log) independently reproduced 58 PNGs byte for byte in two new sessions, using a different frame order. These include the endpoints and middle sample of all 15 shots, the changes in the market, the four flagged frames, the turn at the temple and the last hold. The scene was the same cached city throughout. The director calls for each frame come from the executable. The resume receipt depends on both binary and scene. For a new full run, generate the whole sequence with one version. The test above only reused RGB after checking which frames were affected.
+
+**File checks.** The [last source check](../out/scratch/shutter-cut/checks.log) gives zero errors across 1,800 PNGs with the same four [measurements for review](../out/scratch/shutter-cut/metrics.tsv) and no new flags. [Encoding](../out/scratch/shutter-cut/encode.log) used the C++ YUV conversion, BT.709 coefficients and sRGB transfer, H.264 CRF 14 slow and 320 kb/s stereo AAC. The [MP4 tables](../out/scratch/shutter-cut/movie.txt) describe 1,800 video packets and 2,814 AAC packets. After the leading edits each track covers exactly 60 seconds. [SHA-256](../out/scratch/shutter-cut/signature.txt) matched the transferred 108,648,360-byte file. The stereo master is 17,280,044 bytes and still matches the regenerated score. Source frames, timing, container metadata and hashes were checked. The encoded streams were not fully decoded or auditioned.
+
+## 4K estimate for the current edit
+
+These timings are from isolated poses on the closing 4090 at 3840 × 2160, 36 colour samples, three indirect bounces, denoising and seed 42. They measure the reported per-frame trace and postprocess time. Take the unchanged poses from [the first 16](../out/scratch/closing/colour-cost.log), the mean of [the two market poses](../out/scratch/market-cut/colour-cost.log) and the [six gateway and court exposures](../out/scratch/shutter-cut/colour-cost.log) from the last build. The interval durations are weights, including a split between the two ends of the reverse. They are not additional cuts. The film has 1,800 frames.
+
+| Frames represented | Sample | Count | Seconds each | Weighted seconds |
+| --- | --- | ---: | ---: | ---: |
+| 0–215 | 108 | 216 | 13.676 | 2954.02 |
+| 216–287 | 252 | 72 | 6.046 | 435.31 |
+| 288–359 | 324 | 72 | 15.895 | 1144.44 |
+| 360–431 | 431 | 72 | 7.538 | 542.74 |
+| 432–503 | 432 | 72 | 6.764 | 487.01 |
+| 504–575 | 540 | 72 | 9.625 | 693.00 |
+| 576–719 | 648 and 719 | 144 | 8.973 | 1292.11 |
+| 720–863 | 792 | 144 | 9.077 | 1307.09 |
+| 864–1007 | 936 | 144 | 11.122 | 1601.57 |
+| 1008–1037 | 1008 | 30 | 7.043 | 211.29 |
+| 1038–1067 | 1038 | 30 | 7.310 | 219.30 |
+| 1068–1151 | 1068 | 84 | 5.303 | 445.45 |
+| 1152–1199 | 1188 | 48 | 6.344 | 304.51 |
+| 1200–1214 | 1206 | 15 | 5.503 | 82.55 |
+| 1215–1232 | 1224 | 18 | 4.902 | 88.24 |
+| 1233–1259 | 1251 | 27 | 5.556 | 150.01 |
+| 1260–1295 | 1295 | 36 | 8.452 | 304.27 |
+| 1296–1439 | 1296 | 144 | 15.262 | 2197.73 |
+| 1440–1583 | 1512 | 144 | 11.046 | 1590.62 |
+| 1584–1655 | 1620 | 72 | 2.513 | 180.94 |
+| 1656–1799 | 1764 | 144 | 13.508 | 1945.15 |
+| Total | 22 poses | 1,800 | 10.099 | 18,177.34 |
+
+That is 5.049 GPU-hours at the sampled rate, $4.49 at $0.89 per hour. The split points below name the first frame on each worker. Assume workers are stopped as soon as their sections are safe and allow 15–25 extra billed minutes on each for provisioning, build, assembly, refits, I/O, checks, transfer and encoding. Elapsed estimates assume concurrent availability, overlap of refits and writes with tracing, and enough transfer capacity for the output. A slow serial merge, a failed host or more samples could exceed this allowance.
+
+| 4090 workers | Starts | Trace seconds by worker | Estimated elapsed | Total GPU charge |
+| ---: | --- | --- | --- | --- |
+| 4 | 0, 288, 792, 1296 | 3389, 4813, 4061, 5914 | 114–124 min | $5.38–5.98 |
+| 5 | 0, 216, 648, 1008, 1440 | 2954, 3949, 3555, 4003, 3717 | 82–92 min | $5.61–6.35 |
+| 6 | 0, 216, 576, 864, 1296, 1494 | 2954, 3302, 2599, 3407, 2794, 3120 | 72–82 min | $5.83–6.72 |
+
+These are projections for the film after approval. Additional art, stills and review passes cost extra. The prices assume comparable GPUs and exclude the guard reserve. Follow the [operator process](../ops/README.md) and keep frame sequences off the Mac. On a new host rebuild the scene cache from source. The comparison views and all MP4s named above live under the local ignored output tree. Preserve it alongside the Git history.
