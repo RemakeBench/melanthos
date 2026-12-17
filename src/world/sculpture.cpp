@@ -300,7 +300,7 @@ enum Gesture { open, cup, grasp, pointUp, drape, bough, pinch, brace };
 // Follow the cast through a knuckle into the flattened pad. The plate of
 // the nail, its raised lateral folds, cuticle and transverse creases are
 // chased in this same surface. No secondary body terminates at the nail.
-constexpr Finish handGold{GOLD,0x827f83};
+constexpr Finish handGold{GOLD,0x84969f};
 void chasedDigit(Mesh& h,std::span<const Cut> spine,V3 outward,bool thumb,Finish f) {
     auto outline=[](float a,float t) {
         if(cosf(a)<.28f) return 3.f;
@@ -313,6 +313,14 @@ void chasedDigit(Mesh& h,std::span<const Cut> spine,V3 outward,bool thumb,Finish
         V3 width=normalize(cross(tangent,outward)),normal=cross(width,tangent);
         float x=sinf(a),z=cosf(a),dist=outline(a,t);
         float half=p.w*x, depth=p.d*z;
+        if(thumb) {
+            // Flatten the thenar eminence into the hollow of the hand.
+            // Widen only the web on the side toward the index finger.
+            V3 dir=width*x+normal*z;
+            float web=bell((t-.188f)/.116f)*ramp(1.68f*dir.z)*ramp(1.063f+dir.y);
+            half+=x*.008f*web;
+            depth+=z*.004f*web;
+        }
         // Roll the lateral ridges against a broad, shallow convex nail.
         float plate=p.d*(.985f-.248f*x*x)+.00027f;
         depth=mix(depth,plate,ramp((.995f-dist)*7.6f));
@@ -353,7 +361,8 @@ Mesh hand(const Drapery& d,Gesture act,float side) {
         {{-.002f,.0004f+.45f*pad,.025f},.034f,.0185f},{{-.002f,.001f+pad,.054f},.04f,.0165f},
         {{.002f,.001f+pad,.078f},.042f,.014f},{{.003f,.001f+pad,.09f},.035f,.0095f},
         {{.003f,.002f+pad,.094f},.029f,.004f}};
-    carve(h,rich?84:22,rich?25:11,[&](float a,float t){
+    // For the offering this surface continues directly from the forearm.
+    if(!(rich&&act==cup)) carve(h,rich?84:22,rich?25:11,[&](float a,float t){
         Cut section=spline(metacarpals,t);
         float x=sinf(a), y=cosf(a);
         float rise=.0014f*(1-cosf(12.7f*x))*bell((t-.59f)/.226f)*ramp(1.7f*y);
@@ -361,7 +370,7 @@ Mesh hand(const Drapery& d,Gesture act,float side) {
         float tendon=.0017f*bell((t-.617f)/.211f)*ramp(y)*cosf(13*x+.51f);
         return section.p+V3{(section.w+flesh)*x,-section.d*y-rise-tendon,0};
     },solid(f));
-    model(h,f,{{{.008f,.007f,.002f},.013f},{{.018f,.012f,.03f},.022f,.013f},
+    if(!(rich&&act==cup)) model(h,f,{{{.008f,.007f,.002f},.013f},{{.018f,.012f,.03f},.022f,.013f},
         {{.021f,.011f,.048f},.02f,.011f},{{.023f,.006f,.06f},.013f}},X,n,k+1);
     bool clasp=act==bough||act==pinch;
     bool closed=act==grasp||act==drape||clasp;
@@ -410,15 +419,24 @@ Mesh hand(const Drapery& d,Gesture act,float side) {
             continue;
         }
         if(act==cup&&rich) {
-            // The load compresses the two central pads. Let the little
-            // finger uncurl clear of them, revealing the rib between.
-            const Cut finger[]={{base-Z*.024f,g*.921f},{base-Z*.011f,g*1.09f},
+            // Rise into the flutes with the near finger. The long finger
+            // takes the weight further forward. The outer pair drop away
+            // and return in a half curl with a clear space between them.
+            const V3 proximal[]={{.047f,.004f,.11f},{.016f,.008f,.119f},
+                {-.012f,-.001f,.116f},{-.035f,-.009f,.098f}};
+            const V3 distal[]={{.068f,.011f,.13f},{.023f,.012f,.15f},
+                {-.018f,-.003f,.14f},{-.041f,-.019f,.117f}};
+            const V3 padTip[]={{.076f,.029f,.143f},{.028f,.022f,.175f},
+                {-.024f,.004f,.156f},{-.044f,-.016f,.132f}};
+            a=proximal[i]; b=distal[i]; c=padTip[i]; v=normalize(c-b);
+            g*=i==3?.94f:.993f;
+            const Cut finger[]={{base-Z*.023f-X*x*.28f,g*.59f},{base-Z*.011f-X*x*.148f,g*.811f},
                 {base,g*1.066f},{mix(base,a,.53f),g*.914f},{a,g*.943f},
-                {mix(a,b,.71f),g*.813f},{b,g*.881f},
+                {mix(a,b,.53f)-Y*.001f,g*.813f},{b,g*.881f},
                 {mix(b,c,.26f),g*.814f},{mix(b,c,.463f),g*.803f},
                 {mix(b,c,.676f),g*.836f,g*.769f},{mix(b,c,.913f),g*.797f,g*.727f},
                 {c+v*.0022f,g*.548f,g*.513f},{c+v*.0041f,g*.136f}};
-            chasedDigit(h,finger,normalize(X*(.66f-i*.316f)-Y),false,f);
+            chasedDigit(h,finger,normalize(X*(1.16f-i*.353f)-Y),false,f);
             continue;
         }
         model(h,f,{{base-Z*.018f,1.04f*g},{base,1.08f*g},
@@ -440,16 +458,14 @@ Mesh hand(const Drapery& d,Gesture act,float side) {
         // The pad bears against the outside of the petal while the tip
         // curls upward in front of it. The first joint is flexed back.
         const Cut thumb[]={
-            {{.013f,.001f,.016f},.016f,.012f},{{.032f,.004f,.033f},.019f,.015f},
-            {{.047f,.0044f,.041f},.016f,.014f},{{.058f,.006f,.046f},.013f,.012f},
-            {{.066f,.0074f,.049f},.0124f,.0119f},{{.075f,.0119f,.054f},.0127f,.0124f},
-            {{.081f,.015f,.058f},.0125f,.0114f},{{.086f,.0178f,.0624f},.0109f,.0104f},
-            {{.0897f,.0199f,.066f},.0112f,.0101f},{{.093f,.0228f,.07f},.0111f,.0098f},
-            {{.096f,.0254f,.074f},.0107f,.0093f},{{.0984f,.0276f,.0773f},.0085f,.0077f},
-            {{.0996f,.0289f,.0792f},.0047f,.0042f},{{.0999f,.0293f,.0801f},.0011f,.0011f}};
-        chasedDigit(h,thumb,normalize(V3{.637f,-.462f,-.582f}),true,f);
-        model(h,f,{{{.016f,.003f,.029f},.013f},{{.033f,.007f,.049f},.015f,.012f},
-            {{.047f,.008f,.055f},.011f,.0087f},{{.059f,.011f,.054f},.006f}},Z,24,4);
+            {{.019f,.001f,.012f},.009f,.007f},{{.031f,.002f,.019f},.017f,.012f},
+            {{.045f,.003f,.026f},.0165f,.014f},{{.059f,.005f,.031f},.015f,.013f},
+            {{.071f,.009f,.033f},.0138f,.012f},{{.082f,.0128f,.035f},.0137f,.0129f},
+            {{.091f,.0177f,.039f},.0131f,.0122f},{{.098f,.0227f,.043f},.0116f,.0107f},
+            {{.103f,.0272f,.047f},.0119f,.0106f},{{.107f,.0317f,.051f},.0119f,.0104f},
+            {{.11f,.0361f,.055f},.0112f,.0098f},{{.112f,.039f,.058f},.0095f,.0086f},
+            {{.113f,.041f,.06f},.006f,.0055f},{{.1137f,.042f,.061f},.0017f,.0016f}};
+        chasedDigit(h,thumb,normalize(V3{.864f,-.361f,-.531f}),true,f);
     } else if(clasp) {
         model(h,f,{{{.018f,.004f,.022f},.011f},{{.029f,.01f,.039f},.017f},
             {{.041f,.021f,.053f},.014f},{{.041f,.039f,.066f},.012f},
@@ -502,12 +518,25 @@ void arm(Mesh& m,const Drapery& d,float side,V3 shoulder,V3 elbow,Affine handPos
         {wrist-normalize(mix(b,handPose.z,.27f))*.022f,.0264f,.0186f},
         {wrist,.0278f,.0189f},
         {wrist+handPose.z*.015f,.025f,.014f}};
+    bool serving=act==cup&&d.bronze;
+    std::vector<Cut> limb(std::begin(armAxis),std::end(armAxis));
+    if(serving) {
+        // Continue the oval section beyond the bracelet into the heel of
+        // the hand. The metacarpals spread and rise into the central boss.
+        limb.pop_back();
+        const Cut heel[]={{{-.001f,.001f,.016f},.031f,.0187f},
+            {{-.003f,.0022f,.034f},.036f,.0183f},{{-.003f,.0046f,.051f},.039f,.0174f},
+            {{-.002f,.0066f,.066f},.042f,.0169f},{{-.002f,.0078f,.078f},.041f,.0156f},
+            {{-.003f,.009f,.088f},.037f,.0114f},{{-.003f,.01f,.095f},.029f,.005f}};
+        for(auto& cut:heel) limb.push_back({point(handPose,cut.p),cut.w,cut.d});
+    }
     V3 normal=normalize(cross(b,a));
     if(length2(normal)<.1f) normal=handPose.x;
     V3 wide=signNZ(dot(handPose.x,normal))*handPose.x;
-    carve(m,d.bronze?54:28,d.bronze?90:45,[&](float u,float t) {
-        Cut p=spline(armAxis,t);
-        V3 tangent=normalize(spline(armAxis,t+.008f).p-spline(armAxis,t-.008f).p);
+    carve(m,serving?104:d.bronze?54:28,serving?189:d.bronze?90:45,[&](float u,float q0) {
+        Cut p=spline(limb,q0);
+        float delta=serving?.002f:.008f,t=q0*(limb.size()-1)/15.f;
+        V3 tangent=normalize(spline(limb,q0+delta).p-spline(limb,q0-delta).p);
         V3 edge=normalize(cross(mix(normal,wide,ramp((t-.532f)*2.76f)),tangent));
         V3 axis=normalize(cross(tangent,edge));
         float x=sinf(u), z=cosf(u),outer=dot(axis*x+edge*z,away);
@@ -518,19 +547,26 @@ void arm(Mesh& m,const Drapery& d,float side,V3 shoulder,V3 elbow,Affine handPos
         ridge-=.004f*bell((t-.503f)/.018f)*ramp(-outer);
         ridge+=.006f*bell((t-.615f)/.087f)*bell((x+.41f*side)/.54f);
         ridge+=.0037f*bell((t-.884f)/.04f)*ramp(x*side);
-        ridge+=.0015f*cosf(9*u+t*5)*bell((t-.81f)/.14f);
+        ridge+=(serving?.00039f:.0015f)*cosf(9*u+t*5)*bell((t-.81f)/.14f);
+        if(serving) {
+            ridge+=.009f*bell((t-1.082f)/.132f)*ramp(-1.3f*x)*bell(z/.81f);
+            ridge+=.0031f*bell((t-1.174f)/.104f)*ramp(1.6f*z)*ramp(1.7f*x);
+            ridge+=.0011f*bell((t-1.189f)/.133f)*ramp(1.8f*z)*cosf(13*x+.59f);
+            ridge+=.00047f*bell((t-.973f-.012f*x)/.016f)*ramp(-1.8f*z);
+        }
         if(act==brace) ridge+=.011f*bell((t-.528f)/.105f)+.003f*bell((t-.673f)/.13f);
         V3 q=p.p+axis*((p.w+ridge)*x)+edge*((p.d+ridge)*z);
         if(act==brace) q.y=std::max(.0005f,q.y);
         return q;
     },[&](float,float t){
-        if(d.bronze&&act==cup&&t>.801f) return handGold;
+        if(serving&&t*21.f>11.84f) return handGold;
         return d.skin();
     });
     if(d.bronze) {
         for(int i=0;i<2;++i) {
             V3 u=normalize(cross(b,fabsf(b.y)>.77f?Z:Y));
-            fillet(m,i?d.pin():shade,wrist-b*(.063f-.01f*i),b,u,.0291f,.0036f,42);
+            fillet(m,i?d.pin():shade,wrist-b*(.063f-.01f*i),b,u,.0291f,.0036f,
+                serving?92:42,serving?24:8);
         }
     }
     append(m,hand(d,act,side),handPose);
@@ -979,6 +1015,8 @@ void offerings(Studio& t) {
     t.view("libation-under",pose,{-.643f,.852f,.646f},{-.201f,1.125f,.47f},25);
     t.view("libation-reverse",pose,{1.17f,1.17f,-1.39f},{0,1.071f,0},49);
     t.view("libation-wrist",pose,{.524f,1.025f,.665f},{-.204f,1.113f,.393f},21);
+    t.view("libation-profile",pose*bearing,{-.597f,-.039f,.094f},{-.009f,.012f,.075f},19,10);
+    t.view("libation-inside",pose*bearing,{-.231f,.531f,.416f},{0,.062f,.092f},32,10);
     t.view("libation-elbow",pose,{-.835f,1.05f,-.67f},{-.225f,1.2f,.23f},39);
     t.view("libation-stance",pose,{-1.572f,.862f,2.56f},{-.058f,.881f,.05f},36);
     t.view("libation-robe",pose,{.593f,.772f,1.519f},{-.051f,.745f,.093f},47);
@@ -1067,7 +1105,82 @@ void seat(Mesh& m,bool high) {
     }
 }
 
+// Trace the warp from hem to waist. Two guides follow the front of the
+// shin and kneecap and the back of the calf and loaded seat respectively.
+// Between the knees the wool hangs free. Over the thigh it is pulled taut.
+void sittingWool(Mesh& m,const Drapery& d,float slant) {
+    const Cut outside[]={
+        {{0,.064f,.453f},.232f},{{0,.108f,.447f},.219f},
+        {{0,.203f,.428f},.198f},{{0,.295f,.412f},.184f},
+        {{0,.393f,.41f},.185f},{{0,.454f,.424f},.19f},
+        {{0,.511f,.412f},.204f},{{0,.545f,.377f},.212f},
+        {{0,.558f,.334f},.205f},{{0,.562f,.278f},.201f},
+        {{0,.571f,.217f},.196f},{{0,.594f,.154f},.185f},
+        {{0,.641f,.119f},.166f},{{0,.672f,.098f},.136f}};
+    const Cut inside[]={
+        {{0,.068f,.137f},.228f},{{0,.108f,.158f},.219f},
+        {{0,.204f,.196f},.197f},{{0,.308f,.211f},.187f},
+        {{0,.361f,.223f},.183f},{{0,.399f,.211f},.179f},
+        {{0,.425f,.164f},.171f},{{0,.421f,.099f},.168f},
+        {{0,.421f,.013f},.184f},{{0,.434f,-.077f},.183f},
+        {{0,.466f,-.122f},.169f},{{0,.516f,-.139f},.169f},
+        {{0,.593f,-.129f},.156f},{{0,.663f,-.095f},.119f}};
+    const float handed=slant>0?1.f:-1.f;
+    auto edge=[=](float a,float t) {
+        float x=sinf(a),z=cosf(a);
+        return t-.78f+.093f*handed*x+.039f*z*z-.061f*sinf(2*a+d.seed)*z;
+    };
+    auto get=[&](float a,float t) {
+        Cut f=spline(outside,t),b=spline(inside,t);
+        float x=sinf(a),z=cosf(a),across=ramp(.5f+z*.5f);
+        float lift=sin(d.seed*3.1f);
+        float seat=ramp((t-.317f)*3.94f);
+        float turn=ramp((t-.368f)*3.54f)*(1-ramp((t-.807f)*5.01f));
+        float tilt=slant*x*(1.27f-.91f*seat);
+        float knee=bell((fabsf(x)-.578f-.071f*lift)/.286f)*bell((t-.543f-.039f*handed*x)/.178f);
+        float cleft=bell((x-.124f*lift-.066f*cosf(7*t))/.234f);
+        V3 centre=mix(b.p,f.p,across);
+        centre.x=x*mix(b.w,f.w,across)+slant*seat*(-.43f-.19f*z);
+        centre.z+=tilt*(1-.47f*seat)+.016f*lift*ramp(2*t);
+        centre.y+=.018f*x*handed*turn*across;
+        float angle=a+.069f*sinf(d.seed+6*t)+.088f*cosf(3*a+.41f*d.seed)+.107f*x*t;
+        float flute=.009f*cosf(13*angle)+.006f*cosf(23*angle+.731f)+.008f*sinf(8*angle);
+        for(float sign:{1.f,-1.f}) {
+            float fold=x-.55f*sign-.072f*lift+(.171f*sign+.061f*sinf(d.seed+2*a))*ramp(2*t);
+            flute+=ramp(2*z)*(.023f*bell((fold+.102f)/.117f)-.021f*bell(fold/.079f));
+        }
+        float bend=ramp(1.68f*z)*ramp((.607f-t)*4);
+        float relief=flute*(1-.861f*seat)-.061f*cleft*bend;
+        relief+=ramp(2*z)*(.037f*knee-.048f*cleft*turn);
+        relief+=.009f*cosf(33*t-4.8f*x*x+3.6f*handed*x)*bend*bell(x/.417f);
+        // Side creases converge behind the knee and turn over the lap.
+        float v=edge(a,t);
+        float hem=.019f*bell((v+.009f)/.032f)-.017f*bell((v+.045f)/.021f);
+        float pulled=v+.13f-.073f*x*handed-.098f*x*x;
+        hem+=.013f*bell(pulled/.034f)-.011f*bell((pulled+.03f)/.014f);
+        float tucked=v-.112f+.116f*x*handed;
+        hem+=.012f*bell(tucked/.032f)-.014f*bell((tucked+.036f)/.021f);
+        relief+=hem*ramp(1.63f+2.6f*z)*(1-.59f*knee);
+        float fan=t-.464f+.045f*x*handed+.083f*sin(a+d.seed)*z;
+        relief+=bell(fan/.174f)*sq(x)*(.012f*cosf(33*fan)+.0045f*cosf(67*fan));
+        centre.x+=x*relief;
+        centre.y+=relief*z*turn+.013f*sinf(3*a+1.7f*d.seed)*bell(t/.15f);
+        centre.z+=relief*z*(1-turn*.95f);
+        return centre;
+    };
+    carve(m,142,107,get,[&](float a,float t){
+        if(t<.022f||fabsf(t-.054f)<.012f) return d.edge;
+        if(t<.045f) return cosf(29*a)>-.41f?linen:d.edge;
+        if(fabsf(edge(a,t))<.011f) return d.edge;
+        return d.sash;
+    });
+}
+
 void foldedLap(Mesh& m,const Drapery& d,float slant,bool listener) {
+    if(listener) {
+        sittingWool(m,d,slant);
+        return;
+    }
     // Continuous hem, shins, knees and lap. The cloth passes round the
     // seat and hollows between the two knees in low radial swags.
     const Cut knees[]={{{0,.071f,.281f},.236f,.175f},{{0,.094f,.279f},.239f,.177f},
@@ -1075,18 +1188,8 @@ void foldedLap(Mesh& m,const Drapery& d,float slant,bool listener) {
         {{0,.459f,.31f},.201f,.122f},{{0,.513f,.259f},.204f,.159f},
         {{0,.556f,.166f},.192f,.196f},{{0,.601f,.051f},.178f,.204f},
         {{0,.643f,.013f},.173f,.158f},{{0,.675f,.011f},.159f,.134f}};
-    // On lower chairs the underside of the bent thigh beds directly
-    // into the cushion. One surface runs from this bearing over the
-    // knees into the skirt, including a hollow between the two shins.
-    const Cut bent[]={
-        {{0,.069f,.284f},.213f,.164f},{{0,.102f,.288f},.218f,.166f},
-        {{0,.262f,.311f},.181f,.122f},{{0,.377f,.29f},.181f,.137f},
-        {{0,.419f,.21f},.187f,.214f},{{0,.435f,.137f},.193f,.282f},
-        {{0,.469f,.101f},.202f,.309f},{{0,.54f,.09f},.203f,.288f},
-        {{0,.587f,.071f},.19f,.257f},{{0,.619f,.045f},.171f,.203f},
-        {{0,.674f,.006f},.16f,.146f}};
     auto get=[&](float a,float t) {
-        Cut h=listener?spline(bent,t):spline(knees,t);
+        Cut h=spline(knees,t);
         float x=sinf(a),z=cosf(a),k=ramp((t-.39f)/.20f), slope=slant*x*(1-t);
         float phi=a+.143f*sinf(2*a+3*t+d.seed)+.062f*cosf(3*a+d.seed);
         float fold=(.012f*cosf(10*phi)+.007f*sinf(21*phi+3*t)+.009f*cosf(a*5))*(1-.76f*k);
@@ -1100,21 +1203,6 @@ void foldedLap(Mesh& m,const Drapery& d,float slant,bool listener) {
             float u=x*s-.615f-.051f*sinf(t*8);
             fold+=front*(.024f*bell((u-.188f)/.079f)-.016f*bell((u-.097f)/.088f));
             fold+=front*(.012f*bell((u+.214f)/.061f)-.018f*bell((u+.314f)/.067f));
-        }
-        if(listener) {
-            float frontal=ramp(z*2);
-            float curve=t-.678f+.103f*x*x+.083f*x*sinf(d.seed);
-            float tuck=.016f*bell(curve/.049f)-.019f*bell((curve-.051f)/.025f)
-                +.013f*bell((curve-.117f)/.043f)-.015f*bell((curve-.168f+.042f*x)/.027f);
-            float reach=bell((t-.692f)/.214f);
-            float rise=.063f*reach*bell((fabsf(x)-.579f)/.326f);
-            float crossFold=.026f*sinf(d.seed*2+x*2)*reach;
-            float drape=fold*(1-.68f*ramp((t-.245f)/.223f));
-            float groove=.021f*bell((x+.24f-.18f*t)/.148f);
-            return h.p+V3{x*(h.w+drape)-slant*ramp(t*1.51f)*.553f,
-                (.013f*sinf(a*3+d.seed)+slope)*ramp((.413f-t)*4.7f)+
-                frontal*(tuck+rise+crossFold+swag*.44f)*ramp((t-.515f)/.16f),
-                z*(h.d+drape)+frontal*(2*slant*x+swag*.55f-bend+rise+tuck-groove)};
         }
         float load=.76f*slant*x*bell((t-.61f)/.19f);
         return h.p+V3{(h.w+fold)*x+load,.015f*sinf(a*3+1)*(1-t)+slope+swag*k-bend*k+knee*k+load,
@@ -1521,17 +1609,101 @@ void animal(const Group& g,float x,float hand,float size,bool ox,bool turn,V3 gr
     g.make(std::move(m),pose);
 }
 
+// A band of moving water takes the weight of elbow, mantle and feet.
+// A low, flat bed fits the sill, hollowing out behind the breakers. The
+// wider lip curls back over its own concave face like a cut acanthus.
+void tide(const Group& g,float x,float size,float side,float phase) {
+    Mesh m;
+    constexpr Finish hollow{MARBLE,0x76979e}, shallows{MARBLE,0xacbec3};
+    const float first=x+.844f*size;
+    float left=x-1.115f*size, right=9.635f+.036f*sinf(phase);
+    auto width=[&](float u) {
+        return .441f-.18f*ramp((u-first+.184f)*1.184f)-.064f*ramp((u-8.934f)*1.5f);
+    };
+    auto reeding=[&](float u) {
+        return .01f*sinf(8*u+phase)+.008f*sinf(16*u-phase)+.004f*sinf(27*u);
+    };
+    carve(m,56,227,[&](float a,float t){
+        float u=mix(left,right,t);
+        auto shape=[](float z){return copysignf(powf(fabsf(z),.314f),z);};
+        float y=shape(cosf(a)),z=shape(sinf(a));
+        float swell=ramp(11*(fabsf(z)-.883f));
+        float along=ramp(3*(u-first+.188f));
+        float current=reeding(u+z*.16f+.031f*y);
+        // The upper edges pick up over the flat trough, then subside
+        // towards the centre of the bed beneath the planted elbow.
+        float h=.039f+along*(.041f+.011f*sinf(12*u+phase)+current);
+        h+=swell*(.031f+current+.017f*sinf(13*u-3*y))*
+            (1-.82f*bell((u-x+.922f*size)/.157f));
+        h+=.048f*bell((u-x+.377f)/.224f)*ramp(1.4f-2*z);
+        float w=width(u)+reeding(u-.034f*y)+.007f*sinf(9*y-6*u);
+        return V3{u,h*(.5f+.5f*y),z*w+.013f};
+    },[&](float a,float t) {
+        float edge=cosf(a)+.14f*sinf(t*21);
+        return edge>.68f&&fabsf(sinf(a))>.57f?linen:edge<-.43f?hollow:shallows;
+    });
+    g.make(std::move(m),scale({side,1,1}));
+    m=Mesh{};
+
+    // Unequal heads break inwards. The section is broad across the bed
+    // and narrows at its throat, then thins to an overhanging edge.
+    const Cut curl[]={
+        {{.561f,.066f,0},.954f,.392f},{{.529f,.219f,0},1,.329f},
+        {{.493f,.419f,0},.975f,.256f},{{.432f,.616f,0},.934f,.191f},
+        {{.329f,.764f,0},.91f,.149f},{{.203f,.841f,0},.865f,.13f},
+        {{.117f,.844f,0},.791f,.108f},{{.043f,.766f,0},.706f,.092f},
+        {{.019f,.633f,0},.637f,.068f},{{.061f,.517f,0},.553f,.051f},
+        {{.138f,.48f,0},.425f,.025f},{{.17f,.52f,0},.326f,.005f}};
+    float split=first+(.429f+.057f*cosf(phase))*(right-first);
+    float lip2=split+(.582f+.097f*sinf(phase))*(right-split);
+    const float breaks[]={first,split,lip2,right};
+    for(int i=0;i<3;i++) {
+        float a0=breaks[i],w=breaks[i+1]-a0;
+        float bend=phase+4.11f*i;
+        float h=(.297f-.084f*i)*(.984f+.091f*sinf(bend));
+        float span=width(a0+w*.5f)*.961f;
+        auto tip=[&](float a) {
+            return .631f+.063f*sinf(4*a+bend)+.026f*sinf(11*a-.4f*bend);
+        };
+        carve(m,84,64,[&](float a,float t){
+            Cut c=spline(curl,t);
+            V3 tangent=normalize(spline(curl,t+.005f).p-spline(curl,t-.005f).p);
+            V3 normal=cross(Z,tangent);
+            float z=sinf(a),v=cosf(a);
+            float angle=a+.24f*sinf(3*t+bend)+.125f*sin(5*a+t);
+            float flutes=.021f*sinf(13*angle)+.011f*sinf(23*angle+.58f);
+            float groove=.026f*bell((t-tip(a))/.079f)-.019f*bell((t-tip(a)+.093f)/.049f);
+            V3 p=c.p+normal*v*(c.d+(.68f*flutes+groove)*ramp((1-t)*6));
+            float lap=ramp(t*1.96f);
+            float roll=.113f*z*sinf(bend)+.038f*sinf(5*z+bend);
+            float height=p.y*(1-.232f*z*z+.087f*z*cosf(bend));
+            height+=(.097f*sinf(8*z+bend)+.053f*sinf(14*z+.44f*bend))*ramp((t-.47f)*2.51f);
+            float dx=p.x+lap*(.094f*z*z+roll+.031f*sinf(9*z+4*t));
+            float fold=.046f*bell((z-.894f+.113f*sinf(7*t+bend))/.104f)*sinf(29*t+bend);
+            float depth=span*(z*(c.w+flutes+fold)+.112f*sinf(3*t+bend)*lap);
+            return V3{a0+w*dx,std::max(.02f,.037f+h*height),depth+.013f};
+        },[&](float a,float t) {
+            float front=t-tip(a);
+            return front>0?linen:front>-.074f?shallows:cosf(a)>.18f?hollow:shallows;
+        });
+    }
+    g.make(std::move(m),scale({side,1,1}));
+}
+
 void reclining(const Group& g,float side,bool rear,float size) {
     bool maiden=rear==g.east;
-    Drapery d{false,linen,maiden?earth:Finish{MARBLE,0xc0d7da},rear?blue:minium,rear?1.9f:.4f,maiden};
+    Finish mantle=g.east?(maiden?earth:Finish{MARBLE,0xc0d7da}):
+        (maiden?Finish{MARBLE,0xe08e62}:Finish{MARBLE,0xe5cb91});
+    Drapery d{false,linen,mantle,rear?blue:minium,rear?1.9f:.4f,maiden};
     float x=side*(rear?7.412f:7.29f);
     Affine pose=translate({x,.038f,rear?-.023f:.045f})*scale({size*side,size,size});
-    g.shoe(x-1.133f*size,x+1.133f*size,.011f,.805f,.038f);
+    tide(g,fabsf(x),size,side,side+(g.east?.51f:3.93f));
     Mesh m;
     V3 hip{0,.196f,0};
     float twist=g.east?(rear?.25f:.038f):(rear?-.171f:-.304f);
     Affine chest=translate(hip)*rotX(rear?.193f:-.12f)*rotZ(rear?.886f:1.031f)*rotY(twist)*translate(-hips);
     bodice(m,d,chest);
+    if(!maiden||!g.east) shoulderFold(m,d,chest,rear?1:-1,false);
     V3 elbow{rear?-.601f:-.62f,.041f,maiden?.099f:.064f};
     float swing=maiden?.123f:.183f;
     Limb prop{elbow,elbow+V3{maiden?-.193f:-.159f,-.014f,swing},
@@ -1555,30 +1727,49 @@ void reclining(const Group& g,float side,bool rear,float size) {
         {{.041f,.187f,0},.184f,.201f},{{.276f,.209f,.012f},.178f,.207f},
         {{.388f,.216f,.019f},.153f,.204f},{{.57f,.136f,.031f},.095f,.171f},
         {{.647f,.121f,.047f},.081f,.155f}};
-    carve(m,72,59,[&](float a,float t){
+    auto border=[&](float a,float t) {
+        float y=-sinf(a),z=cosf(a);
+        return t-.384f+.071f*cosf(a+twist*3)+(.157f+.047f*side)*y
+            +.042f*z*z+.026f*sinf(3*a+side);
+    };
+    // Keep the woven stripe on one pair of rows even where it turns
+    // steeply beneath the hand, with more cloth in the hollow of the knee.
+    carve(m,154,112,[&](float a,float row){
+        float drift=std::clamp(-border(a,.384f),-.192f,.211f);
+        float t=row+drift*ramp(row/.384f)*ramp((.932f-row)/.548f);
         Cut c=spline(sidecloth,t);
         float z=cosf(a),phase=twist*6+.32f*side;
         float r=.005f*sinf(35*t+5*z+phase)+.004f*cosf(16*t-4*a);
         float uplift=bell((t-.613f)/.167f);
-        float rise=(rear?.14f:.061f)*uplift*ramp(.9f*z+.33f);
-        for(int i=0;i<5;++i) {
-            float v=.175f+i*.148f+.047f*sinf(phase+i*3.5f);
-            float u=t-v-.06f*cosf(a+phase)-(.135f-.078f*v)*sinf(a)+.059f*z*z;
-            r+=.018f*bell((u-.038f)/.035f)-.031f*bell(u/.024f);
+        float rise=(rear?.142f:.047f)*uplift*ramp(.9f*z+.33f);
+        for(int i=0;i<6;++i) {
+            float v=.136f+i*.142f+.027f*sinf(phase+i*3.5f);
+            float u=t-v-.049f*cosf(a+phase)-(.151f-.079f*v)*sinf(a)+.061f*z*z;
+            r+=.012f*bell((u-.028f)/.035f)-.022f*bell(u/.025f);
         }
-        r*=1-.51f*ramp(2.3f*z)*uplift;
-        V3 q=c.p+V3{.032f*sinf(2*a),-(c.w+r)*sinf(a)+rise-.037f*ramp(-z),(c.d+r)*z};
+        r*=1-.67f*ramp(2.3f*z)*uplift;
+        float lip=t-.384f-drift;
+        r+=.021f*bell(lip/.054f)-.015f*bell((lip-.045f)/.023f);
+        // Pinch and release two oblique runs at the raised knee.
+        float fan=sinf(a)+.49f+.76f*(t-.57f)+.26f*cosf(t*6+side);
+        float tail=ramp((t-.28f)*3.6f)*ramp(2*z);
+        for(float path:{fan,fan-.31f,fan-.79f+.31f*t}) {
+            r+=tail*(.011f*bell((path-.121f)/.133f)-.014f*bell(path/.107f));
+        }
+        float fall=rear?.061f:.021f;
+        float dip=fall*ramp(z*3.04f)*bell((t-.701f)/.206f)*ramp(1.6f*sinf(a));
+        V3 q=c.p+V3{.029f*sinf(2*a),-(c.w+r)*sinf(a)+rise-dip-.037f*ramp(-z),(c.d+r)*z};
         q.y=std::max(.002f,q.y);
         return q;
     },[&](float a,float t){
-        if(t>.926f||t<.083f) return d.edge;
-        if(t>.871f&&sinf(18*a)>.26f) return d.edge;
+        if(fabsf(t-.384f)<.01f||t>.954f) return d.edge;
+        if(t>.914f&&sinf(18*a)>.26f) return d.edge;
         return d.sash;
     });
     // Rolled himation carries the pelvis. Its front edge bunches
     // against the lower length and turns back under the forearm.
-    const Cut roll[]={{{-.474f,.051f,-.013f},.028f,.018f},
-        {{-.406f,.059f,.021f},.074f,.051f},{{-.281f,.077f,.036f},.153f,.075f},
+    const Cut roll[]={{{-.551f,.032f,-.017f},.058f,.029f},
+        {{-.411f,.044f,.023f},.109f,.051f},{{-.281f,.072f,.036f},.162f,.075f},
         {{-.12f,.094f,.007f},.16f,.086f},{{-.018f,.119f,0},.117f,.056f}};
     carve(m,40,32,[&](float a,float t){
         Cut p=spline(roll,t);
@@ -1591,38 +1782,6 @@ void reclining(const Group& g,float side,bool rear,float size) {
     g.t.head(g.label,g.base()*pose*chest,maiden?knot:beard,false,rear?-.433f:.247f,maiden?.118f:-.176f,rear?-.63f:-.711f);
     g.make(std::move(m),pose);
 
-    Mesh end;
-    for(int i=0;i<3;++i) {
-        float phase=twist*11+1.6f*i+side;
-        float u=i*.308f+.045f*sinf(phase),h=(.264f-.23f*u)*(.86f+.156f*cosf(phase)),z=.037f*sinf(phase);
-        V3 p{8.511f+u,.028f,z};
-        float w=.973f-u*.54f;
-        // The tide runs up a trough into an open spiral of foam.
-        Finish sea{MARBLE,0x86adbc};
-        carve(end,22,42,[&](float a,float t) {
-            float u=1-t;
-            float angle=-1.27f+6.19f*t;
-            float radius=(1.014f-.824f*t);
-            float swell=.078f*powf(1.03f-t,.713f)*w;
-            float dx=(.323f*u*u*u+.146f*radius*cosf(angle))*w;
-            float dy=.542f*h*(1.012f+radius*sinf(angle));
-            return p+V3{dx,.035f*w*u+dy,0}+Z*(swell*sinf(a))
-                 +V3{cosf(angle),sinf(angle),0}*(swell*.655f*cosf(a));
-        },[&](float a,float t){return t>.477f||cosf(a)>.77f?linen:sea;});
-        model(end,sea,{{p+V3{.086f,.009f,0},.041f,.021f},
-            {p+V3{.177f,.033f,0},.119f*w,.051f*w},
-            {p+V3{.227f,.012f,0},.079f*w,.038f*w},
-            {p+V3{.296f,.012f,0},.019f,.018f}},Z,14,3);
-        for(float s:{-1.f,1.f}) {
-            V3 tip=p+V3{.058f*w,h*.816f,.039f*s};
-            model(end,Finish{MARBLE,0x98bcbd},{{p+V3{.367f,.009f,.043f*s},.016f*w},
-                {p+V3{.248f,.039f,.066f*s},.058f*w,.041f*w},
-                {p+V3{.154f*w,h*.542f,.071f*s},.037f*w,.027f*w},
-                {p+V3{.114f*w,h*.741f,.047f*s},.024f*w},{tip,.005f*w}},Z,13,3);
-        }
-    }
-    ashlar(end,{8.984f,.021f,0},{1.126f,.042f,.363f},MARBLE,1034,.007f);
-    g.make(std::move(end),scale({side,1,1}));
 }
 
 void east(Studio& t) {
@@ -1680,6 +1839,9 @@ void galleries(Studio& t,bool east) {
         frame("shore",7.101f,.515f,19,.623f);
         frame("edge",7.64f,.436f,21,.07f);
         t.view(half+"crest",a,{s*8.926f,.311f,1.171f},{s*8.989f,.158f,.061f},34,light);
+        t.view(half+"foam",a,{s*7.855f,.421f,1.365f},{s*8.734f,.156f,.04f},28,light);
+        t.view(half+"bank",a,{s*6.639f,.218f,1.402f},{s*6.722f,.222f,.215f},23,light);
+        t.view(half+"cloth",a,{s*7.871f,.518f,1.426f},{s*7.482f,.334f,.16f},29,light);
         t.view(half+"support",a,{s*6.297f,.544f,1.321f},{s*6.921f,.34f,.115f},31,light);
         frame("outer",east?5.196f:5.719f,.739f,east?30:24,.628f);
         frame("mid",east?3.462f:3.111f,1.021f,37,-.867f);
@@ -1688,6 +1850,7 @@ void galleries(Studio& t,bool east) {
     }
     if(east) {
         t.view(side+"elder",a,{3.369f,1.091f,2.007f},{5.132f,.798f,.032f},36,9);
+        t.view(side+"sit",a,{4.239f,1.043f,1.036f},{5.021f,.529f,.14f},27);
         t.view(side+"chair",a,{5.486f,.678f,1.214f},{5.156f,.541f,.015f},34);
         t.view(side+"crown",a,{-1.174f,1.828f,3.473f},{-1.339f,1.871f,0},34.9f);
         t.view(side+"bull",a,{-3.224f,.976f,2.996f},{-4.84f,.721f,0},34.4f);
@@ -1701,6 +1864,8 @@ void galleries(Studio& t,bool east) {
             float x=s<0?4.518f:4.317f;
             t.view(side+(s>0?"r-chair":"l-chair"),a,{s*(x+.446f),.756f,1.207f},
                 {s*(x-.097f),.59f,.065f},37,light);
+            t.view(side+(s>0?"r-sit":"l-sit"),a,{s*(x-.946f),1.017f,1.161f},
+                {s*(x-.238f),.601f,.176f},32,light);
         }
         t.view(side+"strings",a,{.574f,1.717f,2.242f},{.169f,1.951f,.314f},39,light);
         t.view(side+"veil",a,{2.331f,1.162f,3.212f},{2.351f,1.446f,.087f},35,light);
