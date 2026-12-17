@@ -3637,3 +3637,19 @@ Prioritise **bronze, stone and dusk activity**. Hang narrower folds from shoulde
 | S8 1224 | 3/3 | 3/3 | Thumb and raised fingertips under fluting. Rigid palm, thin trailing finger. |
 
 Prioritise **foreground motion, fitted paving and weight**. Address the earlier smear independently and bring a return or joint into W3. Bed the shaft, break dressed edges and concentrate dirt near joints. Give the foot, hand and cloth an asymmetrical response to the load. Tone down reflections. Compare 2 and 3. No continuous playback or concealed joint assessment.
+
+## 154 · Continuity through the three passages
+
+**Minimum 3/5 in clay and final.** A fresh judge inspected [180 consecutive-frame samples in clay](../out/scratch/cadence/trace.log), locked the scores and then compared the corresponding 180 colour frames, both target boards and originals 1–8. These are three runs, 36, 36 and 108 frames long. Six columns left to right on each sheet. All clay frames used the final executable, nine samples per pixel at 960 × 540 and −0.70 EV. The colour sheets use the actual frames supplied to the encoder. Each panel is 290 pixels wide. Scores concern communication and continuity over the stated intervals.
+
+| Frames | Clay | Final | Visible action |
+| --- | ---: | ---: | --- |
+| 696–731 · [clay](../out/scratch/cadence/clay-696.png) · [colour](../out/scratch/cadence/colour-696.png) | 4 | 4 | Cart and stoa give way to the theatre at 719/720. Gestures carry across the cut. |
+| 1040–1075 · [clay](../out/scratch/cadence/clay-1040.png) · [colour](../out/scratch/cadence/colour-1040.png) | 4 | 4 | Thick masonry, fluted supports and an open panelled door surround a stable sunlit court. Threshold blurs. |
+| 1152–1187 · [clay](../out/scratch/cadence/clay-1152.png) · [colour](../out/scratch/cadence/colour-1152.png) | 4 | 4 | Passing columns reveal the court below the painted order. |
+| 1188–1223 · [clay](../out/scratch/cadence/clay-1188.png) · [colour](../out/scratch/cadence/colour-1188.png) | 4 | 4 | Feet, plinth and shadow hold steady through the turn. Bowl briefly overlaps steps. |
+| 1224–1259 · [clay](../out/scratch/cadence/clay-1224.png) · [colour](../out/scratch/cadence/colour-1224.png) | 3 | 3 | Hand and level dish stay in view. The profile merges with columns, folds repeat and shiny bands appear. Feet leave frame. |
+
+The only cut the judge detected was at 719/720. There was no clear single-frame jump, sudden change of contact, flash or geometry pop, including across 1187/1188 and 1223/1224. This also covers the four flags in the [sequence check](../out/scratch/shutter-cut/checks.log).
+
+Prioritise **the approach to the dish, threshold speed and market exchange**. Shift the final approach sideways to clear the column and work on drapery, patina and base wear. Ease the foreground at 1046–1057. Give one exchange space to read at 696–719. Compare 2 and 3. Individual images at this scale cannot prove fine contacts, real-time cadence or sound.
