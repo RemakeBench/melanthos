@@ -589,3 +589,161 @@ For the [stair ray test](../../tests/vegetation_shade.cpp) run the following on 
 flock build/build.lock g++ -O3 -std=c++20 -Isrc tests/vegetation_shade.cpp build/libscene.a -o build/sky-r4/shade
 build/sky-r4/shade build/vegetation-r4/scene.bin
 ```
+
+## R5 · light through leaves, stone and the waterline
+
+The matched tests use a single saved city on the light pod, `build/lighting100/city.bin`, the 75 million triangle assembly from the start of this round. All cameras and moving placements come from that snapshot and the lens sampler. The control uses the pipeline from f8b541d. Between that build and bb95f3b there were no source changes. C is the final lighting code added to that baseline. No change to the solar direction, named lenses, cloud density calculation, cloth, film, smoke or wave code. Use [the original eight references](../../refs/) and [the reference meters](../ART_BIBLE.md) for comparison.
+
+### Review order
+
+[The inspection files](../../out/scratch/sky-r5/) include native [clay details](../../out/scratch/sky-r5/cases-clay.png) and the [corresponding colour pairs](../../out/scratch/sky-r5/cases-colour.png). Inspect in that order. The pairs compare the control on the left with C on the right. Each panel is an unscaled 184 × 99 crop. Coordinates below give the top left pixel in its source frame.
+
+| Row | Pose and feature | x, y |
+|---|---|---|
+| 1 | 3, upper stair returns and coping | 656, 57 |
+| 2 | 4, small breaks in the foliage shadow on the treads | 545, 424 |
+| 3 | 5, seat edges and figures in the aisle | 66, 213 |
+| 4 | 6, hull seam and water contact below the oar | 191, 352 |
+| 5 | 7, thin sunlight on the tower return | 303, 394 |
+| 6 | 8, source above the quay and broken reflection | 349, 264 |
+| 7 | 8, upper stair among dark rock faces | 738, 92 |
+| 8 | +bvegetation-potter-detail, silver olive underside next to fruit | 318, 125 |
+| 9 | +avegetation-wild-detail, broad leaf crossing its neighbour | 257, 114 |
+| 10 | life-haul-sole, sole and deck | 97, 262 |
+| 11 | ships-plank-join, gangway end and sleeper | 231, 218 |
+| 12 | effects-quay-face, light below the quay | 266, 217 |
+
+### Ray audit
+
+* All six morning meters use the same normalized (0.884, 1, 0.334) sun. The direct ray samples a radius 0.00465 disc with `rng.pair(2)`. Sky return toward the open eastern water uses an angular lobe with its centre at (0.836, 0.52, 0.17), applied to sky radiance. The air column grows through the middle distance from 170 to 581 m. The revised curve for each meter depends on exposed scene luminance. There are no image-space object masks.
+* For the back of a leaf, `leafLight` measures the sun path through the first matching exit in the same instance. Transmission attenuates red, green and blue at 1230, 815 and 1520 inverse metres over that path plus 90 μm, capped at 3.2 mm. A second leaf within 61 cm can pass a smaller green fraction through its own exit. All remaining blockers still cast shadows. The cap and absorption coefficients are artistic choices. Thin-sheet fallback applies where no paired exit can be measured. Secondary paths keep the same green pigment and use single-sheet transmission.
+* For an opaque, non-metal support with upward geometric normal component above .55, at depth zero in cast sun shadow, sample a cosine direction from the geometric normal using `rng.pair(24)`. Query `OPAQUE_ONLY` to a distance of .025 + .21 × `rng.pair(25).x` metres. If obstructed, retain .27 of the diffuse colour for indirect scatter. This deliberately biases indirect light to retain small contact shadows through the filter. It leaves the primary direct beam, albedo guide and water interface alone. Water contact changes with sky radiance and grade. Evening firelight is evaluated separately.
+* Lamp spill on dry surfaces gains 21% at dusk. The sea receives .198 to .379 of the finite lamp power over the existing distance falloff, previously .328 to .599. The 33 × 30 source region at (405,288) goes from luma 82.84 to 87.03. The 33 × 40 region immediately below at (405,324) goes from 88.48 to 82.85. These windows include masonry, waves and gaps in the light.
+
+### Matched measurements
+
+The [meters](../../out/scratch/sky-r5/meters.txt) are display Rec.709 code values. In the table, the last two columns give HSV saturation in percent and red minus blue for C. The eight colour frames use 1008 × 567, 11 spp and three indirect bounces. Each shows 0.000% with all channels at least 252 to the reported precision.
+
+| Lens | Reference mean ± SD | Control | C | S | R−B |
+|---|---|---|---|---|---|
+| 1 | 100.28 ± 47.12 | 99.17 ± 42.46 | 98.99 ± 42.85 | 40.84 | −22.23 |
+| 2 | 134.91 ± 54.62 | 135.67 ± 50.37 | 136.52 ± 52.21 | 42.37 | 17.71 |
+| 3 | 119.44 ± 60.45 | 117.47 ± 54.37 | 118.16 ± 56.92 | 43.59 | 32.68 |
+| 4 | 119.07 ± 53.37 | 115.05 ± 51.51 | 118.17 ± 55.06 | 38.21 | 38.01 |
+| 5 | 134.93 ± 52.71 | 132.88 ± 45.59 | 134.34 ± 51.43 | 34.55 | 30.60 |
+| 6 | 128.78 ± 61.25 | 130.63 ± 52.57 | 128.01 ± 59.54 | 34.59 | −12.91 |
+| 7 | 112.00 ± 53.61 | 109.92 ± 48.95 | 111.55 ± 52.18 | 38.42 | 42.35 |
+| 8 | 73.60 ± 39.09 | 73.28 ± 36.71 | 72.53 ± 37.67 | 35.04 | −11.83 |
+
+The seat patch (82,210,172,138) changes from 104.92 ± 40.33 to 101.93 ± 45.97. The gear patch (736,452,131,51) in 6 changes from 110.88 ± 49.91 to 105.83 ± 54.13. The shielded hull at (203,311,195,58) drops from 69.93 to 62.11. The shaded stair in 4 at (526,428,315,108) grows warmer, R−B 28.32 to 35.65. The coping in 8 at (784,86,84,92) gains separation from 19.86 to 21.35 SD and remains a dark detail. View 1 still has less contrast than its reference. Small leaves and narrow ridges show sample noise in these tests.
+
+At 720 × 405, 17 spp the potter reverse at (458,148,29,18) changes from RGB 85.6 / 77.9 / 82.2 to 67.8 / 79.7 / 36.9. The darker fold at (420,193,10,14) changes from 75.5 / 71.9 / 78.1 to 57.8 / 69.1 / 37.7. The wild leaf at (328,198,38,14) and its shaded neighbour at (383,169,34,18) finish at 55.0 / 78.0 / 31.3 and 36.6 / 54.5 / 28.1. The visible overlaps are projections through live branches. These are image samples, with no claim of an exact leaf count on every sun ray.
+
+[Trace log](../../out/scratch/sky-r5/trace.txt) on the RTX 4090, sm_89. For the eight numbered views, sum of trace seconds was 2.204 in the control, 2.415 in B and 2.268 in C. The repeat control was 2.202. C limits the two-leaf path to the first sun hit and narrows the support normal test from .28 to .55. The largest remaining cost is 7, .482 seconds against .449. Logs contain four blocks in order of control, B, C and repeat control. Compare lines 34–41, 72–79, 129–136 and 180–187. This was a shared pod at inspection resolution. The times exclude loading, scene updates and PNG output.
+
+### Full panels and times
+
+Use the files with the `-L` suffix. They contain C, three columns at 338 pixels per panel. The smaller files without this suffix contain the B preview. Its mean and standard deviation differ from C by at most .06 and .02 in the numbered views. The older six-panel hour preview has a different layout and exposure. The independent [pose log](../../out/scratch/sky-r5/viewpoints.tsv) gives path, mode, width, spp, EV offset, camera light ID, scene seconds, eye, target, vertical field of view, focus and aperture. Each row describes its source render.
+
+| First read | Then compare | Panels, left to right by row |
+|---|---|---|
+| [Neutral clay](../../out/scratch/sky-r5/model-L.png) | [Colour](../../out/scratch/sky-r5/day-L.png) | 1, 2, 3 / 4, 5, 6 / 7, 8, f0 / f1296, f1584, f1799 |
+| [Connections in clay](../../out/scratch/sky-r5/parts-c-L.png) | [Connections in colour](../../out/scratch/sky-r5/parts-L.png) | Potter olive in use, backlit fruit, wild overlap / sacred olive cluster, stair canopy shadow, loaded wicker / sole on deck, hauler, deployed gangway / gangway landing, bow and shallows, lit quay |
+| [Scheduled clay](../../out/scratch/sky-r5/hour-L.png) | [Time measurements](../../out/scratch/sky-r5/detail.txt) | f0, 4, 6 / f648, 7, f1296 / 8, f1584, f1799 |
+| [Clay crops](../../out/scratch/sky-r5/cases-clay.png) | [Control and C](../../out/scratch/sky-r5/cases-colour.png) | Twelve rows as listed above |
+
+Compare [the schedule](../../out/scratch/sky-r5/scheduled.txt) against a neutral survey with identical seed, lenses, animation, shutter and exposure. In gray, 4 and 6 match to two decimals. The initial sail in dawn light changes from mean 157.31 to 136.20 and its cast shadow extends toward the left. At f648 the noon figure and canopy study changes from 127.06 to 130.86. Late sun changes 7 from 128.86 to 139.59. Dusk changes 8 from 147.16 to 103.32. This survey changes the sky preset in a separate executable. It keeps clay's opaque water and grey materials, with no visible flame emission or smoke. The night light sampler can still illuminate nearby surfaces. Production clay continues to use the common neutral survey. The lower right of the potter reverse still contains a small pale return. The tower catches a thin edge of sunlight and the stair is still subtle against the blue cliff.
+
+### Reproduce the samples
+
+All compilation and rendering took place on `POD=light ops/remote` in the project. Use a normal GPU slot and the shared build lock. The runner below lives in `build/sky-r5/probe.cpp` on the pod. For independent replay, save these two blocks under the same build directory. The second block is `clockC.cu`. It includes the renderer once, replacing just the selection of the sky for this inspection binary. No CMake or production command-line changes are required.
+
+```cpp
+#include "render.hpp"
+#include "image.hpp"
+#include "cameras.hpp"
+#include "gpu/daylight.hpp"
+#include <iostream>
+#include <sstream>
+#include <iomanip>
+using namespace polis;
+int main(int argc, char** argv){
+    Scene s=Scene::load(argv[1]);
+    s.update(0,FILM_SHUTTER);
+    Renderer r(s);
+    RenderOptions o;
+    o.bounces=3;
+    std::string dir,row;
+    int mode;
+    while(std::cin>>dir>>mode>>o.w>>o.spp>>o.exposure>>row) {
+        o.h=o.w*9/16;
+        o.clay=mode!=0;
+        std::istringstream line(row);
+        std::string id;
+        while(std::getline(line,id,char(44))){
+            bool moving=id.size()>1 && id[0]==102 && id[1]>=48 && id[1]<=57;
+            int frame=moving?std::stoi(id.substr(1)):0;
+            float t=frame/float(FILM_FPS);
+            if(t!=s.time){s.update(t,FILM_SHUTTER);r.update(s);}
+            bool leaf=id[0]==43;
+            std::string target=leaf?id.substr(2):id;
+            auto p=s.findCamera(target);
+            if(!moving&&!p) {std::cerr<<id<<" missing\n";continue;}
+            Camera c=moving?sampleFilm(frame):*p;
+            if(leaf){
+                float radius=id[1]==97?.135f:(id[1]==98?.062f:.36f);
+                V3 aim=normalize(morningSun()+V3(-.168f,.126f,.079f));
+                c.eye=c.target-radius*aim;
+                c.vfov=id[1]==98?33:41;
+                c.aperture=0;c.focus=radius;
+            }
+            if(id.starts_with("life-haul")||id.starts_with("ships-")||id.starts_with("harbour-"))
+                c.lighting=6;
+            std::string path=dir+"/"+id+".png";
+            std::cout<<std::setprecision(9)<<path<<" "<<mode<<" "<<o.w<<" "<<o.spp<<" "<<o.exposure<<" "<<c.lighting<<" "<<t<<" ";
+            for(auto q:{c.eye,c.target}) std::cout<<q.x<<","<<q.y<<","<<q.z<<" ";
+            std::cout<<c.vfov<<" "<<c.focus<<" "<<c.aperture<<std::endl;
+            writePNG(path,Image{o.w,o.h,r.render(c,o)});
+        }
+    }
+}
+```
+
+```cpp
+#include "gpu/sea.cuh"
+#define skyPreset(id,table,t) skyPreset(camera.lighting,table,t)
+#include "render.cu"
+#undef skyPreset
+```
+
+Use the saved scene or rebuild the same 19-module assembly from the snapshot before later scene revisions. The executable named `pre` used the control pipeline, linked with the same command as `c` before changing the three GPU headers. Supply the three mode blocks to their listed binaries. Each binary reads its rows in order. Mode 2 is reserved for the separate clock wrapper. Both clay surveys precede their respective colour comparisons. The main and connection samples use the default seed 42 and denoiser, and the runner makes no aperture changes except in the three reverse leaf tests.
+
+```sh
+d=build/sky-r5
+scene=build/lighting100/city.bin
+mkdir -p "$d"/{c-model,c-parts-c,c-main,c-extra,day-c,hour-c,rgb-c}
+flock build/build.lock cmake --build build -j10
+flock build/build.lock g++ -std=c++20 -O2 -Isrc $d/probe.cpp build/libpipeline.a build/libscene.a build/libimages.a -L/usr/local/cuda/lib64 -lcudart -o $d/c
+flock build/build.lock /usr/local/cuda/bin/nvcc -std=c++20 -O3 -DNDEBUG -arch=sm_89 --use_fast_math -lineinfo -Isrc -c $d/clockC.cu -o $d/clockC.o
+flock build/build.lock g++ -std=c++20 -O2 -Isrc $d/probe.cpp $d/clockC.o build/libpipeline.a build/libscene.a build/libimages.a -L/usr/local/cuda/lib64 -lcudart -o $d/dateC
+$d/c "$scene" <<EOF
+$d/c-model 1 1008 6 -0.75 1,2,3,4,5,6,7,8,f0,f1296,f1584,f1799
+$d/c-parts-c 1 720 7 -0.75 vegetation-potter-detail,+bvegetation-potter-detail,+avegetation-wild-detail,+avegetation-sacred-detail,vegetation-step-shade,harbour-freight-low,life-haul-sole,life-haul-oblique,ships-plank-face,ships-plank-join,ships-quarter-berth,effects-quay-face
+$d/c-main 0 1008 11 0 1,2,3,4,5,6,7,8,f0,f1296,f1584,f1799
+$d/c-extra 0 720 17 0 vegetation-potter-detail,+bvegetation-potter-detail,+avegetation-wild-detail,+avegetation-sacred-detail,vegetation-step-shade,harbour-freight-low,life-haul-sole,life-haul-oblique,ships-plank-face,ships-plank-join,ships-quarter-berth,effects-quay-face
+EOF
+$d/c "$scene" <<EOF
+$d/day-c 1 768 5 -0.75 f0,4,6,f648,7,f1296,8,f1584,f1799
+EOF
+$d/dateC "$scene" <<EOF
+$d/hour-c 2 768 5 -0.75 f0,4,6,f648,7,f1296,8,f1584,f1799
+EOF
+$d/c "$scene" <<EOF
+$d/rgb-c 0 768 8 0 f0,4,6,f648,7,f1296,8,f1584,f1799
+EOF
+./build/analyze stats $d/c-main/*.png
+./build/analyze crop $d/c-main/5.png $d/seat.png 82 210 172 138
+./build/analyze stats $d/seat.png
+```
+
+All measurements use the PNG before sheet reduction. `build/analyze sheet` takes the destination, column count, panel width and the sources in the panel order above. The unscaled detail sheets use one or two columns and a width of 184. Caution when reading the earlier material in this document, as lens registrations have moved since R4.

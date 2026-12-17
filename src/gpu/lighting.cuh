@@ -22,12 +22,26 @@ DEV float sheetFraction(Material m,Mat mat) {
 DEV V3 sheetTint(V3 color,Mat mat) {
     if(mat!=FABRIC && mat!=LEAF && mat!=GRASS) return color;
     V3 c=clamp(color,0,1);
+    if(mat==LEAF) {
+        // The silvery outer hairs scatter reflected skylight. Transmission
+        // passes through the green tissue under that layer on either face.
+        float green=clamp(.68f*c.y+.32f*sqrtf(c.y),.053f,.57f);
+        return V3(fminf(.714f*green,.42f*c.x+.195f*sqrtf(c.x)),green,
+                  fminf(.23f*green,.41f*c.z+.047f*sqrtf(c.z)));
+    }
     float fraction=mat==FABRIC?.30f*smoothStep(.03f,.38f,luma(c)):.45f;
     return mix(c,V3(sqrtf(c.x),sqrtf(c.y),sqrtf(c.z)),fraction);
+}
+DEV V3 leafReflectance(V3 c) {
+    // Preserve the lighter, felted underside but keep its blue return
+    // below the green peak. The darker cuticle needs much less correction.
+    float felt=smoothStep(.093f,.268f,c.z);
+    return mix(c,V3(fminf(c.x,.797f*c.y),c.y*.89f,fminf(c.z,.486f*c.y)),felt);
 }
 DEV Material thinLayer(Material m,Mat mat,bool back) {
     m.transmit=sheetFraction(m,mat);
     if(back) m.color=sheetTint(m.color,mat);
+    else if(mat==LEAF && m.transmit>0) m.color=leafReflectance(m.color);
     return m;
 }
 DEV float smith(float nv,float a2) {
@@ -83,6 +97,7 @@ DEV V3 scatter(Material m,const Surface& h,V3 v,Sampler& rng,int depth,V3& weigh
     V3 l=clear ? normalize(-v+localToWorld(-v,disk(u))*.051f)
                : cosine(back?-h.normal:h.normal,u);
     if(back) m.color=sheetTint(m.color,h.mat);
+    else if(h.mat==LEAF && m.transmit>0) m.color=leafReflectance(m.color);
     weight*=m.color*((.958f*(1-m.metal))/(1-p));
     if((dot(h.ng,l)<0)!=back) weight=V3();
     return l;
@@ -122,6 +137,26 @@ DEV bool visible(const World& world,const Surface& h,V3 l,float dt,float end=INF
     Ray ray{h.offset(l),l};
     if(q==ANY_SOLID && throughSheet(h,l)) end-=crossSheet(world,h,ray,dt,end);
     return trace(world,ray,dt,end,q).instance==NONE;
+}
+
+// Measure the light path through the actual lenticular cross section.
+// A taper transmits more than the raised rib. One more overlapping blade
+// can pass a filtered fraction. Stems, fruit and dense groups stop it.
+__device__ __noinline__ V3 leafLight(const World& world,const Surface& h,V3 l,float dt) {
+    Ray r{h.offset(l),l};
+    float gauge=crossSheet(world,h,r,dt,INF);
+    float thickness=fminf(gauge+.00009f,.0032f);
+    V3 light=expVec(-V3(1230,815,1520)*thickness)*1.98f;
+    Hit hit=trace(world,r,dt);
+    if(hit.instance==NONE) return light;
+    if(hit.t>.61f) return {};
+    Surface next=surface(world,r,hit);
+    if(next.mat!=LEAF) return {};
+    r.o=next.offset(l);
+    float path=crossSheet(world,next,r,dt,INF);
+    light*=V3(.115f,.247f,.046f)*__expf(-676*path);
+    if(trace(world,r,dt,INF,ANY_SOLID).instance!=NONE) return {};
+    return light;
 }
 
 // A small forward lobe through dry onion skin preserves a soft amber
@@ -204,7 +239,8 @@ __device__ __noinline__ V3 lampLight(const World& world,const Surface& h,V3 v,Ma
     float power=flicker(a.pos,world.time+dt);
     if(day) power*=a.pad*smoothStep(3.5f,2.5f,r);
     else if(water && a.radius>.12f)
-        power*=smoothStep(96,83,r)*(sea?.328f+.271f*smoothStep(15,71,r):.197f);
+        power*=smoothStep(96,83,r)*(sea?.198f+.181f*smoothStep(15,71,r):.197f);
+    else if(!water) power*=1.21f;
     // The source has finite extent. Integrate the hot core and fall
     // away more slowly across the spreading flame and the bright sill.
     float cutoff=a.radius*(a.radius<.061f?(day?3.1f:5.47f):day?1.88f:4.46f);
@@ -252,7 +288,7 @@ __device__ __noinline__ V3 embers(const World& world,const Sky& sky,const Surfac
     return V3(1.47f,.043f+.242f*T*T,.019f*T*T)*glow*heat;
 }
 
-DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Material m,
+DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Material& m,
                    Sampler& rng,float dt,int depth) {
     if(h.mat==EMITTER && world.lightMode) {
         if(depth!=0) return V3();
@@ -268,6 +304,10 @@ DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Mater
     V3 l=sunSample(sky,rng);
     if(dot(h.ng,l)<=0 && m.transmit<=0) return fire;
     V3 f=directBsdf(thinLayer(m,h.mat,dot(h.normal,l)<0),h.normal,v,l);
+    // Reserve the two-blade path integral for primary sunlit leaves.
+    // Indirect rays use the same pigment and the single-sheet estimate.
+    if(!depth && h.mat==LEAF && m.transmit>0 && dot(h.ng,l)<0 && dot(h.normal,l)<0)
+        return f*sky.direct*leafLight(world,h,l,dt)+fire;
     if(h.mat==PEEL && m.transmit>0 && dot(h.ng,l)<0) {
         // Backlit wrinkles scatter light preferentially forwards.
         float aim=saturate(-dot(v,l));
@@ -275,8 +315,17 @@ DEV V3 directLight(const World& world,const Sky& sky,const Surface& h,V3 v,Mater
     }
     if(world.lightMode && (h.mat==BULB || h.mat==PEEL))
         return f*sky.direct*peelLight(world,h,l,dt)+fire;
-    if(maxcomp(f)<1.e-6f || !visible(world,h,l,dt)) return fire;
-    return f*sky.direct+fire;
+    if(maxcomp(f)<1.e-6f) return fire;
+    if(visible(world,h,l,dt)) return f*sky.direct+fire;
+    // Retain short-range loss of sky fill at shaded contacts when filtering
+    // indirect illumination. A cosine sample and a soft range limit
+    // look for real nearby blockers. The direct beam stays unmodified.
+    if(!depth && h.ng.y>.55f && m.metal==0 && m.transmit<=0 && h.mat!=SEA) {
+        V3 q=cosine(h.ng,rng.pair(24));
+        float extent=.025f+.21f*rng.pair(25).x;
+        if(!visible(world,h,q,dt,extent,OPAQUE_ONLY)) m.color*=.27f;
+    }
+    return fire;
 }
 
 } // namespace polis::gpu

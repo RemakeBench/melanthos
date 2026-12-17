@@ -24,9 +24,9 @@ HD Sky skyPreset(int id,const V3* table,float time) {
     if(id==8) return {normalize(V3(-.96f,-.061f,-.264f)),V3(),
                       {.104f,.096f,.125f},{.054f,.088f,.162f},id,table,time};
     if(id==7) return {normalize(V3(-.412f,.398f,.911f)),{4.24f,2.16f,.628f},
-                      {.178f,.154f,.17f},{.202f,.222f,.29f},id,table,time};
+                      {.161f,.151f,.179f},{.202f,.222f,.29f},id,table,time};
     return {morningSun(),{4.92f,3.64f,2.53f},
-            {.202f,.251f,.311f},{.26f,.394f,.645f},id,table,time};
+            {.169f,.217f,.267f},{.26f,.394f,.645f},id,table,time};
 }
 
 // Spherical exponential atmosphere. Midpoint integration of the
@@ -74,8 +74,9 @@ DEV float solarGlare(float cosine) {
 // the still surface layer reaches closer. Apply the same extinction on
 // either side of the transition to the unresolved sea at the horizon.
 DEV float hazeDepth(int preset,float distance) {
-    if(preset<=6) return .43f+1.92f*smoothStep(560.f,2380.f,distance);
-    if(preset==8) return 1+2.92f*smoothStep(226.f,527.f,distance);
+    if(preset<=6) return .36f+.63f*smoothStep(170,581,distance)+1.36f*smoothStep(581,2380,distance);
+    if(preset==8) return .69f+3.23f*smoothStep(224,488,distance);
+    if(preset==9) return .93f+.57f*smoothStep(230,670,distance);
     return 1;
 }
 
@@ -109,7 +110,7 @@ __global__ void prepareSky(Sky sky,V3* table) {
                 value+=V3(.21f,.035f,.031f)*__expf(-elev*2.8f)*(.68f+.32f*az);
             else {
                 value+=V3(1.31f,.51f,.052f)*(solarGlare(az)*__expf(-elev*3.9f));
-                value+=V3(.118f,.075f,.016f)*smoothStep(.248f,.705f,elev);
+                value+=V3(.055f,.041f,.024f)*smoothStep(.248f,.705f,elev);
             }
         } else {
             float arc=smoothStep(.92f,.14f,elev);
@@ -136,7 +137,7 @@ DEV V3 skyColor(const Sky& sky,V3 d,float altitude=0) {
         // The western bank still sees the sun. Its broad amber return
         // reaches into faces that receive no direct light.
         float west=saturate(dot(d,V3(-.719f,.504f,-.478f)));
-        radiance+=V3(1.35f,.899f,.535f)*(fifth(west)*smoothStep(.035f,.26f,d.y));
+        radiance+=V3(1.23f,.99f,.726f)*(fifth(west)*west*smoothStep(.035f,.26f,d.y));
     }
     if(sky.preset==8) {
         // A bank of high cloud to the southwest still catches low
@@ -150,6 +151,13 @@ DEV V3 skyColor(const Sky& sky,V3 d,float altitude=0) {
         float drift=fractal(q,3)-.5f;
         float depth=smoothStep(0,.049f,d.y)*smoothStep(.24f,.09f,d.y);
         radiance*=V3(1)+V3(.44f,.37f,.17f)*(drift*depth);
+    }
+    // Broad eastern sky over the water. Lift upward-facing returns at
+    // the stair and cliff without introducing a second solar disc.
+    if(sky.preset<=6 || sky.preset==8) {
+        float east=saturate(dot(d,V3(.836f,.52f,.17f)));
+        radiance+=(sky.preset==8?V3(.123f,.127f,.151f):V3(.352f,.337f,.206f))*
+                  (sq(fifth(east))*smoothStep(.115f,.49f,d.y));
     }
     if(d.y<0 && altitude>0) {
         // Continue over the curved sea as individual wave facets become

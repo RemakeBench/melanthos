@@ -15,35 +15,36 @@ DEV V3 tonemap(V3 color,int preset,float ev,float x,float y,bool clay) {
         // falls to half at the stated linear luminance and fades through
         // the midtones, preserving contrast in directly lit surfaces.
         float c=luma(color),bright=c*meters;
-        if(preset<=6) ev+=.125f*(smoothStep(.058f,.35f,bright)-.47f);
+        if(preset<=6) ev+=.246f*(smoothStep(.072f,.49f,bright)-.47f);
         switch(preset) {
         case 2:
             color*=V3(1.042f,.991f,.879f);
             ev-=.342f;
             break;
         case 3:
-            color*=V3(1.036f,1,.918f);
-            ev+=.63f/(1+sq(bright/.35f))-.051f;
+            color*=V3(1.064f,1.036f,.858f);
+            ev+=.57f/(1+sq(bright/.35f))-.047f+.122f*smoothStep(.066f,.46f,bright);
             break;
         case 4:
-            color=mix(color,V3(c),.172f)*V3(.968f,1.008f,1.063f);
-            ev+=1.83f/(1+sq(bright/.145f));
+            color=mix(color,V3(c),.182f)*V3(1.007f,1.125f,1.023f);
+            ev+=1.59f/(1+sq(bright/.136f))+.196f;
             break;
         case 5:
-            ev+=1.48f/(1+sq(bright/.075f))-.378f;
+            color*=V3(1.057f,1.016f,.896f);
+            ev+=1.21f/(1+sq(bright/.077f))-.421f+.224f*smoothStep(.18f,.54f,bright);
             break;
         case 6:
-            color=mix(color,V3(c),.093f);
-            ev+=.245f/(1+sq(bright/.128f));
+            color=mix(color,V3(c),.135f);
+            ev+=.395f*smoothStep(.164f,.575f,bright)-.132f;
             break;
         case 7:
-            color*=V3(1.025f,1,.954f);
-            ev+=.60f/(1+sq(bright/.107f))-.209f;
+            color*=V3(1.085f,1.016f,.902f);
+            ev+=.45f/(1+sq(bright/.087f))-.047f;
             ev-=.50f*smoothStep(.5f,2.2f,bright);
             break;
         case 8:
             color=mix(color,V3(c),.091f);
-            ev+=.34f*(smoothStep(.032f,.163f,bright)-.66f);
+            ev+=.47f*(smoothStep(.032f,.163f,bright)-.73f);
             break;
         }
     }
