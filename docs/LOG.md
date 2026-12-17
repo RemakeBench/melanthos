@@ -2762,3 +2762,26 @@ Prioritise **east 7–10, deck 7–10 and foot 1 and 3–6**. Shape the threshol
 | Cross, all three | 3 each | 3 each | Inbound, Roads and Offing trail forks of repeated scallops and fuzzy foam. |
 
 Prioritise **shoal, land 5 with passage 7, and galley bows with merchant trails**. Cross short slopes and move the caustic network through sunlit shallows in 6. Vary wave direction, break glints into patches and show a larger crop at the theatre. Sweep out flatter shoulders and fragment the two arms at different rates as in 1. Frames show changes at contacts, reflections and blades. Continuous motion and wake decay remain uncertain.
+
+## 111 · At the leaf and the root
+
+**Minimum 2/5 clay and final.** Fresh independent reader locked all eleven [clay sheets](../out/scratch/vegetation-r8/clay/) before [colour](../out/scratch/vegetation-r8/colour/), the two boards and all eight original images. [Panel map and wind readings](evidence/vegetation.md#fruit-in-reverse-light--planting-inspection-8), planting source `ad1358b`. Scores on a row follow the subject order.
+
+| Subject | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| Workshop leaves, fruit and stalk | 3, 3 | 3, 3 | Olive 1–2 and 5–6, edge 1. Folded edges, strong straight ribs. Short collar and stem partly behind blade. |
+| Wild leaves, fruit and stalk | 3, 3 | 3, 3 | Olive 3 and 7, edge 2, calyx 1–3. Stiff blades obscure one end of stalk. Lobed attachment to speckled fruit. |
+| Sacred leaves, fruit and stalk | 3, 4 | 3, 3 | Olive 4 and 8, seat. Angular blades above suspended fruit with bent stems, blossom scars and sharp transitions in colour. Calyx 4–6 obstructed. |
+| Spur roots, break | 3, 2 | 3, 2 | Roots 1–4 and 9–10. Trunk straddles ledge, blunt arms cross gaps. Raised lip and smooth recess. |
+| Hillside roots, break | 3, 2 | 3, 2 | Roots 5–8. Spread footing enters abrupt slope. Round edge around shallow hollow. |
+| Spur arm and crown, hillside crown | 4, 4 | 4, 4 | Street 7–8, view 3–4, breeze and side 2. Forked bough runs out into unequal sprays. Bark fades toward ends. |
+| Plane | 3 | 3 | Crowns 1–4. Broad shade in plaza. Smooth junctions between similar branches. |
+| Lane and court | 3 | 3 | Crowns 5–8, street 1–2. Repeated tufts on narrow trunks beside houses. |
+| Workshop | 3 | 3 | Street 3–5. Dapple on steps. Upright limbs support shallow crown beside ref 4. |
+| Spire | 3 | 3 | Crowns 9–12. Opens through paving, sparse tip compared with 3 and 5. |
+| Pine | 3 | 3 | Breeze, side and low 3. Spokes of needles merge. Foot outside these views. |
+| West wall, approach, still 7 | 3, 3, 4 | 3, 3, 3 | Street 6 and view 1–2. Spires break roof lines, sparse layered growth against 1, 7 and 8. Sliver of olive in view 2. |
+| Spur and hillside wind | 4 each | 4 each | Breeze, side and low 1–2. Tips yield and return, heavier limbs hold. |
+| Pine and spire wind | 3 each | 3 each | Rows 3–4. Similar excursion, little delay between tips. |
+
+Prioritise **both broken limbs, roots and olive blades**. Tear bark and expose splintered heartwood beneath the scar. Run root flares into narrowing fissures with a visible bearing at the spur. Vary curvature and underside colour as in 2, narrow the ribs and ease the stalk into ripening fruit. Five samples at half-second intervals cannot establish continuous movement or rule out flicker. The [foot survey](../out/scratch/vegetation-r8/vegetation_foot.txt) verifies tree centres only.
