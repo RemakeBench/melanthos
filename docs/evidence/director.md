@@ -1,5 +1,100 @@
 # Camera checks on the assembled city
 
+## Round 6 · From the ship to the square
+
+Review [neutral frames](../../out/scratch/director-r6/frames-clay.png) and [neutral details](../../out/scratch/director-r6/detail-clay.png), then [colour frames](../../out/scratch/director-r6/frames-colour.png) and [colour details](../../out/scratch/director-r6/detail-colour.png). These are 16 isolated views of the [shared assembly](../../out/scratch/ensemble/inputs.txt) using the camera source at `a46f0c8`. The earlier angles below are selection studies. The [edit](../COMPOSITION.md) retains the music, cut times and both holds.
+
+| Row | Left | Right | Comparison |
+| --- | --- | --- | --- |
+| 1 | Still [1](../../refs/ref1.png) | Still [5](../../refs/ref5.png) | [Harbour](../../out/scratch/assembly111/pair-1.png) and [theatre](../../out/scratch/assembly111/pair-5.png). Read from the linen across the western ramp to the stage and north stoa. Follow the rehearsal from the group near the aisle to the answer in front of the doors. |
+| 2 | Still [7](../../refs/ref7.png) | Still [8](../../refs/ref8.png) | [Western hill](../../out/scratch/assembly111/pair-7.png) and [east mole](../../out/scratch/assembly111/pair-8.png). Read along the parapet, across the roof to the mouth. At dusk follow the light across the quay between the bows. |
+| 3 | 0 | 108 | Compare the [dawn pass](../../out/scratch/union111/colour-a.png). The camera now passes farther east of the sail and higher over the bay. |
+| 4 | 215 | 1008 | Last open-water frame and first ascent frame. Check the wake below the ship and headroom above the porch separately. |
+| 5 | 1065 | 1066 | Check for a change in light at the near stone and for a clear view through the doorway. |
+| 6 | 1067 | 1068 | Compare the [former approach](../../out/scratch/union111/colour-b.png). The eye reaches the threshold earlier. Look through the dark jambs to the crossing figure and painted columns. |
+| 7 | 1080 | 1102 | At the continuous join the lens moves due north. The turn to the east reveals the long side. |
+| 8 | 1151 | 1764 | Last turning frame, then a separate sample on the final hold. Compare 1764 to still 8. The boats, water and lights have advanced by 58.8 seconds. |
+
+The six details are unscaled 240 × 144 crops from the 1280 × 720 tests. Read left to right. The first pair starts at (404,164) and (603,274) for town and chorus, the next at (201,501) and (454,376) for tower and quay. The final pair at (502,338) shows the threshold on frames 1066 and 1068.
+
+### Assembled views
+
+The [city build](../../out/scratch/ensemble/city.log) took 203.725 s. It contains 35,587 meshes, 84,136,092 triangles, 2,363,748 instances, 358 people and 87 lamps. See the [inventory](../../out/scratch/ensemble/labels.tsv) and [registered eyes](../../out/scratch/ensemble/views.tsv). The [matched traces](../../out/scratch/director-r6/time.log) took 85.916 s including scene load on the shared A40. The [colour measurements](../../out/scratch/director-r6/stats.txt) give mean / median luma 97.04 / 90, 134.61 / 153, 115.20 / 112 and 74.21 / 61 for 1, 5, 7 and 8 in order.
+
+| Place and visible labels | Read in the full views and details |
+| --- | --- |
+| Entrance · `ships.inbound`, `ships.canvas`, `harbour.armour`, `theatre.skene`, `agora.north` | The wake and high yard stay clear of the crop. The smaller ship leaves a strip of open water between linen and masonry. The theatre and civic roofline appear in the same detail. The quay hides much of the lower square. On the dawn pass the sky narrows above the western hill. |
+| Theatre · `theatre.benches`, `theatre.orchestra`, `theatre.roof`, `life.leader`, `life.chorus` | Two people now occupy the near tiers. The answer breaks into clusters on the floor. The leader falls at (.691,.515) and the answering marks near (.513,.446) and (.510,.459) partially overlap. The island crest is distinct above the roof. More of the floor remains exposed than in the reference. |
+| Western wall · `walls.gallery`, `walls.tower`, `vegetation.spur` | The lit return and the near tower read against their darker outer faces. A heavier limb enters the top right without crossing the bright trail. In this view the stage and audience rows are visible above the wall, though the rehearsal is mostly behind the seat backs. |
+| Lamps · `ships.left`, `ships.right`, `harbour.quay` | The quay detail resolves people and the bright landing behind a moored hull. Separate broken trails remain across the water. The upper edge still cuts the spars. The left vessel is narrower than in the reference. |
+| Doorway · `acropolis.turns`, `acropolis.court`, `life.worshippers`, `temple.platform` | The dark passage opens around the traveller. The near jambs soften as they pass, but the figure, court and painted temple stay clear. At 1068 the traveller is just left of the nominal path centre at (.486,.591). The ray through that mark hits the court beyond. |
+
+The [transition test](../../out/scratch/director-r6/transition.cpp) compares the four consecutive colour samples in rows five and six. [Mean display luma](../../out/scratch/director-r6/transition.log) across the full view is 91.18, 92.03, 91.95 and 90.59. The inner crop measures 147.65, 147.95, 148.26 and 148.40. At 1066 the full frame is 0.47 code values brighter than the average of its neighbours and the inner crop is 0.008 values darker. Fewer than 1% of pixels in either view brighten above both neighbours by more than 24. Neither the four samples nor the measurements show a flash at that crossing. Check temporal noise in the scored preview as well.
+
+### What the lens changes
+
+The [first-hit survey](../../out/scratch/director-r6/survey.cpp) compares the [old positions](../../out/scratch/director-r6/a-metrics.txt) to the [new positions](../../out/scratch/director-r6/final-metrics.txt) on the same frozen city at time zero. Each count is the number of centre rays in a 192 × 108 grid whose nearest triangle carries that label prefix. A count covers every instance of the prefix visible from that eye. It measures projected area and cannot establish detail or readability on its own.
+
+| Still | Movement and projected marks | Consequence on that city |
+| --- | --- | --- |
+| 1 | Shift 25 m east, 27 m up and 49 m out. The mast spans y .736–.893 and the temple test point falls at y .102. | The north stoa and theatre rise above foreground roofs. Agora hits increase from 72 to 105, benches from 34 to 57, temple stays at 75. The sail occupies less space. Canvas hits fall from 459 to 200. The ship still carries the wake in the left quarter. |
+| 5 | Descend 1.7 m and advance 2.3 m. The nearer group reaches x .69, the answering group x .49. | More height for the figures and the island crest, with some overlap in the groups. Life hits rise from 213 to 242. The orchestra occupies more of the frame too, 4,164 against 3,803 hits. The outside end of the roof leaves frame. |
+| 7 | Move 9.4 m south and 1.1 m east. The nearer gallery sits at (.241,.783), the return at (.785,.782). | Tower hits rise from 546 to 806, gallery from 876 to 1,281, benches from 249 to 333 and olive from 131 to 320. The stage remains visible over the ring. Its near rim hides the floor centre. The nearest tower continues below the crop. |
+| 8 | Lift 0.60 m, draw back and use 29.33 mm. The quay now runs near y .60 with the eastern temple against the right edge. | Life hits rise from 37 to 44 and temple from 118 to 124. People remain small. Some rigging at the outer edges is cropped to keep both bows and a long open reflection path. |
+
+### Selection studies
+
+All studies use `build/resume111/city.bin`. Four columns per sheet. A, E, G and H refer to views 1, 5, 7 and 8. The initial 00 in each group is the cached control. Read the input as name, frame, light, eye, aim, full vertical field, focus and lens radius. A negative frame selects a cached camera. Names starting with f or s read the sampled edit or the numbered still in that trial. The [pose log](../../out/scratch/director-r6/pick.txt) records velocities too.
+
+| Trials in panel order | Neutral | Colour | Question |
+| --- | --- | --- | --- |
+| [A00–11, E00–07, G00–11, H00–07](../../out/scratch/director-r6/a.in) | [448 wide](../../out/scratch/director-r6/a-clay.png) | [6 samples](../../out/scratch/director-r6/a-colour.png) | How much lateral motion before the ramp merges with the mast, the chorus overlaps or the olive interrupts the reflection? |
+| [A12–19, E08–15, G12–19, H08–11](../../out/scratch/director-r6/b.in) | [480 wide](../../out/scratch/director-r6/b-clay.png) | [6 samples](../../out/scratch/director-r6/b-colour.png) | Compare [coverage](../../out/scratch/director-r6/b-metrics.txt). Keep the A14 station, give the mountain more room and use H09 with a 29.33 mm prime. |
+| [Gate](../../out/scratch/director-r6/gate.in) | [416 wide](../../out/scratch/director-r6/gate-clay.png) | [5 samples](../../out/scratch/director-r6/gate-colour.png) | Frames 1008, 1033, 1046, 1056, 1063, 1066, 1068, 1074, 1080, 1086, 1094, 1102, 1110, 1128, 1151 and 1152. Test an earlier arrival and a lower speed through the architrave. |
+| [Pick](../../out/scratch/director-r6/pick.in) | [544 wide](../../out/scratch/director-r6/pick-clay.png) | [7 samples](../../out/scratch/director-r6/pick-colour.png) | Frames 0, 108, 215, 1008, 1041, 1050, 1059, 1066, 1068, 1078, 1087, 1102, 1127, 1151, 1656 and 1764, then stills 1, 5, 7 and 8. The temple is close to the upper border at dawn. |
+| [A20, E16–19, 0, 108, 215, 1008, 1, 5, 7](../../out/scratch/director-r6/c.in) | [576 wide](../../out/scratch/director-r6/c-clay.png) | [7 samples](../../out/scratch/director-r6/c-colour.png) | Compare the earlier 1 with a higher tilt. The final tilt raises the target another 4 m on the far shore. E17 preserves the steps below the stage and two distinct groups. |
+
+G04 and G05 show the olive trunk, but the branch crosses 5,547 and 6,895 rays in the glint window. A [second search](../../out/scratch/director-r6/angle.cpp) checked 300 nearby eye and aim pairs. The [shortlist](../../out/scratch/director-r6/angle.txt) shows why G20 was rejected. Its low sprays overlap the island on 32 rays. G21 keeps the branch above the island across [seven wind phases](../../out/scratch/director-r6/check.log). The spray reaches x .750 and y .0875 with 3,456–3,725 hits out of 33,969 per phase. No glint or island guard changed.
+
+### Continuity
+
+The [comparison](../../out/scratch/director-r6/verify.cpp) checks both lens registrations and all 1,800 motion samples against the preceding camera source. [Only 504 poses change](../../out/scratch/director-r6/check.log), inside frames 0–215, 1008–1151 and 1656–1799. Both the greeting at 719–720 and the rim at 1295–1296 keep identical eye, aim, velocity, up vector, lighting, lens, stop and focus. The preflight uses stationary scenery outside 1060–1076. Its minimum clearances are 0.8834 m at still 5 and 1.0226 m on the new gateway path.
+
+At 1068 the eye is at (48,86.1863,−44.6319), moving at 7.554 m/s against 8.909 before. On frame 1080 both cubic tangents point north at 5 m/s, reduced from 8.333. The [director test](../../tests/director.cpp) checks the join by central differences. It now casts three rays at each of frames 1060–1076, ending at the aim plane to allow the walker beyond, and compares the last two-beat hold with still 8. Its clearance test runs with the full animated geometry at every shutter centre.
+
+The [second probe](../../out/scratch/director-r6/ensemble.cpp) repeated the [registration and projections](../../out/scratch/director-r6/ensemble.log) with the updated chorus marks on the assembled city in [14.228 s](../../out/scratch/director-r6/preflight.time). All eight cached lenses match. All 51 timed doorway rays cleared. The [market and doorway test](../../out/scratch/ensemble/acropolis_check.log) found clearances on all 3,024 summit rays and 18 doorway rays. The [olive window](../../out/scratch/ensemble/vegetation_spur.log) stayed clear. The [reverse](../../out/scratch/ensemble/sight_check.log) hit the revetment on 9,747 of 9,747 rays, with a maximum discrepancy of 0.173 px on 21 marks at 4K. These are targeted checks. The full animated clearance sweep runs separately.
+
+### Repeat on studio
+
+Use the [frozen assembly](../../out/scratch/ensemble/inputs.txt) with `build/ensemble/city.bin`. The [camera probe](../../out/scratch/director-r3/probe.cpp) and [transition reader](../../out/scratch/director-r6/transition.cpp) have copies on studio. The normal source sync excludes `out/`. The original probe source there is `build/director-r6/probe.cpp`. Keep large individual views under `build/`. The [input order](../../out/scratch/director-r6/final.in) and [sampled poses](../../out/scratch/director-r6/final.txt) give the corresponding presets, times, optics and velocities. Three indirect bounces, seed 42, denoising, centred 1/60 s shutter, six neutral samples at −0.75 EV followed by 14 colour samples at 0 EV.
+
+```sh
+POD=studio ops/remote --noslot '
+  set -e
+  b=build/director-r6
+  o=out/scratch/director-r6
+  flock build/build.lock cmake --build build -j10
+  g++ -O3 -std=c++20 -Isrc "$b/probe.cpp" "$b/current.cpp" \
+    "$b/libpipeline.a" "$b/libscene.a" "$b/libimages.a" \
+    -L/usr/local/cuda/targets/x86_64-linux/lib -lcudadevrt -lcudart_static \
+    -lrt -lpthread -ldl -o "$b/repeat"
+  g++ -O3 -std=c++20 -Isrc "$o/transition.cpp" "$b/libimages.a" -o "$b/pulse"
+  for x in director_check sight_check vegetation_spur acropolis_check
+  do build/ensemble/$x build/ensemble/city.bin
+  done
+'
+POD=studio ops/remote '
+  set -e
+  b=build/director-r6
+  "$b/repeat" build/ensemble/city.bin "$b/repeat" 1280 14 <out/scratch/director-r6/final.in
+  "$b/pulse" "$b"/repeat-colour-f106{5,6,7,8}.png
+  for m in clay colour
+  do "$b/analyze" sheet "$b/repeat-$m.png" 2 282 \
+    "$b"/repeat-$m-s*.png "$b"/repeat-$m-f*.png
+  done
+'
+```
+
 ## Round 5 · Bringing the crossing closer
 
 Read [clay](../../out/scratch/director-r5/frames-clay.png) and [detail clay](../../out/scratch/director-r5/detail-clay.png) before [colour](../../out/scratch/director-r5/frames-colour.png) and [detail colour](../../out/scratch/director-r5/detail-colour.png). Each full sheet has six rows of two panels. The details are unscaled 272 × 184 crops of the 1280 × 720 tests. The first hill panel records a failed planting and remains here as a control.

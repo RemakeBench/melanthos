@@ -10,29 +10,29 @@ Time zero, zero camera velocity. Each view uses its own numbered lighting preset
 
 | Shot | Eye | Aim | Lens | Vertical field | Stop | Focus m |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| [1 Landfall](../refs/ref1.png) | (1,39,442) | (−35,−26,0) | 31.918 mm | 35.200° | f/8 | 180 |
+| [1 Landfall](../refs/ref1.png) | (26,66,491) | (−35,−25,0) | 32.508 mm | 34.600° | f/8 | 185 |
 | [2 Painted eaves](../refs/ref2.png) | (123,88.1,−57) | (96,90.4,−80) | 35.079 mm | 32.200° | f/8 | 39 |
 | [3 Market day](../refs/ref3.png) | (−10.85,16.65,81.1) | (−6.6,24.35,31.5) | 21.347 mm | 50.750° | f/11 | 5 |
 | [4 Potters’ stair](../refs/ref4.png) | (101.2,23.65,7) | (110,18,39) | 32 mm | 35.115° | f/11 | 6 |
-| [5 Before the chorus](../refs/ref5.png) | (−142,44.2,−69) | (−117,32.3,−38) | 23.853 mm | 46.000° | f/11 | 13 |
+| [5 Before the chorus](../refs/ref5.png) | (−142,42.5,−66.7) | (−117,32.45,−38.9) | 23.680 mm | 46.300° | f/11 | 14 |
 | [6 Unloading](../refs/ref6.png) | (138,3.17,168.9) | (113,1.84,175.6) | 27.445 mm | 40.500° | f/8 | 10 |
-| [7 Last sun](../refs/ref7.png) | (−222,74.5,−131) | (−51,−21,90) | 25.704 mm | 43.000° | f/11 | 42 |
-| [8 Lights on the mole](../refs/ref8.png) | (54.1,3.50,242.3) | (11,6.35,145) | 27.081 mm | 41.000° | f/8 | 55 |
+| [7 Last sun](../refs/ref7.png) | (−220.9,74.67,−121.6) | (−49,−17.5,90) | 25.060 mm | 44.000° | f/11 | 42 |
+| [8 Lights on the mole](../refs/ref8.png) | (54.6,4.1,243) | (13.9,8.4,145) | 29.330 mm | 38.090° | f/8 | 55 |
 
 ### Frame checks
 
-Pairs below are projected fractions from left and top. For a point expressed as right, up and forward distances in camera space, use x = 0.5 + f × right / (36 × forward) and y = 0.5 − f × up / (20.25 × forward). Compare the [even views](../out/scratch/director-r2/projection.txt) and [revised odd views](../out/scratch/director-r5/check.log) with their [visible silhouettes](evidence/director.md). The latter survey traces each ray against the full geometry, including foreground obstructions.
+Pairs below are projected fractions from left and top. For a point expressed as right, up and forward distances in camera space, use x = 0.5 + f × right / (36 × forward) and y = 0.5 − f × up / (20.25 × forward). Compare the projections for [2, 4 and 6](../out/scratch/director-r2/projection.txt), [3](../out/scratch/director-r5/check.log) and [1, 5, 7 and 8](../out/scratch/director-r6/ensemble.log) with the [visible silhouettes](evidence/director.md). The last survey traces each ray against the full geometry, including foreground obstructions.
 
 | View | Where to look | Perspective and priority |
 | --- | --- | --- |
-| 1 | Mast head (.27,.65), waterline (.27,.90), gap edges (.38,.61) and (.77,.59), theatre (.34,.29), ridge of temple (.70,.08) | Hold blue water between the linen and west mole. The wake leads up toward the white ramp. Leave a sliver of sky above the inland trees. Both flank walls can run out of frame. |
+| 1 | Mast head (.26,.74), waterline (.27,.89), gap edges (.36,.66) and (.67,.64), theatre (.36,.30), north stoa (.55,.36), temple ridge (.69,.10) | Hold blue water between the linen and west mole. The wake leads up toward the white ramp. The higher eye exposes the seating and roofline above the square. Keep the inland trees against the sky. |
 | 2 | West foot of long side (.08,.71), southeast corner (.54,.82), east roof ornament (.73,.04), altar foot (.84,.91) | The near corner divides the two faces. Count 13 flank and six end columns including shared corners. Keep the top palmette and the altar within the crop. |
 | 3 | Left goods (.33,.80), stoa east foot (.78,.69), stair porch (.80,.40), gateway roof (.70,.09), east frieze (.77,.20) | The high gateway overlaps the western temple. The inset curtain reveals the eastern painted band. The stair starts outside the right edge. |
 | 4 | Door sill (.14,.84), shelf (.08,.73), donkey feet (.72,.64), sail head (.74,.32) | Looking slightly east of south puts the potter’s workshop in the left foreground. The gap between roofs admits the sail beyond the handler. |
-| 5 | Orchestra (.58,.57), roof centre (.72,.28), outer group (.48,.45), leader (.68,.53), island (.82,.17) | Look diagonally across the seat fronts and down a radial aisle. Keep both groups in the sun and the stair and doors on the stage. The outer roof edge continues past the right crop. Leave a band of blue between the ridge and island. |
+| 5 | Orchestra (.58,.56), roof centre (.75,.27), outer group (.51,.45), leader (.69,.52), island (.86,.21) | Look diagonally across the seat fronts and down a radial aisle. Keep both groups in the sun and the stair and doors on the stage. The outer roof edge continues past the right crop. Preserve the island crest and blue water behind the far steps. |
 | 6 | Near end of hull (.12,.87), yard (.41,.08), tie post (.57,.77), jars (.78,.67), sheds x .76–.81 | At over 200 m and partly hidden by rigging the slips are small. Show the shed mouths square on in the oar shot. |
-| 7 | Near tower (.34,.67), tower face (.34,.85), stage roof (.44,.39), mouth x .54–.66, eastern island (.80,.11) | Follow the lit coping toward the port. Read the pale upper seats and stage over the wall. The theatre rim hides the orchestra floor and a pine partly covers the farther tower. The western island is out of view. |
-| 8 | Bow tips near x .20 and .77, quay step (.36,.56), temple ridge x .81–.95 | The camera sees along the east mole. The tips of the high spars fall outside the frame. Keep the left end of the furled yard and the lamps’ broken reflections across the open centre. |
+| 7 | Tower gallery (.24,.78), tower face (.26,.98), return (.78,.78), stage roof (.43,.42), mouth x .55–.67, eastern island (.82,.12) | Follow the lit coping toward the port. Read the pale upper seats and stage over the wall. The theatre rim hides the centre of the orchestra. The nearest tower continues below frame. Keep the olive tips above the island. |
+| 8 | Quay at x .33–.63, y .59–.60, ascent (.82,.15), east temple crest (.97,.08) | The high spars leave the frame. Keep the left end of the furled yard and the lamps’ broken reflections between the bows. Read the figures against the lights along the quay. |
 
 ## Builder clearances
 
@@ -42,7 +42,7 @@ Pairs below are projected fractions from left and top. For a point expressed as 
 - The eastern return deck spans X 112…141 and Z 164…170 at Y 1.5. Reserve X 136…140, Z 168.7…169.8 for the camera. Centre the 18–20 m merchant at (120,176), with furled yard at Y 8, gangplank near X 124, a real tie post at (133,169.6) and the jar rack at (132.5,168.4). Bring its paired handles and plugs up to Y 2.25. Carry the rope below the skyline. Keep workers 10 m or more from the lens. Pull awnings back from the line to the [shed mouths](../refs/sea.md#camera-and-slipway-study).
 - The eastbound trireme starts at (−86,210), moving 1.2 m/s. It crosses X −73.04 at 10.8 s. Keep its sweep free of moorings. The opposing camera crosses X −61…−71 and Z 245…242 at Y 7.8…6.5. Leave the mast sightline open.
 - Leave the inner quay open. A freestanding gate at (−10,136) clears 6 m across and 4.5 m overhead. Houses carry the 9 m wide stepped approach on X −10 from Y 1.5 there to Y 15 at Z 82. The pale route connects quay, square and ascent in shot 1.
-- At the east mole keep the lens above the inner edge from (54.24,3.42,241) to (54.1,3.50,242.3). The [left boat study](HANDOVER.md#the-east-mole-at-blue-hour) led to the [new mooring](evidence/ships.md#crew-and-clearances) at (41.16,233.19). Keep the other at (58.29,229.7). The left mast and furled sail frame the skyline, leaving open water along the centre bearing (−.41,−.91). Place lamps in small separated groups along the quay near Z 149, visible above their supports. Leave dark intervals between reflections.
+- At the east mole keep the lens above the inner edge from (54.45,3.85,241.6) to (54.6,4.1,243). The [left boat study](HANDOVER.md#the-east-mole-at-blue-hour) led to the [new mooring](evidence/ships.md#crew-and-clearances) at (41.16,233.19). Keep the other at (58.29,229.7). The left mast and furled sail frame the skyline, leaving open water along the centre bearing (−.38,−.92). Place lamps in small separated groups along the quay near Z 149, visible above their supports. Leave dark intervals between reflections.
 
 ### Houses, market, agora and life
 
@@ -55,13 +55,13 @@ Pairs below are projected fractions from left and top. For a point expressed as 
 ### Theatre, terrain, planting, acropolis and temple
 
 - Two spaced rehearsal groups around (−127,34,−45) anchor the close theatre shot. The [twelve marks](evidence/life.md#staging) set the floor height at their feet. Leave room along the stage front from (−138.6,37.4,−36.14) to (−134.65,38.48,−35.57). Watch the eaves above the eastern end of this track. Keep a band of seating behind the raised hands. The second move lifts from (−147,50.6,−81) to (−155,68,−87). Keep its view of the stage corners clear.
-- Still 5 looks down the left-hand tiers from (−142,44.2,−69). Leave the view from there to the outer group near (−119.64,35.5,−42.74) clear. The nearest bench is 1.44 m from the lens. Check the standing groups and seated audience from this eye and from the tracking camera at the stage.
-- Frame the western slope from (−222,74.5,−131). Preserve sightlines to the gallery at (−187,53,−103.7), its masonry below, the stage behind the curving seat backs, and the gap between the moles. The separate reverse at frame 1296 sees over the rim to the floor.
+- Still 5 looks down the left-hand tiers from (−142,42.5,−66.7). Leave the view from there to the outer group near (−120.87,35.4,−42.26) clear. The nearest bench is 0.88 m from the lens in the [assembled view](../out/scratch/director-r6/ensemble.log). Check the standing groups and seated audience from this eye and from the tracking camera at the stage.
+- Frame the western slope from (−220.9,74.67,−121.6). Preserve sightlines to the gallery at (−187,53,−103.7), its masonry below, the return at (−211,52,−82), the stage behind the curving seat backs and the gap between the moles. The separate reverse at frame 1296 sees over the rim to the floor.
 - The olive for still 7 sits on a [stone ledge](../out/scratch/director-r5/ledge.txt) at (−224.29,67.75005,−116.88). Its bough should enter the upper right, leaving the sea at x .88–1, y .20–.42 clear. Test the tip motion and distance from the reverse with [vegetation_spur](../tests/vegetation_spur.cpp). Recheck the root above the actual ledge with the [terrain survey](../tests/terrain.cpp).
 - Keep the curve of the upper theatre parapet open from (−129.5,97,−143) through (−132.51,101.2,−145.57). At Z −92.5 the four cypresses at X −128, −119, −111 and −147 have height limits of 7, 7.5, 8.6 and 9 m respectively. Allow for tip motion. Repeat the [sightline test](../tests/sight.cpp) on the assembled city after changes. See the [baseline](../out/scratch/director-r4/sight.txt).
 - Observe the [recess and rock cut](../refs/README.md#south-curtain--market-sightline-refinement). From the market to (85,90,−80) the ray passes Y 85.11 at Z −69.25. The inset parapet at Y 85 leaves a narrow window. Keep it free of shrubs and dedications. The gateway eave ends at X 54.5. Keep the procession on the court side of the parapet at Z −71, X 64…87.
 - Keep the wild olive at (62.618,69.516,−42.662) below 2.23 m above its bed. The [access test](../out/scratch/vegetation-r4/access.txt) checks every frame from 576 to 719 against the 21 marks at Y 90–95 on the temple. The new growth clears all 3,024 rays. Repeat after alterations to the hillside or overhanging cloth.
-- Reserve X 46.8…49.2 from Z −42 through −64 up to Y 89 for the rising move. Carry the final approach on the specified return flights. The lens crosses X 48, Z −48 near Y 86.49. Keep processional figures to the sides, clear of the passage. Protect the view of the long colonnade from inside the gateway.
+- Reserve X 46.8…49.2 from Z −42 through −64 up to Y 89 for the rising move. Carry the final approach on the specified return flights. The lens crosses X 48, Z −48 near Y 86.35. Keep the court walker near (48,−69.26) on frame 1068, breaking the light beyond the passage. The nominal path centre projects to (.486,.591) at Y 85.1. Leave room east of X 49 for the final turn toward the long colonnade.
 - The eastern court camera travels from the still 2 eye through (117.09,87.11,−64.36) to (113.1,86.05,−68.8). Keep the olive at the left edge on entry. Keep the altar near (110,−79), with low coals and a thin smoke thread. Votives at (101,−76) and (110,−84) should separate against the pale steps. Turn the first offering bowl southeast toward the lens, around (101,86.1,−76). Keep its rim clear from (103.69,85.948,−74.14) through (103.46,85.94,−74.30). Avoid a live face in this close shot.
 
 ## Score and edit
@@ -70,7 +70,7 @@ The [score](../audio/score_map.md) runs at 100 BPM in 4/4. Each beat lasts 18 fr
 
 | Start bar.beat | Frames | Seconds at start | Lens | Action and cut |
 | --- | --- | ---: | --- | --- |
-| 1.1 | 0–215 | 0 | 32 mm | Dawn. Rise east around the stern from (−13,45.5,464) to (15,53,454). The lyre takes the sail from just left of centre toward the first third. Open water separates the yard and mole. |
+| 1.1 | 0–215 | 0 | 32 mm | Dawn. Rise east around the stern from (−6,56.5,486) to (33,66,480). The lyre takes the sail from just left of centre to the left quarter. The working ramp, seating and north stoa open above it. |
 | 4.1 | 216–287 | 7.2 | 27 mm | Morning. Pick up the diagonal stay in the taut berth rope on the drum stroke. Track west and tilt up with the mast, keeping both ends of the yard. |
 | 5.1 | 288–359 | 9.6 | 48 mm | Plucked eighths. Track 10 m west against the eastbound rowers, turning to follow the hull and oar blades. |
 | 6.1 | 360–431 | 12.0 | 116.90 mm | Push 0.9 m toward the packed jars. On the clay taps pull focus from 5.70 to 4.65 m. Resolve the plug and binding above the wicker. |
@@ -79,15 +79,15 @@ The [score](../audio/score_map.md) runs at 100 BPM in 4/4. Each beat lasts 18 fr
 | 9.1 | 576–719 | 19.2 | 22 mm | Midday. Match the linen to awning shade. Step 1.31 m forward and 0.63 m east from the baskets, lowering the aim from the ascent toward the crossing. |
 | 11.1 | 720–863 | 24.0 | 33 mm | Cut from the crossing to the chorus against the stone tiers. Track east along the stage front. Both groups answer in 3 + 3 + 2 at frames 720, 747, 774, 792, 819 and 846. |
 | 13.1 | 864–1007 | 28.8 | 25 mm | Open to rows, stage and roofs. Rise 17.4 m, easing to rest at 14.4, frame 990. Leave one beat of space. |
-| 15.1 | 1008–1151 | 33.6 | 25 mm | Match aisles to the upper switchbacks. Lift from (48,71,−22), level at (48,86.55,−42) on 16.1, frame 1080, and pass through the gate without cutting. Turn toward the frieze at (48,86.8,−62). |
+| 15.1 | 1008–1151 | 33.6 | 28 mm | Match aisles to the upper switchbacks. Lift from (48,74.25,−23). Slow for the crossing at 1068 and level at (48,86.35,−47.15) on 16.1, frame 1080. Focus 13 m at f/11. Pass through the gate without cutting and turn to the frieze by (49.7,86.9,−63.9). |
 | 17.1 | 1152–1259 | 38.4 | 35 mm | Cut across the court. Slip past the olive and let the eaves lift out as the voices rise. Slow down to find the offering at x .56. Follow focus from 35.54 to 14.22 m. |
 | 18.3 | 1260–1295 | 42.0 | 180 mm | Two ringing notes. Isolate the bronze hand and its bowl against a column. Focus from 3.28 to 3.00 m at f/5.625. The lit rim grows to 53% of the frame width. |
 | 19.1 | 1296–1583 | 43.2 | 23.3 mm | Golden reverse on the deep F. The lit rim becomes the theatre parapet from (.308,.429) through (.547,.674) to (.838,.493). Swing west from (−129.5,97,−143) through (−173.562,130.625,−164.625) to (−233,147,−163). The orchestra drops to (.43,.82) as the port opens above. |
 | 23.1 | 1584–1655 | 52.8 | 40 mm | Blue hour. Return to the berth, looking up at the furled yard. Hold both ends of the cloth against the sky as the reed returns. |
-| 24.1 | 1656–1799 | 55.2 | 27.08 mm | Draw back between the bows into view 8 with the low lyre. At 25.3, frame 1764, settle completely. Lamps continue to break on the water until the cut out. |
+| 24.1 | 1656–1799 | 55.2 | 29.33 mm | Draw back between the bows into view 8 with the low lyre. At 25.3, frame 1764, settle completely. Lamps continue to break on the water until the cut out. |
 
 ### Sampling and review
 
-Use [sampleFilm](../src/cameras.hpp) for both the animatic and the approved full-resolution cut. Supply an integer frame from 0 through 1799. Update the scene at frame / 30 seconds with a centred 1/60 s exposure, a 180° shutter. The sampler evaluates independent cubic Bézier eye and aim tracks and supplies both analytic velocities in metres per second. Hard cuts never blend velocities. At the continuous gateway join the eye moves north at 8.33 m/s with zero vertical speed. World motion continues during both camera holds.
+Use [sampleFilm](../src/cameras.hpp) for both the animatic and the approved full-resolution cut. Supply an integer frame from 0 through 1799. Update the scene at frame / 30 seconds with a centred 1/60 s exposure, a 180° shutter. The sampler evaluates independent cubic Bézier eye and aim tracks and supplies both analytic velocities in metres per second. Hard cuts never blend velocities. At the continuous gateway join the eye moves north at 5 m/s with zero vertical speed. World motion continues during both camera holds.
 
 Use dawn 9 at frame 0, harbour morning 6 at 216, shaded lane 4 at 432, noon 10 at 576, gold 7 at 1296 and dusk 8 at 1584. Morning shares one sun. The lane meter applies to both the near clay and the wide stair. Keep light and lens fixed through each shot. The [director’s tests](evidence/director.md) include the two cuts at native size, matched clay and colour samples across every move, and clearance and velocity checks over all frames. At the [stills gate](CINEMATIC.md) check the scored low-resolution animatic through the entire edit, especially the clay match at frame 432, the doorway at 1102 and the reverse at 1296. The 4K film follows approval.
