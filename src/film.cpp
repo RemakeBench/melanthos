@@ -20,6 +20,16 @@ using namespace polis;
 namespace fs=std::filesystem;
 using Clock=std::chrono::steady_clock;
 
+// One complete shot uses 120 degrees. Keep the wider 180-degree exposure
+// for the rest pose and for the director's conservative clearance survey.
+constexpr int offeringFirst=1152, offeringLast=1259;
+constexpr float offeringShutter=1.f/(3*FILM_FPS);
+constexpr float shutterFor(int n) {
+    return n>=offeringFirst && n<=offeringLast ? offeringShutter : FILM_SHUTTER;
+}
+static_assert(shutterFor(1151)==FILM_SHUTTER && shutterFor(1152)==1.f/90 &&
+              shutterFor(1259)==1.f/90 && shutterFor(1260)==FILM_SHUTTER);
+
 constexpr auto usage=R"(POLIS • render selected frames of The Last Crossing
   ./build/film --load build/city.bin --out build/check --frames 108,432,1296
   ./build/film --load build/city.bin --out build/check --start 990 --end 991 --clay
@@ -32,7 +42,8 @@ constexpr auto usage=R"(POLIS • render selected frames of The Last Crossing
   --seed N                  Same seed for every frame, default 42.
   --exposure EV --clay --no-denoise
 
-  30 fps, 1/60 s shutter. Frames use absolute numbering, 0000.png to 1799.png.
+  30 fps. Frames 1152 through 1259 use a centred 1/90 s shutter (120 degrees).
+  All others use 1/60 s (180 degrees). Frame names run from 0000.png to 1799.png.
   Repeating a command validates the PNGs against .resume/ and replaces stale,
   corrupt or incomplete frames. Keep different passes in separate directories.
 )";
@@ -147,7 +158,9 @@ std::string settings(const Request& r,const fs::path& executable) {
     out<<"film-v1 cache="<<std::hex<<fingerprint(r.cache)<<" build="<<fingerprint(executable)
        <<std::dec<<" size="<<o.w<<'x'<<o.h<<" spp="<<o.spp<<" bounces="<<o.bounces
        <<" seed="<<o.seed<<" clay="<<o.clay<<" denoise="<<o.denoise
-       <<" fps="<<FILM_FPS<<" shutter="<<std::hexfloat<<FILM_SHUTTER<<" ev="<<o.exposure;
+       <<" fps="<<FILM_FPS<<" shutter="<<std::hexfloat<<FILM_SHUTTER
+       <<" shutter["<<offeringFirst<<".."<<offeringLast<<"]="<<offeringShutter
+       <<" ev="<<o.exposure;
     return out.str();
 }
 
@@ -240,9 +253,9 @@ void run(const Request& r,const fs::path& executable) {
              <<scene.tlas.size()<<" TLAS nodes, "<<scene.lamps.size()<<" lamps, "
              <<scene.plumes.size()<<" plumes, "<<scene.wakes.size()<<" wakes\n";
 
-    auto refit=[&scene](float time) {
+    auto refit=[&scene](int index) {
         auto t=Clock::now();
-        scene.update(time,FILM_SHUTTER);
+        scene.update(index/float(FILM_FPS),shutterFor(index));
         return seconds(t);
     };
     // The shelf survey and fittings are built once. Use the same rest
@@ -265,14 +278,15 @@ void run(const Request& r,const fs::path& executable) {
     };
     for (size_t i=0;i<jobs.size();i++) {
         const auto& frame=jobs[i];
-        double update=i?next.get():refit(frame.time());
+        double update=i?next.get():refit(frame.index);
         auto t=Clock::now();
         renderer.update(scene);
         double upload=seconds(t);
         if (i+1<jobs.size())
-            next=std::async(std::launch::async,refit,jobs[i+1].time());
+            next=std::async(std::launch::async,refit,jobs[i+1].index);
         Camera camera=sampleFilm(frame.index);
-        std::cerr<<"Frame "<<frame.index<<", time "<<frame.time()<<" s, lighting "
+        std::cerr<<"Frame "<<frame.index<<", time "<<frame.time()<<" s, shutter 1/"
+                 <<int(std::lround(1.f/shutterFor(frame.index)))<<" s, lighting "
                  <<(o.clay?1:camera.lighting)<<", refit "<<update<<" s, reupload "<<upload<<" s\n";
         Image image{o.w,o.h,renderer.render(camera,o)};
         if (i) commit(i);

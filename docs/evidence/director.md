@@ -1,5 +1,33 @@
 # Camera checks on the assembled city
 
+## Round 12 · The offering shutter
+
+**Use 120° for the offering only, frames 1152–1259. Keep 180° elsewhere.** On the approach, the middle column separates the wrist from the bowl and the foot from its support. The quiet beat at 1224 stays sharp across all three columns. The 90° exposure gives the rim a little more definition, at greater risk of judder in the moving paving and flutes. At the gateway the painted portal already reads at 180°. Keep the fast diagonal rail soft.
+
+Read the [wide views](../../out/scratch/director-r12/whole-clay.png), [details](../../out/scratch/director-r12/detail-clay.png) and [contacts](../../out/scratch/director-r12/close-clay.png) in clay first. Then compare the [wide views](../../out/scratch/director-r12/whole-colour.png), [details](../../out/scratch/director-r12/detail-colour.png) and [contacts](../../out/scratch/director-r12/close-colour.png) in colour. Every row runs **180°, 120°, 90°** from left to right at 30 fps (1/60, 1/90 and 1/120 s). The wide panels are 432 pixels across. The other sheets retain the original pixels, with crop origins from top left.
+
+| Frame | Detail 368 × 280 | Contact 336 × 220 | Median whole-view trail in pixels at 180° / 120° / 90° |
+| --- | --- | --- | --- |
+| 1008 | (417,440) leaves and stair | (441,73) gable | 4.77 / 3.18 / 2.38 |
+| 1038 | (466,121) painted portal | (109,447) near rail | 9.06 / 6.04 / 4.53 |
+| 1188 | (581,440) bronze enters | (944,467) attendant with bowl | 8.50 / 5.66 / 4.25 |
+| 1206 | (442,184) wrist and bowl | (387,436) plinth | 8.31 / 5.54 / 4.16 |
+| 1224 | (423,65) face and rim | (398,428) plinth and paving | 0.48 / 0.32 / 0.24 |
+| 1251 | (390,110) wrist and rim | (334,500) feet and base | 7.77 / 5.18 / 3.89 |
+
+The [measurement log](../../out/scratch/director-r12/trace.log) samples the visible surface every eight pixels on both axes and excludes sky and cast. Project each sampled point as fixed at both ends of the exposure using the camera velocities. The median trail on the bronze at 1251 falls from 7.41 to 4.94 pixels with the selected shutter. At 1224 even the widest shutter gives only 0.56 pixels. Small details can miss the sampling grid.
+
+At 1038, assuming constant projected speed for one frame, the fastest tenth of samples move about 55 pixels or more. At the threshold of this group, a 120° shutter would leave about 36.5 pixels of travel between exposures, up from 27.4 at 180°. These estimates flag a risk of uneven motion. The six isolated instants cannot establish playback cadence.
+
+The [C++ study](../../out/scratch/director-r12/shutter.cpp) updates the [closing assembly](../../out/scratch/closing/inputs.txt) at the same frame centre with each of the three shutter lengths. The 1280 × 720 renders used eight samples in clay at −0.75 EV and twenty in colour at 0 EV, three bounces, seed 42 and denoising. [Elapsed time](../../out/scratch/director-r12/trace.time) was 33.304 s on the RTX 4090 including loading the scene, measuring motion and writing individual images. The [contact cropper](../../out/scratch/director-r12/detail.cpp) uses the same images. The frozen diagnostics under `build/director-r12` use `build/closing/city.bin`.
+
+```sh
+POD=closing ops/remote 'build/director-r12/shutter'
+POD=closing ops/remote --noslot 'build/director-r12/shutter pack && build/director-r12/detail 441 73 109 447 944 467 387 436 398 428 334 500'
+```
+
+The [film renderer](../../src/film.cpp) selects the shutter from the absolute frame number for the first frame and each asynchronous update. The initial renderer setup and all director checks retain the 180° exposure. The receipt includes both exposure lengths and the exact override interval, alongside the executable and scene fingerprints. The study precedes integration. Check both joins in the scored run.
+
 ## Round 11 · The raised hand
 
 **Late 1 is the selected path.** The greeter's hand crossed a dark opening beneath an awning. Delaying the camera lift to bar 10 preserves the fruit, cart wheel and distant temple through frame 648. The camera then rises 2.18 m to separate the hand from the awning. The cart and produce occupy less of the final view. Late 4 also clears the background but brings more of the folded red shade into the left edge and turns faster.
