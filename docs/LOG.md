@@ -3339,3 +3339,21 @@ Prioritise **trestle, outfall and wheel**. Show a low view of feet, braces and l
 | Display 5–8 | potters.trestle, potters.threshold | 4, 4 | 4, 4 | Stand clear of stepped entrance with sill, jambs and pegged lintel. |
 
 Prioritise **throwing, runoff and wear**. Vary feet and grip clearance. Show a pot being inspected. Recess the channel, expose its slope and settle sediment by the outlet. Wear the board ends, joints and stone underfoot. Compare 3, 4 and 6. The views do not establish firing state, actual drainage or hidden contacts.
+
+## 139 · Between two bows
+
+**Minimum 1/5 clay and final for landing action. Framing and joins reach a minimum of 3.** A new critic reviewed Bronze, Mole, Detail and Pair [in clay before colour](../out/scratch/director-r9/), both boards and all eight originals. [Guide](evidence/director.md#round-9--the-bronze-bowl-and-the-two-yards) at `ac10b96`. The candidate A is the east mole. B looks from the inner harbour. Compare the closer view of the exchange in 124.
+
+| Panels | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| Bronze 1151–52, Detail 1 | 3 | 3 | Aligned cornice. Sudden change in size and loss of terrace. |
+| Bronze 1152–1259 | 3 | 3 | Statue enters late and low as the roof goes out high. Short view of the pedestal. |
+| Bronze 1259–60, Detail 2 | 4 | 4 | Fingers under the fluted bowl. Rim stands out against the soft column. Centre stays fixed. |
+| Mole 1655–56, Detail 3 | 3 | 3 | Lashed yard, furled sail. Masthead and horizon jump around knot. |
+| Mole 1656–1799 | 3 | 3 | Mast moves left to reveal town between dark bows. Distant activity recedes. |
+| Still 8 A, Detail 4–5 | 3 | 3 | Closest to 8. Rope, rail and cargo. Small temple and stair. |
+| Still 8 B | 3 | 3 | Stronger gate and quay, weaker framing and depth. |
+| Pair B | 3 | 3 | Two people reach toward each other. Load and grip hard to see. |
+| Pair A, 1764 and 1799 | 1 each | 1 each | Silhouettes merge with boat and stall. Exchange indistinct. |
+
+Prioritise **landing, plinth and yard**. Consider a closer insert showing hands against a lit surface. Hold the full votive for a beat, compare the space in 2. Match apparent yard scale and inclination as well as point of attachment. The samples do not establish playback or completion of the lift.
