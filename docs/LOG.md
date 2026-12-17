@@ -3447,3 +3447,30 @@ Prioritise **silhouettes, weight and gait**. Clear the hand against open space, 
 The judge preferred C. The background walkers leave the picture sooner. Both views show the gesture at the end. Note the different interval in 142. B there was judged from 1224 to 1241. C shows the entire figure for the beat centred on 1224 and gives the approach nine more frames.
 
 Prioritise **reveal, bowl separation and highlights**. Establish more of the eaves before 1188. At B 1251 and C 1246 the stripe crosses the wrist and bowl. A passerby enters at the far left. Reduce shoulder glare and cut deeper folds. Compare the stone underfoot with 2. These views omit the beginning, continuous playback and the actual cut.
+
+## 145 · The full scored edit
+
+**Minimum 3/5 clay and final in both edits. Arc 4/5 in both passes.** A new critic read all eight clay sheets before corresponding colour, timing studies, both target boards and eight originals. The [first version](../out/scratch/closing/) uses `968af6d`. The [revision](../out/scratch/revision/) uses `a4a04ae`. Each numbered sheet has five rows, one per move. Read the entry, middle sample and last frame of each row. See the pair and timing sheets below. Scores separated by a slash give clay then final. The last column grades the outgoing join.
+
+| Panel | Frames | Move | Reading | Cut |
+| --- | --- | --- | --- | --- |
+| 1.1 | 0–215 | 4/4 | Sail and wake lead through the breakwater to a quiet waterfront. | 4/4 |
+| 1.2 | 216–287 | 4/4 | Rigging, mooring, gangplank and porters. Clean hull. | 4/4 |
+| 1.3 | 288–359 | 3/3 | Orbit reveals crew, mechanical repetition of bodies and oars. | 3/3 |
+| 1.4 | 360–431 | 4/4 | Tied stoppers, rope cages and worn shoulders show transport. | 4/4 |
+| 1.5 | 432–503 | 4/3 | Open vessels with foot rings and shallow pale mouths. | 4/4 |
+| 2.1 | 504–575 | 4/4 | Display gives way to tiled lane, loaded animal, washing and distant sails. | 3/3 |
+| 2.2 | 576–719 | 3/3 | Cart and stall frame traffic. Awning competes with raised hand. | 3/3 |
+| 2.3 | 720–863 | 3/3 | Two groups answer. Sparse spectators and staged poses. | 4/4 |
+| 2.4 | 864–1007 | 4/4 | Seat rings and stage supports lead into town and sea. | 3/3 |
+| 2.5 | 1008–1151 | 4/4 | Thick portal and open doors give way to sunlit court. | 4/4 |
+| 3.1 first | 1152–1259 | 3/3 | Columns dominate. Little time with the pedestal in view. | 4/4 |
+| 3.1 revision | 1152–1259 | 4/4 | Figure by 1188, full plinth and human scale at 1206. Preferred. | 4/4 |
+| 3.2 | 1260–1295 | 3/3 | Palm carries bowl. Rolled lip and patina convincing. Stiff fingers. | 4/4 |
+| 3.3 | 1296–1583 | 4/4 | Curve becomes theatre. Light across the harbour carries retreat despite roof repetition. | 3/3 |
+| 3.4 | 1584–1655 | 4/4 | Suspended yard, lashings and furled cloth. Near hold accentuates the mast change. | 3/3 |
+| 3.5 | 1656–1799 | 4/4 | Mast clears left. Two bows frame the lamps and hill as in 8. | — |
+
+[Walking and greeting](../out/scratch/closing/reply.png) each score 3/3. In 710–719 the man in red steps and raises his right hand. Turquoise and yellow overlap while a basket moves right. The intended recipient remains unclear. The [red leader](../out/scratch/closing/colour-call.png) drops his hands by 729–734 while the [others answer](../out/scratch/closing/answers.png). The [passage](../out/scratch/closing/passage.png) scores 4/4. Across [1044–1058](../out/scratch/revision/gate1044.png) and [1059–1073](../out/scratch/revision/gate1059.png) the sunlit court stays stable as the foreground fills with shadow. No visible flash or collision. The [change of scale at 1296](../out/scratch/closing/colour-rims.png) is strongest, a two-beat detail opening into four bars of harbour. The [last mast](../out/scratch/closing/skyline.png) jumps in scale.
+
+Prioritise **the signal, mast and contact**. Separate the walkers, give one a clear response and move the hand against an uncluttered background. Ease changes of apparent yard size and angle. Deepen the jars and clarify weight on the fingers. Compare 1, 4, 5, 6, 7 and 8 for the locations and 2 for the bronze. The critic saw sampled images and cue times, with no audio or continuous gait assessment.
