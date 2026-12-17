@@ -2736,3 +2736,29 @@ Prioritise **7, 1 and 1068**. Look obliquely along less uniform parapets with ro
 | Pulls and straps | 4 | 3 | East 12. Bosses secure hardware. Matching gloss, little wear. |
 
 Prioritise **east 7–10, deck 7–10 and foot 1 and 3–6**. Shape the threshold under the moving leaves, show bearing and add a recessed grip at the lid, step the footing into rock with less regular packing. Refs 1, 3, 7 and 8 guide terrain, others stone, timber and wear. Three poses leave continuous movement, buried work and ramp support uncertain. The sampled bare-grade clearances exceed 50 mm and do not account for all loose chips.
+
+## 110 · From the bottom to a grazing eye
+
+**Minimum 2/5 clay and final.** Fresh judge rated fourteen [neutral sheets](../out/scratch/sea-r10/clay/) before [colour](../out/scratch/sea-r10/colour/), compared to the eight original references on both boards and full-size 1, 6 and 8. Scope `terrain.sea`. [Pose map and exposure](evidence/sea.md). Skim uses a grazing sun on opaque clay in a separate inspection build.
+
+| Panel | Clay | Final | Visible evidence |
+| --- | ---: | ---: | --- |
+| Passage 1 | 4 | 4 | Swell shelters into basin. Deep blue and glints. |
+| Passage 7 | 3 | 3 | Distant regular bands. |
+| Channel | 3 | 3 | Dry, wet and oblique. Dark navigable trench, little disturbance at tips. |
+| Land 5 | 2 | 2 | Narrow, nearly flat horizon above theatre. |
+| Land 6 | 3 | 3 | Hull draft and steering blade submerged. |
+| Edges 5, 6 | 3 each | 3 each | Island and ships meet sea. Clear shadow and shallows, little light on bottom. |
+| Shores east, west, cape | 4, 3, 4 | 4, 3, 4 | Wet faces emerge between 0 and 1.42 s. Grid and broad foam on west crest. |
+| Shoal | 2 | 2 | Dry, 0 and 1.42 s. Bed stones through nearly planar water, slight deformation and isolated glints. |
+| Eye wash and open | 4 each | 4 each | Crest reveals rock foot, overlapping slopes at eye level. |
+| Dusk | 3 | 3 | Broken warm return beneath C12 at both times. Little clay relief. |
+| Lamp | 3 | 3 | Low view broadens return. Soft even streaks. |
+| Skim, all three | 4 each | 3 each | Ripple to open chop. Blur and white highlights at dawn. |
+| Paint, both | 4 each | 3 each | Clean plank contact. Red stripe reads as faint brown smear. |
+| Steer bow, side | 3 each | 3 each | Steep rounded humps ahead of bow. |
+| Steer port, hollow | 4 each | 4 each | Blade cuts a hollow with curling water astern. |
+| Lift | 4 | 4 | .758, .845 and .937 s. Thin strands and drops off blade above unsettled water. |
+| Cross, all three | 3 each | 3 each | Inbound, Roads and Offing trail forks of repeated scallops and fuzzy foam. |
+
+Prioritise **shoal, land 5 with passage 7, and galley bows with merchant trails**. Cross short slopes and move the caustic network through sunlit shallows in 6. Vary wave direction, break glints into patches and show a larger crop at the theatre. Sweep out flatter shoulders and fragment the two arms at different rates as in 1. Frames show changes at contacts, reflections and blades. Continuous motion and wake decay remain uncertain.
