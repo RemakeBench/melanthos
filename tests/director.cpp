@@ -16,6 +16,44 @@ void check(bool ok, int frame, const char* message) {
     if (!ok) throw std::runtime_error(std::to_string(frame)+"  "+message);
 }
 
+// Check the frame edges at both shutter limits as well as at mid-exposure.
+// These points follow the hulls. Geometry checks cover actual intersections.
+float edgeRoom(const Camera& c,V3 p,float dt) {
+    V3 eye=c.eye+c.velocity*dt;
+    V3 f=normalize(c.target+c.targetVelocity*dt-eye);
+    V3 right=normalize(cross(f,c.up)),up=cross(right,f);
+    float depth=dot(p-eye,f);
+    if (depth<=0) return -1;
+    float half=depth*tanf(.5f*radians(c.vfov));
+    return .5f-.5f*std::max(fabsf(dot(p-eye,right))*(9.f/16),fabsf(dot(p-eye,up)))/half;
+}
+void framing() {
+    float sail=1,galley=1,crown=1;
+    for (int i=0;i<FILM_FRAMES;i++) {
+        if (i>=216 && (i<288 || i>=360) && i<1656) continue;
+        Camera c=sampleFilm(i);
+        for (float dt:{-.5f*FILM_SHUTTER,0.f,.5f*FILM_SHUTTER}) {
+            float t=i/float(FILM_FPS)+dt;
+            if (i<216) {
+                V3 mast=V3{-32,0,350}+V3{.45f,0,-1.43f}*t;
+                for (auto p:{V3{-8,15,-2.5f},V3{8,15,2.5f},V3{0,16.74f,0},V3{-2.7f,0,8.6f}})
+                    sail=std::min(sail,edgeRoom(c,mast+p,dt));
+                check(sail>0,i,"inbound yard or stern outside frame");
+            } else if (i<360) {
+                for (float end:{-17.56f,17.56f})
+                    galley=std::min(galley,edgeRoom(c,{-86+1.2f*t+end,2.5f,210},dt));
+                check(galley>0,i,"galley end outside frame");
+            } else {
+                for (float x:{48.f,98.f})
+                    crown=std::min(crown,edgeRoom(c,{x,101,-91},dt));
+                check(crown>0,i,"temple crest outside dusk frame");
+            }
+        }
+    }
+    std::printf("Minimum margin as a fraction of the relevant dimension: merchant %.5f, "
+                "galley %.5f, dusk temple %.5f\n",sail,galley,crown);
+}
+
 float edgeDistance2(V3 p, V3 a, V3 b) {
     V3 d=b-a;
     return length2(p-(a+d*saturate(dot(p-a,d)/std::max(length2(d),1.e-18f))));
@@ -119,6 +157,7 @@ void stills(Scene& scene) {
 }
 void film(Scene& scene) {
     static_assert(FILM_FPS==30 && FILM_FRAMES==1800 && FILM_BEAT==18);
+    framing();
     for (int n:{-1,FILM_FRAMES}) {
         try {sampleFilm(n);} catch (const std::out_of_range&) {continue;}
         check(false,n,"out-of-bounds frame accepted");

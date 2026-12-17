@@ -1,5 +1,83 @@
 # Camera checks on the assembled city
 
+## Round 7 · From the stern to the landing
+
+Read the **[sea](../../out/scratch/director-r7/sea-clay.png), [court](../../out/scratch/director-r7/court-clay.png) and [details](../../out/scratch/director-r7/detail-clay.png)** in clay first. Compare the same panels in colour **[sea](../../out/scratch/director-r7/sea-colour.png), [court](../../out/scratch/director-r7/court-colour.png) and [details](../../out/scratch/director-r7/detail-colour.png)**. These 30 isolated views use the [life R6 assembly](../../out/scratch/life-r6/inputs.txt), [inventory](../../out/scratch/life-r6/labels.tsv) and revised [edit](../COMPOSITION.md). The lens comes from the source at capture time. The geometry predates the next galley and planting changes. The lettered studies below are alternatives.
+
+| Row | Sea, left to right | Court, left to right |
+| --- | --- | --- |
+| 1 | Stills [1](../../refs/ref1.png), [5](../../refs/ref5.png), [8](../../refs/ref8.png). Compare the previous [arrival](../../out/scratch/rehearsal/pair-1.png), [stage](../../out/scratch/rehearsal/pair-5.png) and [quay](../../out/scratch/rehearsal/pair-8.png). | 1008, 1026, 1044. Follow the last ramp around the porch into the opening. |
+| 2 | 0, 108, 215. The sail moves from the centre toward the left as the stern grows in frame. | 1052, 1065, 1066. Closest approach to the door, then two consecutive frames entering the light. |
+| 3 | 288, 324, 359. Look from the bow down the banks and across to the sheds. | 1067, 1068, 1080. Follow the figure in red through the jambs and into the open. |
+| 4 | 1655, 1656, 1710. From the furled yard to the workers, then the bows draw apart. | 1102, 1128, 1151. A westward arc brings the temple corner out from behind its south face. |
+| 5 | 1764, 719, 720. Check the settled lens, then compare the two raised hands on the earlier cut. | 1152, 1295, 1296. The far end of the temple, then the bronze rim and the lit theatre. |
+
+The details are unscaled 246 × 158 windows of the 1280 × 720 samples. Origins are pixels from the upper left.
+
+| Row | Left and right | What to inspect |
+| --- | --- | --- |
+| 1 | Still 1 (245,556) and 215 (174,549) | `ships.inbound`, `ships.canvas`, `life.helmsman`. Steersman, rigging and wake. The worker is small and partly hidden by the rail. |
+| 2 | Still 5 (729,269) and 324 (360,293) | `life.leader`, `life.chorus`, `galleys.rowers`, `galleys.oars`. Look for the raised hand against open floor, then the forearms and shafts. The crew still reads in repeating ranks. |
+| 3 | 1066 (502,338) and 1151 (499,547) | `acropolis.gateway`, `life.worshippers`, `temple.platform`. The traveller crosses the temple steps in projection and remains visible from head to foot. |
+| 4 | Still 8 and 1764, both (660,326) | `life.giver`, `life.receiver`, `harbour.quay`. Both hands meet the frame between the braziers. These times are nine 196-frame transfer cycles apart. See the approach in sea row 4 and the [grip test](../../out/scratch/director-r7/heads.log) for the change of support. |
+
+### Decisions and limits
+
+* **Arrival.** From 24.6 m lower and 40 m nearer shore, the [mast marks](../../out/scratch/director-r7/registration.log) span y .666–.901, up from .736–.893. The upper yard sits under the western mole. The ramp, sheds and north stoa separate across the shore. Receiver roofs still hide most of the square. The 30 mm dawn lens travels 37 m east, 46 m north and 7.35 m down over three bars. At 215 a narrow band of wake remains below the rudder.
+* **Rowers and chorus.** The 33 mm swing includes both ends of the hull and their water contact. The main mast extends above frame. In still 5 the stair runs closer to the left edge. The leader falls at (.720,.481), the outer answer at (.484,.400) and the central stage steps behind them. The aisle still breaks the near tiers. The front spectators and right end of the stage continue below and beyond the frame, with a thin band of coast above the roof.
+* **Court.** A 24 mm lens at f/11 keeps the traveller and painted porch distinct. The [whole figure](../../out/scratch/director-r7/entry.log) spans x .474–.507 and y .797–.953 at 1151. Another figure clips the lower left edge. The [heading](../../out/scratch/director-r7/frame.log) cuts from 41.69° east of north to 49.57° west at 1152. Pitch changes from 1.35° to 3.71°. Both eyes move west. The long side, steps and red wall carry the reversal. Check the first fast turn and this hard cut in the scored rehearsal.
+* **Landing.** A 3.6 s retreat along the inner quay brings `ships.west` into the left edge opposite `ships.work`. The crest stays high on the right, the gate below it. The pair at x .60 now reads against two lamps. There is less open sky than at the former east mole station. The larger ship has a visible mast, the smaller boat lies low, and several paths of light run separately into the water. Only the camera stops for the last 36 frames.
+
+### Checks on the frozen city
+
+The [comparison](../../out/scratch/director-r7/pre.cpp) found identical poses, velocities, optics and lights on stills 2, 3, 4, 6 and 7 and all but 576 movie frames. Only 0–215, 288–359, 1008–1151 and 1656–1799 changed. The [hands](life.md#marks-for-the-director) remain at (.437884,.579385) and (.437903,.526618). Both jar and bronze cuts stay fixed. The [reverse](../../out/scratch/director-r7/sight_check.log) hits the revetment on 9,747 of 9,747 rays with maximum error 0.173 px on 21 marks at 4K.
+
+The [framing test](../../tests/director.cpp) measures signed edge margins at mid-exposure and both shutter limits for moving yard, mast, stern, galley ends and dusk summit points. Minimum margins were 4.43%, 2.82% and 11.73% of the respective image dimension for merchant, galley and temple. These are point checks. Inspect the silhouettes in the sea sheet. The [market](../../out/scratch/director-r7/market_check.log) and [access](../../out/scratch/director-r7/approach.log) tests clear 3,024 summit rays and 18 gateway rays. The [initial gate trial](../../out/scratch/director-r7/e-pre.log) approached within 2 mm of the jamb at 1052. Moving the first interior eye control to X 48 restored 0.9424 m clearance.
+
+The [cast check](../../out/scratch/director-r7/heads.cpp) follows 358 head centres at three shutter samples per frame, expanding the frustum by 0.20 m without discounting hidden actors. The [nearest](../../out/scratch/director-r7/heads.log) is 9.0643 m at 857 and 9.2325 m in still 5. Among all three handoffs sampled 12 times per frame over one cycle, the largest deviation of the supporting pair from the grips is 0.091 mm. The seventh chorus member raises one foot 59.23 mm above the level bed at 781 and lands at 791.
+
+The [four consecutive frames](../../out/scratch/director-r7/transition.log) at 1065–1068 have mean luma 129.10, 135.28, 140.84 and 147.37. The 240 × 144 window at (502,338) moves from 146.36 to 145.47. The two middle frames depart from the mean of their neighbours by +0.32 and −0.49 across the image, −0.11 and −0.01 inside. Light increases as the dark doorway slips off either edge, with no isolated pulse in these samples. [Still means and medians](../../out/scratch/director-r7/stats.txt) are 99.14 / 88, 121.98 / 141 and 69.38 / 55 in row 1 order.
+
+### Selection studies and repeat
+
+Four columns in input order. A, E, F and H denote the arrival, stage, galley and lamps. Negative frame numbers read cached controls. The `s` and `f` rows use stills and sampled tracks for that trial. Each matching `.txt` records the full parameters.
+
+| Input | Clay | Colour | Selection |
+| --- | --- | --- | --- |
+| [A00–11, H00–19](../../out/scratch/director-r7/a.in) | [448](../../out/scratch/director-r7/a-clay.png) | [6 samples](../../out/scratch/director-r7/a-colour.png) | Compare the high eye with A01 and A04, then all three working pairs against the east mole. |
+| [E00–15, F00–15](../../out/scratch/director-r7/b.in) | [480](../../out/scratch/director-r7/b-clay.png) | [7 samples](../../out/scratch/director-r7/b-colour.png) | Weigh the island against the answering group. Swing from near F07 through F09 toward broadside. |
+| [A12–19, H20–43](../../out/scratch/director-r7/c.in) | [480](../../out/scratch/director-r7/c-clay.png) | [7 samples](../../out/scratch/director-r7/c-colour.png) | A12–13 retain the wake. H33 resolves the workers better than the distant H41. |
+| [First tracks](../../out/scratch/director-r7/d.in) | [544](../../out/scratch/director-r7/d-clay.png) | [7 samples](../../out/scratch/director-r7/d-colour.png) | The stern and traveller run too near the lower edge. |
+| [E16–23, H44–47, approach](../../out/scratch/director-r7/e.in) | [512](../../out/scratch/director-r7/e-clay.png) | [7 samples](../../out/scratch/director-r7/e-colour.png) | Use H44 and lower the E21 aim 0.28 m. Reject the gate path. |
+| [Corrected turn](../../out/scratch/director-r7/f.in) | [480](../../out/scratch/director-r7/f-clay.png) | [7 samples](../../out/scratch/director-r7/f-colour.png) | Test the jamb clearance, the walker's feet and the slow retreat. |
+| [Trim](../../out/scratch/director-r7/g.in) | [448](../../out/scratch/director-r7/g-clay.png) | [6 samples](../../out/scratch/director-r7/g-colour.png) | Compare the sail at five times, both temple corners and the rehearsal. |
+
+The [final order](../../out/scratch/director-r7/final.in) and [poses](../../out/scratch/director-r7/final.txt) use seed 42, three indirect bounces, denoising and a centred 1/60 s shutter. Six clay samples at −0.75 EV precede 14 colour samples at 0 EV. The [A40 batch](../../out/scratch/director-r7/time.log) took 135.877 s. [CPU seconds](../../out/scratch/director-r7/proof.time) elapsed in order for registration, heads, traveller, reverse, market and approach were 11.476, 5.678, 4.860, 10.752, 38.656 and 54.122.
+
+The [sweep](../../out/scratch/director-r7/sweep.cpp) and [approach](../../out/scratch/director-r7/approach.cpp) bind the new numbered and gateway cameras in memory. The studio cache retains the previous registrations. Use the frozen copies below for this comparison. On the next assembly run `director_check`, `sight_check`, `market_check` and `acropolis_check` directly against the new cache, then check heads against its own placement log.
+
+```sh
+POD=studio ops/remote --noslot '
+  set -e
+  b=build/director-r7
+  o=out/scratch/director-r7
+  c=build/life-r6/city.bin
+  flock build/build.lock cmake --build build -j10
+  g++ -O3 -std=c++20 -Isrc -Itests "$o/sweep.cpp" "$b/final.cpp" "$b/libscene.a" -o "$b/recheck"
+  "$b/recheck" "$c"
+  "$b/heads" "$c" build/life-r6/city.log
+  for n in entry sight_check market_check approach
+  do "$b/$n" "$c"
+  done
+'
+POD=studio ops/remote '
+  set -e
+  b=build/director-r7
+  "$b/probe" build/life-r6/city.bin "$b/repeat" 1280 14 <out/scratch/director-r7/final.in
+  "$b/transition" "$b"/repeat-colour-f106{5,6,7,8}.png
+'
+```
+
 ## Round 6 · From the ship to the square
 
 Review [neutral frames](../../out/scratch/director-r6/frames-clay.png) and [neutral details](../../out/scratch/director-r6/detail-clay.png), then [colour frames](../../out/scratch/director-r6/frames-colour.png) and [colour details](../../out/scratch/director-r6/detail-colour.png). These are 16 isolated views of the [shared assembly](../../out/scratch/ensemble/inputs.txt) using the camera source at `a46f0c8`. The earlier angles below are selection studies. The [edit](../COMPOSITION.md) retains the music, cut times and both holds.
