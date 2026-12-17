@@ -660,3 +660,131 @@ The [inventory](../../out/scratch/resume111/labels.tsv), [lenses](../../out/scra
 * [Court](../../out/scratch/vegetation-r8/vegetation_court.txt) checked 62 crowns and [lanes](../../out/scratch/vegetation-r8/vegetation_lanes.txt) checked 22 trees. Timber clears the line and posts by 0.5897 m, the roof under the southern canopy by 1.281 m or more. The [step survey](../../out/scratch/vegetation-r8/vegetation_shade.txt) counted 25,514 changes between sun and workshop olive shadow over five intervals.
 * [View 7](../../out/scratch/vegetation-r8/vegetation_spur.txt) has 2,128–2,193 hits on the olive among 33,969 samples, across seven times. Its lowest point projects to y .0775. No glint, island window or terrain silhouette rays overlap the tree. [Theatre](../../out/scratch/vegetation-r8/sight_check.txt) has 9,747 first hits on the parapet, with a maximum error of 0.173 px for the 21 marks. [Market](../../out/scratch/vegetation-r8/acropolis_check.txt) has zero obstructed exposures of 144.
 * The [clay log](../../out/scratch/vegetation-r8/clay-times.txt) and [colour log](../../out/scratch/vegetation-r8/colour-times.txt) track a terminal vertex on each shoot in world space at 120 Hz for two seconds. The farthest displacement from time zero is 330 mm at the spur, 348 mm on the hillside, 474 mm on the pine and 152 mm on the spire. The largest reported pivot drift is 0.070 mm after inversion of the scene transform. This measures the moving shoot relative to its socket. It does not measure cellular flex along a blade or sway of the entire tree in a gale.
+
+# Torn limbs and rock sockets · planting inspection 9
+
+The exposed olives carry traces of a lost limb. The bark curls away in short flakes. Inside its uneven rim the grain runs across a split with steep steps at each side. Pieces of the broken core project from the floor at different lengths and inclinations. In the [first clay study](../../out/scratch/vegetation-r9/pilot-clay.png) and [colour study](../../out/scratch/vegetation-r9/pilot-colour.png) the ledges inside the break still made parallel stripes. The final pass lowered them, opened the cleft, gave each splinter a broader heel and let the sockets weather differently. The pilots show the two cuts, the two bases and two sides of the wild olive spray. These used the terrain and vegetation modules at 496 px and eight samples, −0.62 and +0.12 EV. Do not use the pilots as final evidence.
+
+At each of these two seats the tree builder now samples the available terrain triangles on a 73 × 73 local grid. The roots follow the measured grade with a small amount of smoothing across chips. At sharp changes in rock height the model limits deflection relative to the surveyed slope so a finger can pass under a lip. The lower branches of a root divide across the rock and dive into pockets of packed soil. Normals follow the local grade as well.
+
+Each olive blade has a narrower rib, a changing twist and a swept centre line. The curve rolls away from the fruit. A stalk flares above the shallow hollow where the oil olive grows around the calyx. Four overlapping sepals curl down into the skin. Look for the streaks of pale light along the underside in [2](../../refs/ref2.png), the shade above and below the washing in [4](../../refs/ref4.png) and the arm against the island in [7](../../refs/ref7.png). The western approach puts the new shape of the pine tips and the courtyard crowns in the setting of [1](../../refs/ref1.png). The plane carries swellings along its low forks. Where the housing permits spread, the workshop has another pair of upright leaders and the courtyard trees include both pollards and tall, one-sided crowns. The cypress has new, shorter fans around the long leader. The paired stone pine needles have curved, unequal sections and longer sheaths. The two conifers vary their response to a gust by the length and orientation of the shoot.
+
+## Final sheet order
+
+Use [clay](../../out/scratch/vegetation-r9/clay/) and then [colour](../../out/scratch/vegetation-r9/colour/), reading across each row. These use the [shared city](../../out/scratch/life-r6/inputs.txt), [labels](../../out/scratch/life-r6/labels.tsv) and [lenses](../../out/scratch/life-r6/views.tsv). The label prefix is `vegetation.`. The lens prefix is `vegetation-` except for numbered city views. In the table, repeated suffixes are in panel order for each tree.
+
+| Sheet | Subjects and panels | Columns and width |
+| --- | --- | --- |
+| break | 1–5 spur, 6–10 hillside. Each uses tear, cut, rind, grain and splinter. | 2 × 313 |
+| seat | 1–4 spur, 5–8 hillside. Each uses bank, grip, ledge and join. 9–10 fissure and belly look into the spur base from above and below. | 2 × 273 |
+| blade | 1–2 potter-day and potter-back, 3–4 wild-stem and wild-back, 5–6 sacred-stem and sacred-back. | 2 × 274 |
+| fruit | 1–2 potter, 3–4 wild and 5–6 sacred. Each row shows two angles at the stalk, ordered as in the lens logs below. | 2 × 370 |
+| court | 1–2 spur-face and hillside-face. 3–4 step-shade and post show the workshop. 5–8 plane-face, plane-oblique, plane-fork and bifurcation. 9–14 lane-face, forks, cross, gate, foreshore, court-face among houses. | 2 × 236 |
+| fans | 1–6 pine, 7–12 spire. Each uses face, join, fork, sheath, tip and feather. | 3 × 238 |
+| exterior | 1, f108, 7, rim, 4, 8. The fourth panel isolates the spur branch from the same eye as 7. | 2 × 271 |
+| wind | Spur, hillside, pine, spire by row. The five columns show 0, 0.5, 1, 1.5 and 2 seconds from below. | 5 × 169 |
+
+## Reproduction
+
+Build under the shared lock on studio, then save the full city with `POLIS_BOTANY=1` and the inventory and camera flags. These CPU jobs use `POD=studio ops/remote --noslot`. Use the same host with a GPU slot for each graphics pass. The private frozen renderer in `build/vegetation-r9/final` reads the shared `build/life-r6/city.bin` with `--load`. Render comma-separated `--shot` lists with `--quality preview --seed 42 --bounces 3`, default denoising and a 1/60 s shutter. Set `--w`, `--spp` and `--exposure` per row below. Use `--clay` on the first pass. All static tests use time zero. Wind uses the [standalone driver](../../tests/vegetation_wind.cpp) in low mode as in inspection 8. Use `build/analyze sheet OUTPUT COLUMNS WIDTH INPUTS...` with the preceding order.
+
+| Sources | Width | Clay samples, EV | Colour samples, EV |
+| --- | ---: | --- | --- |
+| Break and seat | 724 | 10, −0.66 | 21, +0.24 |
+| Blade and the last three angles per conifer | 640 | 14, −0.49 | 42, +0.29 |
+| Fruit | 640 | 17, −0.52 | 40, +0.47 |
+| Court, exterior and the first three angles per conifer | 672 | 7, −0.71 | 14, +0.02 |
+| Wind | 464 | 8, −0.23 | 14, +0.59 |
+
+## Looking through the foliage
+
+The workshop and sacred olives have a blade across the stalk in several of the original views. The small [first](../../out/scratch/vegetation-r9/locate.png), [second](../../out/scratch/vegetation-r9/angles.png) and [third](../../out/scratch/vegetation-r9/orbit.png) clay surveys helped choose clear directions through the same leaves. They are framing studies. Use the fruit sheet above for the final close views. The [clay](../../out/scratch/vegetation-r9/clay-joint.txt) and [colour](../../out/scratch/vegetation-r9/colour-joint.txt) lens logs record the eye followed by the target in metres, at 49° vertical field of view. Each view uses the settings of that olive's stem camera with the new eye, target and angle. All meshes and lighting stay in place.
+
+A [lower lens](../../out/scratch/vegetation-r9/close.png) brought the workshop calyx into view. The aim point of that camera is 13 mm below and 4 mm behind the target of potter-stem in world coordinates. The eye is 10 mm below that aim, on a circle of radius 26 mm in the XZ plane. For the wild and sacred olive the heights of the aim point relative to their stem cameras are −10 and −2 mm. The two lens files match byte for byte. To reproduce these poses with the standalone driver from inspection 8, insert this block just before the low mode branch. Feed the corresponding joint file on standard input. Compile a private copy under the same lock. Use the same shutter and a 640 × 360 film.
+
+```cpp
+    o.w=640; o.h=360; o.spp=clay?17:40; o.exposure=clay?-.52f:.47f;
+    for(int j=0;j<6;j++) {
+        char tag[32];
+        std::string plant=j<2?"potter":j<4?"wild":"sacred";
+        Camera c=*s.findCamera("vegetation-"+plant+"-stem");
+        c.vfov=49;
+        if(std::scanf("%31s%f%f%f%f%f%f",tag,&c.eye.x,&c.eye.y,&c.eye.z,
+                      &c.target.x,&c.target.y,&c.target.z)!=7) return 2;
+        s.addCamera(tag,c);
+        take(tag,tag);
+    }
+    return 0;
+```
+
+## Locating the root ends
+
+The centre-of-trunk survey does not establish the position of smaller roots. A second CPU probe uses the fact that a terminal ring has eight or more smooth bark triangles fanning out from its centre. The root builder places the nine meshes of individual buttresses just after the trunk. In each, the probe groups faces by first vertex and measures the height from each end centre to the uppermost terrain triangle. Coincident tips count once. The test measures vertical cover. It cannot decide if there is a hidden void under a lip of rock. Inspect the oblique views as well.
+
+On studio, save this source in `build/vegetation-r9/ends.cpp`. Set `d=build/vegetation-r9` and compile with `flock build/build.lock g++ -std=c++20 -O2 -Itests -Isrc "$d/ends.cpp" build/libscene.a -o "$d/ends"`. Pass the city cache as the sole argument to this and the CMake checks.
+
+```cpp
+#include "vegetation_ray.hpp"
+#include <array>
+#include <map>
+using namespace polis;
+int main(int argc,char** argv) {
+    if(argc!=2) return 2;
+    auto s=Scene::load(argv[1]);
+    for(std::string name:{"vegetation.spur","vegetation.hillside"}) {
+        int samples=0,roots=0,above=0;
+        float least=1000;
+        for(unsigned i=0;i<s.placementCount();i++) {
+            if(s.label(i)!=name) continue;
+            V3 base=s.placementPose(i).p;
+            for(int j=1;j<=9;j++) {
+                auto pose=s.placementPose(i+j);
+                if(length(pose.p-base)>.001f) return 3;
+                std::map<std::array<float,3>,unsigned> tips;
+                auto walk=[&](auto&& self,unsigned n)->void {
+                    auto& b=s.blas[n];
+                    if(!b.count) {
+                        self(self,b.first);self(self,b.first+1);return;
+                    }
+                    for(unsigned k=b.first;k<b.first+b.count;k++) {
+                        auto& t=s.tris[k];
+                        if(t.mat==BARK&&t.smooth!=NONE) ++tips[{t.a.x,t.a.y,t.a.z}];
+                    }
+                };
+                walk(walk,s.placementInstance(i+j).root);
+                ++roots;
+                for(auto [a,count]:tips) if(count>=8) {
+                    auto v=point(pose,{a[0],a[1],a[2]});
+                    plant_test::Ray ray{v+V3{0,4,0},{.0000001f,-1,.0000001f}};
+                    ray.cast(s,[](auto label){return label.starts_with("terrain.");});
+                    float cover=4-ray.best;
+                    ++samples;
+                    if(cover<0) {
+                        ++above;
+                        std::printf("Exposed %u %.5f %.5f %.5f cover %.4f m\n",i+j,v.x,v.y,v.z,cover);
+                    }
+                    least=std::min(least,cover);
+                }
+            }
+            break;
+        }
+        std::printf("%s roots %d, end centres %d, above bare terrain %d, minimum cover %.5f m\n",
+            name.c_str(),roots,samples,above,least);
+    }
+}
+```
+
+## Inspection 9 readings
+
+The [build survey](../../out/scratch/vegetation-r9/survey.txt) records 48,164 meshes, 87,171,912 unique triangles and 2,385,014 placements in the shared city. Assembly took 201.897 s. The [clay](../../out/scratch/vegetation-r9/clay-times.txt) batches for the two bases, foliage and context took 23.224, 36.436 and 19.976 s. Their [colour](../../out/scratch/vegetation-r9/colour-times.txt) counterparts took 45.867, 121.791 and 23.860 s on the shared A40. The [clay](../../out/scratch/vegetation-r9/clay-wind.txt) and [colour](../../out/scratch/vegetation-r9/colour-wind.txt) breeze batches took 25.481 and 30.770 s including the six preliminary lens checks. The times exclude rescans of the olive stalks.
+
+* The [end survey](../../out/scratch/vegetation-r9/ends.txt) found 69 root end centres on each of the two olives. The least terrain cover was 106 mm on the spur and 143 mm on the hillside. [Support](../../out/scratch/vegetation-r9/vegetation_foot.txt) found bearing surfaces under 1,943 trunks. At the west olive the rock is 4.954 mm above the datum. None of 2,592 test rays reached the lower end of the axial root. The three trunks over the seabed mesh stand 1.54–1.72 m above sea level.
+* All 62 [court](../../out/scratch/vegetation-r9/vegetation_court.txt) and 22 [lane](../../out/scratch/vegetation-r9/vegetation_lanes.txt) crowns cleared their surveyed surroundings. Workshop timber clears the line and posts by at least 0.5897 m. Including the moving leaves, the minimum clearance to the line is 0.587 m and to the wash box is 0.2679 m. The [step survey](../../out/scratch/vegetation-r9/vegetation_shade.txt) measured 25,995 transitions between direct light and olive shade over five intervals.
+* [View 7](../../out/scratch/vegetation-r9/vegetation_spur.txt) has 3,451–3,725 hits on the olive in 33,969 rays across the upper right of the frame. At all seven times the branch stays above y .0875 and leaves the glint, island window and silhouette clear. [Theatre](../../out/scratch/vegetation-r9/sight_check.txt) kept 9,747 of 9,747 first hits on the parapet with 0.173 px maximum registration error. [Market](../../out/scratch/vegetation-r9/acropolis_check.txt) has zero blocked frames in 144.
+* Sampling 241 poses at 120 Hz gave the greatest displacement from time zero as 330 mm on the spur shoot, 349 mm on the hillside, 423 mm on the pine and 198 mm on the spire. The largest step measured 8.769 mm and the four pivots stayed within 0.070 mm of their fixed positions. In the five illustrated poses the spire tip travels farthest in column 2 and the pine tip in column 4. This test covers a single shoot of each type over two seconds. It cannot establish motion of every needle, flex along a shoot or freedom from flicker through a continuous shot.
+
+### What remains visible
+
+The workshop stalk meets the fruit on its left in fruit 1. The leaf still hides the continuation of the stalk in the reverse view. A blade crosses almost the whole wild olive in blade 4. Fruit 3 and 4 show the socket from either side, with residual grain in the shade. The amber core at the spur reads through a deep horizontal cleft. The hillside break is narrower and turned into the shade. Some sharp facets survive where the bark lifts, and the underside view exposes daylight between the longest fingers and the ledge. Root end cover does not imply continuous contact along the whole arch.
+
+The view 7 arm is still a narrow strip against the top edge. The leaves cast a loose shadow on the near steps in 4. The court row includes both low and taller crowns, especially in panels 9–11. Repeated spacing remains apparent along the walled street in panel 12. Needles near one another merge at the overview scale in 1 and the roof line still dominates the dusk frontage in 8. Use fans 4, 6, 10 and 12 for the shoot edges.
