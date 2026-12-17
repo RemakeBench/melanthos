@@ -357,3 +357,73 @@ In exchange 5 and 6 the pad of the thumb passes the lower edge of the fruit agai
 The checks concern sampled joint centres, projected discs and bounds. Skin, nails, sandals, cloth and individual fingers have no continuous collision solver. An edge may still compress into another surface. The lap fabric uses shaped folds under the hand, and the loaded finger pads have their compressed section modelled in the grasp. Neither surface solves for contact forces. The face expressions remain fixed.
 
 On the RTX A4500 the ten main batches took 86.474 s in clay and 86.263 s in colour, including scene loads. The full frames remain on dev in `build/life-r4` under pass name and time code. To limit transfers the clay sheet widths per panel in table order are 255, 253, 252, 251, 249, 241, 248, 249, 259, 304, 264 and 431 pixels. Colour thumbnails use 209 pixels in the first nine sheets and 251, 219 and 358 for greeting, rehearsal and cut. The input frames are matched at full resolution in both passes. The [supplementary steps](../../out/scratch/life-r4/steps-timings.txt) use the same source settings and 173 pixels per panel, adding 19.184 s in clay and 18.342 s in colour. These use `build/life-r4/steps`. The complete review has 99 pairs.
+
+## Round 5 · Two answers and a change of hands
+
+[Clay](../../out/scratch/life-r5/clay/) · [Colour](../../out/scratch/life-r5/colour/) · [Camera and time list](../../out/scratch/life-r5/samples.txt) · [Animation checks](../../out/scratch/life-r5/checks.txt) · [Quay clearance](../../out/scratch/life-r5/quay.txt)
+
+The cast in `90eb7ef` uses the [complete ensemble](../../out/scratch/ensemble/inputs.txt). Compare the two prints of each sheet after looking through the neutral set. Read panels across, then down. Each figure label below takes the prefix `life.`. In the [sample list](../../out/scratch/life-r5/samples.txt), camera names take the prefix `life-` except for the numbered stills. The suffix `@N` means film frame N at 30 fps. No suffix means the opening instant.
+
+| Sheet | Labels | What to follow |
+| --- | --- | --- |
+| shore | neighbours, porter, amphora, basket, deckhand, walkers | 1–3, the apron west, central stair and dusk eastern reach. 4–6, the three files on the approach and inside the gate. 7–9, speakers beside a loaded basket, bale and coil. |
+| relay | walkers, neighbours, porter, basket, deckhand | 1–3, central quay at dusk then moving through the gateway at 72 and 144. 4–6, the same conversation as shore 9 at 36, 72 and 108. 7–9, a second pair with the camera fixed on both partners at 0, 36 and 72. |
+| freight | basket, porter | 1–3, the lift and opposite sides of the handle. 4–6, full stance and lift at 72, then the handle from above at 0. 7–9, both arms carrying the bale, support on the shoulder and fingers at the tie. |
+| exchange | seller, buyer | 1–4 hold the whole handover at 0, 36, 72 and 108. 5–8 hold a closer angle over the same times. 9–12 show the fruit at 0 and 36, the empty hand at 84 and both partners at 126. |
+| hauling | deckhand | Columns at 0, 36, 72 and 108. The rows hold the quarter view from the fixed block, the two hands and free end, the forearms seen along the line and the braced legs in profile. |
+| handling | handler | Columns at 0, 36 and 72. Front, purchase on the rope and reverse, all on the stair landing. |
+| greeting | walkers, leader | The crossing at 696, 707 and 719. The caller at 720, 727 and 736. Use these for the movements of the free arm, mantle and body. |
+| bridge | walkers, neighbours, leader, chorus | The same six frames from the film cameras. |
+| chorus | leader, chorus | Columns at 0, 747 and 792. High angle on the marks, then the answering pair and the five together. Frame 0 gives the same phase as 720. |
+| beats | chorus | 1–3, the weight shift under the near pair at 774, 784 and 792. 4–6, the outer three at the same times. 7–9, approach, contact and release of a western clap at 736, 747 and 765. |
+| audience | spectator | Columns at 0, 36 and 72. Compare the lower pair, the wrist leaving the lap, and the second group halfway up the wedge. |
+| gate | worshippers | Crossing in profile at 1044, 1068 and 1080. Second angle at 1068. The last pair uses the moving gateway lens at 1068 and 1080. |
+| assembly | all above | Public cameras 1, 8, 5, then frames 792, 846 and 1296. Individual grips and feet are too small to assess here. |
+
+### Changes in the city
+
+The raised hand passes from a moving party in the market to the caller. The five answering performers now stand in a pair and a triangle. Their positions and the level beds under their sandals move together through entries 7–11, counting from zero, in the [theatre rehearsal array](../../src/world/theatre.cpp). This is the only dependency changed outside [life.cpp](../../src/world/life.cpp). The caller and first six partners retain their earlier positions. The five respond with different torso turns, depth of knee bend, palm heights, lead hands and step releases. The strike plane is shared by the two hands of an individual. All six accents retain their original frames. More listeners occupy the raked stones, with head turns and a hand lifting off the lap as a neighbour speaks. Each added seat uses three height queries against the dressed stone, one for the body and one for each foot.
+
+The central waterfront has twelve small work groups. At some stations the person facing the ships checks a coil or carries freight. At others the partner indicates the route inland. Two circuits through the clear strip above the water steps carry a basket and a tied bundle toward and away from the gate. The stair flights use the housing module's actual tread heights. The market approach has a loaded traveller between the two existing walkers on each of its three longer lower flights. The person glimpsed beyond the summit doors crosses the open court at Z −69.26 m on the outward leg.
+
+The seller supports the fruit from below. The buyer raises it, returns it to the seller, draws the empty hand back and answers with the opposite palm. The fruit stays with the seller at the end of the exchange. The porter now swings the free arm away from the load and the handler on the landing transfers weight onto the rear foot without losing purchase.
+
+The working line has a 2.106 m straight section measured from the block. During the downstroke the near hand eases, advances 135 mm along the line and seats again. During recovery the other hand moves 83 mm. At least one hand holds the straight part while the second slides. The fingertips relax at their roots as the hand moves. The wrist rolls about the line. The elbow solution balances alignment with the forearm and a lower, outward elbow position. The pelvis drops 168 mm and moves back 116 mm between the high and low keys. The crew member pulls against a fixed block. The loose end swings. Neither the sheave nor the cargo rises.
+
+### Reproduce the prints
+
+Use the A40 studio pod and the coordinator's frozen `build/ensemble/city.bin`. The shared cache was made in the CPU slot with `POLIS_LIFE_CONTACTS=1`, `--inventory` and `--list-cameras`. The [private C++ driver](../../out/scratch/life-r5/study.cpp) links copies of the same pipeline, images and scene libraries in `build/life-r5`. It updates the uploaded scene for a new frame, then renders each requested registered camera once. The driver uses the same scene update, GPU tracer and image codec as the main stills program. Only contact sheet assembly and downsampling follow the renders.
+
+To repeat on studio, use `ops/remote --noslot` to compile against the frozen libraries. For a new assembly, first copy all three from the matching build. The inspection run itself requires a regular GPU slot.
+
+```sh
+b=build/life-r5
+c++ -O3 -DNDEBUG -std=c++20 -Isrc "$b/study.cpp" -o "$b/study" \
+  -L/usr/local/cuda/targets/x86_64-linux/lib/stubs \
+  -L/usr/local/cuda/targets/x86_64-linux/lib \
+  "$b/libpipeline.a" "$b/libscene.a" "$b/libimages.a" \
+  -lcudadevrt -lcudart_static -lrt -lpthread -ldl
+"$b/study" build/ensemble/city.bin "$b/samples.txt" "$b/matched" 848 8
+```
+
+The positional arguments are scene cache, camera list, result directory, image width and samples per pixel. Both passes use 848 × 477 pixels, eight samples, two indirect bounces, seed 42 and the default denoiser. Shutter time is zero to hold hands and feet at the indicated instant. Clay has −0.78 EV exposure and colour 0 EV. Lighting in colour uses the camera's own setting. Each print uses the full picture. The [print widths](../../out/scratch/life-r5/widths.txt) give topic, columns and width per panel. The [timings](../../out/scratch/life-r5/timings.txt) cover loading, renderer setup, samples by frame, each full pass and the complete run including the two contact prints.
+
+### Construction and measured limits
+
+The 203.725 s assembly produced 35,587 meshes, 84,136,092 unique triangles, 2,363,748 instances and 87 lamps. The living cast accounts for 358 figures, 3,488,250 unique triangles and 9,571 placements. Reusing the underlying figure meshes kept the triangle count unchanged as the cast grew.
+
+* The projected hand positions at 719 and 720 are (0.43591, 0.60403) and (0.43693, 0.50946). The difference in scale and height across the edit remains visible. During rehearsal, the minimum projected clearance between a hand disc and face disc is 0.00248 of the frame height at 834. The farthest planted sandal corner falls 485.1 mm from its mark, within the level radius of 550 mm. At the measured strikes the two palm centres agree within 0.00000027 m.
+* The hauling worker's elbows begin 167 and 89 mm below the corresponding wrists. At 72 the farther elbow is nearly level with the wrist and the nearer one is 95 mm above it. Each arm measures 562 mm over the stroke. The minimum wrist alignment cosine is 0.775, about 39 degrees off the straight forearm. The least direction cosine between successive hand keys is 0.987. The longer 613 mm reach in the scene-wide check belongs to a porter. Maximum moving load centre error is below 0.000001 m. Lead and tiller error is below 0.00000012 m.
+* The [clearance run](../../out/scratch/life-r5/quay.txt) using `build/ensemble/quay_check build/ensemble/city.bin` on the CPU samples 181 moments, ten frames apart plus the final frame. A first study put a speaker over a coil. Moving the pair inland left a 160.1 mm minimum gap between a coil and any cast member. Other lower bounds include 113.7 mm at the awning, 160 mm at a tripod, 160.1 mm at a brazier and 600 mm at a bollard. The nearest chest centres in the full city are 635 mm apart at frame centres. Stance displacement at the sampled planted ankle origins is below 0.00000025 m.
+
+These checks cover joint centres and bounds at specific times. They do not test continuous soft contact between individual fingers, cloth, the load or the faces of passing stones. The rope's changing inclination and the worker's weight shift are authored motion. The line does not drive a physical hoist simulation.
+
+### Visible distance and reading the action
+
+The [projection check](../../out/scratch/life-r5/entry.cpp) reads the same cache and projects the eight corners of each of the traveller's 26 part bounds at every frame centre from 1008 through 1151. The [results](../../out/scratch/life-r5/entry.txt) put the face at (0.468, 0.563) at frame 1068, 24.70 m from the eye. At 1151 the traveller is 5.695 m from the eye but outside the frame to the lower left. The whole projected rectangle spans X −0.519…−0.283, Y 1.183…2.056. The closest face while any part of that rectangle intersects the picture is 9.155 m away at 1136. This is a conservative screen test and does not discount occlusion. The [director's detail](../../out/scratch/director-r6/detail-colour.png) also shows the doorway during this pass.
+
+The two casts of red read most clearly in greeting. In bridge the change of angle makes the caller larger. In the high theatre view the performers toward the stage still draw close in projection. Compare chorus 1–3 for the actual spacing and beats 4–6 for how the outer three answer. The long skirt crosses the planted ankle in beats 1–3. In audience 6 the hand lifts beyond the edge of the lap detail. The first row retains the gesture. The handler remains on the same landing and shifts weight over the rear foot. The shaded back view makes this movement harder to see.
+
+In exchange the customer in yellow releases the fruit, opens both hands and addresses the seller in red. The last view catches the seller presenting the fruit again. Hauling 5–8 shows the changing hand interval, with the worker's nearer shoulder hiding part of the arm in profile. The running line also hides a hand briefly when seen end on. In assembly 1 and 2 the waterfront figures still occupy few pixels. Use shore and relay to check the activity beside the lamps, through the gate and up the approach.
+
+The primary matched run took 147.585 s on the A40 including a single cache load and print assembly. Of this, 55.7264 s went to 115 clay views and 64.9587 s to 115 colour views. The original low reverse of the lifted basket showed its underside after the grip rose above the frame. Freight 6 uses the high grip detail at zero instead. This one [supplementary pair](../../out/scratch/life-r5/recheck.txt) uses the same settings, and the supplied camera list includes the replacement.
