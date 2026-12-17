@@ -2659,3 +2659,17 @@ Prioritise **water, aprons and feeds**. Let thinner streams follow the jar and b
 | Gull wing | 3 | 3 | E 31, 44, 58. Feathers over bending wrist, upright slab at 44, stacked edges. |
 
 Prioritise **E at 44, D at 133–146 and B**. Blend rotation across tapered feather roots. Thin the sheets and disperse spray with a fading trail from each foot. Gather cloth at varying tension with compression and delayed settling. Ref 4 establishes the pack animal. In the earlier assembly of 3 the animal is less distinct than in the reference. Other originals give indirect guidance on material and light. No continuous gait, concealed sole, sack contents or jar score here.
+
+## 107 · The approach under water
+
+**Minimum 3/5 clay and final.** Fresh judge scored the seven [clay sheets](../out/scratch/terrain-r12/clay/) before [colour](../out/scratch/terrain-r12/colour/). Compared all eight originals on the two target boards plus full-size 1 and 6. A–D left to right, [dry and wet poses](evidence/terrain.md#round-12--entrance-channel-berth-gravel-and-wave-cut-shores). Prefix `terrain.`.
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| seabed | 3 | 3 | Floor, deep, shoal and berth A–D. Sloping sediment and rock shelves between the arms and beneath quay. Parallel furrows and paving pattern. |
+| seabed.rubble | 4 | 4 | Shoal and berth A–D. Angular stones and chips partly buried in hollows. Varied size and spacing, some flat tops. |
+| west-island.beds | 4 | 4 | Shelf and water A–B. Fractured ledges descend to interlocking boulders and chips. Submerged foot clear. |
+| east-island.beds | 4 | 4 | Shelf and water C–D. Inclined beds part into plates. Deep joints continue below water. Clean ends. |
+| headlands.beds | 3 | 3 | Cape A–D. Inlet walls and spur, projecting buttress plates end abruptly on smooth ground. |
+
+Prioritise **seabed, headlands and east island**. Interrupt crests and accumulate sediment against stones at the entrance and berth. Carry cape C–D across the slope with broken toes of fallen stone. Chip slab ends while preserving joints. Compare the entrance in 1 and fractures in 1, 3 and 8. The separate depth probes found at least 8.038 m in the entrance lane and 2.862 m at the berth. Images alone cannot confirm draft or hidden bearings. See 110 for moving water.
