@@ -696,3 +696,35 @@ Use the [frozen driver and cache](../out/scratch/sampling100/inputs.txt) from th
 | [Larger colour, 12](../out/scratch/sampling100/colour-tall.log) | 130.163 | [133.12 ± 28.99](../out/scratch/sampling100/colour-tall.txt) | 108.16 ± 34.53 |
 
 The RTX A4500 was shared for development. These timings omit resizing and startup and cannot be used to rank throughput across different hosts. Check the elbows and arms above the sunlit floor, short edges of the stairs, back wall, fine roof lines and leaf clusters along the tower. The changes in average display luma are all below half a code value.
+
+### The departure of the gull
+
+The [complete build](../out/scratch/union111/build.log) in review [108](LOG.md#108--the-occupied-harbour-and-the-ascent) used the [source list](../out/scratch/union111/inputs.txt) of `070280c`. Its 19 modules produced 34,450 meshes, 75,942,246 unique triangles, 2,282,503 instances, 317 people and 87 lamps. The [336 labels](../out/scratch/union111/labels.tsv) include the new gull spray assessed in [106](LOG.md#106--weight-transfer). The 246.528 s construction time excludes the compiler. The CUDA 12.8 build on an RTX 4090 at 450 W passed all five CTest cases and the PCM24 score check. Use this snapshot to estimate cost before the next water and shore changes.
+
+The [lens survey](../out/scratch/union111/director.log) checked the 1,800 shutter centres, 15 moves and two holds in 676.955 s while other checks ran. Minimum clearance was .7587 m at 864. The [bowl alignment](../out/scratch/union111/sight_check.log) had all 9,747 hits and a maximum 0.173 px displacement over 21 marks, with [3,024 unobstructed rays](../out/scratch/union111/acropolis_check.log) through the market opening. The [market](../out/scratch/union111/market_check.log) test recorded .078 mm maximum drift of the red awning over 432 samples. [Quay](../out/scratch/union111/quay_check.log) sampling covers 181 instants. The [root survey](../out/scratch/union111/roots.log) found at most 16 mm of cover over 1,943 centres. All [62 court trees](../out/scratch/union111/vegetation_court.log) and [22 lane trees](../out/scratch/union111/vegetation_lanes.log) passed clearance checks. The [drain check](../out/scratch/union111/drains.log) visited 261 grates, minimum residual fall 15.8 mm. These checks cover sampled contacts and visibility. Construction grades come from independent inspection.
+
+The [neutral plates](../out/scratch/assembly111/clay/) use 12 samples, −.70 EV, 1920 × 1080, seed 42 and three indirect bounces. Their [colour matches](../out/scratch/assembly111/colour/) use 32 samples at zero compensation. [Luminance and colour](../out/scratch/assembly111/stats.txt) below are measured on the source frames, before reduction to 400-pixel panels.
+
+| Pair | Reference luma ± SD | Render luma ± SD | Reference / render mean HSV saturation in % |
+| --- | ---: | ---: | ---: |
+| [1](../out/scratch/assembly111/pair-1.png) | 100.28 ± 47.12 | 98.44 ± 43.63 | 40.60 / 41.06 |
+| [2](../out/scratch/assembly111/pair-2.png) | 134.91 ± 54.62 | 135.74 ± 52.85 | 42.85 / 42.57 |
+| [3](../out/scratch/assembly111/pair-3.png) | 119.44 ± 60.45 | 117.58 ± 57.59 | 43.84 / 43.46 |
+| [4](../out/scratch/assembly111/pair-4.png) | 119.07 ± 53.37 | 117.78 ± 55.15 | 36.25 / 38.29 |
+| [5](../out/scratch/assembly111/pair-5.png) | 134.93 ± 52.71 | 134.00 ± 51.96 | 30.86 / 34.39 |
+| [6](../out/scratch/assembly111/pair-6.png) | 128.78 ± 61.25 | 127.73 ± 60.14 | 33.16 / 34.45 |
+| [7](../out/scratch/assembly111/pair-7.png) | 112.00 ± 53.61 | 111.27 ± 52.37 | 40.11 / 38.41 |
+| [8](../out/scratch/assembly111/pair-8.png) | 73.60 ± 39.09 | 72.39 ± 38.07 | 31.69 / 35.23 |
+
+The [16 separate cost probes](../out/scratch/union111/colour.log) at 3840 × 2160 and 48 samples took 184.642 s in the loop and 197.671 s including startup, on a dedicated GPU with CPU surveys running concurrently. [Clay poses](../out/scratch/union111/clay.log) use the same shutter centres, ten samples at 1280 × 720. Take the [same frame weights](#motion-samples-at-release-resolution) as the earlier study. On this driver the number in the saved-file message can lag by one image because output is asynchronous. Read the frame line above each trace.
+
+| Frames in order | Trace, filter and download in seconds |
+| --- | --- |
+| 108, 252, 324, 431 | 17.602, 7.464, 16.763, 9.258 |
+| 432, 540, 648, 792 | 7.980, 11.292, 10.935, 11.578 |
+| 936, 1068, 1206, 1295 | 13.064, 7.208, 7.710, 10.767 |
+| 1296, 1512, 1620, 1764 | 17.813, 13.020, 3.119, 16.674 |
+
+The weighted 22,047 s project to 6.12 GPU-hours and $5.45 at $0.89 an hour. Linear scaling to 64 samples gives $7.27. Splitting at 216, 576, 864, 1296 and 1494 gives six workloads of 3,802, 3,799, 3,242, 4,139, 3,268 and 3,797 seconds at 48 samples. Allow at least the 69 minutes for the longest job plus startup, encoding, transfer, verification and recovery. Recheck rates and the remaining budget before starting after approval.
+
+The original development and lighting pods were lost during the operator interruption. The [proof audit](evidence/neutral.md#inventory-after-recovery) and [earlier rehearsal signature](../out/scratch/rough/signature.txt) survived. The binary scene caches and private scratch tools from those pods must be rebuilt from the corresponding source and instructions.
