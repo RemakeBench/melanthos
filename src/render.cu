@@ -25,7 +25,7 @@ DEV Ray cameraRay(Camera c,int x,int y,float tanHalf,int w,int h,Sampler& rng,fl
 }
 
 DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray ray,float dt,float cone,
-               Sampler& rng,int maxBounces,bool clay) {
+               Sampler& rng,int maxBounces,bool clay,float& firstDistance) {
     V3 throughput(1);
     Pixel result{};
     bool reflected=false;
@@ -57,6 +57,9 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
             radiance+=throughput*background;
             break;
         }
+        // Record the true first surface separately from the reflection
+        // guide, whose inverse depth is deliberately biased at sea.
+        if(primary && firstDistance==INF) firstDistance=hit.t;
         Surface h=surface(world,ray,hit);
         float footprint=cone*hit.t;
         if(submerged)
@@ -184,16 +187,29 @@ DEV Pixel path(const World& world,const wood::Lookup& grain,const Sky& sky,Ray r
 
 // 16 by 8 pixels per block. Keep three blocks resident when a close
 // water or timber detail increases register pressure on the whole frame.
+template<bool lens>
 __global__ void __launch_bounds__(128,3)
 integrate(World world,wood::Lookup grain,Sky sky,Camera camera,RenderOptions opt,
-                          Pixel* film,float tanHalf,int sample) {
+          Pixel* film,float tanHalf,int sample,LensStats* stats) {
     int x=blockIdx.x*blockDim.x+threadIdx.x,y=blockIdx.y*blockDim.y+threadIdx.y;
     if(x>=opt.w || y>=opt.h) return;
     int i=y*opt.w+x;
     Sampler rng{hash32(uint32_t(i)^hash32(opt.seed)),uint32_t(sample)};
     float dt=world.shutter*(rng.next()-.5f);
     Ray ray=cameraRay(camera,x,y,tanHalf,opt.w,opt.h,rng,dt);
-    Pixel value=path(world,grain,sky,ray,dt,2*tanHalf/opt.h,rng,opt.bounces,opt.clay);
+    float distance=INF;
+    Pixel value=path(world,grain,sky,ray,dt,2*tanHalf/opt.h,rng,opt.bounces,opt.clay,distance);
+    if constexpr(lens) {
+        V3 view=camera.target+dt*camera.targetVelocity-(camera.eye+dt*camera.velocity);
+        float focus=camera.focus>0?camera.focus:length(view);
+        float z=distance*dot(ray.d,normalize(view));
+        LensStats m=lensSample(value.direct,z,focus,camera.aperture*opt.h/(2*tanHalf));
+        if(sample) {
+            m.energy+=stats[i].energy;
+            m.spread+=stats[i].spread;
+        }
+        stats[i]=m;
+    }
     if(sample) {
         Pixel prev=film[i];
         value.normal+=prev.normal; value.depth+=prev.depth;
@@ -252,6 +268,7 @@ struct Renderer::Impl {
     Device<Wake> wakes;
     Device<float> shelf;
     Device<Pixel> film;
+    Device<LensStats> lens;
     Device<Signal> a,b;
     Device<V3> sky;
     Device<uint8_t> output;
@@ -348,8 +365,14 @@ std::vector<uint8_t> Renderer::render(const Camera& camera,const RenderOptions& 
     prepareSky<<<dim3((SKY_W+15)/16,(SKY_H+7)/8),block>>>(sky,r.sky.ptr);
     check(cudaGetLastError(),"prepareSky");
     float tangent=tanf(radians(camera.vfov)*.5f);
+    // The far-field radius also bounds all objects down to half the
+    // focus distance. Skip the close-focus pass entirely on deep views.
+    float focus=camera.focus>0?camera.focus:length(camera.target-camera.eye);
+    bool close=opt.denoise && opt.spp>1 && camera.aperture*opt.h>SHARP_RADIUS*2*tangent*focus;
+    LensStats* lens=close?r.lens.reserve(n):nullptr;
     for(int s=0;s<opt.spp;++s) {
-        integrate<<<grid,block>>>(r.world,r.grain,sky,camera,opt,film,tangent,s);
+        if(close) integrate<true><<<grid,block>>>(r.world,r.grain,sky,camera,opt,film,tangent,s,lens);
+        else integrate<false><<<grid,block>>>(r.world,r.grain,sky,camera,opt,film,tangent,s,nullptr);
         check(cudaGetLastError(),"integrate");
     }
     check(cudaDeviceSynchronize(),"integrate sync");
@@ -365,7 +388,13 @@ std::vector<uint8_t> Renderer::render(const Camera& camera,const RenderOptions& 
             std::swap(a,b);
         }
     }
-    finish<<<(n+255)/256,256>>>(film,a,out,opt.w,opt.h,sky.preset,opt.exposure,opt.clay);
+    if(close) {
+        lensResolve<<<(n+255)/256,256>>>(film,a,lens,b,n,opt.spp);
+        check(cudaGetLastError(),"lensResolve");
+        filterLens<<<grid,block>>>(b,lens,a,opt.w,opt.h,1.f/opt.spp);
+        check(cudaGetLastError(),"filterLens");
+    }
+    finish<<<(n+255)/256,256>>>(film,a,close,out,opt.w,opt.h,sky.preset,opt.exposure,opt.clay);
     check(cudaGetLastError(),"finish");
     std::vector<uint8_t> rgb(3*n);
     check(cudaMemcpy(rgb.data(),out,rgb.size(),cudaMemcpyDeviceToHost),"RGB download");

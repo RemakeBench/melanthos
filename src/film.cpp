@@ -245,10 +245,12 @@ void run(const Request& r,const fs::path& executable) {
         scene.update(time,FILM_SHUTTER);
         return seconds(t);
     };
-    double update=refit(jobs.front().time());
+    // The shelf survey and fittings are built once. Use the same rest
+    // pose in every process, including after a resume or a cut.
     auto init=Clock::now();
-    Renderer renderer(scene); // Includes the first Renderer::update.
-    std::cerr<<"Renderer setup and first upload "<<seconds(init)<<" s\n";
+    scene.update(0,FILM_SHUTTER);
+    Renderer renderer(scene);
+    std::cerr<<"Renderer setup and rest pose upload "<<seconds(init)<<" s\n";
 
     // The GPU owns a copy of the current pose after update(). While it
     // traces, refit the host TLAS for the next frame and save the last RGB.
@@ -263,13 +265,10 @@ void run(const Request& r,const fs::path& executable) {
     };
     for (size_t i=0;i<jobs.size();i++) {
         const auto& frame=jobs[i];
-        double upload=0;
-        if (i) {
-            update=next.get();
-            auto t=Clock::now();
-            renderer.update(scene);
-            upload=seconds(t);
-        }
+        double update=i?next.get():refit(frame.time());
+        auto t=Clock::now();
+        renderer.update(scene);
+        double upload=seconds(t);
         if (i+1<jobs.size())
             next=std::async(std::launch::async,refit,jobs[i+1].time());
         Camera camera=sampleFilm(frame.index);

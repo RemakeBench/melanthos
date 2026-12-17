@@ -1,4 +1,5 @@
 #include "image.hpp"
+#include "cameras.hpp"
 #include "render.hpp"
 #include "world.hpp"
 
@@ -234,7 +235,15 @@ void run(const Request& r) {
                 throw std::invalid_argument("reference missing: "+ref.string()+" (use --compare FILE.png)");
         }
     }
+    // Match the film's one-time shelf survey and fitting lookup even
+    // for a single still at a custom time or shutter duration.
+    float time=s.time, shutter=s.shutter;
+    s.update(0,FILM_SHUTTER);
     Renderer renderer(s);
+    if (time!=0 || shutter!=FILM_SHUTTER) {
+        s.update(time,shutter);
+        renderer.update(s);
+    }
     const auto& o=r.options;
     for (size_t i=0;i<names.size();i++) {
         const std::string& name=names[i];
