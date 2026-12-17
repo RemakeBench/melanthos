@@ -788,3 +788,48 @@ The [build survey](../../out/scratch/vegetation-r9/survey.txt) records 48,164 me
 The workshop stalk meets the fruit on its left in fruit 1. The leaf still hides the continuation of the stalk in the reverse view. A blade crosses almost the whole wild olive in blade 4. Fruit 3 and 4 show the socket from either side, with residual grain in the shade. The amber core at the spur reads through a deep horizontal cleft. The hillside break is narrower and turned into the shade. Some sharp facets survive where the bark lifts, and the underside view exposes daylight between the longest fingers and the ledge. Root end cover does not imply continuous contact along the whole arch.
 
 The view 7 arm is still a narrow strip against the top edge. The leaves cast a loose shadow on the near steps in 4. The court row includes both low and taller crowns, especially in panels 9–11. Repeated spacing remains apparent along the walled street in panel 12. Needles near one another merge at the overview scale in 1 and the roof line still dominates the dusk frontage in 8. Use fans 4, 6, 10 and 12 for the shoot edges.
+
+# Bearing on the western rocks · planting inspection 10
+
+The lower left of seat 10 in inspection 9 showed long, unsupported strips crossing the rock. Tracing the rays through the two ledges identified roots 4 and 5 of `vegetation.spur`. The rock behind them belongs to `terrain.hills.lenses`. No change to terrain or to the earlier cameras was needed.
+
+Both western olives now have fluted shoulders that run into a folded crest above the ground. A short root on the uphill side turns into the narrow fracture. The others spread with the dip of the slab. Each divides at least twice, following the changing grade as the sides thin and disappear into the soil. A continuous pocket of packed earth fills the joint, with loose flakes of rock pressed into the surface. The [pilot clay](../../out/scratch/vegetation-r10/pilot-clay.png) and [pilot colour](../../out/scratch/vegetation-r10/pilot-colour.png) showed bright chips and little of the forked growth between them. The second pass stained and sank the chips, lowered the bed and let the roots spread farther. The broken arms have a thicker roll of living bark around the older edge and a separate weathered surface across the grain. The fractures run back into a dark recess. Short, curved fibres remain in groups along either side.
+
+## Inspection 10 sheets
+
+Read [clay](../../out/scratch/vegetation-r10/clay/) before [colour](../../out/scratch/vegetation-r10/colour/), across each row then down. These are the final sheets. The pilots and earlier images are for comparison. Lens prefix `vegetation-`. Each sequence starts again at the second tree. The [inventory](../../out/scratch/vegetation-r10/labels.tsv), [lenses](../../out/scratch/vegetation-r10/views.tsv) and [survey](../../out/scratch/vegetation-r10/survey.txt) cover terrain, walls, vegetation and understory. City buildings, people and harbour structures are absent from these studies. The sea surface is visible beyond the walls.
+
+| Sheet | Labels and views | Columns and width |
+| --- | --- | --- |
+| seat | 1–4 vegetation.spur, 5–8 vegetation.hillside. Bank, grip, ledge, join. Panels 9–10 return to the spur, fissure and belly. These ten lenses match the previous review. | 2 × 340 |
+| clasp | 1–4 spur and 5–8 hillside. Clasp, fan, grit and crack at the bed surface. | 2 × 368 |
+| break | 1–5 spur and 6–10 hillside. Tear, cut, rind, grain and splinter from the previous review. | 2 × 347 |
+| profile | 1–2 spur-root and underside. 3–4 spur and 5–6 hillside. Fork and reverse. | 2 × 354 |
+| setting | 1–2 spur and 3–4 hillside. Face and oblique. | 2 × 361 |
+
+## Measuring the bearing
+
+Run [vegetation_bearing.cpp](../../tests/vegetation_bearing.cpp) against the cache. On studio the command to compile the probe is `flock build/build.lock g++ -O2 -Wall -Wextra -std=c++20 -Isrc -Itests tests/vegetation_bearing.cpp build/libscene.a -o build/vegetation-r10/section`. The cache path is the sole argument. Use `POD=studio ops/remote --noslot` for these CPU checks. The [baseline](../../out/scratch/vegetation-r10/before.txt) is the earlier full assembly in `build/life-r6/city.bin`. The [current sections](../../out/scratch/vegetation-r10/section.txt) are from `build/vegetation-r10/scene.bin`.
+
+The probe projects every bark, soil and stone triangle from the nine disjoint root meshes, including the lateral branches, onto a 481 × 481 grid at 12 mm spacing. It verifies that all wood lies within this grid. The 41 × 41 character maps group nearby samples. A zero denotes wood covered by soil or terrain. A one denotes a visible root. A two, three or four means there is a gap under the root exceeding 10, 50 or 100 mm respectively. A separate character map traces the lower left of the underside lens to the first visible tree or rock. It uses B for the bole, T for terrain and 1–9 for the nine root meshes with their beds.
+
+The per-mesh counts include the central section inside the trunk. For the comparison below, take the union of projected root columns outside a fixed radius from the centre, 791 mm on the spur and 526 mm on the hillside. Each column counts once even where branches overlap. These counts depend on the projected wood footprint. The new roots are shorter on steep faces and thinner where they branch. On the spur, root 5 curls back inside the collar. All 332 of its columns are inside the radius. The remaining 17 meshes each extend beyond their corresponding collar. A vertical measurement compares the lowest wood with the uppermost soil or stone in that column. It cannot establish contact between sampling points, inside rock overhangs or along the entire thickness of the flared bole.
+
+| Stock and version | Outer wood columns | Above bed | Gaps over 10 mm | Gaps over 50 mm | Largest gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spur, 9 | 19,928 | 9,056 | 2,741 | 612 | 178.5 mm |
+| Spur, 10 | 7,271 | 5,017 | 1 | 0 | 28.3 mm |
+| Hillside, 9 | 8,814 | 6,444 | 2,571 | 813 | 258.6 mm |
+| Hillside, 10 | 5,981 | 3,731 | 2 | 0 | 40.6 mm |
+
+Each stock has 48 terminal centres on the nine meshes. The least bare terrain cover is 115 mm at the spur and 188 mm on the hillside. The early diagnostic files `pilot.txt` and `after.txt` rounded every vertex through city coordinates before projecting. That can separate the two sides of a shared edge by about 30 micrometres. With local coordinates the [pilot recheck](../../out/scratch/vegetation-r10/pilot-rows.txt) found no hole at the suspect hillside point X +0.108, Z +0.552 m. The final section there has packed earth at −0.47543 m and the upper root at −0.49398 m, a cover of 18.55 mm.
+
+## Reproduction and limits of the views
+
+The studio build used the shared build lock and a frozen copy of `build/render`. The CPU pass ran with `POLIS_BOTANY=1`, `--only terrain,walls,vegetation,understory`, `--cache` with `--inventory` and `--list-cameras`. It took 130.887 s to build 43,148,686 unique triangles in 21,323 meshes and 1,410,295 placements. The slotted GPU passes used `build/vegetation-r10/orbit --load build/vegetation-r10/scene.bin --seed 42 --bounces 3 --quality preview` with the comma-separated lens names, shutter 1/60 s, time zero and default denoising. Use `build/analyze sheet` with the order and widths above.
+
+* The pilot used only terrain and vegetation at 624 px and 8 samples, −0.62 EV in clay and +0.12 in colour. Read bank, grip and join for each tree, then fissure and belly. These two batches took 4.588 and 4.614 s.
+* Seat, clasp, break and setting used 768 × 432. The [clay](../../out/scratch/vegetation-r10/clay-times.txt) pass at −0.67 EV and 13 samples took 38.073 s. The [colour](../../out/scratch/vegetation-r10/colour-times.txt) pass at +0.18 EV and 30 samples took 105.092 s. Profile used 736 × 414, [12 samples](../../out/scratch/vegetation-r10/clay-profile.txt) at −0.69 EV then [24 samples](../../out/scratch/vegetation-r10/colour-profile.txt) at +0.16 EV. These passes took 6.783 and 11.092 s respectively.
+* The [foot probe](../../out/scratch/vegetation-r10/foot.txt) found 1,821 supported stocks in this partial scene. No rays of 2,592 reached the buried axial end. The [spur window](../../out/scratch/vegetation-r10/spur.txt) still has 3,451–3,725 olive hits, preserving the island and glint at seven times. The partial assembly cannot establish sightlines to structures it omits.
+
+The sagging strips are gone from seat 10. The bank still has a steep bare edge against the stone. Clasp 2, 3 and 5 show the longest exposed forks. Some turns in the bark appear sharply bent and the last angle is dark where the flare meets the slab. The pale grain of the broken interior now contrasts with the dark bark. The lips are still nearly continuous and the raised rim looks rather regular across the face in break 2 and 7.
