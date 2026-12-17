@@ -53,15 +53,15 @@ struct Move {
     float focusOffset=0;
 };
 
-constexpr V3 moleEye{54.1f,3.50f,242.3f},moleAim{11,6.35f,145};
+constexpr V3 moleEye{54.6f,4.1f,243},moleAim{13.9f,8.4f,145};
 
 // The Last Crossing. The edit lives in beats. The last two keys of a shot
 // never participate in interpolation with a different shot.
 constexpr Move edit[]={
     // 1–3. The ship takes us from dark water into the light on the crag.
     {12,32,5.6f,160,9,
-        {{-13,45.5f,464},{-6,47,459},{6,51,456},{15,53,454}},
-        drift({-57,-30,0},{-40,-36,0},.85f,.9f)},
+        {{-6,56.5f,486},{4,59,484},{21,64,482},{33,66,480}},
+        drift({-53,-26,0},{-32,-28,0},.85f,.9f)},
     // 4–6. Taut rope, a bank of oars, the handles of jars in their rack.
     {16,27,5.6f,10,6,
         drift({139.2f,3.35f,169.1f},{137,3.04f,168.9f},.9f,1),
@@ -95,12 +95,12 @@ constexpr Move edit[]={
     {56,25,8,44,10,hold({-155,68,-87}),hold({-80,27,-30})},
     // 15–16. One continuous lift. At beat 60 both tangents agree,
     // the eye travels horizontally and the sightline clears the lintel.
-    {60,25,8,14,10,
-        {{48,71,-22},{48,78.2f,-28.666667f},{48,86.55f,-35.333333f},{48,86.55f,-42}},
-        drift({48,86.2f,-58},{48,86.2f,-65},1,1)},
-    {64,25,8,14,10,
-        {{48,86.55f,-42},{48,86.55f,-48.666667f},{48,86.2f,-55.333333f},{48,86.8f,-62}},
-        {{48,86.2f,-65},{48,86.2f,-67.333333f},{52,88,-75},{67,91,-84}}},
+    {60,28,11,13,10,
+        {{48,74.25f,-23},{48,84.8f,-32.5f},{48,86.35f,-43.15f},{48,86.35f,-47.15f}},
+        {{48,87.6f,-58},{48,86.3f,-60.5f},{48.2f,86.5f,-63},{48.5f,86.7f,-65.2f}}},
+    {64,28,11,13,10,
+        {{48,86.35f,-47.15f},{48,86.35f,-51.15f},{48.1f,86.5f,-58.85f},{49.7f,86.9f,-63.9f}},
+        {{48.5f,86.7f,-65.2f},{48.8f,86.9f,-67.4f},{57,89.8f,-76},{69,92.2f,-84}}},
     // 17–18. Paint, then a bronze hand with a bowl. Cut on the rim.
     {70,35,6.3f,0,10,
         {{123,88.1f,-57},{120,88,-61.5f},{113.54f,86.25f,-68.18f},{113.1f,86.05f,-68.8f}},
@@ -118,10 +118,10 @@ constexpr Move edit[]={
     {92,40,4,18,8,
         drift({138,3.05f,169.5f},{137.1f,3.25f,169.5f}),
         drift({120,8.4f,175.45f},{120,8.64f,175.1f})},
-    {98,27.08f,8,55,8,
-        drift({54.24f,3.42f,241},moleEye,1,0),
-        drift({10,5.3f,145},moleAim,1,0)},
-    {100,27.08f,8,55,8,hold(moleEye),hold(moleAim)}
+    {98,29.33f,8,55,8,
+        drift({54.45f,3.85f,241.6f},moleEye,1,0),
+        drift({13,7.6f,145},moleAim,1,0)},
+    {100,29.33f,8,55,8,hold(moleEye),hold(moleAim)}
 };
 
 static_assert([]{
@@ -158,14 +158,14 @@ Camera sampleFilm(int frame) {
 
 void addCameras(Scene& scene) {
     const Camera views[]={
-        lens({1,39,442},{-35,-26,0},focal(35.2f),8,180,1),
+        lens({26,66,491},{-35,-25,0},focal(34.6f),8,185,1),
         lens({123,88.1f,-57},{96,90.4f,-80},focal(32.2f),8,39,2),
         lens({-10.85f,16.65f,81.1f},{-6.6f,24.35f,31.5f},focal(50.75f),11,5,3),
         lens({101.2f,23.65f,7},{110,18,39},32,11,6,4),
-        lens({-142,44.2f,-69},{-117,32.3f,-38},focal(46),11,13,5),
+        lens({-142,42.5f,-66.7f},{-117,32.45f,-38.9f},focal(46.3f),11,14,5),
         lens({138,3.17f,168.9f},{113,1.84f,175.6f},focal(40.5f),8,10,6),
-        lens({-222,74.5f,-131},{-51,-21,90},focal(43),11,42,7),
-        lens(moleEye,moleAim,focal(41),8,55,8)
+        lens({-220.9f,74.67f,-121.6f},{-49,-17.5f,90},focal(44),11,42,7),
+        lens(moleEye,moleAim,29.33f,8,55,8)
     };
     int index=1;
     for(const auto& view:views) scene.addCamera(std::to_string(index++),view);

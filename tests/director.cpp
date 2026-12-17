@@ -1,6 +1,7 @@
 // Standalone diagnostic for the assembled city. See docs/evidence/director.md.
 #include "cameras.hpp"
 #include "scene.hpp"
+#include "vegetation_ray.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -108,6 +109,12 @@ void stills(Scene& scene) {
         std::printf("Still %d  ",i);
         r.print(-i,-i,scene);
         check(r.clearance>.08f,-i,"still camera too close to geometry");
+        if (i==8) {
+            auto end=sampleFilm(FILM_FRAMES-2*FILM_BEAT);
+            check(length(c->eye-end.eye)<.0001f && length(c->target-end.target)<.0001f &&
+                  c->vfov==end.vfov && c->focus==end.focus && c->aperture==end.aperture &&
+                  c->lighting==end.lighting,-i,"still 8 no longer returns on the final hold");
+        }
     }
 }
 void film(Scene& scene) {
@@ -140,6 +147,16 @@ void film(Scene& scene) {
             float angular=length(cross(d,c.targetVelocity-c.velocity))/length2(d);
             r.peakSpin=std::max(r.peakSpin,angular*180/PI);
             scene.update(i/float(FILM_FPS),FILM_SHUTTER);
+            // Test the moving doorway on every frame around the crossing.
+            // Stop at the aim plane so the walker in the court beyond is free.
+            if (i>=1060 && i<=1076) {
+                for (float dx:{-1.f,0.f,1.f}) {
+                    plant_test::Ray ray{c.eye,d+V3{dx,0,0}};
+                    ray.best=1;
+                    ray.cast(scene,[](auto){return true;});
+                    check(ray.id==NONE,i,"gateway blocked before the court");
+                }
+            }
             Probe{scene,c,r,i}.test();
             if (r.clearance<=.08f) {
                 r.print(begin,i,scene);
@@ -149,7 +166,7 @@ void film(Scene& scene) {
         r.print(begin,end-1,scene);
         begin=end;
     }
-    std::puts("1800 shutter centres, 15 moves, both holds, lighting and timing checked.");
+    std::puts("1800 shutter centres, 15 moves, both holds, 51 gateway rays, lighting and timing checked.");
 }
 } // namespace
 
