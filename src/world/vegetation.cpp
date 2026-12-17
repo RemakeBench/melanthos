@@ -911,7 +911,7 @@ struct Cambium {
     std::vector<std::vector<Knot>> rods;
     // Wind tears out the heart of a limb. The remaining living sheath is
     // continuous with the bole, but is absent inside the exposed split.
-    struct Hollow { Affine inv; float depth,radius; };
+    struct Hollow { Affine inv; float depth,radius; V3 up{}; float stretch=0; };
     std::vector<Hollow> hollows;
     void add(std::vector<Knot> rod) { rods.emplace_back(std::move(rod)); }
     void grow(Mesh& mesh,Tint bark,float pitch,float grain,bool weathered,bool knotted=false) const {
@@ -1008,6 +1008,14 @@ struct Cambium {
                 float z=p.y-cavity.depth;
                 if(z< -2.68f || z>2.24f) continue;
                 float edge=1.14f+.168f*z-width(p-X*.065f-Z*.082f);
+                if(cavity.stretch>0) {
+                    float up=dot(p,cavity.up);
+                    float side=dot(p,cross(cavity.up,Y))-.116f*up-.054f*sinf(3.1f*up);
+                    // Follow the fault in the long fibres. The two lips
+                    // retreat at different rates into the older wood.
+                    edge=1.16f+.137f*z-hypotf(up/cavity.stretch,side*1.13f);
+                    edge+=.146f*sinf(up*3.7f+.8f*side)*saturate(1+up);
+                }
                 float cleft=std::min({edge,z+2.47f,2.09f-z});
                 grid[i].d=std::max(grid[i].d,cavity.radius*cleft);
             }
@@ -1230,52 +1238,63 @@ struct Arbor {
         constexpr int n=183,lip=23,total=lip+79;
         struct Sample { V3 p,n; Tint color; };
         std::vector<std::array<Sample,n>> grid(total+1);
-        auto oldSide=[&](float a) {
-            return saturate(.47f+.414f*cosf(a+phi)+.31f*sinf(3*a-.8f*phi));
-        };
-        V3 along=radial(phi+.27f),across=cross(along,Y);
-        V3 pit{.072f,h-2.189f,.083f};
+        bool high=form==crest;
+        V3 upright=normalize(V3{base.x.y,0,base.z.y});
+        float stretch=high?1.573f:1.248f;
+        V3 along=cross(upright,Y),across=upright;
+        V3 pit=along*(high?-.064f:.118f)+across*(high?.134f:-.127f)+Y*(h-2.29f);
         auto check=[](float x,float width) {
             float t=saturate(1-fabsf(x)/width);
             return t*t*(3-2*t);
         };
         auto heartwood=[&](float x,float z,float t) {
-            float seam=x-.078f-.16f*z+.055f*sinf(5.73f*z+phi)-.017f*cosf(z*15+phi);
-            float dry=check(seam,.106f+.038f*cosf(7*z))+.52f*check(seam,.039f);
+            float seam=x-(high?-.018f:.139f)-.16f*z+.081f*sinf(4.73f*z+phi)-.017f*cosf(z*15+phi);
+            float dry=check(seam,.145f+.044f*cosf(7*z))+.52f*check(seam,.056f);
             float splinter=x+.348f-.186f*z+.058f*sinf(6*z);
             float split=check(splinter,.049f)*saturate(.36f-z*4.7f)+
                 check(x-.347f+.29f*z+.036f*cosf(9*z),.049f)*saturate(z*3+.74f);
-            float arc=22*x+1.416f*sinf(z*3+.92f*x+phi)+.33f*sinf(z*8-17*x);
-            float grain=.071f*cosf(arc)+.026f*cosf(3*arc+phi+z*5);
-            float y=h-.688f-.151f*cosf(6*x+.7f*z)+.134f*sinf(4*z-phi)+grain;
+            float arc=31*x+2.416f*sinf(z*3+.92f*x+phi)+.43f*sinf(z*8-17*x);
+            float grain=.054f*cosf(arc)+.021f*cosf(3*arc+phi+z*5);
+            float y=h-1.046f-.151f*cosf(6*x+.7f*z)+.134f*sinf(4*z-phi)+grain;
             y+=.096f*sinf(12*z+3*x)*saturate(x*4.3f)+.123f*sinf(9*x+phi);
-            y-=.486f*dry+.328f*split+.82f*t*t;
+            y-=.486f*dry+.308f*split+.743f*t*t;
+            y+=high?-.118f*z:.226f*x;
             return std::pair{y,(1-.47f*dry-.35f*split)*(.93f+grain*1.53f)};
         };
         for(int i=0;i<n;i++) {
-            float a=TAU*i/n,side=oldSide(a);
-            float shape=1+.097f*cosf(2*a+phi)+.066f*sinf(3*a-.44f*phi)+
-                .048f*cosf(5*a+phi)+.019f*sinf(11*a);
-            float rise=.161f*sinf(3*a+phi)+.089f*cosf(2*a-phi)+.038f*sinf(7*a);
-            float scar=check(sinf(a*3+phi+.142f*cosf(6*a)),.19f);
+            float a=TAU*i/n;
+            float right=dot(radial(a),along),up=dot(radial(a),upright);
+            // Torn away on one side, healed along a pair of shoulders
+            // only. The opening is taller on the hillside tree, with a
+            // run of weather checks just inside the uphill lip.
+            float side=high?saturate(-1.32f*right-.47f*up+.28f*sinf(4*a+phi)):
+                            saturate(.22f+right-.67f*up+.473f*sinf(3*a+phi));
+            float shape=.935f+.105f*sinf(3*a-.44f*phi)+.078f*cosf(5*a+phi)+
+                .041f*sinf(11*a)+.033f*cosf(17*a+phi);
+            float rise=.148f*sinf(3*a+phi)+.126f*cosf(2*a-phi)+.057f*sinf(7*a);
+            float scar=check(right-(high?.13f:-.24f)+.078f*sinf(a*7+.6f*phi),.35f);
+            float slip=check(sinf(4*a-.56f*phi),.229f)*(.51f+.46f*sinf(a+.53f));
+            side*=1-.87f*scar;
             V3 mouth{};
             for(int j=0;j<=lip;j++) {
                 float t=float(j)/lip;
-                float angle=-.18f+3.26f*t;
                 float bead=sinf(t*PI);
-                float f=1.021f+(.295f+.063f*side)*cosf(angle)-.086f*side*t+
-                    .196f*powf(1-t,4.f);
-                float split=scar*(1-side)*bead;
-                f+=.041f*sinf(6*a+phi+.42f*t)+.088f*split;
-                float rib=.5f+.5f*cosf(21*a+.54f*sinf(5*a)+2.6f*t);
+                float f=1.537f-.663f*t-.231f*side*t*t+.172f*scar*t;
+                float split=scar*(.63f+.37f*t)+slip*bead;
+                float rib=.5f+.5f*cosf(17*a+.54f*sinf(5*a)+2.6f*t);
                 float fold=.5f+.5f*sinf(37*a+2*cosf(11*a+1.07f*t)+t*6);
-                f+=.029f*fold-.043f*rib*rib*rib;
-                float y=h-.64f+.36f*bead-.851f*powf(1-t,3.1f)+side*.202f;
-                y+=rise+bead*(.018f*fold-.034f*rib)-.245f*split;
-                float arc=a+.082f*t+.026f*sinf(4*a+t*2);
-                V3 p=radial(arc)*(f*shape)+V3{.082f*t,y,.047f+.062f*cosf(PI*t)};
-                float tone=(.79f+.18f*bead+.052f*fold-.133f*rib)*(1-.43f*split);
-                grid[j][i]={point(base,p),{},shade(bark,tone)};
+                f+=.016f*fold-.019f*rib*rib*rib+.08f*side*bead;
+                float y=h-1.274f-.68f*(1-t)*(1-t)+.292f*side*bead+.117f*side;
+                y+=.22f*t+rise+bead*(.023f*fold-.029f*rib)-.41f*split;
+                float arc=a+.114f*t+.031f*sinf(4*a+t*2)+.021f*sinf(a*5-6.45f*t);
+                float thick=mix(1.f,shape,t);
+                float v=f*thick*stretch*dot(radial(arc),upright);
+                float x=f*thick*dot(radial(arc),along)*.894f+.116f*v+.054f*sinf(3.1f*v);
+                V3 p=along*x+upright*v+Y*y;
+                float tone=(.87f+.123f*bead+.073f*fold-.079f*rib)*(1-.21f*split);
+                float dry=saturate((t-.861f+(.191f+.117f*scar)*(1-side))*4.17f);
+                Tint rind=tint(mix(untint(bark),V3{.619f,.623f,.608f},dry));
+                grid[j][i]={point(base,p),{},shade(rind,tone)};
                 mouth=p;
             }
             for(int j=lip+1;j<=total;j++) {
@@ -1286,7 +1305,7 @@ struct Arbor {
                 float join=saturate(6*t);
                 q.y=mix(q.y,y,join*join*(3-2*join));
                 q.y=mix(q.y,pit.y,saturate((t-.841f)*6.3f));
-                Tint colour=shade(0xfbe3b9,tone*(1.18f-.87f*t*t)*(.74f+.26f*join));
+                Tint colour=shade(0xa9c7ec,tone*(1.27f-.87f*t*t)*(.74f+.26f*join));
                 grid[j][i]={point(base,q),{},colour};
             }
         }
@@ -1312,14 +1331,14 @@ struct Arbor {
             float y=heartwood(x,z,.38f).first;
             V3 foot=along*x+across*z+Y*y;
             V3 slant=normalize(Y+across*g.range(-.41f,.77f)+along*x*.7f);
-            float reach=g.range(.132f,.429f),s=g.range(.014f,.043f);
+            float reach=g.range(.112f,.297f),s=g.range(.012f,.037f);
             for(int k=0;k<3;k++) {
                 V3 q=foot+along*(k*s*.69f);
                 V3 tip=q+slant*reach+across*(s*k*.67f)+Y*g.range(-.089f,.048f);
                 geo::tube(grain,{{q-slant*.642f,s*.76f},{q,s*.93f},
                     {mix(q,tip,.52f)+along*(.011f*sinf(k*2+i)),s*.772f},
                     {mix(q,tip,.83f)-across*.009f,s*.551f},{tip,s*.276f},
-                    {tip+Y*(s*.16f),s*.071f}},WOOD,11,shade(0xfce3b9,g.range(.73f,1.132f)));
+                    {tip+Y*(s*.16f),s*.071f}},WOOD,11,shade(0xbcc9e3,g.range(.73f,1.132f)));
             }
         }
         geo::append(m,grain,base);
@@ -1405,7 +1424,10 @@ struct Arbor {
         auto base=upright(p,dir,phi)*scale({radius,radius,radius*r.range(.77f,1.28f)});
         float h=depth/radius;
         bool oldKnot=exposed(form)&&radius>.054f;
-        if(oldKnot) cambium.hollows.push_back({inverse(base),h,radius});
+        bool eroded=oldKnot&&(form==spur||form==crest);
+        if(eroded) cambium.hollows.push_back({inverse(base),h,radius,
+            normalize(V3{base.x.y,0,base.z.y}),form==crest?1.573f:1.248f});
+        else if(oldKnot) cambium.hollows.push_back({inverse(base),h,radius});
         bool mature=form==fountain||form==precinct||form==lane||resin()||exposed(form);
         if(mature) {
             blown=true;
@@ -1417,7 +1439,7 @@ struct Arbor {
             if(exposed(form)) {
                 V3 curl=normalize(cross(dir,Y));
                 for(float sign:{-1.f,1.f}) {
-                    V3 edge=dir*(depth-.69f*radius)+curl*(sign*radius*.63f);
+                    V3 edge=dir*(depth-(eroded?1.391f:.69f)*radius)+curl*(sign*radius*.63f);
                     cambium.add({{p-Y*(radius*1.94f),radius*.68f},
                          {p+edge*.81f-Y*(radius*.74f),radius*(.61f+sign*.134f)},
                          {p+edge+Y*(sign*radius*.29f),radius*.41f},
@@ -1609,11 +1631,18 @@ struct Arbor {
         float x=q.x,z=q.z;
         float dist=width(q);
         float shoulder=.088f+.019f*sinf(x*7+z*5)+.017f*sinf(z*13-x*6.4f);
-        float bank=shoulder-.024f*dist-.125f*powf(dist,4.86f);
+        float along=x*.78f+z*.625f;
+        float scour=saturate(.56f+.42f*sinf(9*along+7*z)+.29f*sinf(8*z-17*x));
+        float apron=form==crest?saturate(.081f+1.46f*z):saturate(.63f-x+.37f*z);
+        float edge=dist*(1+.153f*scour-.243f*apron+.069f*cosf(13*z-4*x));
+        float bank=shoulder-.037f*dist-.166f*powf(edge,4.16f);
         float ridges=.011f*sinf(x*17+z*11)+.006f*cosf(z*31-x*8)+
             .006f*cosf(37*x+5*z+.56f*sinf(22*z));
         // Little shelves of trapped litter behind the downhill lips.
-        if(form==spur) bank+=.037f*saturate(.36f-x*2.36f)*saturate(z+.54f);
+        if(form==spur) bank+=.056f*saturate(.36f-x*2.36f)*saturate(z+.54f);
+        else bank+=apron*(.081f+.048f*cosf(7*x-4*z))*saturate(1.65f-dist);
+        float rill=.5f+.5f*sinf(18*along+.67f*sinf(9*z));
+        bank-=.047f*rill*rill*rill*scour;
         return bank+ridges;
     }
     float bank(V3 q) const {
@@ -1623,50 +1652,94 @@ struct Arbor {
         float around=level(q+X*.054f)+level(q-X*.054f)+level(q+Z*.054f)+level(q-Z*.054f);
         return .484f*ground+.129f*around+loam(q);
     }
-    // A folded cross section instead of a round branch. The bottom of
-    // each rib extends through the soil. Its upper arris bends left and
-    // right over the chips, then forks and sinks inside the bed.
+    // Shear webs between the stock and the slope. Each fluting divides
+    // first along the dip of the stone, then to either side of a chip.
+    // The lower margin of the web is embedded in the joint. Its broad
+    // foot persists much farther from the trunk than the high ridge.
     void finger(Mesh& bed,Rng& g,V3 start,V3 trend,float len,float girth,float drift,
                 int rank,float angle) {
-        constexpr int steps=37,around=20;
+        const int steps=rank==0?91:rank==1?55:31,around=rank==0?56:rank==1?37:21;
         V3 turn=cross(trend,Y);
-        float curl=g.range(.71f,1.06f),ridge=g.range(1.15f,1.49f);
-        float peak=g.range(.26f,.54f),end=g.range(.71f,.84f);
+        float reach=g.range(.62f,.86f);
+        float peak=g.range(.24f,.56f),ridge=g.range(.82f,1.23f);
+        float joint=g.range(.23f,.55f),roll=g.range(-.44f,.37f);
+        float end=g.range(.63f,.84f);
+        V3 fall=form==spur?V3{-.887f,0,.46f}:V3{.13f,0,.991f};
+        float downhill=saturate(dot(trend,fall));
+        auto ease=[](float a){a=saturate(a);return a*a*(3-2*a);};
         auto path=[&](float t) {
-            float bend=.62f*sinf(PI*t)+.32f*sinf(2*PI*t+angle)+.19f*cosf(4*PI*t+angle);
-            return start+len*(trend*t+turn*t*(drift+.458f*bend));
+            float bend=drift*t+.068f*sinf(PI*t)*sinf(3.62f*t+angle);
+            bend+=.037f*t*sinf(9.71f*t-2*angle)+.014f*t*sinf(18*t+angle);
+            return start+len*(trend*t+turn*bend+fall*(.137f*t*t*downhill));
         };
         auto radius=[&](float t) {
-            float nub=saturate(1-fabsf(t-peak)*7.5f);
-            return girth*(.008f+.992f*powf(1-t,1.11f))*
-                (.93f+.105f*sinf(18*t+angle)+.17f*nub*nub);
+            float nub=ease(1-fabsf(t-peak)*6.55f);
+            float swell=.74f+.053f*cosf(13*t+angle)+.14f*nub;
+            return girth*(.009f+.991f*powf(1-t,1.19f))*swell;
         };
+        // The upper part grows in the shared cambium of the trunk.
+        // Continue its paired shoulders along the fork. They vanish
+        // below the thinner, folded surface at the shallow end.
+        if(rank==0) {
+            for(int k=-1;k<=1;k++) {
+                std::vector<Knot> vein;
+                V3 heel=start-trend*.107f+turn*(k*.072f);
+                heel.y=.83f+.17f*downhill;
+                vein.push_back({heel,.109f});
+                for(int j=0;j<=14;j++) {
+                    float t=j*(.655f/14);
+                    float r=radius(t);
+                    V3 p=intoRock(path(t)+turn*r*(.47f*k+.106f*sinf(16*t+angle)));
+                    float ridge=.628f*powf(1-t,4.f)*(.68f+.25f*downhill);
+                    float lift=.219f*(1-t)+ridge-.067f*fabsf(k);
+                    p.y=bank(p)+lift-ease(t*1.89f)*(.18f+.042f*fabsf(k));
+                    vein.push_back({p,r*(.61f-.079f*fabsf(k))});
+                }
+                cambium.add(std::move(vein));
+            }
+        }
         struct Sample { V3 p,n; };
-        std::array<std::array<Sample,around>,steps> rings{};
-        auto cap=[&](float t) {
-            V3 p=intoRock(path(t));
-            return p+Y*(bank(p)-.018f-(t>.5f?.211f:.031f));
-        };
+        std::vector<std::array<Sample,56>> rings(steps);
         for(int j=0;j<steps;j++) {
             float t=j/float(steps-1);
             V3 q=path(t);
-            V3 lateral=normalize(cross(path(t+.01f)-path(t-.01f),Y));
-            float r=radius(t),below=saturate((t-end)/(1-end));
-            float axis=.29f*cosf(angle+6*t)+.16f*sinf(13*t+angle);
+            V3 lateral=normalize(mix(turn,normalize(cross(path(t+.025f)-path(t-.025f),Y)),.46f));
+            float r=radius(t),below=ease((t-end)/(1-end));
+            float axis=roll*(1-t)+.16f*sinf(angle+5.69f*t)+.07f*sinf(15.3f*t-angle);
+            float cusp=ease(1-fabsf(t-joint)*3.8f);
+            float flare=rank==0?powf(saturate(1-t/reach),3.5f):0;
+            float fibre=rank?.702f:.43f;
+            float height=rank==0?.231f+.172f*downhill:.0f;
             for(int k=0;k<around;k++) {
                 float a=TAU*k/around;
-                float hump=.5f+.5f*cosf(a*5+.44f*sinf(18*t)+4*t);
-                float crest=cosf(a)+.104f*hump+.051f*sinf(11*a-9*t);
-                float spread=1-.31f*cosf(a);
-                float x=(sinf(a)*spread+axis*crest)*r*curl;
+                float w=sinf(a),top=std::max(0.f,cosf(a)),rolloff=1-top;
+                // A humped triangular crest runs into a thin sheet. A
+                // furrow swings outward at the split to mark the socket.
+                float line=a+.21f*sinf(t*5+angle)+.034f*cosf(23*t+2*a);
+                float channel=saturate(1-5.8f*fabsf(sinf(3*line+angle*.57f)));
+                float furrow=.5f+.5f*cosf(16*line+1.23f*cosf(t*11+4*a));
+                float check=saturate(1-4.2f*fabsf(cosf(9*line+1.4f*sinf(17*t+a))));
+                float raised=powf(top,1.713f+.475f*cosf(t*6+angle));
+                float vein=(.874f+.081f*sinf(6*line+angle)+.131f*furrow-
+                            .192f*channel*channel-.14f*check)*(1-.14f*cusp);
+                float twist=.136f*sinf(11*t-3*a+angle)*top;
+                float wing=1+.173f*sinf(a-angle)+.174f*cusp+.079f*cosf(3*a+2*t+angle);
+                float x=(w*wing+axis*raised*.46f+twist*.74f)*r;
                 V3 p=intoRock(q+lateral*x);
-                float height=(crest*(rank?1.14f:ridge)-.118f)*r-.003f;
-                if(!rank) height+=saturate(1-t*4)*(.069f+.052f*crest);
-                float sink=saturate((width(p)-.791f)*5.23f);
-                p.y=bank(p)+height-.222f*below*below-.298f*sink*sink;
+                float h=(flare*height+ridge*r*fibre)*raised*vein;
+                float burl=.49f+.25f*cosf(63*t+3*a)+.22f*sinf(34*t+5*a);
+                h+=.098f*r*top-.249f*r*rolloff-.004f;
+                float seam=saturate(1-19*fabsf(w-.323f*sinf(8*t+angle)-.26f*cosf(t*9+angle)));
+                h+=top*burl*(1-check)*(rank?.004f:.006f)-seam*r*.18f*top;
+                if(rank) h+=.048f*r*top*ease(1-t);
+                if(cosf(a)<0) h+=cosf(a)*(.017f+r*.48f);
+                float sink=ease((width(p)-(form==crest?.863f:.794f))*4.76f);
+                h-=.193f*below+.32f*sink;
+                p.y=bank(p)+h;
                 rings[j][k].p=p;
             }
         }
+        auto cap=[&](int row){return (rings[row][0].p+rings[row][around/2].p)*.5f;};
         for(int j=0;j<steps;j++) for(int k=0;k<around;k++) {
             V3 a=rings[j][(k+1)%around].p-rings[j][(k+around-1)%around].p;
             V3 b=rings[std::min(j+1,steps-1)][k].p-rings[std::max(j-1,0)][k].p;
@@ -1675,50 +1748,88 @@ struct Arbor {
         for(int j=1;j<steps;j++) for(int k=0;k<around;k++) {
             int i=(k+1)%around;
             auto a=rings[j-1][k],b=rings[j-1][i],c=rings[j][k],d=rings[j][i];
-            Tint t=shade(bark,(.751f+.165f*cosf(k*1.83f+j*.16f))*
-                         (.72f+.26f*saturate((a.p.y-bank(a.p))/.031f)));
+            float phase=k*TAU/around+.162f*sinf(.147f*j-angle)+.47f*angle;
+            V3 q=a.p;
+            float ray=.5f+.5f*cosf(11*phase+.073f*j+1.78f*cosf(4*phase));
+            float field=dot(q,{17.2f,5.4f,8.67f})+.76f*cosf(4.3f*q.z+7*q.y);
+            float flake=.5f+.5f*cosf(field*3.79f+sin(phase*3)+cosf(17*q.x-27*q.z));
+            float patch=.5f+.5f*sinf(field+1.91f*cosf(6*q.x-3*q.y));
+            float dry=saturate((a.p.y-bank(a.p))/.036f);
+            float joint=saturate(1-3.4f*fabsf(sinf(7*phase+cosf(field*.9f))));
+            float stain=(.546f+.24f*patch+.104f*ray+.213f*flake-.146f*joint);
+            Tint t=shade(bark,stain*(.71f+.29f*dry)*(.77f+.23f*dot(a.n,b.n)));
             bed.smooth(a.p,b.p,c.p,a.n,b.n,c.n,BARK,t);
             bed.smooth(c.p,b.p,d.p,c.n,b.n,d.n,BARK,t);
             if(j==1) bed.tri(cap(0),b.p,a.p,BARK,t);
-            if(j==steps-1) bed.smooth(cap(1),c.p,d.p,trend,c.n,d.n,BARK,t);
+            if(j==steps-1) bed.smooth(cap(steps-1),c.p,d.p,trend,c.n,d.n,BARK,t);
+        }
+        // Narrow pieces of bark lifting off along the wet margin. Sink
+        // both ends and close the edge where the flake is still attached.
+        if(rank<2) {
+            Rng scales(seed+uint64_t((angle+17)*926143));
+            for(int i=0;i<(rank?5:21);i++) {
+                int start=int(scales.range(.19f,.578f)*steps);
+                int side=int(scales.range(-.136f,.149f)*around)+around;
+                int depth=rank?7:14;
+                Tint tone=shade(bark,scales.range(.61f,1.14f));
+                V3 p{},q{},r{},s{};
+                for(int j=0;j<=depth;j++) {
+                    float t=float(j)/depth;
+                    int k=side+int(1.57f*sinf(t*3.16f+2.74f*i));
+                    auto a=rings[start+j][k%around],b=rings[start+j][(k+1)%around];
+                    float edge=sinf(PI*t);
+                    V3 u=a.p+a.n*(.0027f*edge-.0017f);
+                    V3 v=mix(a.p,b.p,.13f+.719f*edge)+b.n*(.0056f*edge-.0022f);
+                    V3 x=u-a.n*.004f,y=v-b.n*.006f;
+                    if(j) {
+                        bed.quad(p,q,v,u,BARK,tone);
+                        bed.quad(s,r,x,y,BARK,shade(tone,.48f));
+                        bed.quad(p,u,x,r,BARK,shade(tone,.59f));
+                        bed.quad(v,q,s,y,BARK,shade(tone,.82f));
+                    }
+                    if(!j) bed.quad(u,x,y,v,BARK,tone);
+                    if(j==depth) bed.quad(u,v,y,x,BARK,tone);
+                    p=u;q=v;r=x;s=y;
+                }
+            }
         }
         if(rank==2) return;
         for(float sign:{-1.f,1.f}) {
             if(rank&&g.chance(.39f)) continue;
-            float t=g.range(.269f,.439f);
-            V3 d=normalize(trend+turn*(sign*g.range(.49f,1.29f)));
-            finger(bed,g,path(t),d,len*g.range(.44f,.69f),radius(t)*g.range(.57f,.77f),
-                   .12f*sign,rank+1,angle+g.range(1.48f,4.91f));
+            float t=sign>0?joint:g.range(.248f,.497f);
+            V3 d=normalize(trend+turn*(sign*g.range(.55f,1.32f))+fall*.31f);
+            finger(bed,g,path(t),d,len*g.range(.431f,.62f),radius(t)*g.range(.72f,.93f),
+                   sign*g.range(-.081f,.101f),rank+1,angle+g.range(1.48f,4.91f));
         }
     }
     // Humus collects where the upper face splits from the lens below.
     // Carry the bed across the whole flare. All pieces of scree extend
     // through its surface into the joint.
     void pocket(Mesh& bed,Rng g) {
-        constexpr int n=187;
+        constexpr int n=341;
         std::array<V3,n> prior{};
         V3 centre=Y*bank({});
         prior.fill(centre);
-        for(int j=1;j<=69;j++) {
+        for(int j=1;j<=117;j++) {
             std::array<V3,n> ring;
-            float t=j/69.f;
+            float t=j/117.f;
             for(int i=0;i<n;i++) {
                 float a=i*TAU/n;
-                V3 q=radial(a)*(t*(1.241f+.045f*sinf(7*a)+g.range(-.003f,.003f)));
+                V3 q=radial(a+g.range(-.0031f,.0031f))*(t*(1.241f+.045f*sinf(7*a)+g.range(-.003f,.003f)));
                 if(form==spur&&q.x<-.183f) q.x=-.183f+(q.x+.183f)*.591f;
                 float lip=saturate((t-.789f)*4.739f);
                 q.y=bank(q)-.314f*lip*lip+g.range(-.003f,.004f);
                 ring[i]=q;
-                if(j<17||j>57||!g.chance(.128f)) continue;
-                if(g.chance(.106f)) {
+                if(j<28||j>107||!g.chance(.071f)) continue;
+                if(g.chance(.063f)) {
                     V3 d=radial(g.range(0,TAU));
                     blade(bed,g,q+Y*.003f,d,Y,g.range(.046f,.078f),0xaf8031,0xa78552,true);
                 } else {
                     // Jagged shale plates, half-buried with an uneven
                     // fracture plane and a warmer core along one edge.
-                    float r=.007f+.061f*powf(g.unit(),3.41f);
-                    Mat material=g.chance(.38f)?LIMESTONE:SOIL;
-                    Tint tone=shade(material==SOIL?0x9a866e:0x755c44,g.range(.61f,1.f));
+                    float r=.0061f+.061f*powf(g.unit(),3.84f);
+                    Mat material=g.chance(.368f)?LIMESTONE:SOIL;
+                    Tint tone=shade(material==SOIL?0x9a866e:0x675541,g.range(.61f,1.f));
                     auto centre=q+Y*r*g.range(.14f,.46f);
                     std::array<V3,9> shoulder{},heel{};
                     float turn=g.range(0,6.2f);
@@ -1814,23 +1925,14 @@ struct Arbor {
                     if(i==0) pocket(bed,local);
                     V3 u=cross(d,Y);
                     float flare=local.range(.91f,1.22f);
-                    float bend=local.range(-.26f,.24f);
-                    V3 start=d*(radius*.733f)+u*(size*bend);
-                    float len=size*local.range(1.77f,2.279f);
+                    float bend=local.range(-.157f,.159f);
+                    float fall=form==crest?saturate(d.z):saturate(.38f*d.z-.34f*d.x);
+                    V3 start=d*(radius*.598f)+u*(size*bend);
+                    float len=size*local.range(1.82f,2.369f)+.133f*fall;
                     // The flutings start inside the stock and reach the
                     // packed section at a gradual angle. The same crest
                     // line continues in the finer branching root.
-                    std::vector<Knot> toe{{stub,size*.269f}};
-                    for(int j=0;j<10;j++) {
-                        float t=j/9.f;
-                        V3 q=intoRock(start+d*(t*len*.413f)+u*(t*len*bend*.46f));
-                        float roll=size*flare*(.418f-.334f*t*t);
-                        float lift=bank(q)+.141f*(1-t)*(1-t)-.119f*t*t*t;
-                        q.y=mix(std::max(lift,stub.y*.691f),lift,saturate(t*3.13f));
-                        toe.push_back({q,roll});
-                    }
-                    cambium.add(std::move(toe));
-                    finger(bed,local,start,d,len,size*flare*.291f,bend,0,local.range(0,TAU));
+                    finger(bed,local,start,d,len,size*flare*(.542f+.249f*fall),bend,0,local.range(0,TAU));
                     continue;
                 }
                 V3 heel=j+d*(radius*.42f)-Y*(radius*.42f);
@@ -2651,7 +2753,7 @@ struct Arbor {
         default: break;
         }
         cambium.grow(m,bark,form==umbrella?.026f:s==cypress?.019f:form==fountain?.022f:form==courtOil||form==lane?.024f:
-                    form==crest?.017f:form==slope?.016f:form==spur?.017f:.015f,
+                    form==crest?.0137f:form==slope?.016f:form==spur?.0137f:.015f,
                     s==plane?.857f:resin()?.942f:form==precinct?1.22f:exposed(form)?1.25f:1.24f,
                     exposed(form)||form==precinct||resin(),exposed(form));
         for(size_t i=0;i<feet.size();i++) tree.roots[i].id=scene.addMesh("vegetation.root",std::move(feet[i]));
@@ -3637,12 +3739,16 @@ struct Grove {
                 view("fan",p+V3{1.437f,.607f,1.2f},p+V3{.79f,.396f,.43f},49);
                 view("grit",p+V3{.77f,1.396f,-.74f},p+V3{.264f,.78f,-.685f},47);
                 view("crack",p+V3{-.302f,.37f,.903f},p+V3{-.279f,-.154f,.681f},57);
+                view("splay",p+V3{1.78f,1.856f,.227f},p+V3{.902f,.724f,.144f},33);
+                view("rake",p+V3{.273f,.303f,1.904f},p+V3{.118f,-.12f,.878f},41);
             }
             if(i==crest) {
                 view("clasp",p+V3{.862f,.047f,.812f},p+V3{.492f,-.156f,.321f},49);
                 view("fan",p+V3{-.64f,.044f,.832f},p+V3{-.31f,-.116f,.501f},51);
                 view("grit",p+V3{1.28f,.638f,-.592f},p+V3{.664f,.397f,-.46f},46);
                 view("crack",p+V3{-.481f,.687f,.584f},p+V3{-.653f,.384f,.182f},57);
+                view("splay",p+V3{1.224f,.23f,.724f},p+V3{.516f,-.265f,.412f},44);
+                view("rake",p+V3{-.89f,-.139f,1.238f},p+V3{-.318f,-.257f,.514f},42);
             }
             if(i==umbrella||i==spire||i==plume) {
                 V3 tip=tips[i],pivot=tip+(centreShoot-tip)/.521f;

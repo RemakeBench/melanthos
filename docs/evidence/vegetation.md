@@ -833,3 +833,53 @@ The studio build used the shared build lock and a frozen copy of `build/render`.
 * The [foot probe](../../out/scratch/vegetation-r10/foot.txt) found 1,821 supported stocks in this partial scene. No rays of 2,592 reached the buried axial end. The [spur window](../../out/scratch/vegetation-r10/spur.txt) still has 3,451–3,725 olive hits, preserving the island and glint at seven times. The partial assembly cannot establish sightlines to structures it omits.
 
 The sagging strips are gone from seat 10. The bank still has a steep bare edge against the stone. Clasp 2, 3 and 5 show the longest exposed forks. Some turns in the bark appear sharply bent and the last angle is dark where the flare meets the slab. The pale grain of the broken interior now contrasts with the dark bark. The lips are still nearly continuous and the raised rim looks rather regular across the face in break 2 and 7.
+
+# Olive buttresses and split limbs · planting inspection 11
+
+The trees retain the same planting positions and crown attachments. The lower trunk now divides into a central rib and two shoulders above each main root. These grow from the same surface as the trunk. The broad part of the buttress extends below the ridge into the joint. The fine forks spread from unequal distances along the rib, influenced by the dip of each rock face. Each carries a low crest with longitudinal checks and loose bark above a buried edge. On the steeper hill the buttress grows farther downhill. The earth apron spreads into thicker pockets behind the roots, interrupted by runnels and eroded patches with angular grit.
+
+The two scars have different axes in the wood. An oblique split in the ledge tree runs through a shoulder of retained bark. The hillside tree has a taller, narrower fault. The remaining wood is paler and greyer, with deep checks and groups of short fibres. The bark rolls in from one side and recedes on the other. Compare the weathering and deep shadows with [4](../../refs/ref4.png), [5](../../refs/ref5.png) and [7](../../refs/ref7.png). The references show no comparable view at the scale of a single cut.
+
+## Inspection 11 sheets
+
+Read [clay](../../out/scratch/vegetation-r11/clay/) before [colour](../../out/scratch/vegetation-r11/colour/). Read across each row then down. The label prefix is `vegetation.` and the camera prefix is `vegetation-`. Each camera sequence restarts at the second tree. Five sheets retain the earlier viewpoints in the same order. The rake sheet adds two views of the fall line at each stock.
+
+| Sheet | Labels and lenses | Columns and width |
+| --- | --- | --- |
+| seat | 1–4 spur, 5–8 hillside. Bank, grip, ledge and join. 9 and 10 return to the spur, fissure and belly. | 2 × 313 |
+| clasp | 1–4 spur, 5–8 hillside. Clasp, fan, grit and crack. | 2 × 345 |
+| rake | 1–2 spur, 3–4 hillside. Splay and rake. | 2 × 355 |
+| break | 1–5 spur, 6–10 hillside. Tear, cut, rind, grain and splinter. | 2 × 312 |
+| profile | 1–2 spur-root and underside. 3–4 spur, 5–6 hillside. Fork and reverse. | 2 × 275 |
+| setting | 1–2 spur, 3–4 hillside. Face and oblique. | 2 × 290 |
+
+### Changes between studies
+
+For the trials, a C++ driver on studio grew just the two stocks and their lateral roots on the terrain cache, using the trunk transforms and close lenses of inspection 10. These omit the crown sprays and the other modules. No trial image is in the final sheets. All trials used 8 samples, 3 bounces, −0.71 EV in clay and +0.11 EV in colour.
+
+* [Pilot clay](../../out/scratch/vegetation-r11/pilot-clay.png) and [colour](../../out/scratch/vegetation-r11/pilot-colour.png) at 584 px show the first flares. Read clasp, fan and join for each stock, followed by fissure and belly. The early ribs made a sharp V on the trunk.
+* [Scar clay](../../out/scratch/vegetation-r11/scar-clay.png) and [colour](../../out/scratch/vegetation-r11/scar-colour.png) at 548 px show the first revision of the pith. Read cut, grain and rind on each row. The angular sectors still left regular stripes at the lower edge.
+* [Flare clay](../../out/scratch/vegetation-r11/flare-clay.png) and [colour](../../out/scratch/vegetation-r11/flare-colour.png) at 584 px repeat the first six pilot angles, followed by grit and crack for each tree. The final pass softened the divide, lowered the secondary ridge into its attachment and varied both the grain and the loose edges of the bark. The soil has finer relief and smaller chips across a wider area.
+
+### Reproduction
+
+The [labels](../../out/scratch/vegetation-r11/labels.tsv), [lenses](../../out/scratch/vegetation-r11/views.tsv) and [survey](../../out/scratch/vegetation-r11/survey.txt) belong to the partial assembly with terrain revision 13, walls, vegetation and understory. Use `POD=studio ops/remote --noslot` for the CPU build and the section tests. After a locked build with `flock build/build.lock`, use a frozen copy of the renderer. In this run the command was `POLIS_BOTANY=1 build/vegetation-r11/orbit --only terrain,walls,vegetation,understory --cache build/vegetation-r11/scene.bin --inventory out/scratch/vegetation-r11/labels.tsv --list-cameras out/scratch/vegetation-r11/views.tsv`. The unchanged section test from inspection 10 takes that binary cache as its sole argument.
+
+Use a GPU slot for `build/vegetation-r11/orbit --load build/vegetation-r11/scene.bin --seed 42 --bounces 3 --quality preview --w 720` with the grouped comma-separated lenses and the default denoiser, time zero and 1/60 s shutter. The [clay batch](../../out/scratch/vegetation-r11/clay-times.txt) uses `--clay --spp 11 --exposure -.67` and the [colour batch](../../out/scratch/vegetation-r11/colour-times.txt) uses `--spp 23 --exposure .21`. Use `build/analyze sheet` in the order above.
+
+### Section results
+
+The same 12 mm grid sampled the [previous trees on terrain 13](../../out/scratch/vegetation-r11/before.txt) and the [new assembly](../../out/scratch/vegetation-r11/section.txt). The spur previously showed one gap over 10 mm, reaching 28.3 mm. The hillside showed two, reaching 40.6 mm. With broader flares and revised beds neither tree shows a positive gap in the sampled outer columns. More columns now intersect wood because the buttresses are wider.
+
+| Stock | Outer radius threshold | Columns before → after | Wood above bed before → after | Terminal centres | Least cover before fill |
+| --- | --- | --- | --- | --- | --- |
+| Spur | 791 mm | 7,271 → 8,914 | 5,017 → 5,926 | 45 | 73.5 mm |
+| Hillside | 526 mm | 5,981 → 8,152 | 3,731 → 4,940 | 44 | 236.8 mm |
+
+All nine root meshes per tree contribute to the sections, including their side branches. Spur root 6 turns almost entirely inside the collar, with one outer column of its 698 total. The union compares the lowest wood in each vertical column with the highest terrain or fill. It cannot exclude pockets between samples or behind an overhang.
+
+The [foot check](../../out/scratch/vegetation-r11/foot.txt) found support at 1,821 origins. The west seat is 4.954 mm below the terrain surface with zero exposed axial ends in 2,592 rays. At seven times from 0 to 3.69 s the [view 7 rays](../../out/scratch/vegetation-r11/spur.txt) hit the olive 3,451–3,725 times per 33,969 samples. The glint, island window and silhouette stayed clear.
+
+### Review
+
+The partial build took 135.386 s for 44,538,230 unique triangles and 1,415,187 placements. The 42 lenses took 23.099 s in clay and 48.662 s in colour on the A40. Seat 3 and 10 show the earthen edge from below. The new fold in rake 2 runs past the stone before dividing. The steep bed hides much of the uphill branching in clasp 7. Several chips are angular in close views and the small shoulder at clasp 8 is still round in shade. In break 3–5 the remaining rolled bark on the right is conspicuously scalloped in direct sun. The taller hillside fault sits in deeper shade, with the grain clearest in break 9. The wide views show warm reflected light and olive shadows over the rock against the cooler water as in 7. This partial build omits the rest of the city.
