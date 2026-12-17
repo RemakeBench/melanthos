@@ -424,3 +424,77 @@ cp build/render build/sight_check "$b/"
 Use the same seed, time and shutter as the first fit. All bed views are 640 × 360. For rows 1–2, use six samples in clay at −0.71 EV, twelve in colour at 0 EV, three indirect bounces. The batch also checked the shelf, bed and fault eyes. Use row 3 at four bounces, twelve samples at −0.41 EV in clay and twenty at +0.56 EV in colour. An earlier brighter test lost detail at the lightest tree and is omitted. Arrange with `analyze sheet` at three columns, 280 pixels per panel.
 
 The focused [clay pass](../../out/scratch/theatre-r6/clay/fit.log) took 7.915 s on the bank and 9.149 s on the final root exposures. [Colour](../../out/scratch/theatre-r6/colour/fit.log) took 10.556 and 13.911 s. In bed 1C the four exposed edges now break into the ground around the trees. The steepest patch at right is still quite bare. At the opposite corner in bed 2A the soil runs up almost to the lowest exposed masonry. The taper of the buried branches is clearest in bed 3B–C.
+
+## Round 7 · From the uphill street to the theatre
+
+Start with [clay](../../out/scratch/theatre-r7/clay/) and then [colour](../../out/scratch/theatre-r7/colour/). The two passes use identical geometry and eyes. Read left to right, A–D within each row. The [inventory](../../out/scratch/theatre-r7/labels.tsv) and [eyes](../../out/scratch/theatre-r7/views.tsv) are the theatre extracts from the cityscape assembly. This pass retains the stage, side entrances and twelve marks for the chorus. The cut through the upper bank and the access stair are reconstruction choices. The reference establishes the relationship of seating and hillside without showing a staircase on this side.
+
+### Panel key
+
+| Label | Contact or use | Camera prefix and suffixes | Sheet and panels | Context |
+| --- | --- | --- | --- | --- |
+| `theatre.climb` | Diagonal approach between cypresses, front view and both side elevations | `theatre-climb-` route, face, oblique, east | route 1A–D | 7, 1296, 1512 |
+| `theatre.climb` | Street joint from either direction, bond in the stepped side, stone noses | `theatre-climb-` join, toe, bond, detail | route 2A–D | 1296 |
+| `theatre.climb`, `theatre.revetment` | Return downhill, plan, crossing over the wall, inner landing | `theatre-climb-` down, plan, cap, inner | route 3A–D | 7, 1296 |
+| `theatre.walk`, `theatre.revetment` | Upper terrace, partial paving, turn onto the central stair and adjacent gravel | `theatre-walk-` face, oblique, join, detail | tiers 1A–D | 7, 1296 |
+| `theatre.aisles`, `theatre.benches` | Radial stairs down to orchestra, changes of level at seat ends and foot landing | `theatre-aisles-` face, oblique, join, detail | tiers 2A–D | 5, 864, 936 |
+| `theatre.benches` | Seated people, used surfaces and broken corners | `theatre-benches-` oblique, wear, detail, seated | tiers 3A–D, detail A | 5, 864 |
+| `theatre.revetment` | Exposed ends and return of the slope against the wall | `theatre-revetment-` corner, ridge, lime, ledge | stone 1A–D | 7, 1296 |
+| `theatre.revetment` | Smaller beds, fill and nearby tree contacts | `theatre-revetment-` bed, shelf, upper, roots | stone 2A–D | 7, 1314 |
+| `theatre.drain`, `theatre.orchestra` | Mouth of the channel, low point, shallow gravel deposits in both pools | `theatre-drain-` exit, fall, pool, spread | stone 3A–D | 5 |
+
+City has two columns. Use row 1 for stills 5 and 7, row 2 for 864 and 936, row 3 for 1295 and 1296, and row 4 for 1314 and 1512. Detail A comes from (59,566) in still 5 at 1664 × 936, B from (571,404) in frame 1296 at 1440 × 810. Both crops are 374 × 210 with no rescaling. The first [small study](../../out/scratch/theatre-r7/pilot.png) was made without the hillside, street, trees or cast. It was used to adjust the top descent view and inspect the stair cheeks before the upper paving was added. Use the assembly for the final assessment.
+
+### Passage and contacts
+
+The stair starts on a stone plate embedded 35 mm into the edge of the street at (−135.8,46.207,−94.035). Twenty-one rises of 177.5 mm reach the sill on the existing wall, 49.934 m above sea level. A longer tread halfway up interrupts the climb. Separate slabs carry each half of the walking line. Their joints move across the width, with a recess below the projecting edges. Courses beneath each cheek turn back into the fill. The stair crosses over the original cap and descends five rises of 188.2 mm to the upper walk at 48.993 m. The gravel path widens into irregular flagged landings where the six radial aisles meet it. Side entrances at floor level remain open.
+
+The [isolated check](../../out/scratch/theatre-r7/solo.log) took 5.943 s. It counted 1,082 meshes, 3,734,594 unique triangles and 106,289 placements. The stair builder checks seven lateral points on each of 28 treads or paving slabs, including the plate, central crossing and return. Each probe reads either side of a narrow joint. This check allows 32 mm of local depression and 8 mm of proud surface. It also checks the five occupied seat levels, twelve marks on the floor, the camera height over frames 720–1007 and the original 73 stations on each runnel. The [rim test](../../out/scratch/theatre-r7/check.log) on the isolated theatre placed all 9,747 rays on the crest, with 0.173 px maximum projection error at 4K.
+
+The outermost palm-width of each unoccupied bench block next to a flight has a recut corner. A short stone haunch on each side of the lower step enters the side of the adjacent seat. The top planes are flatter and the worn heel of the stair descends to a dirt joint under the following tread. The original seat surfaces beneath the group in wedge 4 retain their positions. On the hill, the tips of the shorter rock beds return into earth, leaving space for the diagonal stair between them. At each pool the shallowest gravel bars alternate sides while the checked line through the centre stays clear. The still pools show a resting water level after drainage. They do not simulate runoff.
+
+### Reproducing round 7
+
+Use the frozen [cityscape sources](../../out/scratch/cityscape/inputs.txt) and [binaries](../../out/scratch/theatre-r7/inputs.txt) on studio, NVIDIA A40, sm86. Keep theatre seed `0x494b524941`, rendering seed 42 and denoising on. Registered cameras use time zero with the numbered lighting presets or light 1 on the inspection views. In motion use the camera, lighting and pose at frame / 30 s. The shutter lasts 1/60 s centred on the requested time. All passes have three indirect bounces. Run CPU work in `POD=studio ops/remote --noslot`. The complete cache was shared with the other assembly checks.
+
+```sh
+b=build/theatre-r7
+r=build/cityscape
+o=out/scratch/theatre-r7
+mkdir -p "$b" "$r" "$o"
+flock build/build.lock cmake --build build -j10
+cp build/render build/film build/analyze "$r/"
+cp build/render build/sight_check "$b/"
+"$b/render" --only theatre --inventory "$b/solo.tsv" --list-cameras "$b/solo-views.tsv" --cache "$b/solo.bin"
+"$b/sight_check" "$b/solo.bin"
+POLIS_BOTANY=1 POLIS_LIFE_CONTACTS=1 "$r/render" --cache "$r/city.bin" --inventory "$r/labels.tsv" --list-cameras "$r/views.tsv"
+g++ -O3 -std=c++20 -Itests -Isrc "$o/access.cpp" build/libscene.a -o "$b/access"
+"$b/access" "$r/city.bin"
+build/sight_check "$r/city.bin"
+```
+
+Run images in a slotted `POD=studio ops/remote` call, supplying the 36 inspection names from the panel key separated by commas as `shots`. The corresponding source file for each view is `shotNAME.png`. The time samples use the four-digit frame number. Repeat in colour by selecting `d=build/theatre-r7/colour`, removing the clay and exposure switches and taking 12 samples on inspections and motion, 20 on stills 5 and 7.
+
+```sh
+d=build/theatre-r7/clay
+mkdir -p "$d"
+"$r/render" --load "$r/city.bin" --shot "$shots" --w 608 --seed 42 --spp 6 --bounces 3 --clay --exposure -.71 --out "$d"
+"$r/render" --load "$r/city.bin" --shot 5,7 --w 1664 --seed 42 --spp 6 --bounces 3 --clay --exposure -.71 --out "$d"
+"$r/film" --load "$r/city.bin" --frames 864,936,1295,1296,1314,1512 --w 1440 --seed 42 --spp 6 --bounces 3 --clay --exposure -.71 --out "$d/time"
+```
+
+For `analyze sheet OUTPUT.png COLUMNS WIDTH` supply the ordered source names after the width. Use 4 and 292 for route, tiers and stone. Use 2 and 428 for city, 2 and 374 for detail, after taking the two crops with `analyze crop INPUT.png OUTPUT.png X Y 374 210`. The [grade table](../../out/scratch/theatre-r7/grade.log) was a preliminary site study from [bare ground](../../out/scratch/theatre-r7/grade.cpp), before the final cut. Use [access.cpp](../../out/scratch/theatre-r7/access.cpp) to examine the complete passage including trees and street.
+
+### Assembly checks and limits
+
+The [assembled city](../../out/scratch/cityscape/city.log) took 226.250 s to build, with 48,512 meshes, 89,353,170 unique triangles, 2,400,481 placements and 94 lamps. The cast check reports 2.46 × 10⁻⁷ m maximum displacement of a planted sole. The [terrain survey](../../out/scratch/cityscape/terrain-exit.log) tested 4,719 positions across the 2.85 m cut and found 0.010 mm maximum rise of the underlying surface above the intended grade.
+
+The [access survey](../../out/scratch/theatre-r7/access.log) tested 91 stations on 25 lines. This spans 1.68 m along X or 1.467 m across the route at right angles. Of 2,275 points, 75 were on `houses.lane`, 1,875 on `theatre.climb`, 225 on the sill of `theatre.revetment` and 100 on `theatre.walk`. The highest of three rays straddling each joint fell within −18 to +25 mm of the tread plane at every station. There were no hits on vegetation between 50 mm and 2.11 m above the walking plane. These are rest-pose samples through the clear passage. They do not survey every exposed edge or the entire sway of each tree.
+
+[Clay details](../../out/scratch/theatre-r7/clay/details.log) took 14.169 s, [stills](../../out/scratch/theatre-r7/clay/fixed.log) 10.090 s and [motion samples](../../out/scratch/theatre-r7/clay/track.log) 15.047 s including scene load and PNG. The six time samples used 5.012 s after setup.
+
+[Colour details](../../out/scratch/theatre-r7/colour/details.log) took 20.864 s, [stills 5 and 7](../../out/scratch/theatre-r7/colour/fixed.log) 24.076 s including the scene load and [motion samples](../../out/scratch/theatre-r7/colour/track.log) 24.826 s. Individual stills took 5.159 and 11.658 s including PNG, and the six time samples took 15.013 s after setup. These timings include competition for the shared A40.
+
+[Whole-frame luma](../../out/scratch/theatre-r7/colour/stats.txt) measures 121.93 ± 47.78 in 5 against 134.93 ± 52.71 in [reference 5](../../refs/ref5.png), and 114.75 ± 47.61 in 7 against 112.00 ± 53.61 in [reference 7](../../refs/ref7.png). The new 5 eye shows more of the chorus and fewer buildings beyond the stage. The overhanging roof and nearest aisle ends are darker than in the reference. In 7 the theatre floor is still largely hidden by the back wall. In city 3B, 4A and detail B, the diagonal stair breaks the outer edge of the ring and reaches the darker patch of paving directly above the central flight. The fine step divisions are hard to see at this distance. City 4B puts most of the near bank below the frame.
+
+The route is easiest to follow downhill from route 3A, across the street threshold at 2A–B and over the crossing in 3C–D. Route 1C–D show long exposed lengths of stepped foundation in the cutting, particularly on the eastern side. Part of the west face falls into deep shade. The low ends of the aisle treads are visible in tiers 2C–D, while several dark end faces align in detail A. Stone 1C–D and 2A–B show the breaks in the shelves, with a few angular patches of exposed rock. In stone 3C the gravel deposits are partly submerged. The water edge and the damp ground are hard to distinguish in clay.
