@@ -3547,3 +3547,18 @@ Prioritise **exposure, support evidence and wear**. Test shorter shutters throug
 | 8 · 1224 | 3 | 3 | Fluted offering over an upturned palm. Rolled rim clear, fingers appear joined and highlights overwhelm patina. |
 
 Prioritise **motion, bedding and bronze contact**. Shorten exposure or ease the fastest travel and give the load points time on screen. Level a bed, fit paving against its edges and wear the corners. Separate fingers, clarify the far foot and vary ridges and recesses. Compare 2 and 3 for the order, 4–6 for stone joints. These frames cannot establish motion continuity, hidden fixtures or the dish wall section.
+
+## 149 · Above the produce stall
+
+**Minimum 3/5 clay and final over the trials. The chosen late 1 earns 4/5 in both passes for action and framing.** A fresh judge read all four [studies](evidence/director.md#round-11--the-raised-hand) in clay first, then colour, both boards and originals 1–8. M, H, L and R denote market, hand, lift and raise. Numbers are columns. Each pair gives clay/final. See `fbf51ca` for the change to the edit.
+
+| Camera | Panels | Signal | Composition | Reading |
+| --- | --- | --- | --- | --- |
+| Previous | M1 H1 | 3/3 | 3/3 | Strong stall edges. Hand disappears against the stoa. |
+| Early 1 | M2 H2 L1 | 4/4 | 4/4 | Arms clear against sand. Stall lost early. |
+| Early 4 | M3 H3 L2 | 4/4 | 3/3 | Legible gesture, large diagonal of cloth competes. |
+| Early 5 | M4 H4 | 3/3 | 4/4 | Open square. Background people merge with head and hand. |
+| Late 1 | L3 R1 | 4/4 | 4/4 | Baskets and wheel at 648. Both arms open in silhouette over a clear step at 719. |
+| Late 4 | L4 R2 | 4/4 | 3/3 | Strong opening, then a prominent strip of red cloth enters. |
+
+Sandals meet the shadows, cloth turns around the torso and the speaker bends both elbows. Woven goods, pottery and the loaded cart give the crossing a purpose. Prioritise **a response, open ground and cloth**. Turn a companion toward the call, keep distant walkers clear of the head from 696 to 708 and show a lighter weave over the edge support. Compare 3 and 5. The late trials stop at 719. They leave the actual cut, continuity, small joints, hem thickness and wear untested.
