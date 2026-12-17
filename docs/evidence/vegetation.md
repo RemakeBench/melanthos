@@ -681,7 +681,7 @@ Use [clay](../../out/scratch/vegetation-r9/clay/) and then [colour](../../out/sc
 | fruit | 1–2 potter, 3–4 wild and 5–6 sacred. Each row shows two angles at the stalk, ordered as in the lens logs below. | 2 × 370 |
 | court | 1–2 spur-face and hillside-face. 3–4 step-shade and post show the workshop. 5–8 plane-face, plane-oblique, plane-fork and bifurcation. 9–14 lane-face, forks, cross, gate, foreshore, court-face among houses. | 2 × 236 |
 | fans | 1–6 pine, 7–12 spire. Each uses face, join, fork, sheath, tip and feather. | 3 × 238 |
-| exterior | 1, f108, 7, rim, 4, 8. The fourth panel isolates the spur branch from the same eye as 7. | 2 × 271 |
+| exterior | 1, f108, 7, rim, 4, 8. The fourth panel isolates the spur branch from the earlier eye at (−222, 74.5, −131). Panel 3 is the current registered 7. | 2 × 271 |
 | wind | Spur, hillside, pine, spire by row. The five columns show 0, 0.5, 1, 1.5 and 2 seconds from below. | 5 × 169 |
 
 ## Reproduction
