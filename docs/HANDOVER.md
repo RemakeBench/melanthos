@@ -925,3 +925,16 @@ That [assembly](../out/scratch/earthen/city.log) took 197.839 s for 48,538 meshe
 The [market](../out/scratch/earthen/market_check.log) and [cargo clearance](../out/scratch/earthen/quay_check.log) probes passed. The [theatre](../out/scratch/earthen/sight_check.log) takes all 9,747 rays with a peak registration error of 0.173 px. [The street survey](../out/scratch/earthen/houses-clear.log) found no low housing obstructions at 46,107 samples. The [roof test](../out/scratch/earthen/houses-outlets.log) found 255 of 255 clear paths through the kerb at 85 outlets. All [17 window lamps](../out/scratch/earthen/houses-lamps.log) have sill support.
 
 A later [workshop correction](evidence/potters.md#round-4--wet-clay-axle-and-overflow) at `9ade61b` lowers the stones below the channel by 34 mm. Use [the later water study](../out/scratch/potters-r4/water.txt) for these joints. The [registered lenses](../out/scratch/earthen/views.tsv) in the earlier town predate the internal camera change. The final rehearsal needs the corrected bed.
+
+### Freight across four districts
+
+The [full town above](../out/scratch/earthen/labels.tsv) includes cargo in houses and both sides of the square. Follow the new shared kit from the five affected labels to its users. The ship and quay panels are in 135. [The district study](evidence/potters.md#round-4--wet-clay-axle-and-overflow) crops the shop trestle close under the pots. The views below include the feet, bracing and threshold.
+
+| Sheet | First four panels | Second four panels |
+| --- | --- | --- |
+| [Counter clay](../out/scratch/earthen/clay/counter.png) · [colour](../out/scratch/earthen/colour/counter.png) | `agora-counter`, cradled cargo on the north counter | `agora-pottery`, sale pots with ring feet |
+| [Stock clay](../out/scratch/earthen/clay/stock.png) · [colour](../out/scratch/earthen/colour/stock.png) | `houses-stock`, stand beside street drain | `market-freight`, packed and bare jars on display |
+| [Restraint clay](../out/scratch/earthen/clay/restraint.png) · [colour](../out/scratch/earthen/colour/restraint.png) | `market-cargo`, restraints on cart | `potters-board`, outside trestle and board bearing |
+| [Display clay](../out/scratch/earthen/clay/display.png) · [colour](../out/scratch/earthen/colour/display.png) | `potters-sales`, trestle with two people | `potters-shop`, relation to door, high landing and stairs |
+
+Each group uses `-face`, `-oblique`, `-join`, `-detail` from the [registered poses](../out/scratch/earthen/views.tsv). Time zero, 1/60 s shutter, seed 42 and three bounces at 848 × 477 on an A40. The [initial survey](../out/scratch/earthen/trial.png) showed dark interiors. The [neutral set](../out/scratch/earthen/clay/) uses 11 samples and the [colour set](../out/scratch/earthen/colour/) uses 18. See batch0, batch1 and batch2 text files in each directory for the commands including local exposure adjustments. In order, the changes in stops were −0.5, +0.52 and +2.05 for neutral and +0.04, +1.15 and +2.75 in colour. The brighter last batch sacrifices detail outside the shade. Each study sheet is two columns at 397 pixels per panel.
