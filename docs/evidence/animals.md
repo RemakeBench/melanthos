@@ -167,3 +167,52 @@ The survey compares an interpolated point beneath each planted toe to its intend
 Compared with [the assembled street](../../out/scratch/assembly60/pair-4.png) and [the rehearsal](../../out/scratch/rough/animatic-2.png), the space between the two panniers now shifts with the lumbar roll. The animal stays below the opening to the ships. Its hind legs still overlap when viewed along the spine. Read D beside B. The [market](../../out/scratch/assembly60/pair-3.png) has very little lateral space between the muzzle and the cart. The hand, jar bases, birds and roadside shoots are too small or hidden for a construction check in the numbered views.
 
 The goat carries a bitten stem throughout its cycle. There is no simulation of tearing the rooted plant. The wrist has three intermediate rows turning through one quarter, one half and three quarters of the hand angle. The individual vanes stay rigid. The outer bird checks its flight with a brief water landing. At the sampled phases its lowest ankle is 5.48 mm below the mean sea plane and its lowest measured wingtip is 348 mm above it. Surface ripples come from the existing sea model. There is no separate splash emitter or sustained floating phase.
+
+## Round 3 · bearing, bite and splash
+
+Review [clay](../../out/scratch/animals-r3/clay/) before [colour](../../out/scratch/animals-r3/colour/). Read all sheets left to right, then down. Each group of camera names repeats at each listed film frame. Add `animals-` before each name and replace N with the frame, e.g. `animals-lip60`. The [view register](../../out/scratch/animals-r3/final-views.tsv) gives eye, aim and vertical field. [Scene labels](../../out/scratch/animals-r3/final-labels.tsv) cover the animals module. Earlier proofs for the remaining gear and handler remain in round 2.
+
+| Matching sheets | Film frames | Cameras at each frame | Columns × panel width | EV clay / colour |
+| --- | --- | --- | --- | --- |
+| A [step](../../out/scratch/animals-r3/clay/step.png) · [colour](../../out/scratch/animals-r3/colour/step.png) | 498, 504, 516, 548 | balance, four | 4 × 240 | +0.125 / +0.93 |
+| B [grain](../../out/scratch/animals-r3/clay/grain.png) · [colour](../../out/scratch/animals-r3/colour/grain.png) | 0, 24 | bags, grain, pack-detail | 3 × 229 | −0.54 / +0.165 |
+| C [goat](../../out/scratch/animals-r3/clay/goat.png) · [colour](../../out/scratch/animals-r3/colour/goat.png) | 53, 60, 67, 83 | goat-face, lipN, cloven | 3 × 219 | −0.57 / +0.14 |
+| D [web](../../out/scratch/animals-r3/clay/web.png) · [colour](../../out/scratch/animals-r3/colour/web.png) | 108, 136, 159 then 124, 133, 136, 139, 146, 156 | waterN for first three, touchN thereafter | 3 × 239 | −0.41 / −0.16 |
+| E [flight](../../out/scratch/animals-r3/clay/flight.png) · [colour](../../out/scratch/animals-r3/colour/flight.png) | 31, 44, 58 | wingN, wristN | 2 × 228 | −0.46 / −0.22 |
+| F [bank](../../out/scratch/animals-r3/clay/bank.png) · [colour](../../out/scratch/animals-r3/colour/bank.png) | 67, 83 | cloven with override below | 2 × 222 | −0.57 / +0.14 |
+
+| Inventory label | Panels in both passes | What to follow |
+| --- | --- | --- |
+| `animals.donkey` | A1–8, B1,4 | Shoulder drop and recovery above the near forefoot. The pastern bends under pressure. The heel rises first, then the toe clears and the heel returns. |
+| `animals.pannier` | A1,3,5,7 and B1–6 | Each basket swings a little behind the roll of the shoulders and barrel. Follow the slings towards the horns. |
+| `animals.packsaddle` | B1–6 | Fixed wooden trees and their pad, tie points on the ends of the arms. |
+| `animals.sacks` | B1–6 | Tall, oblique mouth in the middle column. Folded lip on the short bag in the last column. Compare the angle at each tie against the rim as the animal steps. |
+| `animals.halter` | A1,3,5,7 | Profile at the cheek and muzzle. See round 2 C1,4,7 for the ring. |
+| `animals.lead` | B1–2,4–5 | The slack passes from the cheek to the handler. See round 2 M3,6,9 for the fixed grip. |
+| `animals.jars` | A1,3,5,7 | The jar mouths are mostly hidden behind the basket. See round 2 G1–3 from above. |
+| `animals.goat` | C1–12, F1–2 | Look for the advancing forefoot in F. A near stone blocks the sole in the third column of C. Follow the throat from the brisket to the head throughout the lift. |
+| `animals.browse` | C2,5,8,11 | The leafy stalk bows up from the verge to the lips. The cut end springs back while the tip rises with the mouth. |
+| `animals.gull` | D1–9, E1–6 | Web and ankle unfold below the breast. Follow the changing angles of the carpal coverts relative to the leading edge and long flight feathers. |
+| `animals.spray` | D2,5–8 | The web creates a curling pressure ridge and shorter crests behind it. Droplets leave the web individually, rise, fall and submerge. Check the water before and after contact in D4 and D9. |
+
+Use the light pod and the frozen binary and cache under `build/animals-r3`. The module selection is `--only terrain,potters,agora,market,animals,life`. Build the cache in a CPU-only remote call with `POLIS_ANIMALS_CHECK=1`, `--inventory`, `--cache` and `--list-cameras`. Render via slotted remote calls. Use frame/30 seconds, 768 × 432, 8 samples, 2 indirect bounces, seed 42 and default denoising. Set a centred shutter of 0.003333 seconds in A–C and 0.0005 seconds in D–E. The short exposures isolate fast movements. For C4–6 in clay, use the following on the pod.
+
+```sh
+B=build/animals-r3
+$B/final --load $B/final.bin --shot animals-goat-face,animals-lip60,animals-cloven \
+  --w 768 --spp 8 --seed 42 --bounces 2 --time 2 --shutter .003333 \
+  --clay --exposure -.57 --out "$B/clay/goat/60"
+```
+
+Omit `--clay` and use the second exposure for colour. Make sheets with `build/analyze sheet OUTPUT COLUMNS WIDTH INPUTS...` in the order above. Each panel contains its full image. F uses `--pos -221.352,18.083,46.939 --target -221.174,17.775,46.645 --vfov 31` over the registered `cloven` view. Its shutter matches C.
+
+The [survey and cache build](../../out/scratch/animals-r3/final-check.txt) took 57.971 s on the shared light pod for 25,263,383 triangles and 953,742 placements. The animals contributed 1,771,212 unique triangles and 477 placements. The [camera timings](../../out/scratch/animals-r3/timings.txt) include PNG encoding on an RTX 4090.
+
+### Contact observations and limits
+
+* At 1,800 frame centres, the two leads ended within 0.023 mm of the fixed hand point and the maximum separation of consecutive sections was under 0.049 mm. The survey measures the geometry of the cords. Finger pressure and footwork belong to the people builder.
+* The survey now samples the actual low vertices of each foot in its interpolated placement, 1,258 on the donkey and 2,275 on the goat. At zero prescribed lift, including toe and heel roll, the lowest vertex on the landing ranged from 3.98 mm into the paving to 0.61 mm clear at the transition to swing. The other donkey settled 7.25–7.48 mm into the dust. The goat sank 4.93–5.57 mm into the soil tangent. This excludes individual grit and tufts. The numerical contact test uses the pad and market triangle levels and a local ground tangent on the verge.
+* The moving loads keep the sling pivot at the saddle ends. The grain shapes shear and shorten above the floor, with the broadest movement at each gathered neck. The cloth folds are modelled, with no granular solver. The grazing motion uses a six-part bent stem and a carried tip. The tip stays attached to the lips through the repeating cycle. The rooted end flexes back after the bite.
+* The host probe samples the 13 deep-water gravity modes, their second harmonic and three short wind waves from `src/gpu/swell.cuh`. The contact lies around Z = 425 m in deep water beyond the harbour, clear of boat wakes. At 108 the two web centres were 0.55 m above their local surfaces. At 136 the water stood 20.8 and 14.6 mm above datum and covered the web centres by 6.8 and 0.6 mm. At 159 both centres cleared by at least 0.277 m. The survey includes the adjacent times 105/111, 133/139 and 156/162. These are web-centre measurements of the host pose. The rendered mesh interpolates poses between keys. Small curved sheets follow the sea tangent and the beads follow short ballistic arcs with a surface correction. These details are local geometry around the bird. They leave the shared GPU water model intact.
+* For the [market pair](../../out/scratch/assembly85/pair-3.png) and [stair pair](../../out/scratch/assembly85/pair-4.png), the first comparison panels show the source animals at the scale of other passers-by. The market donkey in the assembly has less separation from the foreground awning and cart than in [3](../../refs/ref3.png). The rear stair view in [4](../../refs/ref4.png) reveals little of the ankles or cheek. These pairs predate this revision. The supplement looks across the stair and over the market animal to expose the attachments, using the six modules listed above. The flight and roadside interactions lack equivalent close references.
+* F shows the change of placement above the soil from a higher angle. The near stone still hides part of the toe, and the foot is cropped in F1. At this size the sole against the stone cannot be judged completely. The wrist seam remains dark in E4 when the hand turns. The splash appears pale blue in the bird's shadow in colour D5–8, and is small in the wide D2.
