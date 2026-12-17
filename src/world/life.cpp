@@ -128,6 +128,94 @@ Soles pace(const Actor& a,float time){
     return out;
 }
 
+// A group at the caller's feet gives three accents. The wider arc
+// opposite answers on the next three. The point of contact, the two
+// free wrists and the foot that takes the weight are individual.
+struct Answer {
+    V3 meet, right, left; // relative to the belt, metres
+    float angle, bend, reach, rock, lead, base, delay;
+};
+constexpr Answer part[]={
+    {},
+    // Beside the caller: a turn from the shoulder, a scoop, a high
+    // answer from the second row, a low reply turned across the body.
+    {{-.127f,.283f,.308f},{-.536f,.391f,.246f},{.221f,.041f,.313f},
+       -.35f,.142f,.23f,-.28f,.139f,.128f,2.4f},
+    {{.107f,.034f,.286f},{-.377f,-.052f,.261f},{.473f,.284f,.303f},
+       .82f,.357f,-.28f,.46f,-.131f,.166f,-1.13f},
+    {{.107f,.284f,.331f},{-.407f,.099f,.344f},{.477f,.542f,.203f},
+       -.11f,-.149f,.27f,.26f,.108f,.119f,.28f},
+    {{-.214f,.22f,.262f},{-.473f,.185f,.194f},{.069f,.327f,.287f},
+       -.74f,.178f,.301f,-.36f,-.113f,.173f,1.51f},
+    // Across the gap: two answering hands, one withdrawn elbow, a
+    // half turn from the stage and a short quick step on the near side.
+    {{.148f,.141f,.351f},{-.335f,.057f,.378f},{.655f,.48f,.029f},
+       -.44f,.304f,-.391f,.41f,.172f,.157f,-1.74f},
+    {{-.154f,.379f,.273f},{-.524f,.573f,.177f},{.367f,-.025f,.087f},
+       .613f,-.194f,.26f,-.16f,.074f,.116f,2.2f},
+    {{.041f,.064f,.358f},{-.382f,-.073f,.149f},{.283f,.138f,.308f},
+       .127f,.389f,-.311f,-.52f,.161f,.158f,-1.331f},
+    {{-.139f,.293f,.316f},{-.439f,.231f,.372f},{.315f,.527f,.226f},
+       -.767f,.146f,.382f,.23f,-.08f,.122f,-.1f},
+    // One short stroke from the rear against the stage-side pair.
+    {{.013f,.152f,.263f},{-.116f,.236f,.232f},{.641f,.121f,.181f},
+       .536f,-.126f,.114f,.359f,-.17f,.151f,1.732f},
+    {{.183f,.266f,.34f},{-.481f,.129f,.28f},{.337f,.053f,.097f},
+       .78f,.291f,-.399f,.449f,.115f,.167f,-.751f},
+    {{.048f,.151f,.284f},{-.239f,.216f,.168f},{.501f,.479f,.167f},
+       -.37f,.056f,.202f,-.172f,.104f,.141f,1.07f}
+};
+constexpr bool west(int beat){return beat<5;}
+struct AnswerPose {
+    float drive, open, prepare, recoil, side, centre;
+    V3 reach[2], contact, up;
+};
+AnswerPose answerAt(int beat,float frame){
+    if(!beat)return {};
+    const Answer& p=part[beat];
+    // The centre of each palm meets on the metrical instant. The time
+    // to pull apart and time to draw in have different lengths. Each
+    // break also has time to settle before the next intake of breath.
+    float bar=remainderf(frame-(west(beat)?27:99),144.f);
+    float turn=(bar+18.f)/144*TAU;
+    float drive=1-fade(std::abs(bar),29.4f,45.f);
+    float pace=sinf(turn+p.delay);
+    float open=0,prepare=0,recoil=0,close=0;
+    float side=0;
+    for(int i:{-1,0,1}){
+        float age=bar-27*i;
+        float closeTime=age<0?6.f+p.delay:5.442f-p.delay*.73f;
+        close=std::max(close,1-fade(fabsf(age),.24f,closeTime));
+        float dt=age-8.43f+p.delay;
+        float bloom=1-fade(fabsf(dt),.48f,dt<0?8.4f-p.delay:9.27f+.52f*p.delay);
+        open=std::max(open,bloom);
+        float breathe=age+7.11f-.47f*p.delay;
+        prepare=std::max(prepare,1-fade(fabsf(breathe),.74f,breathe>0?7.26f:9.74f));
+        recoil=std::max(recoil,1-fade(fabsf(age-1.41f),.24f,7.6f));
+        side+=float((i+beat)%2?1:-1)*(1-fade(fabsf(age-2),.8f,12.7f));
+    }
+    float q=clamp(bar/27.f,-1.f,1.f);
+    AnswerPose pose{drive,open,prepare,recoil,side,close,{},{},{}};
+    pose.contact=p.meet+V3{q*.102f,-q*p.rock*.23f,.035f*q};
+    pose.contact.y=clamp(pose.contact.y,.069f,.405f);
+    pose.contact.x=clamp(pose.contact.x,-.187f,.187f);
+    pose.up={0,.637f+p.angle*.51f,.946f-.36f*p.angle};
+    for(int j:{0,1}){
+        float s=j*2.f-1;
+        bool high=(beat%2)==j;
+        V3 wind=j?p.left:p.right;
+        V3 drawBack={s*(.244f+.057f*pace),high?.224f:-.065f,.191f+.053f*pace};
+        float invitation=fade(cosf(turn+p.delay),-.82f,.846f);
+        float ready=.588f+.366f*open-.273f*prepare;
+        float amount=mix(.351f+.618f*invitation,ready,drive);
+        V3 wrist=mix(drawBack,wind,amount);
+        wrist+=V3{s*.061f,.097f*(high?1.f:-.31f),.105f}*open;
+        wrist+=V3{-s*.034f,.086f*pace,-.044f}*prepare;
+        pose.reach[j]=wrist;
+    }
+    return pose;
+}
+
 // Both workers refer to the same pair of lifting bars. The mark centres
 // lie 1.514 m apart on the quay. The two transverse staves ride on the
 // bindings of the bale. It can tip into a single grip between exchanges.
@@ -152,17 +240,18 @@ Body sample(const Actor& a,float t){
     float respond=sit&&a.mark.p.y>30?fade(-C,-.42f,.92f):0;
     float answer=dance?fade(beatDistance(frame,0),1.5f,10.f):0;
     float support=0,landing=0;
+    auto reply=answerAt(dance?a.beat:0,frame);
     if(dance){
         int count=0;
         for(int frame0:{0,27,54,72,99,126}){
-            bool primary=(frame0<72)==(a.beat<7);
+            bool primary=(frame0<72)==west(a.beat);
             float d=beatDistance(frame,float(frame0));
             float level=primary?1.f:.37f+.18f*delay;
             if(a.beat>=7&&!primary)level=.12f+.12f*(1+style);
             if(a.beat==0&&frame0==0)level=0;
             if(a.beat==0&&frame0==126)level=.35f;
             clap=std::max(clap,level*(1-fade(d,.29f,primary?6.8f+1.9f*delay:9.7f)));
-            float length=primary?1.f:.64f;
+            float length=primary?1.f:a.beat?.244f+.27f*(1+style):.64f;
             // Each reply opens on its own elbow. The fast contraction
             // on the clap eases into a delayed pivot of the loaded leg.
             float lag=(a.beat<7?1.5f:2.73f)*delay+style*1.46f;
@@ -185,12 +274,8 @@ Body sample(const Actor& a,float t){
     Soles k;
     if(a.gait())k=pace(a,t);
     if(dance){
-        // The entrance poses take different sides of the level marks.
-        // The near pair below the steps turn outward to answer the call.
-        constexpr V3 entrance[]={{},{-.052f,0,.052f},{-.135f,0,.016f},{.058f,0,-.139f},
-             {.109f,0,-.043f},{.202f,0,-.116f},{-.179f,0,.127f},{-.158f,0,.112f},
-             {.16f,0,-.141f},{-.132f,0,.147f},{-.056f,0,.052f},{.133f,0,.052f}};
-        k.basis=translate(vector(rotY(-a.mark.yaw),entrance[a.beat])/a.height);
+        // The two feet straddle the middle of each dressed bed.
+        k.basis=Affine{};
     }
     float ankles=sit?.11f:dance?.127f:a.cloth.floor()?.101f+.008f*h:
                        a.burden()?.124f:.117f+.023f*h;
@@ -219,6 +304,11 @@ Body sample(const Actor& a,float t){
             }
             if(a.job==Haul){spread=-side*.218f;ankles=.181f;angle+=side*.195f;}
             if(dance){
+                if(a.beat){
+                    ankles=part[a.beat].base;
+                    spread=side*part[a.beat].lead;
+                    angle+=side*.155f;
+                }
                 float step=std::max(side*foot,0.f);
                 float sweep=.032f+.051f*style;
                 float turn=stance*.205f+side*.181f+.266f*delay;
@@ -290,38 +380,39 @@ Body sample(const Actor& a,float t){
         y=.987f-.036f*clap+.009f*opening-.035f*accent;
         sway=-.081f*rhythm+.109f*foot;
         twist=.174f*S+.057f*move+.181f*style+.146f*foot;
-        float accentTurn=answer*(a.beat<5?.71f:1.f);
+        float accentTurn=answer*(west(a.beat)?.71f:1.f);
         sway+=accentTurn*(.087f*landing+.104f*opening*delay-.087f*support);
         twist+=accentTurn*(.216f*landing-.21f*support+.256f*opening*stance);
         bend+=accentTurn*(.1f*support+.091f*clap*style-.062f*delay*opening);
         neck-=accentTurn*(.17f*landing-.09f*support+.235f*opening*stance);
         z+=accentTurn*(.027f*opening*style+.024f*landing);
         y+=accentTurn*(.017f*opening*style-.018f*clap*stance-.026f*accent);
-        if(a.beat>=7){
-            // Two near the caller relay the phrase to a triangle further east.
-            float turn=sinf(w+1.72f*a.beat);
-            float drive=.67f*turn+.33f*sinf(4*w-.94f*a.beat);
-            constexpr float dips[]={-.05f,.247f,.147f,-.174f,.242f};
-            constexpr float turns[]={.34f,-.241f,.22f,-.33f,.317f};
-            float turnIn=turns[a.beat-7]*(.59f*clap+opening+landing*.52f);
-            float dip=dips[a.beat-7]*(clap-.86f*opening);
-            twist+=turnIn;
-            neck-=turnIn*.615f;
-            bend+=dip;
-            nod-=.38f*dip;
-            y-=.042f*sq(saturate(dip*6))*(.71f+.29f*style);
-            twist+=.217f*drive+.16f*landing;
-            // Catch the caller's shoulder before giving the answer.
-            float face=atan2f(-131.f-a.mark.p.x,-43.32f-a.mark.p.z);
-            float turnToward=remainderf(face-a.mark.yaw-twist,TAU)
-                    *(1-fade(beatDistance(frame,0),.7f,19.f));
-            twist+=.66f*turnToward;
-            neck+=.29f*turnToward;
-            bend+=.109f*drive+.05f*turn;
-            neck-=.179f*drive+.144f*turn;
-            shift+=.047f*drive-.017f*turn;
-            y-=.063f*sq(drive);
-            sway+=.093f*turn;
+        if(a.beat){
+            // Seat the pelvis above the loaded ankle and counter-rotate
+            // the shoulders towards the free arm. An open breath while
+            // listening gives way to the first turn before the clap.
+            const auto& p=part[a.beat];
+            float breath=sinf(w-1.35f+p.delay);
+            float load=reply.recoil-.31f*reply.open;
+            float atRest=1-reply.drive;
+            float balance=.777f*foot+.197f*support;
+            float bendKnee=std::max(0.f,p.bend);
+            shift=-balance*p.base+.092f*reply.side+.074f*atRest*breath;
+            z=-.058f+.078f*reply.side*copysignf(1,p.lead)-.041f*reply.prepare
+                +.06f*reply.open-.04f*atRest*breath;
+            y=.966f-.045f*accent-.305f*bendKnee*reply.recoil+.041f*reply.open
+                 -.031f*reply.prepare+.023f*atRest*breath;
+            sway=.088f*balance-.137f*reply.side-.477f*p.rock*load
+                +atRest*.126f*breath;
+            twist=p.reach*(1.15f*load-.692f*reply.prepare)
+                +p.rock*(reply.open-atRest*.771f)+.174f*breath;
+            bend=.083f+p.bend*load+.162f*reply.prepare-.082f*reply.open
+                +atRest*(.079f+.172f*breath);
+            float view=atan2f(-131.f-a.mark.p.x,-43.32f-a.mark.p.z);
+            float look=remainderf(view-a.mark.yaw-twist,TAU);
+            neck=clamp(look,-.847f,.847f)*(.966f-.492f*reply.open)
+                +.172f*p.rock*reply.open-.136f*breath;
+            nod=.079f+.146f*reply.prepare-.159f*reply.open+.118f*breath;
         }
         if(leader){
             bend+=.063f*(1-cue)*S;
@@ -861,72 +952,32 @@ Body sample(const Actor& a,float t){
             pole={.91f,-1,-.57f};
             grasp=Receive;
         }
-        if(dance){
-            // Both palms meet on the same inclined plane. In the answer
-            // the two elbows travel different distances. Each wave of the
-            // counterchorus has its own height, sweep and leading hand.
+        if(leader){
             float height=.262f+.045f*sinf(w*2+h)+.067f*stance+.047f*style;
-            if(a.beat==2||a.beat==9||a.beat==10||a.beat==11)height-=.092f;
-            if(a.beat==3||a.beat==4)height-=.095f;
-            if(a.beat==9||a.beat==10)height-=.055f*opening;
-            // The short actor in front starts the last answer from the
-            // breastbone, so the rising elbow clears the line of sight.
-            if(a.beat==7)height-=.067f+.037f*(1-opening);
-            if(a.beat==8)height-=.039f;
-            if(a.beat>=7&&a.beat<=9)height-=.018f;
-            if(leader)height-=.104f*opening+.122f+.044f*(1-fade(beatDistance(frame,92),5,19));
+            height-=.104f*opening+.122f+.044f*(1-fade(beatDistance(frame,92),5,19));
             float spread=.253f+.141f*opening+.082f*delay;
-            if(a.beat==3||a.beat==4)spread*=.58f;
             float apart=mix(spread,.0195f,clap);
             float ease=1-clap;
             V3 beat={.109f*delay,height,.396f+.039f*style};
-            if(a.beat>=7){
-                constexpr V3 strike[]={{-.114f,-.119f,.068f},{.091f,-.004f,-.082f},
-                    {.172f,.133f,-.093f},{-.148f,.039f,.098f},{.003f,-.049f,-.082f}};
-                beat+=strike[a.beat-7]*clap;
-            }
-            if(a.beat==3||a.beat==4)beat.x-=.083f;
-            if(a.beat==3)beat.z-=.086f;
-            float approach=1-fade(beatDistance(frame,0),.6f,12.f);
-            if(a.beat==1)height+=.107f*approach;
-            if(a.beat==2)height-=.033f*approach;
-            if(a.beat==4)beat.z+=.059f*approach;
-            if(a.beat==5){height+=.128f*approach;beat.x-=.139f*approach;}
-            if(a.beat==6){height-=.068f*approach;beat.x+=.098f*approach;}
             V3 arc={0,(.115f*style*s+.062f*delay)*opening-.124f,
                 -.125f*opening-.037f*stance*s};
-            float exchange=answer*opening*(a.beat<5?.54f:1.f);
+            float exchange=answer*opening*.54f;
             height-=exchange*.036f;
-            beat.y=height-(a.beat==11?.069f:.023f)*answer;
-            if(a.beat==4)beat.y-=.06f*opening*answer;
+            beat.y=height-.023f*answer;
             arc+=V3{.066f*delay,.084f*s*stance,-.045f*s*style}*exchange;
             float tilt=.327f*style+.162f*secondary-.072f*opening+.21f*answer*landing;
             float roll=.243f*delay-.225f*opening+.217f*answer*support;
-            if(a.beat==5)roll-=.38f*approach;
-            if(a.beat==6)roll+=.47f*approach;
             auto align=rotY(tilt)*rotZ(roll);
-            // If the selected strike would overreach, bring the common
-            // palm plane in until even the outside elbow has some flexion.
             for(float side:{-1.f,1.f}){
                 auto d=beat+align.x*(side*.0195f)-V3{.176f*side*a.weight,.365f,0};
                 float reach=sqrtf(std::max(0.f,sq(.544f)-sq(d.x)-sq(d.y)));
                 beat.z-=std::max(0.f,d.z-reach);
             }
             wrist=beat+arc*ease+align.x*(s*apart);
-            if(a.beat>=7){
-                constexpr V3 reach[]={{.104f,.233f,.134f},{-.066f,-.096f,.162f},
-                    {.021f,.141f,-.113f},{-.103f,-.115f,-.066f},{.035f,.224f,.079f}};
-                bool rising=((a.beat%2==1)&&a.beat!=7)==right;
-                V3 aim=reach[a.beat-7];
-                V3 off=rising?aim:V3{-.071f*s,-.081f-.177f*aim.y,-.096f};
-                wrist+=off*(ease*(.812f+.188f*cosf(w*2+style)));
-            }
             fingers=vector(align,{s*.57f*ease,.69f+.44f*stance,.74f});
             palm=vector(align,{s,.31f*ease,.14f*ease});
             wrist=mix(wrist,{s*(.428f+.094f*j),.732f-.317f*j,.203f},cue);
-            // Arc over the leader's shoulder on the downbeat, then let
-            // the hand fall forward and open towards the first group.
-            if(leader&&right){
+            if(right){
                 wrist+=V3{-.061f,-.117f,.025f}*sq(sq(sq(cue)));
                 V3 arc=frame<72?V3{.139f,.069f,.237f}:V3{-.072f,-.041f,-.032f};
                 wrist+=arc*sq(sinus(cue));
@@ -937,12 +988,34 @@ Body sample(const Actor& a,float t){
             fingers=mix(fingers,{.134f*s,1,.225f},cue);grasp=Open;
             float elbow=answer*(.174f*landing+.29f*s*opening*delay+.131f*style);
             pole={s*(.71f+elbow),-1+elbow*1.27f,-.3f+.51f*exchange*stance};
-            if(a.beat>=7){
-                float pitch=sin(w+1.32f*a.beat);
-                fingers+=V3{-.44f*s*style,.86f*pitch,.317f*stance}*ease;
-                pole+=V3{.279f*delay,.37f*pitch,.291f*style}*ease;
-            }
             fingers+=V3{.21f*s*delay,.106f*stance,-.055f*style}*exchange*ease;
+        }
+        if(dance&&!leader){
+            const auto& p=part[a.beat];
+            float c=reply.centre;
+            float tilt=p.angle*.387f+.168f*secondary;
+            float roll=p.angle+.181f*reply.side;
+            auto align=rotY(tilt)*rotZ(roll);
+            // Bring the meeting plane within both reach circles. At the
+            // strike the two palm normals are opposite and both sets of
+            // fingers follow the same tangent in that plane.
+            V3 beat=reply.contact;
+            for(float sign:{-1.f,1.f}){
+                V3 d=beat+align.x*(sign*.0195f)-V3{.176f*sign*a.weight,.365f,0};
+                float reach=sqrtf(std::max(.021f,sq(.536f)-sq(d.x)-sq(d.y)));
+                beat.z-=std::max(0.f,d.z-reach);
+            }
+            V3 set=beat+align.x*(s*.0195f);
+            V3 pose=mix(reply.reach[j],set,c);
+            V3 rel=pose-V3{.176f*s*a.weight,.365f,0};
+            wrist=shoulder+vector(out.chest,rel*std::min(1.f,.546f/length(rel)));
+            V3 amplitude=normalize(rel+V3{-.066f*s,.227f,.113f});
+            fingers=normalize(mix(amplitude,vector(align,reply.up),c));
+            palm=mix(V3{s,.196f*reply.open,-.273f},s*align.x,c);
+            pole={s*(.742f+.317f*p.angle+.171f*reply.recoil),
+                   -.78f-.19f*reply.prepare,-.43f+.404f*p.rock};
+            grasp=Open;
+            clap=c;
         }
         if(sit){
             float travel=.023f*move+.021f*style+.017f*s;
@@ -1278,7 +1351,7 @@ struct Troupe {
         float wrist=1,delta=1;
         for(int i=0;i<a.samples();i++){
             const auto& b=poses[i];
-            bool striking=a.beat<7?(i==27||i==54||(i==0&&a.beat!=0)):(i==72||i==99||i==126);
+            bool striking=west(a.beat)?(i==27||i==54||(i==0&&a.beat!=0)):(i==72||i==99||i==126);
             if(a.group())for(auto sole:b.feet)if(sole.p.y<.002f)
                 for(float x:{-.054f,.054f})for(float z:{-.066f,.19f}){
                     V3 q=point(sole,{x,0,z});
@@ -1985,24 +2058,29 @@ void Troupe::theatre(){
         V3 p=at.p;
         if(at.tag=="chorus"){
             int i=rehearsal++;
-            if(i>0&&i<7){
-                at.yaw=atan2f(-131.f-at.p.x,-43.32f-at.p.z)+.14f*sin(i*2.46f);
-            }
-            if(i>=7){
-                constexpr float facing[]={-1.153f,-1.927f,-1.083f,-2.344f,-1.596f};
-                at.yaw=facing[i-7];
+            if(i){
+                constexpr float face[]={0,.478f,.711f,-.25f,-.574f,
+                    -1.733f,-2.134f,-1.416f,-.924f,-.785f,-2.24f,-1.441f};
+                at.yaw=face[i];
             }
             Actor a=castAt(at,Chorus,i?"life.chorus":"life.leader",i%3?Long:Mantle,1000+i);
             a.beat=i;
             constexpr int hair[]={4,13,6,5,9,12,1,6,4,11,2,9};
             a.person=hair[i];
-            if(i==5||i==7||i==9)a.cloth={Chiton,i%5};
-            if(i==8)a.cloth={Long,0};
-            if(i==10)a.cloth={Exomis,1};
-            if(i==7)a.height*=.917f;
-            a.fabric=i==0?0xa3351d:i==4?0x9d7b56:i==7?0x795037:i==10?0x346965:i==6?0xc67d24:
-                 i%2?0xeeddb5:0xcbb98f;
-            a.drape=!i?0xa12919:i==6?0xb27a2c:0xa7522b;
+            if(i){
+                constexpr Costume dress[]={Mantle,Long,Chiton,Mantle,Exomis,Chiton,Mantle,
+                    Chiton,Long,Long,Exomis,Mantle};
+                constexpr float heights[]={1,1.056f,.946f,.993f,.911f,1.017f,.972f,
+                    .936f,1.059f,.96f,.966f,1.061f};
+                constexpr float build[]={1,1.052f,.94f,1.06f,.896f,1.f,.925f,
+                    .985f,1.072f,.944f,.958f,1.058f};
+                a.cloth={dress[i],i%5};
+                a.height=heights[i];a.weight=build[i];
+            }
+            constexpr Tint wear[]={0xa3351d,0xfceacb,0x997e5c,0xffefcb,0x427476,0xb87929,
+                0x87523b,0xf8dab0,0xe8cc9a,0xb4926e,0x486d73,0xe5d5ae};
+            a.fabric=wear[i];
+            a.drape=!i?0xa12919:i==6?0x784938:i==11?0xba8c47:0x594638;
             a.turn=.09f;
             if(!i){
                 a.height=1.055f;a.weight=1.019f;a.person=4;
@@ -2023,6 +2101,18 @@ void Troupe::theatre(){
                 show("chorus-plant",{-126.517f,34.318f,-44.553f},{-124.779f,34.302f,-45.023f},25);
                 show("chorus-step",{-122.77f,35.282f,-48.47f},{-121.57f,34.943f,-43.64f},34);
                 show("chorus-feet",{-121.3f,34.72f,-46.63f},{-121.93f,34.31f,-44.12f},24);
+                show("arc-left",{-133.35f,37.34f,-52.35f},{-131,34.84f,-46.43f},36);
+                show("arc-right",{-125.66f,38.51f,-50.39f},{-123.3f,34.83f,-44.39f},41);
+                show("arc-wide",{-127.67f,46.35f,-34.1f},{-126.69f,34.34f,-45.51f},33);
+                show("rank-west",{-137.5f,38.72f,-58.12f},{-143.0f,40.2f,-61.76f},31);
+            }else if(i==7){
+                auto f=a.frame();
+                show("arc-shift",point(f,{-.55f,1.23f,2.97f}),point(f,{0,.88f,0}),38);
+                show("arc-toe",point(f,{-.376f,.421f,1.432f}),point(f,{0,.198f,.083f}),21);
+                show("arc-foot",point(f,{1.138f,.326f,-.493f}),point(f,{0,.198f,.083f}),32);
+                V3 q=point(sample(a,72.f/144.f).hand[0],{0,-.0195f,.046f});
+                show("arc-cup",point(f,q+V3{.403f,.253f,.548f}),point(f,q),29);
+                show("arc-strike",point(f,q+V3{-.15f,.734f,.25f}),point(f,q),25);
             }else if(i==3){
                 Body b=sample(a,0);
                 auto f=a.frame();
@@ -2082,7 +2172,7 @@ void Troupe::theatre(){
         return h;
     };
     constexpr int rows[]={10,10,15,9,13,14,11,7,7,8,12,13,13,15,7,7};
-    constexpr float angles[]={.267f,.302f,.586f,.996f,.094f,.119f,.761f,-.33f,-.379f,-.404f,.921f,.873f,.932f,-.143f,.698f,.737f};
+    constexpr float angles[]={.244f,.285f,.607f,.996f,-.784f,-.775f,.761f,-.33f,-.373f,-.404f,-.666f,.873f,.932f,-.143f,.698f,.737f};
     for(int i=0;i<int(std::size(rows));i++){
         float t=angles[i],v=saturate(1-sq(t/.657f));
         float r=13.707f+rows[i]*.75f;

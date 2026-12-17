@@ -501,3 +501,66 @@ The A40 run took 334.344 s including scene load, rendering, output and assembly 
 * In the native shore window the three exchanges sit near X = 130, 305 and 615 pixels. They are minute beside the cargo ships, and the individual hands cannot be judged there. In lights, compare the pair at X ≈ 200 with the pair at X ≈ 1080. The lamp behind the centre group separates their upper bodies. The shirt at the opposite end of the first bar merges a little with the dark rack in the eastern group.
 * In the native helm window the steering position lies above the two oars, close to the centre. Only the pale back, head and stance show through the standing rigging and the high rail. Use the helm sheet to inspect the opposed hands. The carrier and the inspection camera translate together on the two rolls.
 * In last the palm clears the cloth, with the forearm skirting its edge. The fingertips approach the stone above the dark bay. First crops the sandals to hold the same window on the hand. The free hand is easier to see in the theatre than in the market. The orchestra window catches the two nearest hems at its lower edge. Two of the distant players overlap at the left of this view. In bowl the caller is in stage shadow. Facing and colour separate the groups, but the hand shapes are still small.
+
+## Round 7 · Rehearsal on the dressed floor
+
+Read the [clay contact sheets](../../out/scratch/life-r7/clay/) first, then [the same frames in colour](../../out/scratch/life-r7/colour/). The [shot list](../../out/scratch/life-r7/samples.txt) gives columns, requested print width and frames. A number after `@` is a frame at 30 fps. An unmarked shot uses time zero. Add the `life-` prefix to study cameras. The film samples use the actual moving lens at each shutter centre. The [camera list](../../out/scratch/life-r7/views.tsv) and [scene inventory](../../out/scratch/life-r7/labels.tsv) belong to this build.
+
+The caller on the west keeps his red mantle, mark, mesh order, gestures and timing. Four other players gather around him and seven answer across the floor. The eleven other centres in [the rehearsal array](../../src/world/theatre.cpp) moved with the performers so the dressed patches, gravel clearance and worn circles remain under the sandals. The caller starts with the raised hand at 720 and joins the near players' next two claps. They take the three accents at 720, 747 and 774. The seven across the gap answer at 792, 819 and 846. The phrase repeats every 144 frames.
+
+Each reply in [the cast](../../src/world/life.cpp) has its own stance width, forward foot, contact height, angle of the palms, turn and elbow recovery. The chest can dip toward one hip or turn back against the weight shift. The free leg lifts before the accent. The gaze tends back toward the caller as the actor listens. The costumes mix open shoulders, short tunics, plain long hems and mantles. The folds and fingers still use the same meshes. Seven of the sixteen late spectators have moved along their own rows, with a pair and a separate listener on the west side.
+
+### Inspection order
+
+Read each sheet across, then down. All names refer to both sets.
+
+| Sheet | Coverage | Frames and location |
+| --- | --- | --- |
+| wide, stage | `life.chorus`, `life.leader`, `life.spectator`, `theatre.orchestra` | Public 5 at zero and an enlargement of the orchestra. Stage side at the top. |
+| cut | `life.walkers`, `life.leader` | 719, 720. Compare the palm above the two red mantles. |
+| seats, bridge | `life.leader`, `life.chorus`, `life.walkers` | Still 5, then the moving pair 719 and 720 with the same window on both hands. |
+| phrase | `life.leader`, `life.chorus` | 727, 736 / 747, 755 / 774, 781 / 792, 801 / 819, 830 / 846, 863. The caller is left of the gap. |
+| rise | `life.leader`, `life.chorus`, `life.spectator` | Moving lens at 864, 892, 951, 1007. |
+| company | `life.leader`, `life.chorus`, `theatre.orchestra` | High reverse at zero and 792. Near group at 747 and 755. Opposite group at 792 and 801. |
+| palm | `life.chorus` | Role 7, near and overhead at 790, 792, 794. Check the pads at impact and the opening angle. |
+| foot | `life.chorus`, `theatre.orchestra` | Role 7 at 774, 781, 792. Whole body, then the loaded foot and the moving sandal from front and side. |
+| tiers | `life.spectator`, `theatre.benches` | The west group at zero and 792, then two other views of the audience at zero. |
+
+### Measured contacts
+
+The [construction log](../../out/scratch/life-r7/checks.txt) records a maximum local mismatch of 0.00025 mm between clap targets. An early trial pulled one low hand 53 mm short. Each clasp now uses a shared point in the reach of both arms. The [independent reader](../../out/scratch/life-r7/measure.cpp) checks the [compiled poses](../../out/scratch/life-r7/measure.txt), with their interpolation and roundoff. Its widest gap among all 35 pairs on the six accents is 0.034 mm. These numbers describe the pads 19.5 mm in from the wrist plane and 46 mm along the fingers. They do not bound individual fingertips or contact with folds.
+
+The largest planted footprint radius is under 391 mm. The gravel exclusion begins at 530 mm. Casting down through twelve points on each of 24 resting sandals gave 288 hits on `theatre.orchestra`, all within 0.006 mm of the nominal plant plane. Across 1,152 samples per role spaced an eighth of a frame apart, the largest shift of a planted origin within 0.02 mm of the floor was under 0.049 mm. The two fastest transfers, roles 8 and 11, briefly take both sole origins as high as 0.622 mm above the floor during interpolation. The fronts of the tilted sandals are lower. Checking the bottom vertices of both sandals at each sample, the lowest was between 0.206 mm below and 0.176 mm above the bed across all twelve roles. In the foot study, the rising foot reaches 60.42 mm at frame 781 and lands at 791. The other remains within 0.008 mm at all 19 integer samples from 774 to 792.
+
+The hand marker 120 mm beyond the wrist projects to (1681.548, 1137.495) px at 719 and (1681.547, 1137.494) at 720. The director's latest camera resolves the vertical discrepancy in round 6. The scale ratio across this cut is 1.250. Earlier rehearsals put a hand in front of another face on the approach to the second answer. Across this take at 720–863, the closest projected separation after accounting for the 119 mm face and 65 mm hand radii was 0.00344 picture height at 811. The guard measures the two centres with those radii and does not include the whole arm.
+
+The log and ordered placements agree on all 358 people. Including a 200 mm guard around each head, the nearest in still 5 was 14.875 m. The nearest at any opening, centre or end of the 1,800 film shutters was the caller at 9.0643 m at 857. The reader also rechecked both hands on each side of the three cargo loads. At least one worker per load keeps both palms within 0.091 mm of their marks over the full cycle. The dusk still is under separate camera review.
+
+### Build and rendering
+
+The frozen build, renderer, copies of the camera pipeline, inventory source, full cache and original frames remain in `build/life-r7` on studio. The [capture hashes](../../out/scratch/life-r7/inputs.txt) cover the two edited sources and key dependencies. The [clean rebuild](../../out/scratch/life-r7/clean.log) explicitly initialises the three fields already zeroed by aggregate initialisation in the snapshot. The [follow-up hashes](../../out/scratch/life-r7/postbuild.txt) show the two cast objects match byte for byte. The shared renderer was relinked during concurrent work. The studies use the frozen executable and libraries throughout.
+
+Use `POD=studio ops/remote`. Build under `flock build/build.lock cmake --build build -j10`. Use `--noslot` for the build, assembly and reader, and a regular slot for the render drivers. With `b=build/life-r7`, copy the [study](../../out/scratch/life-r7/study.cpp), [window driver](../../out/scratch/life-r7/window.cpp), [reader](../../out/scratch/life-r7/measure.cpp) and lists into that directory. Both render drivers use the round 5 link line with their own names. The reader also includes `tests/vegetation_ray.hpp` for the floor rays and the greeting projection from `tests/director.cpp`.
+
+```sh
+o=out/scratch/life-r7
+POLIS_LIFE_CONTACTS=1 "$b/render" --cache "$b/city.bin" --inventory "$o/labels.tsv" \
+    --list-cameras "$o/views.tsv" > "$b/city.log" 2>&1
+c++ -std=c++20 -O3 -DNDEBUG -Isrc -Itests "$b/measure.cpp" -o "$b/measure" \
+    "$b/libpipeline.a" "$b/libscene.a"
+"$b/measure" "$b/city.bin" "$b/city.log"
+```
+```sh
+"$b/study" "$b/city.bin" "$b/samples.txt" "$b/matched" 1184 10
+"$b/window" "$b/city.bin" "$b/native.txt" "$b/native" 3840 7
+```
+
+The assembly took 206.384 s. The reader took 6.625 s including scene load. The A40 [render log](../../out/scratch/life-r7/matched.log) covers 44 studies per pass at 1184 × 666, ten samples per pixel and zero shutter width. The clay pass took 36.794 s and the colour pass 41.862 s. Total with loading and printing was 109.642 s. In each pass the image for wide is the full still 5 reduced to 624 px wide. Stage uses a 423 × 245 crop at (396,259). Phrase uses full width and rows 180 through 615. All other study sheets use full frames. See the [print sizes](../../out/scratch/life-r7/print.txt).
+
+For [the three windows](../../out/scratch/life-r7/native.txt), both passes use 3840 × 2160, seven samples per pixel and 1/60 s centred exposure. The driver crops 1088 × 608 at (1510,920) for seats and 674 × 444 at (1346,968) for both halves of bridge, then reduces them to the [print widths](../../out/scratch/life-r7/native-print.txt). The [window run](../../out/scratch/life-r7/native.log) took 39.834 s including 14.678 s clay and 16.907 s colour. Both drivers use two indirect bounces, denoising, seed 42, neutral material at −0.78 EV followed by camera colour at 0 EV.
+
+### Reading the images
+
+In seats, the caller holds his hand high against the bright floor. The shorter turquoise figure bends toward him. The opposite players have their shoulders at different heights and stand at several depths. The outer pair on the left still overlap at the hem, and the player nearest the lower edge stands apart because of the space kept open for the hand match. In bridge, the market palm sits above the awning against the dark bay. The fingertips approach the stone lintel. Motion softens the first hand and another performer approaches the caller's raised hand from behind in the second view.
+
+In phrase the first claps open to a wide diagonal, then the short gold tunic on the opposite side leans toward the gap. The turquoise figure beside the caller comes close to his free forearm near 863. In rise the companies are legible mainly as two groups of silhouettes and shadows. Wrist angle and sole height are too small there to inspect. The side view in foot also foreshortens the lifted sandal. Use the front view for the air gap and the overhead row in palm for the two hands coming apart.

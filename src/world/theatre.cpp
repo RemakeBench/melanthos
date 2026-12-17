@@ -74,9 +74,9 @@ struct Span {
 };
 
 constexpr V3 rehearsal[]={
-    {-4.0f,0,1.68f}, {-4.92f,0,.07f}, {-5.67f,0,-1.31f}, {-4.84f,0,-1.72f},
-    {-3.73f,0,-.07f}, {-1.43f,0,.48f}, {-1.41f,0,1.71f},
-    {2.37f,0,-.153f}, {1.88f,0,1.512f}, {6.333f,0,-.373f}, {5.16f,0,1.414f}, {6.13f,0,2.74f}
+    {-4.0f,0,1.68f}, {-5.21f,0,.24f}, {-5.613f,0,-1.284f}, {-2.75f,0,-4.58f},
+    {-3.573f,0,-.28f}, {1.414f,0,1.09f}, {3.09f,0,2.12f},
+    {4.63f,0,.141f}, {1.86f,0,-.874f}, {1.623f,0,-2.465f}, {6.038f,0,1.515f}, {6.894f,0,2.39f}
 };
 // Keep the rehearsed directions independent of changes in the floor mesh,
 // the number of footprints and the distribution of sweepings.
