@@ -837,3 +837,64 @@ Read [Skim in grey](../../out/scratch/sea-r10/clay/skim.png) beside [Skim in col
 | Exposed water | −1,.39,337 | 7,.27,338.48 | 8 | .34 | 9 |
 
 The first grey panel is shaded and the wave that rises across the joint is subtle. The second shows low rounded undulations in the sheltered water. The last shows the crest silhouettes against the bright horizon. Both eastward colour views deliberately look almost straight into the dawn return, which washes out some highlights.
+
+## Round 11 · Harbour shallows and the open reach
+
+Use the final [clay](../../out/scratch/sea-r11/review/clay) before the matching [colour](../../out/scratch/sea-r11/review/colour). Read left to right within a row. The first trial on the earlier R12 terrain cache had clear but over-bright connected caustics in [these details](../../out/scratch/sea-r11/try.png) and little variation in [the sunset return](../../out/scratch/sea-r11/tryB.png). The intermediate studio [clay](../../out/scratch/sea-r11/clay) and [colour](../../out/scratch/sea-r11/colour) include a full-frame context sheet for 5, 6 and 7. The final camera and lighting studies are in the review subfolder.
+
+| Sheet | Contact and order |
+| --- | --- |
+| theatre | The water visible beyond the stage roof in 5. |
+| land | Narrower view from the seat of 5. Same reach of open water at a low eye on the right. |
+| glint | Offshore groups and the right-hand solar return in 7. |
+| berth | Steering blade, transmitted shadow of the hull and the sunlit strip in 6. |
+| shoal | Rows terrain-shoal-face, terrain-shoal-join and terrain-shoal-detail. Each row shows the exposed bed at 0, then the water at 0 and 1.42 s. |
+| edge | Grazing views over the shoal from the paving and beside the red hull. 0 and 1.42 s for each. |
+| beach | Western island, terrain-lip-join, in the same order as Shoal. Second row shows both breakwater heads in terrain-throat-face, then the western and eastern toes. |
+| rock | Unfiltered western shore at 0. Rows terrain-lip-join and terrain-shelf-oblique. Each shows the bed dry, then wet. |
+| source | effects-quay-face above C12, then a lower eye at the same lamp and a look along the lowest course. Each at 0 and 1.42 s. |
+| paint | Two angles at the red hull. |
+| pressure | Galley bow at .34 and .90 s, then broadside at .68 s. Below are Inbound, Roads and Offing looking down on the stern and diverging waves. |
+| skim | Along the quay, in the offing, then across the foot of the landing. |
+
+### Changes
+
+The short crests inside the arms originally crossed three regular returning trains. The intermediate lamp and shoal controls revealed a repeating pattern. Five returning trains now pass through opposing currents, with changing amplitude and direction. The displacement and its derivatives supply the surface for clay, transmission and reflection. Each breakwater head diffracts the incoming waves into the lee. Two wavelengths fan out, shifting with the local shelf. Their amplitude decays to zero 31 m from the end. Outside the arms a stronger transverse flow bends the incident groups and the shallower of the returning waves. The undisturbed strip at the gull landing and original 2.4 s oar cycle remain.
+
+The new shoal test separates the coherent crossing of the solar rays from the angular integration of their penumbra. Previously, averaging the visibility rays also spread the narrow caustics over the bed. The final pass preserves narrow light folds over sunlit sand and rubble and lets them disperse with depth. The tint of the brightest folds on the pale bed is an approximation. The glint from a raised lip scales with its projected area. The sun needs a clear ray to the actual facet. The lamp uses more of the transverse spread in gusts than in sheltered troughs.
+
+At the galley the tallest part of the pressure ridge moves back and out along the quarters. The transverse peak is lower. On the three faster merchants a slower travelling group varies the strength and spacing of the inner roll and the rate at which the broken white water disperses on either side.
+
+### Camera and comparison settings
+
+The final fixed studies use 848 × 477 px, two indirect bounces, seed 42 and a centred 1/60 s shutter. Clay uses 10 samples at −.2 EV and colour uses 17 at 0 EV. A private diagnostic substitutes lighting 9 for the usual clay preset 1 to bring light across the surface at grazing incidence. Colour uses normal production lighting. The custom eyes below have zero aperture. Times are absolute seconds. The standard render command accepts the eye as `--pos`, aim as `--target`, FOV as `--vfov`, time as `--time` and light number as `--shot`.
+
+```
+Sheet     Eye                     Aim                     VFOV    Time         Light
+Land      -142,44.2,-69           -117,41.3,-38            5.3    0            5
+          162,.57,445             180,.1,466               9.3    0            5
+Edge      132.5,.14,171.12        128.17,.021,172.65      11.1    0 1.42       6
+          128.87,.141,171.13      125.1,.015,171.58       11.2    0 1.42       6
+Source B  2.5,.22,164.3           0,1.14,149              25      0 1.42       8
+Source C  -.81,.102,158.9         1.61,.12,151.5          10.9    0 1.42       8
+Paint     122.1,.308,190          116,-.04,178            17.5    0            1
+          131,.21,181.85          119,-.066,178.9         18.7    .48          6
+Beach B   -26.6,1.25,274.6        -37.5,.13,267.2         17      0            1
+          31.8,1.01,255           43,.05,250              16.8    .34          1
+Pressure  -65.19,.336,210.33      -69.5,.13,210           19      .34 .90      1
+          -67.13,.48,214.66       -69.93,.175,210.33      29      .68          1
+          -15,31,391              -34,.3,366              45      0            1
+          -67,24,648              -82,.3,628              42      0            1
+          140,27,606              125,.3,588              43      0            1
+Skim      -.8,.062,158.83         2.2,.025,159.38          7      .68          1
+          -1,.39,337              -4,.29,345.48            8      .34          7
+          3,.081,161.8            0,.045,149               7.1    .25          8
+```
+
+### Versions, timing and limits
+
+All final tests used the shared studio assembly `build/resume111/city.bin` with 82,923,520 unique triangles, 2,344,572 instances and 87 lamps. In `build/sea-r11/`, the frozen production executable is `final` (SHA-256 prefix `27e6298907f771fd`). The camera driver `lowSun` (`fb3519d1a733392a`) initialises the renderer at zero and updates the scene and renderer on each time change. Its only change to the GPU source is the diagnostic clay light. At 1.42 s the production and camera driver colour PNGs for 6 matched byte for byte (`c3b858d9d817c786`). The dry tests use `section` for colour and `dry9` for grey. These disable the seaCrossing call in a private copy of trace.cuh. Proxy exclusion, scene contents and lighting within each dry and wet pair stay fixed. No diagnostic changes affect film rendering.
+
+Rock uses 1232 × 693 at 20 samples with denoising disabled. Theatre, Berth and Glint are crops of registered frames at 3840 × 2160. The diagnostic [grey](../../out/scratch/sea-r11/review/gray.log) used 7 samples and production [colour](../../out/scratch/sea-r11/review/day.log) used 13. The shared NVIDIA A40 traced 5, 6 and 7 in 14.242, 7.883 and 16.365 seconds respectively in colour. Concurrent GPU work can vary those times. Both kernels use 168 registers with 1512 and 1544 byte stacks. The earlier studio controls used `locked` at 9 samples and −.82 EV for normal clay, 18 samples and 0 EV for colour in the small views.
+
+The shoal and C12 now show more irregular crossings at a low eye height. The vertical clay view over the shaded part of the shoal still has low contrast. A fine diagonal interference pattern remains across the western shelf in raking clay, including in the unfiltered Rock control. Denoising alone cannot account for that pattern. The red reflection breaks into short muted patches. The morning glints cover more of the distant water than in reference 5. The right of 7 has a softer and less intense return than the reference, and some bands remain offshore. The bow ridge now falls away along the planking. The two arms of the faster traders break at different distances but still show some repeated scallops. These discrete times leave continuous stability unverified.

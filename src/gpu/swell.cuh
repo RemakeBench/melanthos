@@ -117,16 +117,16 @@ struct Packet {
         __sincosf(-.086f*x.x-.053f*x.z-.28f*time,&b,&cb);
         __sincosf(-.261f*x.x+.317f*x.z+.61f*time,&c,&cc);
         __sincosf(.472f*x.x+.161f*x.z+.92f*time,&d,&cd);
-        float u=2.81f*a+.476f*c-.43f*b;
-        float v=2.34f*b+.52f*d+.81f*a;
+        float u=3.71f*a+.67f*c-1.62f*b;
+        float v=3.08f*b+.62f*d+1.61f*a;
         p.x+=weight*u;
         p.z+=weight*v;
         V3 ga=V3(.067f,0,-.102f)*ca,gb=V3(-.086f,0,-.053f)*cb;
         V3 gc=V3(-.261f,0,.317f)*cc,gd=V3(.472f,0,.161f)*cd;
         V3 dg(0,0,outside*easeDerivative(12,51,fabsf(x.z-425))*signNZ(x.z-425));
         dg+=de*(strip*easeDerivative(.246f,.79f,exposure));
-        dx=(ga*2.81f+gc*.476f-gb*.43f)*weight+dg*u;
-        dz=(gb*2.34f+gd*.52f+ga*.81f)*weight+dg*v;
+        dx=(ga*3.71f+gc*.67f-gb*1.62f)*weight+dg*u;
+        dz=(gb*3.08f+gd*.62f+ga*1.61f)*weight+dg*v;
         float swell=.176f*b+.126f*a-.082f*c;
         amp+=swell*weight;
         da=(gb*.176f+ga*.126f-gc*.082f)*weight+dg*swell;
@@ -136,6 +136,29 @@ struct Packet {
         wave.height*=amp;
     }
 };
+
+// A wave cut by an end of a breakwater spreads circular fronts
+// into the sheltered side. Use the same terminal stones as Port::moles.
+// Two dispersive trains acquire a phase delay as the water shallows.
+__device__ __noinline__ void diffraction(Swell& sea,V3 p,float time,Shelf bed) {
+    V3 d=p.x>0?p-V3(43,0,250):p-V3(-38,0,267);
+    d.y=0;
+    if(dot(d,d)>31*31) return;
+    float r=sqrtf(dot(d,d)+.01f);
+    V3 outward=d/r;
+    float warp=.73f*d.x-.35f*d.z+1.73f*time;
+    float s,c; __sincosf(warp,&s,&c);
+    float dist=r+bed.shallow*1.13f+.39f*s;
+    V3 along=outward+bed.inward*1.13f+V3(.73f,0,-.35f)*(.39f*c);
+    float u,v,a,b;
+    __sincosf(1.51f*dist-3.849f*time+(p.x>0?2.83f:0),&u,&a);
+    __sincosf(2.77f*dist-5.213f*time+1.46f+.36f*u,&v,&b);
+    float h=.098f*u+.059f*v;
+    float f=smoothStep(31,1.5f,r);
+    sea.height+=f*h;
+    sea.gradient+=along*(f*(.148f*a+.059f*b*(2.77f+.544f*a)))
+                 +outward*(h*easeDerivative(31,1.5f,r));
+}
 
 // The trireme carries a low sole at y = max(.042, rise - .4). Cut
 // the interface back into the thickness of the planking. Keep 19 mm
@@ -250,9 +273,14 @@ struct BowWave {
             if(galley) {
                 // The fine entry sends most of its energy aft along
                 // the hull, with a weak transverse roll at the post.
-                q+=.113f*reach*z;
-                normal+=side*(.113f*reach);
-                float drive=1-reach*(.31f+.13f*head);
+                float aft=fmaxf(-end,0);
+                float leave=smoothStep(.06f,2.51f,aft);
+                float travel=aft/(1+.28f*aft);
+                q-=reach*(.111f+.27f*leave)*travel;
+                if(end<0) normal+=forward*(reach*((.111f+.27f*leave)/sq(1+.28f*aft)
+                                           +.27f*travel*easeDerivative(.06f,2.51f,aft)));
+                float drive=1-reach*(.51f+.29f*head);
+                outerHeight*=.53f+.30f*leave;
                 tilt*=drive;
                 energy*=drive;
                 turnOver*=drive;
@@ -354,8 +382,15 @@ struct SternWave {
             dr+=start*(.23f*c+.2f*sweep);
             comb=edge+width*(.89f+.43f*sweep+.14f*bank*s);
             foamAge=smoothStep(.16f,.84f,way)*smoothStep(.181f+.81f*way,.003f,d)*start;
-            foamAge*=1-.43f*crossSea;
-            packet=clamp(.53f+.181f*s+.39f*sweep+.11f*bank*c-.23f*crossSea,.05f,1.1f);
+            // The turbulent sheet leaves the quarters in pulses.
+            // It stays entrained longer on the lee side. Advection
+            // folds the inner edge across the departing crest.
+            float fall=__sinf(.231f*p.x+.342f*p.z-1.03f*time+.73f*bank);
+            float plume=__sinf(.72f*sweep+3.26f*fall-.82f*bank*s);
+            float life=1-.27f*crossSea+.19f*fall;
+            foamAge*=smoothStep(.86f,.16f,d/life)*(.88f-.42f*crossSea+.31f*plume);
+            comb+=start*width*(.73f*plume-.21f);
+            packet=clamp(.58f+.072f*s+.31f*sweep+.28f*plume-.22f*crossSea,.05f,1.1f);
         }
     }
 };
@@ -734,6 +769,7 @@ __device__ __noinline__ void displaceWake(Swell& sea,Wake w,V3 p,float time) {
     if(galley?x>26.59f:(x>5.97f*scale && x<21*scale)) {
         BowWave bow(galley,along,side,p,time,scale,speed,x,z,bank);
         float lift=.053f+.107f*way+(.028f-.004f*way)*bow.following;
+        if(galley) lift*=.73f;
         pressure(sea,bow.q,bow.normal,9.8f-5.2f*way,bow.span,lift*bow.energy);
         if(bow.turnOver>0) {
             float q=bow.q;
@@ -741,7 +777,7 @@ __device__ __noinline__ void displaceWake(Swell& sea,Wake w,V3 p,float time) {
             // Curl over, leave a hollow on the forward face and throw a
             // few short, irregular points of water above the shoulder.
             pressure(sea,q+.016f,bow.normal,14.7f,.152f,
-                     (.049f*bow.turnOver+.042f*bow.burst)*(galley?1:.63f));
+                     (.049f*bow.turnOver+.042f*bow.burst)*(galley?.52f:.63f));
         }
         if(bow.outerHeight>0)
             pressure(sea,bow.outer,bow.outerNormal,9.9f-3.63f*way,.363f+.072f*way,bow.outerHeight);
@@ -835,16 +871,51 @@ DEV Swell swellAt(const World& world,V3 location,float time,uint32_t mask) {
     // the quay. Advect calmer patches through this reflected train.
     float gust,glide;
     __sincosf(.79f*p.x+.54f*p.z-1.63f*time,&gust,&glide);
-    float factor=1-fetch*(.741f+.139f*gust);
+    float factor=1-fetch*(.436f+.211f*gust);
+    // Drift over the larger swell and through two curved streams.
+    // Carry their Jacobian so that a curled ripple changes slope as
+    // well as position. Preserve the exact landing surface for the gull.
+    float drift=smoothStep(12,51,fabsf(p.z-425));
+    float a,b,c,ca,cb,cc;
+    __sincosf(1.24f*p.x+.53f*p.z-1.14f*time,&a,&ca);
+    __sincosf(.53f*p.x-1.82f*p.z+1.51f*time+.89f*a,&b,&cb);
+    __sincosf(2.28f*p.x-1.21f*p.z-1.82f*time-.73f*b,&c,&cc);
+    V3 da=V3(1.24f,0,.53f)*ca;
+    V3 db=(V3(.53f,0,-1.82f)+da*.89f)*cb;
+    V3 dc=(V3(2.28f,0,-1.21f)-db*.73f)*cc;
+    V3 u=V3(.223f*a+.097f*c,.0f,.158f*b-.105f*a);
+    V3 chopPoint=group.p+u*drift;
     Swell shortWave;
-    shortWave.gravity(group.p,time,-1.08f,-3.91f,.0127f,3.46f);
-    shortWave.gravity(group.p,time, 4.71f,-2.71f,.0093f,.77f);
-    shortWave.gravity(group.p,time, .48f,-8.23f,.0062f,5.46f);
+    shortWave.gravity(chopPoint,time,-1.08f,-3.91f,.0127f,3.46f);
+    shortWave.gravity(chopPoint,time, 4.71f,-2.71f,.0093f,.77f);
+    shortWave.gravity(chopPoint,time, .48f,-8.23f,.0062f,5.46f);
+    V3 chopGradient=shortWave.gradient*factor;
+    if(fetch>0) {
+        // Cross the inside fetch with the return from the opposite
+        // quay. These waves are resolved even in a vertical sounding.
+        Swell reflected;
+        V3 back=group.p-u;
+        reflected.gravity(back,time,2.19f,5.14f,.0108f,4.58f);
+        reflected.gravity(back,time,-8.37f,2.19f,.0038f,1.27f);
+        reflected.gravity(back,time,7.54f,9.72f,.0027f,4.12f);
+        reflected.gravity(back,time,-3.41f,3.72f,.0087f,.43f);
+        reflected.gravity(back,time,-1.51f,-10.4f,.0039f,2.83f);
+        float envelope=.91f+.27f*c+.18f*b;
+        chopGradient-=reflected.gradient*(fetch*envelope);
+        sea.height+=reflected.height*fetch*envelope;
+        sea.gradient+=(reflected.gradient*envelope+(dc*.27f+db*.18f)*reflected.height)*fetch-
+            V3(sx,0,sz)*(.807f*reflected.height*envelope*easeDerivative(.69f,.28f,exposure));
+    }
     sea.height+=shortWave.height*factor;
     sea.gradient+=shortWave.gradient*factor+
-        V3(sx,0,sz)*((.741f+.139f*gust)*.807f*shortWave.height*easeDerivative(.69f,.28f,exposure));
-    sea.gradient-=V3(.79f,0,.54f)*(.139f*shortWave.height*fetch*glide);
+        V3(sx,0,sz)*((.436f+.211f*gust)*.807f*shortWave.height*easeDerivative(.69f,.28f,exposure));
+    sea.gradient-=V3(.79f,0,.54f)*(.211f*shortWave.height*fetch*glide);
     group.transform(sea);
+    sea.gradient+=((da*.223f+dc*.097f)*chopGradient.x+
+                   (db*.158f-da*.105f)*chopGradient.z)*drift;
+    sea.gradient.z+=dot(u,chopGradient)*easeDerivative(12,51,fabsf(p.z-425))*signNZ(p.z-425);
+    if(p.z>219 && p.z<298 && fabsf(p.x)<74 && fabsf(p.x)>6)
+        diffraction(sea,p,time,bed);
     if(bed.shallow>.00002f) {
         Swell rebound;
         rebound.refract(p,time, .47f,1.64f,.039f,3.21f,bed,-3.95f,.56f);
@@ -856,8 +927,9 @@ DEV Swell swellAt(const World& world,V3 location,float time,uint32_t mask) {
             // The front crosses the contours at different angles on
             // each shore. A lower wave runs back into the next one.
             Swell run;
-            run.refract(p,time,-.39f,-1.42f,.091f,2.76f,bed,5.2f,.47f);
-            run.refract(p,time,-1.68f,-.74f,.042f,.53f,bed,3.1f,.22f);
+            run.refract(group.p,time,-.39f,-1.42f,.091f,2.76f,bed,5.2f,.47f);
+            run.refract(group.p,time,-1.68f,-.74f,.042f,.53f,bed,3.1f,.22f);
+            group.transform(run);
             float f=bed.shallow*smoothStep(.54f,.92f,exposure);
             sea.height+=f*run.height;
             sea.gradient+=run.gradient*f+bed.inward*(run.height*smoothStep(.54f,.92f,exposure));

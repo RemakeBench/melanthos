@@ -376,7 +376,7 @@ DEV void swash(const World& world,const Surface& h,float dt,float pixel,float cr
     float veil=(wash*(.12f+.83f*surge)+.41f*rim)*(.024f+1.46f*net+.52f*lace);
     float spill=breaking*(.025f+.46f*lace+1.21f*net);
     float pockets=returnFlow*(.23f*lace+1.41f*net);
-    float amount=(veil+spill)*(.035f+1.63f*fingers)+pockets;
+    float amount=(veil+spill)*(.035f+1.59f*fingers)*(.68f+.36f*jets+.16f*turn)+pockets;
     if(exposure>.69f && !timber) {
         // While a crest travels back down the rock, the lee pockets
         // retain ribbons of air from the previous pressure maximum.
@@ -400,13 +400,13 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     // The two moles interrupt long-period swell. Small capillary waves
     // continue to form on the protected side of the arms.
     float shelter=lee(p);
-    float exposure=1-.572f*shelter;
+    float exposure=1-.498f*shelter;
     V3 wind(-.47f,0,-.88f);
     V3 q=p-wind*time;
     Noise gust=field(q,.047f,pixel);
     V3 drift=V3(gust.value-.5f,0,field(q,.075f,pixel).value-.5f);
     float offshore=field(q*V3(1,1,2.1f),.009f,pixel).value-.5f;
-    float strength=clamp(.96f+.92f*drift.x+.69f*drift.z+.63f*offshore,.43f,1.56f);
+    float strength=clamp(.96f+.91f*drift.x+.69f*drift.z+1.21f*offshore,.41f,1.83f);
     V3 swirl=V3(field(q,.42f,pixel).value-.5f,0,field(q,.57f,pixel).value-.5f);
     // Pairs of moving, uncorrelated wave packets share the same wind
     // but drift in and out of phase. Their crests bend independently.
@@ -458,7 +458,7 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     // gravity waves, damp short capillaries before adding local returns.
     float calm=smoothStep(.31f,.69f,shelter)*smoothStep(.16f,-.24f,
                .58f*swirl.x+.29f*surge.z+drift.z*.68f-.145f);
-    slope*=1-.93f*calm;
+    slope*=1-.73f*calm;
     swash(world,h,dt,pixel,crest,exposure,slope,foam);
     sternWash(world,p,time,pixel,slope,foam);
     float spread=(.011f+.106f*exposure*strength)*(1-.62f*calm);
@@ -482,8 +482,10 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
         curl+=chop.grad*.27f+small*.23f;
         // Small faces on the sides of crossed crests return the low
         // sun. Keep the turn coherent over the width of a single lip.
-        float wing=smoothStep(.58f,.77f,bend.x+.59f+.24f*surge.z);
-        curl=mix(curl,V3(.68f+.42f*swirl.z,0,.22f+.33f*turn)+small*.21f,wing);
+        float wing=smoothStep(.49f,.8f,bend.x+.59f+.24f*surge.z);
+        V3 side=mix(V3(.68f+.42f*swirl.z,0,.22f+.33f*turn),
+                    V3(-.42f+.47f*drift.z,0,.69f+.17f*turn),opposing);
+        curl=mix(curl,side+small*.32f,wing);
         lip=normalize(n-(curl-h.ng*dot(curl,h.ng)));
     }
     float alpha=sqrtf(.000042f+variance*(.153f-.065f*shelter));
@@ -641,7 +643,7 @@ DEV V3 freshScatter(const World& world,const Sky& sky,Ray ray,float distance,flo
 // through zero. Let the other determine how much light it collects.
 // This gives arcs and cusps with dark gaps between successive groups.
 DEV float focusing(V3 crossing,float depth,float pixel,float time) {
-    float strength=smoothStep(6.1f,2.28f,depth)*smoothStep(.105f,.016f,pixel);
+    float strength=smoothStep(7.7f,3.56f,depth)*smoothStep(.105f,.016f,pixel);
     if(strength==0) return 1;
     V3 q=crossing+V3(.29f,0,.47f)*time;
     V3 pos=crossing+V3(field(q,1.47f,pixel).value,0,field(q,1.08f,pixel).value)*.155f;
@@ -649,10 +651,10 @@ DEV float focusing(V3 crossing,float depth,float pixel,float time) {
     #pragma unroll
     for(int i=0;i<10;++i) {
         float a=-3.47f+.311f*i+.12f*unit(hash32(i+194));
-        float k=5.66f+13.73f*unit(hash32(i+553));
+        float k=4.12f+8.15f*unit(hash32(i+553));
         float x=cosf(a),z=sinf(a);
         float phase=k*(pos.x*x+pos.z*z)-sqrtf(9.81f*k)*time+i*1.77f;
-        float curvature=-.066f*k*__sinf(phase);
+        float curvature=-.078f*k*__sinf(phase);
         xx+=x*x*curvature;
         xz+=x*z*curvature;
         zz+=z*z*curvature;
@@ -661,15 +663,16 @@ DEV float focusing(V3 crossing,float depth,float pixel,float time) {
     float centre=1+.5f*gain*(xx+zz);
     float separation=.5f*gain*sqrtf(sq(xx-zz)+4*sq(xz));
     float a=fabsf(centre)-separation,b=fabsf(centre)+separation;
-    float width=.021f+.0073f*depth+4.9f*pixel;
+    float width=.028f+.0073f*depth+3.08f*pixel;
     float edge=__expf(-sq(a/width));
     float halo=__expf(-sq(a/.37f));
-    float caustic=(.331f*edge/width+.25f*halo)/(.46f+.79f*b);
+    float caustic=(.453f*edge/width+.214f*halo)/(.52f+.75f*b);
     // Overlapping cusps saturate gradually. Attenuate in the quiet
     // patches between packets and where the optical path gets longer.
-    float patch=smoothStep(.27f,.72f,field(q,1.38f,pixel).value);
+    float patch=smoothStep(.33f,.694f,field(q,1.38f,pixel).value+
+                 .35f*(field(q,5.36f,pixel).value-.5f));
     float gainAtFold=caustic/(1+.085f*caustic);
-    return 1+strength*smoothStep(.17f,.94f,depth)*(.15f+1.86f*patch)*(gainAtFold-.19f);
+    return 1+strength*smoothStep(.17f,.94f,depth)*(.18f+1.53f*patch)*(gainAtFold-.24f);
 }
 
 // Trace the submerged bed through the wavy interface. Direct transmission
@@ -740,6 +743,9 @@ __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Su
     // unresolved angular spread into the transmitted penumbra at depth.
     facet.gravity(flat,age,4.714f,-2.13f,.012f,1.16f);
     facet.gravity(flat,age,-2.97f,-7.71f,.007f,3.31f);
+    // Evaluate the caustic at the coherent crossing. Sampling the
+    // penumbra separately avoids blurring out a resolved lens fold.
+    V3 fold=s.p+sun*(fmaxf(.002f,facet.height*swell-s.p.y)/sun.y);
     V3 facetSpread=disk(jitter)*(.043f+.054f*swell);
     V3 n=normalize(V3(facetSpread.x,1,facetSpread.y)-facet.gradient*swell);
     sun=-transmitWater(-l,n);
@@ -750,9 +756,13 @@ __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Su
     // bent segment and the rail, rigging and sail on the solar segment.
     if(nl>0 && visible(world,s,sun,dt,path,OPAQUE_ONLY) &&
        trace(world,{crossing+V3(0,h.epsilon,0),l},dt,INF,OPAQUE_ONLY).instance==NONE) {
-        float light=focusing(crossing,path,footprint,age);
+        float light=focusing(fold,path,footprint,age);
         light*=saturate(dot(n,l))/sun.y*(1-waterFresnel(dot(l,n)));
-        irradiance+=expVec(-extinction*path)*sky.direct*((nl/PI)*light);
+        // The direct peak is rich in yellow on the pale mineral bed.
+        // Its broad surrounding light retains the blue water tint.
+        V3 foldLight=V3(light);
+        if(rock || s.mat==SAND) foldLight+=V3(.314f,.036f,-.247f)*fmaxf(0,light-1.f);
+        irradiance+=expVec(-extinction*path)*sky.direct*foldLight*(nl/PI);
         volume+=sky.direct*V3(.001f,.009f,.008f)*(shoal*nl*direct*smoothStep(.29f,4.17f,dep));
     }
     return volume+(m.color*tint*irradiance);
@@ -805,15 +815,18 @@ DEV V3 ocean(const World& world,const Sky& sky,Surface& h,V3 v,Sampler& rng,floa
         // visible sill to scatter the flame above it. The luminous
         // return widens in the gusts between the quieter patches.
         Surface lamp=h;
-        lamp.normal=normalize(h.normal+localToWorld(h.ng,delta)*1.69f);
+        lamp.normal=normalize(h.normal+localToWorld(h.ng,delta)*(.61f+11.f*w.spread));
         rgb+=lampLight(world,lamp,v,{},rng,dt,true)*(1-w.foam);
     } else {
-        float diskWidth=w.alpha*mix(.49f,1.f,smoothStep(.33f,.61f,l.y));
+        float diskWidth=w.alpha*mix(.84f,1.f,smoothStep(.33f,.61f,l.y));
         V3 glint=dot(w.normal,v)>0?glossy(w.normal,v,l,diskWidth,V3(.0204f)):V3();
         if(w.breaking>0 && dot(w.lip,v)>0) {
-            float alpha=.021f+fminf(.041f,.27f*footprint);
+            float alpha=.023f+fminf(.067f,.27f*footprint);
             V3 flash=glossy(w.lip,v,l,alpha,V3(.0204f));
-            glint=mix(glint,flash,.89f*w.breaking);
+            // A rising lip seen against low water occupies more image
+            // area than the horizontal patch which carries it.
+            float projection=clamp(dot(w.lip,v)/fmaxf(.12f,nv),.35f,3.72f);
+            glint=mix(glint,flash*projection,.94f*w.breaking);
         }
         if((maxcomp(glint)>.0004f || w.foam>0) && visible(world,h,l,dt)) {
             glint*=rsqrtf(1+sq(maxcomp(glint)/3.14f));
