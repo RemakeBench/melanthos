@@ -151,3 +151,47 @@ build/sight_check "$d/full.bin"
 ```
 
 Use `ops/remote --noslot` for those CPU steps. Run GPU batches in normal `ops/remote` slots with the corresponding `--load` path, comma-separated `--shot` list, `--quality preview`, `--w`, `--spp`, `--exposure`, `--time` and `--bounces 3` as tabulated. Add `--clay` to the first pass. Use `--quality final` for the native comparison. Keep originals under `build/sculpture-r2`. Feed the indicated order to `build/analyze sheet`, using 512 px per panel in 1, 2 and 9, 528 px in 3–8, 912 px in shot 2 and 672 px in the two-column cut sheets. Use `build/analyze crop` for the native details.
+
+## Round 3 panel key
+
+LOG 67 and 97 concern the contacts in the carvings and the very short view of the bronze. The [assembly at 2](../../out/scratch/assembly85/pair-2.png) gives their scale. Row 4 of the previous [lens test](../../out/scratch/optics/colour-lens.png) shows how the thumb lost its contour against the fluted bowl. The [first trial](../../out/scratch/sculpture-r3/P.png) gave the nail a conspicuous closed outline. The revised cuticle fades toward the fingertip. Each nail, lateral fold and knuckle crease belongs to the same surface as the finger. Wider palm tissue joins the roots. The four pads approach the bowl at different angles, with darker gilding on the hand and rubbed edges on the flutes. The bowl centre, rim, film camera and aperture remain fixed.
+
+See the [neutral sheets](../../out/scratch/sculpture-r3/clay/) first, then [matching colour](../../out/scratch/sculpture-r3/colour/). Numbers run across each sheet from the top left. Prefix [labels](../../out/scratch/sculpture-r3/labels.tsv) with `sculpture.` and [camera names](../../out/scratch/sculpture-r3/views.tsv) with `sculpture-`. The earlier [round 2 map](#round-2-panel-key) applies to the bases, throne, victory, offering, lyre and wide views of the dance. P and Q in the parent folder are earlier experiments.
+
+| Label | Panels | Contact and form |
+| --- | --- | --- |
+| libation, libation.phiale | A1, B1–3, thumb, pad | Film framing, thumb, underside of palm and far-side wrist against bowl |
+| spray | A2, B4–5, eye | Lid over inset eye, raised brow, opposing fingers |
+| spray.olive | A2, B4–6 | Thumb wraps the curved stem, twisted leaf blades with midribs and hanging fruit |
+| east.procession | C1–3 | Shoulder into neck, hoof clearance, broad split toes and foliage under belly, lead to hand |
+| east.elder | C4–5 | Mantle from back of chair over knees, seat seen from side |
+| east.shore | C6–10 | Reclining pair, elbow loads, free hand on oblique folds and open crests |
+| west.deer | D1–4 | Lowered and raised necks, haunch to hock, hooves and branched stone supports |
+| west.shore | D5, D10–11 | Three curls of foam, palms, hips and lifted hands at opposite ends |
+| west.listeners | D6–9 | Forward and backward lean, continuous cloth resting on cushion from either side |
+| west.chorus, west.dance | D12–15 | Veils between figures, gathered corners beyond the pinch. D13 shows the left outer hand, D15 the right inner hand |
+
+The [first carved study](../../out/scratch/sculpture-r3/Q.png) shows the wider support under each animal. A branching laurel stock runs from the bed into the belly. Along each hind leg an asymmetric section follows the haunch, bend of the hock and narrower pastern into paired toes with a flattened sole. The raised forefeet on the bull and stag have daylight beneath them. On the chairs one continuous cloth surface runs from the underside of each bent thigh over the knees and down to the feet. The shoulders of the listeners turn away from their hips. At the ends of the gables fingers spread over the stone bed. C7 and C9 show the elbow and the hand on the drapery. The fingertips on the bed extend outside these crops. The four reclining figures share the same underlying anatomy and vary in gesture and drape.
+
+| Sheet | Columns × panel width in pixels | Camera order |
+| --- | --- | --- |
+| A | 2 × 406 | libation-1295, spray-detail |
+| B | 3 × 294 | libation-carving, libation-under, libation-wrist, spray-thumb, spray-knuckle, spray-tip |
+| C | 5 × 291 | east-l-outer, east-hooves, east-rein, east-elder, east-chair, east-l-edge, east-l-support, east-r-edge, east-r-support, east-r-crest |
+| D | 5 × 289 | west-l-outer, west-hind, west-r-outer, west-heel, west-r-crest, west-l-seat, west-l-chair, west-r-seat, west-r-chair, west-l-edge, west-r-edge, west-l-mid, west-l-gather, west-r-mid, west-r-gather |
+
+The paired [clay thumb](../../out/scratch/sculpture-r3/clay/thumb.png) and [colour thumb](../../out/scratch/sculpture-r3/colour/thumb.png) use libation-1291 at left and libation-1295 at right, scene time equal to frame divided by 30. They show 448 × 254 source pixels at (1640, 1305). The pad pair uses 280 × 166 at (2130, 1370). The eye uses spray-detail at 2800 pixels wide, cropped to 320 × 185 at (1031, 753). The hand stays in contact across both samples. A little grain persists in the shadow and the first crease still catches a strong reflection. The film lens softens individual finger edges. B2 separates them more clearly. Side views reveal the lower chair contacts. Internal dowels and the back of the wrapped cloth stay hidden.
+
+### Round 3 reproduction
+
+The dev build used the shared build lock and a frozen copy at `build/sculpture-r3/render`. Sculpture alone took 1.875 s for 64 meshes, 1,622,472 unique triangles and 75 placements. All 18 labels remain. The gable check accepts up to 2 mm of penetration. With `--only acropolis,temple,sculpture --inventory build/sculpture-r3/labels.tsv --cache build/sculpture-r3/close.bin` the 1,136 meshes, 5,796,922 unique triangles and 71,234 placements took 5.929 s. All new views use this subset. It includes the pavement and temple for reflection and shadow. Other city reflections can change in full assembly.
+
+Use the round 2 batch method with this cache, three indirect bounces, seed 42 and denoising. A–D and eye are static at time zero. For each row the clay pass preceded colour. Native pairs use the final quality preset. Other views use preview. Elapsed times on shared dev include setup and output.
+
+| Panels | Source | Samples, clay / colour | EV, clay / colour | Seconds, clay / colour |
+| --- | --- | --- | --- | --- |
+| A–C | 944 × 531 | 12 / 18 | −0.10 / −0.11 | 5.577 / 6.797 |
+| D | 944 × 531 | 12 / 18 | +1.58 / −0.62 | 3.949 / 6.681 |
+| eye | 2800 × 1575 | 12 / 18 | −0.10 / +0.27 | 1.432 / 1.819 |
+| 1291 | 3840 × 2160 | 12 / 48 | −0.70 / 0 | 4.294 / 18.264 |
+| 1295 | 3840 × 2160 | 12 / 48 | −0.70 / 0 | 4.183 / 20.434 |
