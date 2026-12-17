@@ -2947,3 +2947,23 @@ Prioritise **water exclusion, jars, collars**. Investigate the blue and white cr
 | Stripe motion | 4I–L, 5D–F | 3 | 3 | Right edge rises at 594–612 and 681. Closely repeated folds at 576, 648 and 719. |
 
 Prioritise **cloth, hitches and linen**. Transmit more light, break up threads and propagate small tension folds from fixed ties. Curve loaded hitches and relax their ends over worn stakes and rails. Thin and stagger layers, close the gaps beneath ties. The [432-sample probe](../out/scratch/market-r4/checks.txt) measures attachment and travel. It cannot settle hidden compression or timing between the seven rendered samples.
+
+## 120 · Fuel under the flame
+
+**Minimum 3/5 clay and final.** A fresh judge locked all ten [neutral sheets](../out/scratch/effects-r3/clay/) before [colour](../out/scratch/effects-r3/colour/), both target sheets and all eight originals. [Panel map](evidence/effects.md#round-3--the-firebed-and-the-water-gate) for `178a622` and `744ce22`. Names take the prefix `effects.`. Smoke and reflections depend on their sources and receiving surfaces in clay.
+
+| Subject | Panels | Clay | Final | Visible construction and use |
+| --- | --- | ---: | ---: | --- |
+| bench, repairs | Tools A–D, A–B and E–H | 4 each | 4 each | Plank top, pegged apron, stretcher key. Peening hammer, bound stump and stake. Riveted pan patch and hinged bail. Little impact wear. |
+| coals, hearth-fire | Base A, Fuel A–D | 3 each | 3 each | Split fuel among radial hearth stones. Sharp facets, abrupt scorch and distinct flame edges. |
+| altar, altar-fire | Fuel E–F, Smoke A–B, City B | 3 each | 3 each | Soot marks on slab and embers within charred wood. Regular bark cuts. Small flame subsides against paving. |
+| kiln, kiln-fire | Base C–D, Heat A–D and H | 4, 3 | 4, 3 | Corbelled crown and vent, lintel over low mouth, crossed logs and bright cracks at fuel. Flat log ends and outlined tongues. |
+| forge, forge-fire | Base B, Heat E–G | 4, 3 | 4, 3 | Worker tends rod over round bed with paired air feeds. Yellow lobes flare together. |
+| Smoke | Smoke A–H | 3 | 3 | Four densities in court, altar, forge and kiln. Cropped court source, faint altar and roof smoke. |
+| lamp, saucer, wick | Wick A–D | 4, 4, 3 | 4, 4, 3 | Open fill hole over spill dish. Oil, pinched nozzle, dark stub and bending flame. Smooth wick, clean slip. |
+| tripod, brazier | Shore A–G, People A–E, Wick E–F | 4 each | 4 each | Collared feet, ring and upper fittings support a lipped bowl with hanging handles and fuel. Even patina. |
+| quay-fire | Wick E–F, Shore, People | 3 | 3 | Warm spill around workers and gate. Repeated fans below apparently close cloth in Wick F. |
+| Reflections | Water A–D, People F | 3 | 3 | Amber tracks break and shift. Low clay relief and regular spacing in places. |
+| Atmosphere, lights | City A–D, Shore E–H | 4, 3 | 3, 3 | Gold and blue depth. Door lights pick out waterfront. Weak roof smoke and broad wash over gate. |
+
+Prioritise **flame edges, smoke and fuel**. Break the ribbons into transparent tips with independent timing. Check the canopy gap. Light irregular plumes against roofs and pavement as in 2 and 7 and narrow the gate spill as in 8. Vary cuts, ash and scorching against 3–6. Pairs at zero and 0.73 s test change. Shore, People and 1764 show the dusk arrangement at 58.8 s. The [root and support checks](../out/scratch/effects-r3/checks.txt) and [sampled clearances](../out/scratch/effects-r3/quay.log) leave continuous motion and flicker synchronisation unverified.
