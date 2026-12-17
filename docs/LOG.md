@@ -2460,3 +2460,22 @@ Prioritise **repair, bearings and the wall foot**. Expose irregular plaster and 
 | road.gravel | 3 | 3 | Rut A–D, farm C. Windrows in wheel tracks and at verge. Isolated clusters on smooth ground. |
 
 Prioritise **polis, pinning and shale**. Run erosion, embedded grit and irregular earth into tree base and gate. Recess keys between supporting faces and show the stacked bearings. Break and bury outcrop edges at different angles and depths. Compare grit in refs 3–5 and stone contacts in 6–7. Probes of 8,554 joints, 3,393 stacked pairs and 6,196 caps establish intersections only. The panels do not show internal bonding.
+
+## 97 · Depth behind the cork and at the bowl
+
+**Minimum 3/5 clay and final.** A fresh judge assessed the [clay overview](../out/scratch/optics/overview-clay-A.png), lens, motion, wide and pilot crops before the corresponding [colour](../out/scratch/optics/overview-colour-C.png), both target boards and originals 1–8. [Native panel order and samples](evidence/optics.md#where-to-look). Scope is optical legibility. Lens left gives the earlier version, centre the combined pass, colour right the 384-sample control. All four earlier lens views scored 3/3. The [subsequent setup correction](evidence/optics.md#cost-and-reproducibility) changes initial pose for repeatability, with no change to the CUDA filter. The visual judgement below concerns version C.
+
+| Native panel | Clay | Final | What the depth and focus resolve |
+| --- | ---: | ---: | --- |
+| Lens 1, 431 | 4 | 4 | Cord over jar against defocused posts. Grain much reduced, slight mottling. |
+| Lens 2, 432 | 3 | 3 | Thick lip around dark opening, stepped contour and speckles behind handle. |
+| Lens 3, 1295 | 4 | 4 | Bowl separates from column. Flecks on the transition between red and cream. |
+| Lens 4, 1295 | 3 | 3 | Finger supports fluted metal, reflections merge across the crease. |
+| Motion 1, 427 and 431 | 4 | 4 | Cord crosses stopper and lip clearly. Slight grain under lid. |
+| Motion 2, 432 and 436 | 3 | 3 | Handle against doorway, jagged at lower join. |
+| Motion 3, 1291 and 1295 | 3 | 3 | Flutes legible but dark seam merges with hand. |
+| Wide 1, 108 | 3 | 3 | Roof tiles, walls and foliage separate by depth. Fine patterns compete. |
+| Wide 2, 1296 | 3 | 3 | Performers stand on the orchestra. Limbs and curved step edges break up. |
+| Wide 3, 1764 | 4 | 4 | Timber supports the canopy above wares at the quay. Clear even at dusk. |
+
+Prioritise **hand and bowl, jug mouth and handle, orchestra silhouettes**. Put the focal plane through the bearing and retain contrast in the bronze. Smooth the turning and the attachment on the jug. Higher sampling alone leaves these two problems visible. Compare the smallest figures against a supersampled crop, including the curved stone behind. No evidence of motion between these times.
