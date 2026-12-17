@@ -800,3 +800,20 @@ All six assembly tests passed with that renderer and cache. The composition swee
 | [Director](../out/scratch/rehearsal/director_check.log) | All 1,800 shutter centres, 15 moves, two holds and 51 gate rays passed. Minimum 0.7587 m at 864. Nearest still clearance 0.8834 m at 5. |
 
 This snapshot includes the changes reviewed in [118](LOG.md#118--across-the-thwarts), [119](LOG.md#119--gusts-above-the-stalls) and [120](LOG.md#120--fuel-under-the-flame). It predates the water exclusion inside the small boats and the second quay transfer. At this snapshot the low soles can be awash inside the hull, particularly in the inspection view of the forward jars. Check the revised hull sections before approving a master.
+
+### The second recorded cut
+
+The [complete low-resolution movie](../out/scratch/rehearsal/review.mp4) runs 60 s at 960 × 540, with colour at 20 samples and the same seed, shutter and three bounces as the neutral check. The [render](../out/scratch/rehearsal/render.log) used 918.343 s from the first frame through the last PNG and 924.663 s overall. The [restart](../out/scratch/rehearsal/resume.log) verified all 1,800 existing frames in 27.257 s and wrote none. The [sequence scan](../out/scratch/rehearsal/checks.log) found no errors and no frames flagged for review across all 14 planned cuts.
+
+[One](../out/scratch/rehearsal/colour-1.png), [two](../out/scratch/rehearsal/colour-2.png) and [three](../out/scratch/rehearsal/colour-3.png) follow the neutral sheets. Read the [measurements](../out/scratch/rehearsal/metrics.tsv) alongside the following details. Mean absolute change is measured on the three RGB channels in 8-bit code values from the frame immediately before the numbered frame.
+
+| Event | Neutral | Colour | Change |
+| --- | --- | --- | --- |
+| Sealed to open clay, 431–432 | [Upper row](../out/scratch/rehearsal/clay-rims.png) | [Upper row](../out/scratch/rehearsal/colour-rims.png) | 3.71 to 52.92 |
+| Answer in red, 719–720 | [Both cues](../out/scratch/rehearsal/clay-call.png) | [Both cues](../out/scratch/rehearsal/colour-call.png), [approach and exit](../out/scratch/rehearsal/reply.png) | 6.66 to 60.55 |
+| Gateway, 1008, 1068, 1151, 1152 | [Track](../out/scratch/rehearsal/clay-gate.png) | [Track](../out/scratch/rehearsal/colour-gate.png), [1064–1071](../out/scratch/rehearsal/passage.png) | 12.80 at 1066, 12.52 at 1067 |
+| Bronze to theatre, 1295–1296 | [Lower row](../out/scratch/rehearsal/clay-rims.png) | [Lower row](../out/scratch/rehearsal/colour-rims.png) | 0.42 to 56.97 |
+
+Frame 1066 in this rehearsal has a change in mean luma of +0.85 followed by −0.09 at 1067. The transient in the previous check is absent. The arm at 719 still merges with the far awning. Compare the next cast trial separately.
+
+The [encode](../out/scratch/rehearsal/encode.log) used the in-project C++ YUV conversion, x264 at CRF 14 slow and AAC-LC stereo at 320 kb/s with [the master](../audio/score.wav). The [container check](../out/scratch/rehearsal/movie.txt) found 1,800 unique picture times and exactly 2,880,000 stereo sample periods from zero after accounting for 1,024 ticks of AAC priming. The new [signature](../out/scratch/rehearsal/signature.txt) matched the local 116,247,916-byte copy. These tests verify stream timing. They do not constitute a listening test.
