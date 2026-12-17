@@ -878,7 +878,13 @@ struct Fires {
         int type=oil?0:1+g.index(8);
         auto& mesh=tongues[type];
         if(mesh==NONE) mesh=s.addMesh("effects.tongue",tongue(type));
-        auto id=s.place(mesh,translate(p),dusk?EMITTER:INHERIT,WHITE,{},label);
+        // Take each stem back down into its fuel, including over the
+        // spaces between crossed sticks. Hold the moving tip in place
+        // as the lower skin reaches the bed. The wick already touches.
+        float seat=oil||label=="effects.forge-fire"?0:
+            label=="effects.altar-fire"?.020f:label=="effects.hearth-fire"?.046f:
+            label=="effects.kiln-fire"?.039f:label=="effects.gate-fire"?.018f:.032f;
+        auto id=s.place(mesh,translate(p-Y*seat),dusk?EMITTER:INHERIT,WHITE,{},label);
         float a=g.range(-PI,PI),wander=oil?.79f:1.f;
         std::array<Affine,40> frames;
         for(unsigned i=0;i<frames.size();i++) {
@@ -889,7 +895,7 @@ struct Fires {
             float gust=wander*(.16f+.146f*cosf(3*q)+.163f*sinf(q));
             V3 axis=breeze*gust+V3(.88f,0,-.47f)*(tilt*wander)+Y*(1+lift);
             Affine f=rotY(a+.74f*sinf(2*q)+.45f*sinf(q)+.193f*cosf(4*q+a));
-            frames[i]={f.x*width,axis*h,f.z*(width*(.96f+.178f*sinf(4*q))),{}};
+            frames[i]={f.x*width,axis*h+Y*seat,f.z*(width*(.96f+.178f*sinf(4*q))),{}};
         }
         s.animate(id,frames,g.range(.84f,1.73f),g.range(-PI,PI));
     }
