@@ -3135,3 +3135,22 @@ Prioritise **branching at grade, support and wound**. Continue bark ribs into fl
 | 1655–1764 | 3 | 3 | S41–51, D42. Rigging at sunset into the lit quay. Loss of mast and warm sky as boats enter. |
 
 Prioritise **temple cut, dusk and gate**. Keep the corner in the same part of the image and change shot size. Carry rigging into the first quay frame and separate the hulls from dark walls. Aim towards the opening sooner on the last turn. No evidence of continuous motion, sound, collisions or exact hand contact between frames. This set omits the street in 4.
+
+## 129 · The limestone crown from the square
+
+**Minimum 1/5 clay and final across the views, 2/5 on the physical features.** Fresh judgment of the ten [clay sheets](../out/scratch/terrain-r13/clay/) before their [colour matches](../out/scratch/terrain-r13/colour/), both boards and all eight originals. [Map](evidence/terrain.md#round-13--the-limestone-crown-and-the-ascent) for `d2d89d8`. Four scores read left to right, A–D. Scope is ground, exposed stone and contact with other work.
+
+| Sheet | Clay | Final | Visible structure and use |
+| --- | --- | --- | --- |
+| Scope | 4443 | 4433 | Summit and approach in 1 and 3. Relief falls into shadow in 8. Narrow repeating planted ledges. |
+| Climb | 4433 | 4433 | Rock carries ascent. Vertical furrows among thin rounded beds ending against smooth faces. |
+| Bench | 3322 | 3322 | Landings between cliff and retaining wall. Rock appears to penetrate faces in C and D. |
+| Abut | 3332 | 3332 | Thick masonry. Protruding ends and a spike over the face obscure bearing in D. |
+| Cleft | 2233 | 2233 | Sharp slit between abrupt masses. Fissures, little sign of the cut for setting the turn. |
+| Section | 4332 | 4332 | Strong depth. Shelves and heavy outcrops without a clear transition to the footing. |
+| Seat | 2232 | 2232 | A–B thin soil over slab, C trapped earth at flare, D trunk over sharp-edged bed. |
+| Foot | 3322 | 3322 | Boulders and scrub at toe. Limited scree and little indication of fall line. |
+| Ridges | 3322 | 3322 | Layers through haze. Smooth shoulders, flat slabs, little drainage in C–D. |
+| Timed | 4123 | 4123 | Clear route at 648. Only a blurred slope at 1008. Distant hill at 1038. Ridge visible beyond court at 1068. |
+
+Prioritise **switchback seats, rock continuity and root beds**. Terminate wall courses against visible bedrock cuts and clear spikes over dressed faces. The [surface test](../out/scratch/terrain-r13/faces.txt) identifies the upright in Cleft B as `acropolis.turns`. Carry joints through adjoining beds and vary ledges, runoff and eroded thickness as in 1–3, 6 and 8. Deepen beds uphill and gather angular chips below the fractures as in 4, 5 and 7. These district studies omit other modules. Section is an exterior view. Cropping and blur limit judgments of continuity and buried contact.
