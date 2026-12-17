@@ -3200,3 +3200,24 @@ Prioritise **wall section, occupation and tile laps**. Set stones into a recesse
 | City 1512 | 3 | 3 | Recognisable shape near lower edge, access and use lost with distance. |
 
 Prioritise **ends by the steps, crossing and hillside**. Tailor losses to adjacent treads and vary wear along the descent as in 5. Expose the bed under the sill and landing, close dark slots and vary side bonding. Compare 2–4 and 6. Cover short beds and root flares with sloping deposits and keep a visible continuous fall to the outlet as in the terrain of 1, 5, 7 and 8. The [access test](../out/scratch/theatre-r7/access.log) samples the route. Still images cannot establish walkability, buried contacts, real flow or musical timing.
+
+## 132 · How the landings meet the cliff
+
+**Minimum 2/5 clay and final.** An independent reader locked scores for all 40 [clay](../out/scratch/acropolis-r7/clay/) views before the matched [colour](../out/scratch/acropolis-r7/colour/), both overview boards and all eight originals. See the [panel guide](evidence/acropolis.md) for the four-module study. The judge excluded the omitted city districts.
+
+| Panel | Clay | Final | Visible structure and use |
+| --- | ---: | ---: | --- |
+| Returns A–F | 3 each | 3 each | Staggered ashlar carries six landings. Repeated ledges against stretched rock. E resembles shelving. |
+| Returns G and H | 2 each | 2 each | East and west joints. Smooth bulges and pinched, triangular faces hide the bearing. |
+| Seat A–D | 2 | 2 | Third turn steps into bedrock. C shows a dark void and pointed slivers below the projecting course. |
+| Seat E–F | 3 | 3 | Fifth turn on a straight cut. Thick bevels look machined. |
+| Seat G–H | 3 | 3 | Sixth turn over planted shelf. Block projects past an obscure contact in H. |
+| Cleft A–D | 2 | 2 | B and D show a smooth vertical curtain beside a deeply folded fin. |
+| Cleft E–F | 3 | 3 | Splay spreads the load. Thin projections above a sawtooth edge. |
+| Inside A–D | 3 | 3 | Cap rises with parapet, with credible thickness but uniformly worn bevels. |
+| Inside E–H | 3 | 3 | Drain turns onto landing, some sediment and grass. Curb ends at E and G fit poorly. |
+| Drop A–D | 3 | 3 | Gutter under a lintel. Squared lips appear loosely stacked. |
+| Scope A, B, C | 3 each | 3 each | Ascent in 3, 8 and 648. Gates compete with summit, especially at dusk. |
+| Scope D, E, F | 4 each | 4, 3, 4 | Tight and high angles connect gates, flights and landings. E loses separation at dusk. |
+
+Prioritise **third seat, rock and gutter**. Continue the shelf under C and remove spikes, break the high flanks into differently recessed beds as in 1, 3 and 8, fit elbow and throat stones to each other and localise wear along the path of the water. Compare 2 and 4–7. The [bearing test](../out/scratch/acropolis-r7/access.txt) samples 29 seats. It cannot overrule visible gaps between samples. The panels leave hidden joints, fall and discharge uncertain.
