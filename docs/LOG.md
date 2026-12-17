@@ -3221,3 +3221,22 @@ Prioritise **ends by the steps, crossing and hillside**. Tailor losses to adjace
 | Scope D, E, F | 4 each | 4, 3, 4 | Tight and high angles connect gates, flights and landings. E loses separation at dusk. |
 
 Prioritise **third seat, rock and gutter**. Continue the shelf under C and remove spikes, break the high flanks into differently recessed beds as in 1, 3 and 8, fit elbow and throat stones to each other and localise wear along the path of the water. Compare 2 and 4–7. The [bearing test](../out/scratch/acropolis-r7/access.txt) samples 29 seats. It cannot overrule visible gaps between samples. The panels leave hidden joints, fall and discharge uncertain.
+
+## 133 · Gesture and direction
+
+**Minimum 3/5 clay and final.** A new reader locked the [landing](../out/scratch/director-r8/landing-clay.png), [turn](../out/scratch/director-r8/turn-clay.png) and [detail](../out/scratch/director-r8/detail-clay.png) sheets first. Then all [colour pairs](evidence/director.md#round-8--the-greeting-and-the-temple-corner), both target sheets and the eight originals. The revised lenses use the town at `e6b642e`. This is a staging review.
+
+| Panel | Clay | Final | Action and continuity |
+| --- | ---: | ---: | --- |
+| 5 and detail 1 | 3 | 3 | Curved tiers, centre aisle and roof on posts face a rehearsal. Even spacing, little of the hillside depth of 5. |
+| Landing 576–719 | 4 | 4 | Posts, baskets and wheel frame a push toward traders. Cliff crowds the stair compared with 3. |
+| 719–736 and detail 2 | 3 | 3 | Red cloth and palm carry across. The lead changes scale and seems to cross centre among similar groups. |
+| Turn 1008–1151 and detail 3 | 4 | 4 | Masonry and shadow frame crossing through deep doorway. Figure clear at 1065–68. Soft cliff. |
+| 1151–52 and detail 4 | 3 | 3 | Shared cornice and painted frieze. Roof slope flips and ground disappears. |
+| 1152–1259 | 4 | 4 | Fluted shafts under deep capitals and frieze lead to bronze on plinth. Less ritual, wear and depth than 2. |
+| 1259–60 | 3 | 3 | Rolled lip, finger support and fluted bowl fill the crop before the viewer can locate the offering. |
+| Landing 1655–56 and detail 5 | 3 | 3 | Lines take weight of yard and gathered cloth. Sunset silhouette shrinks and moves left in cooler light. |
+| 1656–1764 and details 5–6 | 3 | 3 | View opens on braziers and quay. Two workers look nearly stationary. Load unclear. |
+| 8 | 3 | 3 | Firelight on the sea, readable quay courses. Hulls merge into shore below small temple. |
+
+Prioritise **dusk, temple and company**. Bring nearer bows into the frame, carry the mast across in place and separate the summit. Show a common plane across the temple cut and establish the bowl sooner. Stage two unequal groups and bring the transfer into view. The [frame tests](../tests/director.cpp) measure a point on the hand and a point on the cornice. They leave body position, roof direction and perceived movement to this assessment. Small samples cannot establish flicker, foot contact, continuous motion or fine edge work.
