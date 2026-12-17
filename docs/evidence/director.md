@@ -1,5 +1,78 @@
 # Camera checks on the assembled city
 
+## Round 8 · The greeting and the temple corner
+
+Start with the [landing](../../out/scratch/director-r8/landing-clay.png), [turn](../../out/scratch/director-r8/turn-clay.png) and [details](../../out/scratch/director-r8/detail-clay.png) in clay. Compare the [landing](../../out/scratch/director-r8/landing-colour.png), [turn](../../out/scratch/director-r8/turn-colour.png) and [details](../../out/scratch/director-r8/detail-colour.png) in colour. Both passes use the same 33 isolated views of the [cityscape assembly](../../out/scratch/cityscape/inputs.txt) with the revised [cameras](../COMPOSITION.md). Each sheet has two columns. Compare the [theatre](../../refs/ref5.png), [dusk](../../refs/ref8.png), [square](../../refs/ref3.png) and [temple](../../refs/ref2.png) with the earlier route in round 7.
+
+| Row | Landing | Turn | Detail pair, with crop origins |
+| --- | --- | --- | --- |
+| 1 | Stills 5 and 8 | 1008 and 1026 | Still 5 spectators (482,521) and chorus (646,342) |
+| 2 | 576 and 648 | 1044 and 1056 | 719 and 720 at (452,310) |
+| 3 | 696 and 718 | 1065 and 1066 | 1008 rock and stair (250,244), 1066 traveller (500,345) |
+| 4 | 719 and 720 | 1067 and 1068 | 1151 and 1152 at (725,205) |
+| 5 | 721 and 736 | 1080 and 1102 | 1656 mast (302,56), 1764 mast (170,79) |
+| 6 | 1655 and 1656 | 1120 and 1144 | 1656 exchange (799,400), 1764 exchange (696,360) |
+| 7 | 1692 and 1728 | 1151 and 1152 | |
+| 8 | 1764 and still 8 again | 1188 and 1224 | |
+| 9 | | 1259 and 1260 | |
+
+Details are 210 × 152 windows at the original scale of these 1280 × 720 traces. The first [pose log](../../out/scratch/director-r8/final.txt) gives the ordering, lighting, seconds, width, sample count, eye, aim, velocities, full vertical field, focus and lens radius. The [quay log](../../out/scratch/director-r8/quay.txt) supersedes still 8 and frames 1692, 1728 and 1764. The sheets above include those replacements. Seed 42, three indirect bounces, denoising, centred 1/60 s shutter, six clay samples at −0.75 EV then 14 colour samples at 0 EV. A40 elapsed time was [79.204 s](../../out/scratch/director-r8/time.log) plus [23.634 s](../../out/scratch/director-r8/quay.time) for the last four views. [Mean and median luma](../../out/scratch/director-r8/stats.txt) were 129.69 and 144 for still 5, 71.19 and 53 for still 8.
+
+### What changed along the route
+
+* **From the seats.** The 3.6 m lift puts the near `life.spectator` group wholly inside the lower edge. The curve of `theatre.benches` now encloses the rehearsal, with open water and the island above the roof. The performers are smaller. The central stair, leader and outer group remain separated. Check the stage posts and the lower aisle in landing row 1. [Placement labels](../../out/scratch/cityscape/labels.tsv) apply throughout.
+* **The right hand.** The 22 mm market view holds for two beats. A six-beat zoom to 28 mm keeps fruit on the left, wheel on the right and a strip of ground below the mantle. Follow `life.walkers` into `life.leader`. On the same [palm mark](../../out/scratch/director-r8/hands.log), 120 mm along the fingers, the two shots meet at (1681.55,1137.49) in the 4K gate. Local scale increases by 25%. The first hand appears against a dark wall above the awning. The next is brighter against the seats. Look for the slight change in forearm angle.
+* **Arrival at the gate.** At 1008 the view begins 22.3 m farther south. `acropolis.turns` shows both diagonals, the cliff, the door and the temple behind. By 1044 the [heading](../../out/scratch/director-r8/frame.log) is within 3° of north. The lift is fast, reaching 20.04 m/s, with visible blur on near stone. The opening stays clear as the [traveller](../../out/scratch/director-r8/entry.log) crosses it. At 1065–1068 [whole-frame luma](../../out/scratch/director-r8/transition.log) rises 93.24 → 102.21 → 111.48 → 120.36 as the jambs leave frame. The 240 × 144 window at (502,338) stays within 146.63–146.77. Neither interior frame departs from the mean of its neighbours by more than 0.20 overall or 0.07 in the window.
+* **One corner, two scales.** After the continuous join at 1080 the traveller exits left. The camera follows the south colonnade eastward. At 1151–1152 the near corner of `temple.frieze` has a [survey mark](../../out/scratch/director-r8/corner.log) at (97.55,96.25,−80.45). The 24 mm and 43 mm shots put it at the same (2494.45,844.79) on a 4K screen. The view swings from 50.25° east to 49.62° west of north. The 3.28× change in projected scale carries the eye from the procession to the carved figures. Only part of the pediment fits at once. The camera follows the column down to the offering.
+* **After the furled yard.** Carry the mast against the sky across 1655–1656. The hull of `ships.west` crosses the dark wall, then a band of water opens beneath the quay. The upper rigging is dark, with a small area of rose sky to the left. The light on the gate falls between the boats. The exchange by `life.giver` and `life.receiver` is visible between two braziers. Compare the close details across the retreat and the reflection trails across the full views. The first and last fixed compositions in landing row 8 are nine cycles apart for the workers.
+
+### Checks and limitations
+
+The [registration check](../../out/scratch/director-r8/registration.log) found changes only to stills 5 and 8 and 539 frames in the intervals 576–719, 1008–1259 and 1656–1799. The hand and cornice checks in [director.cpp](../../tests/director.cpp) require less than half a pixel of error at 4K and a scale increase above 2.5× for the corner. Each [measured error](../../out/scratch/director-r8/skyline.log) rounds to 0.001 px. The test locates the two current right hands ten placements after their respective heads. Recheck the indices after any change to the actor construction order.
+
+The [heads](../../out/scratch/director-r8/heads.log) test follows all 358 actors at shutter centres and both limits, with a 0.20 m guard around each frustum. Minimum 9.064 m at 857. Still 5 has 15.16 m and 8 has 33.07 m. The [market](../../out/scratch/director-r8/market_check.log) retains clear rays to Y 90 and 95, including moving cloth. The [approach](../../out/scratch/director-r8/approach.log) clears all 18 gate and 3,024 summit rays. The [bowl reverse](../../out/scratch/director-r8/sight_check.log) returns 9,747 of 9,747 revetment hits, maximum error 0.173 px. [CPU times](../../out/scratch/director-r8/proof.time) in order are registration, heads, traveller, hands, reverse, market and approach. The [repeat](../../out/scratch/director-r8/refit.time) covers registration and heads after the last height change.
+
+The [animated sweep](../../out/scratch/director-r8/sweep.log) checked all 1,800 shutter centres, 15 moves, both holds and 51 doorway rays in [535.117 s](../../out/scratch/director-r8/sweep.time). Minimum clearance after aperture and relative shutter travel was 0.6769 m beside the sacred olive at 1152. The closest approach to the stair was 0.7521 m at 1056. Both shutter limits and the centre of exposure kept the merchant and galley end marks inside the gate.
+
+For still 8 and 1656–1799 use the [updated sweep](../../out/scratch/director-r8/skyline.log) with the lower eye. The [mast test](../../out/scratch/director-r8/skyline.cpp) follows the highest vertex on the western merchant and steps down in single 4K pixels to the first surface outside the ships. Foliage lay behind the tip in [13 samples](../../out/scratch/director-r8/initial-skyline.log). Lowering the eye by 0.85 m leaves at least 76 px to the next silhouette in all 145 samples, including still 8. The final sweep measures clearance and silhouette only. Read camera speeds from registration, where the final move peaks at 2.77 m/s and 2.66°/s. Dusk clearance exceeds the 2.5 m test cap. The [dusk test](../../out/scratch/director-r8/skyline.time) took 50.228 s.
+
+The lens samples at frame centres. The market zoom peaks at 0.0841 mm per frame. The renderer integrates translation and pan over the shutter. It omits the additional radial blur from the zoom, at most about 3.3 px at either horizontal edge during a half-frame exposure at 4K. Inspect the market push, speed through the gate and corner reversal in the scored preview. These isolated frames measure alignment and exposure.
+
+### Alternatives and reruns
+
+Four columns in trial input order unless noted. Letter groups E, H, G and T denote theatre, quay, gate and temple. The two control poses in A use the cached lenses. Read live sample sheets E and F by frame number ascending, then stills 5 and 8.
+
+| Input | Clay | Colour | Question |
+| --- | --- | --- | --- |
+| [E00–11, H00–19](../../out/scratch/director-r8/a.in) | [A](../../out/scratch/director-r8/a-clay.png) | [A](../../out/scratch/director-r8/a-colour.png) | How high can the eye rise before the chorus or ships lose scale? |
+| [G00–11, T00–19](../../out/scratch/director-r8/b.in) | [B](../../out/scratch/director-r8/b-clay.png) | [B](../../out/scratch/director-r8/b-colour.png) | G02 sees both turns. T08–11 introduce the same southeast corner from either side. |
+| [E12–19, H20–31, T20–31](../../out/scratch/director-r8/c.in) | [C](../../out/scratch/director-r8/c-clay.png) | [C](../../out/scratch/director-r8/c-colour.png) | Refine E13 and H23. Use T26–27 for the change in scale. |
+| [Lens study](../../out/scratch/director-r8/d.in) | [D](../../out/scratch/director-r8/d-clay.png) | [D](../../out/scratch/director-r8/d-colour.png) | Pairs 719 and 576, 22–44 mm in 2 mm steps, then 720. [Solve](../../out/scratch/director-r8/match.cpp) for the aim that aligns the two palms. |
+| [First pass](../../out/scratch/director-r8/e.in) | [E](../../out/scratch/director-r8/e-clay.png) | [E](../../out/scratch/director-r8/e-colour.png) | At 32 mm little of the cart remains at the right edge. The 1152 corner still shifts. |
+| [Trim](../../out/scratch/director-r8/f.in) | [F](../../out/scratch/director-r8/f-clay.png) | [F](../../out/scratch/director-r8/f-colour.png) | Keep aisle, wheel and matching [cornice](../../out/scratch/director-r8/corner.cpp). |
+| [H32–43](../../out/scratch/director-r8/g.in) | [G](../../out/scratch/director-r8/g-clay.png) | [G](../../out/scratch/director-r8/g-colour.png) | Two rows at 1764 then one at 1656. Compare open water, mast and sky. |
+| [H00–03](../../out/scratch/director-r8/h.in) | [H](../../out/scratch/director-r8/h-clay.png) | [H](../../out/scratch/director-r8/h-colour.png) | Two columns. Previous height at left, selected height at right for still 8 above frame 1764. |
+
+Use the frozen binaries on studio. The [sweep wrapper](../../out/scratch/director-r8/sweep.cpp) and [approach wrapper](../../out/scratch/director-r8/approach.cpp) rebind numbered and gateway lenses in memory on the earlier geometry. The latest sweep binary is `current-sweep`. Run `director_check` and `acropolis_check` directly on a fresh assembly with the new lenses. The ordinary source sync excludes `out/`. The inputs and copied diagnostics below remain on studio.
+
+```sh
+POD=studio ops/remote --noslot '
+  set -e
+  b=build/director-r8
+  c=build/cityscape/city.bin
+  "$b/heads" "$c" build/cityscape/city.log
+  for n in current-sweep skyline approach market_check sight_check entry hands
+  do "$b/$n" "$c"
+  done
+'
+POD=studio ops/remote '
+  set -e
+  b=build/director-r8
+  "$b/probe" build/cityscape/city.bin "$b/repeat" 1280 14 <out/scratch/director-r8/final.in
+  "$b/transition" "$b"/repeat-colour-f106{5,6,7,8}.png
+'
+```
+
 ## Round 7 · From the stern to the landing
 
 Read the **[sea](../../out/scratch/director-r7/sea-clay.png), [court](../../out/scratch/director-r7/court-clay.png) and [details](../../out/scratch/director-r7/detail-clay.png)** in clay first. Compare the same panels in colour **[sea](../../out/scratch/director-r7/sea-colour.png), [court](../../out/scratch/director-r7/court-colour.png) and [details](../../out/scratch/director-r7/detail-colour.png)**. These 30 isolated views use the [life R6 assembly](../../out/scratch/life-r6/inputs.txt), [inventory](../../out/scratch/life-r6/labels.tsv) and revised [edit](../COMPOSITION.md). The lens comes from the source at capture time. The geometry predates the next galley and planting changes. The lettered studies below are alternatives.

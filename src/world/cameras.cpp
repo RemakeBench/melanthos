@@ -49,11 +49,12 @@ struct Move {
     Track eye,aim;
     // When focus is zero, pull with the subject. Offset in metres along the
     // optical axis places the focal plane through the lip rather than the
-    // centre of the group. The lens never zooms during a shot.
+    // centre of the group. The market alone has a variable focal length.
     float focusOffset=0;
 };
 
-constexpr V3 quayEye{-28,1.7f,185},quayAim{-26,3.95f,149};
+constexpr V3 quayEye{-34.7f,5.1f,182},quayAim{-28.3f,5.4f,149};
+constexpr float quayLens=23.3f;
 
 // The Last Crossing. The edit lives in beats. The last two keys of a shot
 // never participate in interpolation with a different shot.
@@ -82,7 +83,7 @@ constexpr Move edit[]={
         drift({110,18,39},{105,19.1f,35})},
     {40,22,8,7,10,
         {{-10.85f,16.65f,81.1f},{-10.71f,16.62f,80.82f},{-9.96f,16.37f,80.32f},{-10.22f,16.22f,79.79f}},
-        {{-6.6f,24.35f,31.5f},{-7.5f,24,33},{-9,21,43},{-10.6f,19.81f,53}}},
+        {{-6.6f,24.35f,31.5f},{-7.5f,25,33},{-9,22,43},{-11.195872f,18.300091f,52.855663f}}},
     // 11–14. Pick up the crossing figures in front of the stone tiers.
     // Travel along the stage, then look back across the same tiers to sea.
     {48,33,6.3f,14,10,
@@ -96,15 +97,16 @@ constexpr Move edit[]={
     // 15–16. One continuous lift. At beat 60 both tangents agree,
     // the eye travels horizontally and the sightline clears the lintel.
     {60,24,11,12,10,
-        {{56,82,-37.3f},{48,86.8f,-37.8f},{48,86.5f,-48.1f},{48,86.5f,-52.2f}},
-        {{40,85.1f,-44.4f},{44,89,-53},{48.3f,86.7f,-63},{48.5f,86.8f,-65.2f}}},
+        {{43,76,-15},{47,84.7f,-25},{48,86.5f,-48.1f},{48,86.5f,-52.2f}},
+        {{48,85,-55},{48,86.8f,-56},{48.3f,86.7f,-63},{48.5f,86.8f,-65.2f}}},
     {64,24,11,12,10,
-        {{48,86.5f,-52.2f},{48,86.5f,-56.3f},{44,87.55f,-58.05f},{40,89.05f,-58.5f}},
-        {{48.5f,86.8f,-65.2f},{48.7f,86.9f,-67.4f},{55,88.3f,-78},{63,89.85f,-84}}},
-    // 17–18. Paint, then a bronze hand with a bowl. Cut on the rim.
-    {70,35,6.3f,0,10,
-        {{123,88.1f,-57},{120,88,-61.5f},{113.54f,86.25f,-68.18f},{113.1f,86.05f,-68.8f}},
-        {{96,90.4f,-80},{98,90.5f,-81},{100.21f,85.92f,-75.9f},{100.5f,85.63f,-75.3f}}},
+        {{48,86.5f,-52.2f},{48,86.5f,-56.3f},{49.7f,87.8f,-56.5f},{52,89,-57.2f}},
+        {{48.5f,86.8f,-65.2f},{48.7f,86.9f,-67.4f},{60,88.9f,-72.4f},{81,91,-81}}},
+    // 17–18. Keep the southeast cornice at the same image point as
+    // frame 1151. Follow the painted order down to the offering.
+    {70,43,6.3f,0,10,
+        {{115.7f,89.9f,-60.5f},{115,89,-62.5f},{113.54f,86.25f,-68.18f},{113.1f,86.05f,-68.8f}},
+        {{94.441589f,95.030823f,-78.579124f},{95.9f,94.4f,-81},{100.21f,85.92f,-75.9f},{100.5f,85.63f,-75.3f}}},
     {72,180,5.625f,0,10,
         drift({103.69f,85.948f,-74.14f},{103.46f,85.94f,-74.30f},1.25f,.05f),
         hold({100.98f,86.125f,-75.963f}),.009f},
@@ -118,10 +120,10 @@ constexpr Move edit[]={
     {92,40,4,18,8,
         drift({138,3.05f,169.5f},{137.1f,3.25f,169.5f}),
         drift({120,8.4f,175.45f},{120,8.64f,175.1f})},
-    {98,27.08f,8,30,8,
-        drift({-23,1.95f,174},quayEye,1,0),
-        drift({-20.75f,4.25f,149},quayAim,1,0)},
-    {100,27.08f,8,30,8,hold(quayEye),hold(quayAim)}
+    {98,quayLens,8,30,8,
+        drift({-41,4.65f,178},quayEye,1,0),
+        drift({-32,6.6f,149},quayAim,1,0)},
+    {100,quayLens,8,30,8,hold(quayEye),hold(quayAim)}
 };
 
 static_assert([]{
@@ -146,7 +148,14 @@ Camera sampleFilm(int frame) {
             V3 eye=move.eye.sample(u,duration,velocity);
             V3 aim=move.aim.sample(u,duration,targetVelocity);
             float focus=move.focus>0 ? move.focus : length(aim-eye)+move.focusOffset;
-            Camera c=lens(eye,aim,move.mm,move.fNumber,focus,move.lighting);
+            float mm=move.mm;
+            // Two beats to read the market, six to pick out the raised
+            // hand. Zero slope at the start of the zoom and on frame 719.
+            if (move.endBeat==40) {
+                float t=saturate(float(frame-start-FILM_BEAT*2)/(end-start-1-FILM_BEAT*2));
+                mm+=6*t*t*(3-2*t);
+            }
+            Camera c=lens(eye,aim,mm,move.fNumber,focus,move.lighting);
             c.velocity=velocity;
             c.targetVelocity=targetVelocity;
             return c;
@@ -162,10 +171,10 @@ void addCameras(Scene& scene) {
         lens({123,88.1f,-57},{96,90.4f,-80},focal(32.2f),8,39,2),
         lens({-10.85f,16.65f,81.1f},{-6.6f,24.35f,31.5f},focal(50.75f),11,5,3),
         lens({101.2f,23.65f,7},{110,18,39},32,11,6,4),
-        lens({-138.6f,43.9f,-69},{-120.55f,32.42f,-40.5f},focal(38.2f),11,22,5),
+        lens({-142.3f,47.5f,-75.6f},{-120.65f,34.15f,-37},focal(41),11,31,5),
         lens({138,3.17f,168.9f},{113,1.84f,175.6f},focal(40.5f),8,10,6),
         lens({-220.9f,74.67f,-121.6f},{-49,-17.5f,90},focal(44),11,42,7),
-        lens(quayEye,quayAim,27.08f,8,30,8)
+        lens(quayEye,quayAim,quayLens,8,30,8)
     };
     int index=1;
     for(const auto& view:views) scene.addCamera(std::to_string(index++),view);

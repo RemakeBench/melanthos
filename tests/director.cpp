@@ -16,6 +16,44 @@ void check(bool ok, int frame, const char* message) {
     if (!ok) throw std::runtime_error(std::to_string(frame)+"  "+message);
 }
 
+// Position in the 4K gate, plus pixels per metre normal to the optical axis.
+V3 plate(int frame,V3 mark) {
+    auto c=sampleFilm(frame);
+    V3 z=normalize(c.target-c.eye),x=normalize(cross(z,c.up)),y=cross(x,z);
+    float depth=dot(mark-c.eye,z);
+    check(depth>0,frame,"match mark behind camera");
+    float scale=1080/(tanf(.5f*radians(c.vfov))*depth);
+    return {1920+scale*dot(mark-c.eye,x),1080-scale*dot(mark-c.eye,y),scale};
+}
+
+void matches(Scene& s) {
+    // Locate the two mantled actors by their standing marks. In this cast
+    // the open right hand follows the head, torso, cloth, belt and limbs.
+    auto palm=[&](int f,V3 origin,std::string_view label) {
+        for (uint32_t id=0;id+10<s.placementCount();++id) {
+            if(s.label(id)!=label || length(s.placementPose(id).p-origin)>.004f)continue;
+            check(s.label(id+10)==label,f,"missing raised hand");
+            s.time=f/float(FILM_FPS);
+            s.shutter=0;
+            return plate(f,point(inverse(s.placementInstance(id+10).inv),{0,0,.12f}));
+        }
+        throw std::runtime_error("missing actor on greeting mark");
+    };
+    auto pair=[](int f,V3 a,V3 b) {
+        auto error=std::hypot(a.x-b.x,a.y-b.y);
+        std::printf("%d/%d  (%.3f,%.3f) to (%.3f,%.3f)  %.3f px, scale x%.3f\n",
+                    f,f+1,a.x,a.y,b.x,b.y,error,b.z/a.z);
+        check(error<.5f,f,"match exceeds half a pixel at 4K");
+    };
+    auto greeting=palm(719,{-18.3f,15,67},"life.walkers");
+    auto answer=palm(720,{-131,34,-43.32f},"life.leader");
+    pair(719,greeting,answer);
+    constexpr V3 corner{97.55f,96.25f,-80.45f};
+    auto far=plate(1151,corner),near=plate(1152,corner);
+    pair(1151,far,near);
+    check(near.z>2.5f*far.z,1152,"lost change of scale on temple corner");
+}
+
 // Check the frame edges at both shutter limits as well as at mid-exposure.
 // These points follow the hulls. Geometry checks cover actual intersections.
 float edgeRoom(const Camera& c,V3 p,float dt) {
@@ -157,6 +195,7 @@ void stills(Scene& scene) {
 }
 void film(Scene& scene) {
     static_assert(FILM_FPS==30 && FILM_FRAMES==1800 && FILM_BEAT==18);
+    matches(scene);
     framing();
     for (int n:{-1,FILM_FRAMES}) {
         try {sampleFilm(n);} catch (const std::out_of_range&) {continue;}
