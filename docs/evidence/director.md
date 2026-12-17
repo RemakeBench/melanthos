@@ -1,5 +1,70 @@
 # Camera checks on the assembled city
 
+## Round 9 · The bronze bowl and the two yards
+
+Start with the clay **[corner and offering](../../out/scratch/director-r9/bronze-clay.png)**, **[east mole](../../out/scratch/director-r9/mole-clay.png)**, [details](../../out/scratch/director-r9/detail-clay.png) and [landing](../../out/scratch/director-r9/pair-clay.png). Compare the same frames in colour **[corner and offering](../../out/scratch/director-r9/bronze-colour.png)**, **[east mole](../../out/scratch/director-r9/mole-colour.png)**, [details](../../out/scratch/director-r9/detail-colour.png) and [landing](../../out/scratch/director-r9/pair-colour.png). These 24 isolated views use the [steps assembly](../../out/scratch/steps/inputs.txt) and its [placement labels](../../out/scratch/steps/labels.tsv). The cameras come from the revised [edit](../COMPOSITION.md), except for the last right-hand panel at the mole, which uses the previous still.
+
+| Row | Corner and offering | East mole | Details at source scale, with upper left crop origins |
+| --- | --- | --- | --- |
+| 1 | 1151 and 1152 | 1655 and 1656 | Cornice at 1151 and 1152, both (719,210) |
+| 2 | 1161 and 1170 | 1665 and 1674 | Bowl at 1259 and 1260, both (528,288) |
+| 3 | 1188 and 1206 | 1692 and 1710 | Yard at 1655 and 1656, both (465,345) |
+| 4 | 1215 and 1224 | 1728 and 1746 | Still 8 mast (0,0) and temple (1056,0) |
+| 5 | 1242 and 1251 | 1764 and 1799 | Still 8 landing (218,360) and coiled bow line (0,576) |
+| 6 | 1259 and 1260 | Still 8 and previous still 8 | |
+
+The separate landing sheet shows the old view (696,352) and new view (231,344) above frames 1764 and 1799 at (231,344). All detail crops measure 224 × 144 on the original 1280 × 720 images. The [capture log](../../out/scratch/director-r9/final.txt) lists file, frame, light, seconds, width, samples, eye, aim, velocities, vertical angle, focus and lens radius. Six clay samples at −0.75 EV precede 18 colour samples at 0 EV. Seed 42, three bounces, denoising and a centred 1/60 s shutter. Total [trace run](../../out/scratch/director-r9/final.time) on the A40 took 72.430 s.
+
+### Three cuts
+
+* **1151 to 1152.** The 35 mm lens now starts west of the southeast corner of `temple.frieze`. The [heading](../../out/scratch/director-r9/slopes.log) moves from 50.25° to 25.92° east of north. The cornice falls right in both frames, at 13.44° and 6.56° to the horizontal. Its eastern end stays at (2494.45,844.79) at 4K as scale grows 3.063×. The court floor leaves the image on the cut. The turn past the flutes takes place in view.
+* **1259 to 1260.** The bronze figure rises into view under the columns. Two three-beat arcs share tangents at 1206. The camera slows from 13.69 to 1.92 m/s over the shot. At the insert its heading changes by just 0.06°. The arm, bracelet and bowl grow together as the lens changes to 180 mm. The bowl centre stays at (1920,1080) through the 5.235× increase. Its flutes are still small at 1259. Check the approach to the bronze, the quick move past the people at right and the drop in whole-frame brightness during the insert in the scored rehearsal.
+* **1655 to 1656.** Two different yards pass through (1731.97,1251.48). The view jumps from the big cargo ship to a smaller craft on the mole. The matching point is the spar height on the mast axis, with the actual roll of each hull. The cloth shapes and stay angles differ. The 28 mm lens slides right, opening the water below the sail. Pitch eases from 15.77° to 2.70° with less than a tenth of a degree of yaw. At the two-beat hold the hulls still rock and the light paths break on the water. [Mean luma](../../out/scratch/director-r9/stats.txt) falls from 155.77 to 103.64 across the cut and reaches 74.50 at 1764 and 74.48 at 1799. The exposure setting stays fixed.
+
+Compare [reference 8](../../refs/ref8.png), the [early east mole](../../out/scratch/rehearsal/pair-8.png) and the nearer quays in [round 7](../../out/scratch/director-r7/sea-colour.png) and [round 8](../../out/scratch/director-r8/landing-colour.png). In the new view `ships.left` brings the jars, line and painted eye back into the lower left. The bow of `ships.right` faces it across open water. The left mast approaches the top border and the right mast lies outside the frame. The temple sits farther right than in the reference. The [sightline](../../out/scratch/director-r9/final-pre.txt) to `life.giver` reaches the figure at 120.97 m. The brazier and reflection are distinct there, but the exchange of grips is small and the moored work boat overlaps the lower figures.
+
+### Coverage and limits
+
+The [comparison](../../out/scratch/director-r9/final-pre.txt) with the preceding cameras found exactly 252 changed frames, 1152–1259 and 1656–1799, and only still 8. All other poses, velocities, optics and lighting agree exactly, including still 5 and the bowl to theatre cut. The comparison took [5.305 s](../../out/scratch/director-r9/final-pre.time). Its preliminary clearance pass uses static geometry. The [head check](../../out/scratch/director-r9/final-heads.txt) took [6.015 s](../../out/scratch/director-r9/final-heads.time). It followed all 358 actors at each shutter centre and both limits with a 0.20 m guard, without discounting occlusion. Minimum 9.064 m at frame 857 and 94.91 m for still 8.
+
+The [animated check](../../out/scratch/director-r9/changed.log) used the [new registration](../../out/scratch/director-r9/changed.cpp) in memory over 2,399,625 placements. It covered all eight stills, 1060–1076, 1151–1260 and 1655–1799 in [87.452 s](../../out/scratch/director-r9/changed.time). Clearance after aperture and relative shutter motion was 1.404 m at `acropolis.curtain` on frame 1234 and 2.148 m above `harbour.moles` in still 8. All 51 gateway rays cleared the doorway. All 37 rays from 1224 through 1260 reached `sculpture.libation.phiale` first. All 145 mast rays met ship geometry. During the last glide the joint moved at most 25.70 pixels per frame at 4K and the largest change in its step was 1.19 pixels per frame squared. Speed peaked at 4.32 m/s, rotation at 5.20°/s.
+
+The [permanent test](../../tests/director.cpp) retains the half-pixel limit on the greeting and cornice and extends it to bowl and yard. Measured errors in that order are 0.001, below 0.001, 0.017 and 0.013 pixels. It also checks the cornice direction, the bowl axis and first surface, and requires 2.5% clearance to the frame edges at the two temple crest marks throughout the dusk track. The smallest measured margin was 5.196%. Run `build/director_check` with the fresh cache path on the complete new assembly for all 1,800 centres. The tests here use the earlier cast, planting and effects in `build/steps/city.bin`.
+
+### Lens studies and reruns
+
+Each study has four columns in input order. The [aim solver](../../out/scratch/director-r9/aim.cpp) uses the preceding film camera to locate a mark in the 16:9 gate and solves for the new direction with upright verticals. Lettered views are trials. Use the paired sheets at the top for the final comparison.
+
+| Inputs | Clay | Colour | What changed |
+| --- | --- | --- | --- |
+| [A00–23](../../out/scratch/director-r9/a.in) | [A](../../out/scratch/director-r9/a-clay.png) | [A](../../out/scratch/director-r9/a-colour.png) | A00 uses the previous lens. A17 restores the near boats. |
+| [B00–19](../../out/scratch/director-r9/b.in) | [B](../../out/scratch/director-r9/b-clay.png) | [B](../../out/scratch/director-r9/b-colour.png) | Vary the height and distance to the smaller mast on 1656. |
+| [C00–19](../../out/scratch/director-r9/c.in) | [C](../../out/scratch/director-r9/c-clay.png) | [C](../../out/scratch/director-r9/c-colour.png) | Cornice in rows 1–3 and bowl in rows 4–5. |
+| [D00–15](../../out/scratch/director-r9/d.in) | [D](../../out/scratch/director-r9/d-clay.png) | [D](../../out/scratch/director-r9/d-colour.png) | D02 on the spar, D08 on the corner and D12 on the insert axis. |
+| [First arcs](../../out/scratch/director-r9/e.in) | [E](../../out/scratch/director-r9/e-clay.png) | [E](../../out/scratch/director-r9/e-colour.png) | The final mast slips just outside the left edge. |
+| [F00–11](../../out/scratch/director-r9/f.in) | [F](../../out/scratch/director-r9/f-clay.png) | [F](../../out/scratch/director-r9/f-colour.png) | F03–05 recover the mast without crowding the temple. |
+| [Final arcs](../../out/scratch/director-r9/g.in) | [G](../../out/scratch/director-r9/g-clay.png) | [G](../../out/scratch/director-r9/g-colour.png) | Reduce peak rotation on the descent from 36.25°/s to 30.54°/s. |
+
+Frozen diagnostics and the [frame list](../../out/scratch/director-r9/final.in) remain on studio. The probe uses the earlier [sampling harness](../../out/scratch/director-r3/probe.cpp) and the new [camera source](../../src/world/cameras.cpp).
+
+```sh
+POD=studio ops/remote --noslot '
+  set -e
+  b=build/director-r9
+  c=build/steps/city.bin
+  "$b/final-pre" "$c"
+  "$b/final-heads" "$c" build/steps/city.log
+  "$b/slopes"
+  "$b/final-changed" "$c"
+'
+POD=studio ops/remote '
+  set -e
+  b=build/director-r9
+  "$b/final-probe" build/steps/city.bin "$b/repeat" 1280 18 <out/scratch/director-r9/final.in
+  "$b/analyze" stats "$b"/repeat-colour-*.png
+'
+```
+
 ## Round 8 · The greeting and the temple corner
 
 Start with the [landing](../../out/scratch/director-r8/landing-clay.png), [turn](../../out/scratch/director-r8/turn-clay.png) and [details](../../out/scratch/director-r8/detail-clay.png) in clay. Compare the [landing](../../out/scratch/director-r8/landing-colour.png), [turn](../../out/scratch/director-r8/turn-colour.png) and [details](../../out/scratch/director-r8/detail-colour.png) in colour. Both passes use the same 33 isolated views of the [cityscape assembly](../../out/scratch/cityscape/inputs.txt) with the revised [cameras](../COMPOSITION.md). Each sheet has two columns. Compare the [theatre](../../refs/ref5.png), [dusk](../../refs/ref8.png), [square](../../refs/ref3.png) and [temple](../../refs/ref2.png) with the earlier route in round 7.

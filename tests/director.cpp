@@ -26,6 +26,25 @@ V3 plate(int frame,V3 mark) {
     return {1920+scale*dot(mark-c.eye,x),1080-scale*dot(mark-c.eye,y),scale};
 }
 
+// Follow the spar height on the mast axis. The hull is the first placement
+// of each boat and shares the rigid roll of its spars. The survey marks
+// below are world positions before that roll, in metres.
+V3 yard(Scene& scene,int frame) {
+    bool merchant=frame==1655;
+    auto label=merchant?"ships.berth":"ships.left";
+    V3 mark=merchant?V3{120,7.92f,176}:V3{41.16f,8,233.19f};
+    scene.time=frame/float(FILM_FPS);
+    scene.shutter=0;
+    for(uint32_t id=0;id<scene.placementCount();++id) {
+        if(scene.label(id)!=label)continue;
+        V3 local=point(inverse(scene.placementPose(id)),mark);
+        return point(inverse(scene.placementInstance(id).inv),local);
+    }
+    throw std::runtime_error("missing mast for the dusk cut");
+}
+
+constexpr V3 offering{100.98f,86.125f,-75.963f};
+
 void matches(Scene& s) {
     // Locate the two mantled actors by their standing marks. In this cast
     // the open right hand follows the head, torso, cloth, belt and limbs.
@@ -52,6 +71,17 @@ void matches(Scene& s) {
     auto far=plate(1151,corner),near=plate(1152,corner);
     pair(1151,far,near);
     check(near.z>2.5f*far.z,1152,"lost change of scale on temple corner");
+    for (int f:{1151,1152}) {
+        auto west=plate(f,{88,96.25f,-80.45f}),east=plate(f,corner);
+        check(west.x<east.x && west.y<east.y,f,"reversed the slope of the cornice");
+    }
+    auto hand=plate(1259,offering),dish=plate(1260,offering);
+    pair(1259,hand,dish);
+    check(dish.z>4.5f*hand.z,1260,"lost change of scale on bowl");
+    check(dot(normalize(offering-sampleFilm(1259).eye),normalize(offering-sampleFilm(1260).eye))>.9999f,
+          1259,"jump across the offering axis");
+    auto merchant=plate(1655,yard(s,1655)),launch=plate(1656,yard(s,1656));
+    pair(1655,merchant,launch);
 }
 
 // Check the frame edges at both shutter limits as well as at mid-exposure.
@@ -84,7 +114,7 @@ void framing() {
             } else {
                 for (float x:{48.f,98.f})
                     crown=std::min(crown,edgeRoom(c,{x,101,-91},dt));
-                check(crown>0,i,"temple crest outside dusk frame");
+                check(crown>.025f,i,"insufficient sky around the dusk temple crest");
             }
         }
     }
@@ -215,7 +245,7 @@ void film(Scene& scene) {
                 check(length2(c.velocity)==0 && length2(c.targetVelocity)==0,i,"moving during hold");
             if (i>begin && i+1<end) {
                 auto a=sampleFilm(i-1), b=sampleFilm(i+1);
-                // Central differences span both arcs of the gateway and the holds.
+                // Include the gateway and offering joins and the holds.
                 check(length((b.eye-a.eye)*(.5f*FILM_FPS)-c.velocity)<.25f &&
                       length((b.target-a.target)*(.5f*FILM_FPS)-c.targetVelocity)<.25f,
                       i,"discontinuity or inconsistent shutter velocity");
@@ -225,6 +255,14 @@ void film(Scene& scene) {
             float angular=length(cross(d,c.targetVelocity-c.velocity))/length2(d);
             r.peakSpin=std::max(r.peakSpin,angular*180/PI);
             scene.update(i/float(FILM_FPS),FILM_SHUTTER);
+            if (i>=1224 && i<=1260) {
+                plant_test::Ray ray{c.eye,offering-c.eye};
+                ray.best=1;
+                ray.cast(scene,[](auto){return true;});
+                check(ray.id!=NONE && scene.label(ray.id)=="sculpture.libation.phiale",
+                      i,"bowl obscured before or at the insert");
+                check(edgeRoom(c,offering,0)>.25f,i,"bowl too near the edge before the insert");
+            }
             // Test the moving doorway on every frame around the crossing.
             // Stop at the aim plane so the walker in the court beyond is free.
             if (i>=1060 && i<=1076) {

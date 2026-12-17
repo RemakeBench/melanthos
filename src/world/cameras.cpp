@@ -53,8 +53,9 @@ struct Move {
     float focusOffset=0;
 };
 
-constexpr V3 quayEye{-34.7f,5.1f,182},quayAim{-28.3f,5.4f,149};
-constexpr float quayLens=23.3f;
+constexpr V3 quayEye{54.45f,3.65f,243.29f},quayAim{14.82f,8.65f,145};
+constexpr float quayLens=28;
+constexpr V3 bowl{100.98f,86.125f,-75.963f},insertEye{103.69f,85.948f,-74.14f};
 
 // The Last Crossing. The edit lives in beats. The last two keys of a shot
 // never participate in interpolation with a different shot.
@@ -102,14 +103,18 @@ constexpr Move edit[]={
     {64,24,11,12,10,
         {{48,86.5f,-52.2f},{48,86.5f,-56.3f},{49.7f,87.8f,-56.5f},{52,89,-57.2f}},
         {{48.5f,86.8f,-65.2f},{48.7f,86.9f,-67.4f},{60,88.9f,-72.4f},{81,91,-81}}},
-    // 17–18. Keep the southeast cornice at the same image point as
-    // frame 1151. Follow the painted order down to the offering.
-    {70,43,6.3f,0,10,
-        {{115.7f,89.9f,-60.5f},{115,89,-62.5f},{113.54f,86.25f,-68.18f},{113.1f,86.05f,-68.8f}},
-        {{94.441589f,95.030823f,-78.579124f},{95.9f,94.4f,-81},{100.21f,85.92f,-75.9f},{100.5f,85.63f,-75.3f}}},
+    // 17–18. Keep the southeast cornice on its mark without crossing its
+    // axis at the cut. Both three-beat arcs share tangents at beat 67.
+    // Round the corner, lower the lens and settle onto the insert axis.
+    {67,35,6.3f,0,10,
+        {{84,91,-61},{92.15f,90,-61},{99.6f,89.4f,-62.9f},{103.4f,88,-65.2f}},
+        {{93.71299f,94.53213f,-80.985794f},{96.5f,93.65f,-80.8f},{99.46f,91.675f,-79.037f},{100.22f,88.9f,-77.5f}}},
+    {70,35,6.3f,0,10,
+        {{103.4f,88,-65.2f},{107.2f,86.6f,-67.5f},{104.5f,85.9f,-73.6f},insertEye},
+        {{100.22f,88.9f,-77.5f},bowl,bowl,bowl}},
     {72,180,5.625f,0,10,
-        drift({103.69f,85.948f,-74.14f},{103.46f,85.94f,-74.30f},1.25f,.05f),
-        hold({100.98f,86.125f,-75.963f}),.009f},
+        drift(insertEye,{103.46f,85.94f,-74.30f},1.25f,.05f),
+        hold(bowl),.009f},
     // 19–22. The sunlit theatre carries the continuous curve of the bowl.
     // Back away from its rim as the harbour opens beyond the city.
     {88,23.3f,11.5f,100,7,
@@ -120,9 +125,11 @@ constexpr Move edit[]={
     {92,40,4,18,8,
         drift({138,3.05f,169.5f},{137.1f,3.25f,169.5f}),
         drift({120,8.4f,175.45f},{120,8.64f,175.1f})},
+    // Pick up the merchant's yard on the smaller mast at the east mole.
+    // Sightlines of about 105 m at both ends keep the downward tilt gradual.
     {98,quayLens,8,30,8,
-        drift({-41,4.65f,178},quayEye,1,0),
-        drift({-32,6.6f,149},quayAim,1,0)},
+        drift({44.4f,6.35f,240},quayEye,.32f,0),
+        drift({6.51654f,34.87859f,146.31992f},quayAim,.32f,0)},
     {100,quayLens,8,30,8,hold(quayEye),hold(quayAim)}
 };
 
