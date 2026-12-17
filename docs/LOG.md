@@ -3079,3 +3079,22 @@ Prioritise **working silhouettes, costume across the cut and compression**. Sepa
 | Route | 3 | 3 | Exterior 1–6. Strongest at 7 and adjacent rim view. Repeated groups against 1, 7 and 8 and weak frame at 4. |
 
 Prioritise **spur bearing, wound edges and crowns**. The [tip test](../out/scratch/vegetation-r9/ends.txt) finds the ends below terrain, yet the span in Seat 10 still appears unsupported. Fork and taper roots into the rock fissures and bed them continuously. Roll callus over weathered edges with varied fracture paths. Vary heights and mass between roofs, silver the blade undersides and cluster growth along the lane. The half-second samples over two seconds cannot establish continuous wind motion. Several public precincts appear only in the distance.
+
+## 126 · On the water and in the shed
+
+**Minimum 3/5 clay and final.** Fresh review of all eight [clay sheets](../out/scratch/galleys-r5/clay/) followed by the eight [colour sheets](../out/scratch/galleys-r5/colour/), both boards and all originals. [Panel map](evidence/galleys.md#round-5-panel-key) for `5d618ae` on the new arc. Use the two staggered sections to see inside and the intact views to judge support.
+
+| Subject | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| Rowers | 3 | 3 | Draw odd and Work 1–2, 5–6. Distinct individuals pulling together with repeated hair clumps, shoulders and tunics. |
+| Grip | 4 | 4 | Work 1 and Draw odd. Fingers curl around two points of the shaft through reach and pull. Stiff wrists. |
+| Shoulder | 3 | 3 | Work 1–2, Draw 5 and 7. Hard ridge at chest. Point of tunic seems to break through skin. |
+| Cloth | 3 | 3 | Draw even, Work 3–4. Woven lap, belt, doubled hem. Inflated between knee and seat under load. |
+| Weight | 4 | 4 | Work 3–6. Bound cushion takes hips over timber. Space between neighbours. |
+| Heel brace | 4 | 4 | Heels 1–4. Crossed straps around layered sole against pegged stop on board with knee. |
+| Oars, banks | 4 each | 4 each | Stroke 1–8. Staggered pivots. Arms drive and recover over 0, .6, 1.2 and 1.8 s. Repeated foam marks. |
+| Hauled hull, shores | 4 each | 4 each | Section 1–2, 6, Locks 1–7, Shed 1–4. Planks over central seat, inclined props on pinned feet. Speckled fouling. |
+| Slip | 4 | 4 | Section 3–5, Locks 3–4, 6–8 and Shed 1–2, 5–6. Cross sleepers carry retained keel bed. End grain, chamfers, pegs. Clean sliding faces. |
+| Track | 4 | 4 | 288, 324 and crop, 342. Painted eye, sheer, furled yard, ranks and changing blade angle. Regular white dots. |
+
+Prioritise **shoulder, lap and spray**. Blend chest into shoulder as the arm swings, pull the tunic edge clear, resolve separate thighs with a slack inner fold and vary compression where belt and seat meet cloth. Carry disturbed water astern of each entry with varied persistence. Compare 1 and 6 for propulsion, 2–5 for worn edges and dress, 7–8 for air. Focused harbour build. Continuous motion, submerged gaps and internal fastenings are only partly visible.
