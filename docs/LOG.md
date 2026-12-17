@@ -3357,3 +3357,23 @@ Prioritise **throwing, runoff and wear**. Vary feet and grip clearance. Show a p
 | Pair A, 1764 and 1799 | 1 each | 1 each | Silhouettes merge with boat and stall. Exchange indistinct. |
 
 Prioritise **landing, plinth and yard**. Consider a closer insert showing hands against a lit surface. Hold the full votive for a beat, compare the space in 2. Match apparent yard scale and inclination as well as point of attachment. The samples do not establish playback or completion of the lift.
+
+## 140 · Six accents on the orchestra floor
+
+**Minimum 3/5 clay and final for the requested performance.** A new judge inspected all eleven [clay sheets](../out/scratch/life-r7/clay/) before any [colour](../out/scratch/life-r7/colour/), both boards and originals 1–8. [Panel map](evidence/life.md#round-7--rehearsal-on-the-dressed-floor) at `ce6f012`. Prefix `life.`. The initial identification of walkers pointed to a different pair. The grade for that pair stays on record.
+
+| Subject | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| Stage wall extras, incidental | 2 | 2 | Two small static figures, no readable stride. |
+| Walkers at market, provisional | 3 | 3 | Cut and Bridge 719. Gesture beside a facing pair. Mapping clarified after colour began. No independent clay lock on these walkers. |
+| Leader | 3 | 3 | Seats, Bridge 2, Phrase 1–12. Draped mantle, clear cue. Stiff shoulders, elbows and beard. |
+| Palm cut | 3 | 3 | Cut and Bridge. Red connects 719 to 720. Blur at 719, hand shifts relative to head. |
+| Chorus near | 3 | 3 | Phrase 1–6, Company 3–4. Knees bend, hands close and arms reopen at 747 and 774. Rigid hems. |
+| Chorus far | 3 | 3 | Phrase 7–12, Company 5–6. Mechanical arm poses and erect torsos on 792, 819 and 846. |
+| Hand contact | 3 | 3 | Palm 1–6. Meet at 792 and separate. Abrupt wrist roots and round fingers, no give. |
+| Sandal and floor | 4 | 4 | Foot 1–9. Toe loops, heel straps, sole planted through lift at 781 and landing at 792. |
+| Spectator, bench | 3 each | 3 each | Tiers 1–4. Hands lower, bent legs extend over edge. Square shoulders and hard lap folds. |
+| Assembly in 5 | 4 | 4 | Wide, Stage, Seats, Company 1–2. Distinct groups and clear leader with space between. |
+| Rise | 3 | 3 | 864–1007. Groups visible, individual responses and spectators recede. |
+
+Prioritise **wrists and palms, weight shifts and audience movement**. Shape the knuckles and meet on cupped palms. Turn through the waist and pull the cloth with the hips and thighs. Differentiate watching, waiting and reacting in the tiers. Compare 3 and 5. Recheck the market with moving poses and the correct scope in the integrated edit. These samples cannot verify continuous contact or sound.
