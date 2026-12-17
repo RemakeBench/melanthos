@@ -2873,3 +2873,26 @@ Prioritise **5, 8 and 1065–1151**. Turn the company toward one open-armed spea
 | Cast at 1, 8, 5, 792, 846, 1296 | 0, 1, 4, 4, 4, 2 | 0, 1, 4, 4, 4, 2 | Assembly 1–6. No legible grouping in 1, silhouettes in 8. Theatre answers and audience readable, reduced to rough stage cluster in 1296. |
 
 Prioritise **the quay from 1 and 8, the waterfront handoff and the dancer's step**. Show the deck and handlers against open paving. Trace a shared grip to the receiving hand, keeping sightlines clear of cargo. Use a lower three-quarter angle on the feet and free the ankle from the skirt. Bring the silhouette of the red arm closer across 719 to 720. These samples cannot verify intermediate movements or hidden contacts. The [screen survey](../out/scratch/life-r5/entry.txt) puts the whole traveller below and left of the picture at 1151, with a closest head distance of 9.155 m when any of that figure might be visible.
+
+## 116 · The three positions of a shutter
+
+**Minimum 3/5 clay and final.** A new judge locked all thirteen [neutral sheets](../out/scratch/houses-r6/clay/) before [colour](../out/scratch/houses-r6/colour/), both boards and all eight originals. Use [this map](evidence/houses.md#sixth-assembly--upper-bearings-earthen-repairs-and-roof-drainage) with `6f042d8`. The six installations are separate openings. The three positions do not demonstrate a continuous swing.
+
+| Subject | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| Inner upper door, head, sill | 4 each | 4 each | Upperdoor three angles. Boarded leaf with bars and ring swings in. Strap, barrel and pin under head, shoe on sill. Little abrasion. |
+| Shutter, head, sill | 4 each | 4 each | Light three angles. Battens and inside pulls. Head strap and pivot below lintel. Collar on bolted sill plate. Clearance visible. Uniform tooling. |
+| Entry, upper, lower | 4 each | 4 each | Entry 1–6. Protected approach, jambs and bar. Short riveted strap at lintel and bearing over stone. |
+| Outer fracture | 4 | 4 | Key 1–2, 5. Plaster thickness clear at break above lintel. |
+| Laths and earth, inner repair | 3 each | 3 each | Key 6–10, 3–4. Chips and pinned lath ends stand clear of matrix. Patch bond difficult to see. |
+| Socle, lime | 4, 3 | 4, 3 | Walls 1–5. Fitted courses with recessed joints, regular level change into flat plaster. |
+| Inner entrance, ramp | 4, 3 | 4, 3 | Walls 5–6. Leaf clears passage. Grade hard to trace past sill. |
+| Wing, return | 4 each | 4 each | Walls 7–10. Shaded gallery over court and lower tiles abutting upper range. |
+| Cross ranges | 4 | 4 | Axis 1–4. Post, brace, joist and stair support two storeys around open court. |
+| Deck, scupper | 3, 4 | 3, 4 | Roof 1–8. Fall across earth unclear. Hollow clay chute passes through wall on timber bearing. |
+| Coping, high wall joint | 4, 3 | 4, 3 | Roof 9–14. Chipped caps in courses, straight fillet reads as an applied band. |
+| Stair | 4 | 4 | Grades 1–2. Pedestrians on broad courses between fronts. |
+| Gate approach, gravel | 3 each | 3 each | Grades 3–10. Abrupt shoulder, small angular stones perched on smooth bed. |
+| Variety, occupation | 4, 3 | 4, 3 | City 1–3 and 5–8. Varied roofs, courts, parapets and greenery at different levels. Light and people near water. Bare upper levels. |
+
+Prioritise **repair and lime, runoff, approach**. Embed laths at both ends and break the lime edge over the stone as in 4. Form a descending intake, vary sealing mortar and leave traces of flow. Bed curb, sill and gravel partly in sloping fines. Check occupation against 1, 5, 7 and 8. [Bearing offsets](../out/scratch/houses-r6/bearings.txt) and [roof survey](../out/scratch/houses-r6/outlets.txt) establish the sampled fit and fall. Interior darkness and the panel scale restrict reading of the inner repair and fine clearances.
