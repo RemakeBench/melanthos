@@ -2586,3 +2586,44 @@ Prioritise **root B, abut C with cleft A–B, and ridges A and C–D**. Raise th
 | west.chorus and grips | 4 each | 4 each | D12–15. Gathered hanging cloth in curled fingers, sag and hem. Thick, smooth folds. |
 
 At 1291 and 1295 the thumb tip meets the rim. A narrow wedge beneath the scalloped edge deepens in colour. B2–3 show support more clearly than the native crops. No appreciable change over four frames. Prioritise **east.shore, west.shore and west.listeners**. Carve water from continuous mass with tapered lips and undercuts. Vary crest spacing and connect arms and robes to the flatter troughs. Model knees and pressure against chairs, including C5. Compared with ref 2 the bronze is warmer here and folds less finely cut. Other references guide scale, wear and light. Bearing width, bowl interior, complete stances, concealed chair joints and base attachments remain uncertain.
+
+## 104 · What the light reveals
+
+**Minimum 2/5 clay and final, 3/5 in both for the eight city views alone.** New judge locked geometry on [M](../out/scratch/sky-r5/model-L.png), [P](../out/scratch/sky-r5/parts-c-L.png), [H](../out/scratch/sky-r5/hour-L.png) and [C](../out/scratch/sky-r5/cases-clay.png). Then [M](../out/scratch/sky-r5/day-L.png), [P](../out/scratch/sky-r5/parts-L.png) and [C right](../out/scratch/sky-r5/cases-colour.png) in colour, both boards and refs 1–8. Panels numbered across. H uses the scheduled illumination in clay. See [measurements and replay](evidence/sky.md). Scope limited to light on geometry.
+
+| View | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| M1 | 3 | 3 | Lit sail and glints, houses and cliff compress against hazy ridges. |
+| M2 | 4 | 4 | Columns support entablature and separate portico shadows. Shallow doorway and flute relief. |
+| M3, H4 at 648 | 3 | 3 | Canopy shades produce, cart wheels cast on square. Little separation of tread and coping. |
+| M4, H2 | 4 | 4 | Deep shop, lit pottery, breaks in tree shadow on steps. Stronger green fill and smaller sun gaps than ref 4. |
+| M5 | 4 | 4 | Curved tiers over rehearsal, grounded performers, posts shade stage. Dark back, regular seat shadows. |
+| M6, H3 | 3 | 3 | Rigging, cargo and plank cast legible shadows. Rigid dark hull boundary against bright caustics. |
+| M7, H5 | 3 | 3 | Gold edge over parapet and roofs, flat brown front wall. |
+| M8, H7 | 3 | 3 | Boats frame layered blue hills and lamps. Cliff and stair merge, reflected streaks repeat. |
+| M9, H1 at 0 | 3 | 3 | Dawn picks out sail and wake. Haze flattens middle distance. |
+| M10, H6 at 1296 | 3 | 3 | Outline of bowl, roofs and water. Gold spans several planes. |
+| M11, H8 at 1584 | 4 | 4 | Stays support yard and furled sail against pink sky. Folds retain detail. |
+| M12, H9 at 1799 | 3 | 3 | Lamp returns survive. Rise loses separation. |
+
+| Detail | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| P1 | 3 | 3 | Twig forks hold broad flat leaves over potter’s lane. |
+| P2, C8 | 2 | 2 | Angular olive against flat leaves. Little sign of stem contact or rounded rim. |
+| P3, C9 | 2 | 2 | Overlapping pointed blades against sky, hard wedges and grain. |
+| P4 | 3 | 3 | Hanging fruit, small stems. Little variation across leaf thickness. |
+| P5, C2 | 4 | 4 | Broken sun on chipped steps, visible green-yellow bounce. |
+| P6 | 4 | 4 | Bound hoops cradle jars. Small shadows trace curved pottery and paving. |
+| P7, C10 | 4 | 4 | Strapped sole held to deck by narrow heel and toe shadows. |
+| P8 | 4 | 4 | Braced haul beside mast step. Consistent body and gear shadows. |
+| P9 | 3 | 3 | Crossboards on runners link ship and quay. Bearing hidden in rectangular shadow. |
+| P10, C11 | 3 | 3 | Ends over projecting beam. Even black gaps at landing. |
+| P11, C4 | 3 | 3 | Strakes, line and oar meet water at straight dark seam. |
+| P12, C6 | 3 | 3 | Warm pool beneath awning meets broken reflection. Lamp support unclear. |
+| C1 | 3 | 3 | Light describes outside of switchbacks better than walkway. |
+| C3 | 4 | 4 | Riser shadows follow occupied curved rows. |
+| C5 | 3 | 3 | Tower corner glints without modelling neighbouring blocks. |
+| C7 | 3 | 3 | Diagonal wall traceable, lost landings at dusk. |
+| C12 | 2 | 2 | Warm return convincing in colour. Clay water almost featureless. |
+
+Prioritise **P2, P3 and C12**. Round fruit and light the stem junction with a small contact shadow. Roll leaf edges and show variation in thickness across the overlap. Show grazing light on relief below the source in the same clay frame, vary reflection width with the crests. No evidence for flicker, intervening motion or hidden lamp and plank mounts.
