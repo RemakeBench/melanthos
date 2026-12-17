@@ -442,6 +442,80 @@ int bearing(const char* cache) {
     return !total || total!=bedded;
 }
 
+// Fitted corner keys occur after the hearting stone, in assembly order.
+// Trace a segment from the inside of a key to an interior point in
+// each adjacent header. An overlap requires the same point to lie in
+// both closed solids. Test the top key against the two headers and,
+// for stacked keys, against the chock below.
+int packing(const char* cache) {
+    Scene s=Scene::load(cache);
+    std::vector<const Instance*> byId(s.placementCount());
+    for(auto& i:s.instances) byId[i.id]=&i;
+    auto wall=[&](int id){return s.label(id)=="terrain.terraces.wall";};
+    auto key=[&](int id) {
+        if(s.label(id)!="terrain.terraces.pinning") return false;
+        auto& n=s.blas[byId[id]->root];
+        auto a=s.placementPose(id);
+        // Negative Z is the depth into the wall, Y the rise. Return
+        // headers have vertical sides. Only the fitted keys have a
+        // per-joint correction in X in the upright axis.
+        return n.lo.z<-.87f && n.hi.z<.23f && fabsf(a.y.x)>1e-8f &&
+               a.z.z>.263f && a.z.z<.476f && fabsf(a.z.x)<.0001f;
+    };
+    auto overlap=[&](int a,int b,bool low) {
+        auto& one=*byId[a];
+        auto& two=*byId[b];
+        auto& box=s.blas[one.root];
+        auto& target=s.blas[two.root];
+        for(float z:{-.337f,-.574f,-.19f,-.771f}) for(float height:{.45f,.72f,.27f,.849f}) {
+            V3 p{0,mix(box.lo.y,box.hi.y,height),z};
+            // The neighbour may have a different slope along its bed.
+            // Also approach its upper shoulders from under the corner.
+            for(float shoulder:{0.f,.162f,.276f}) for(float rise:{.724f,.471f,.212f}) {
+                if(rise<.59f && shoulder>.21f) continue;
+                V3 q{low?0.f:(a>b?shoulder:-shoulder),low?mix(target.lo.y,target.hi.y,.51f)
+                     :rise+shoulder*.26f,-.31f+.54f*shoulder};
+                V3 a0=point(s.placementPose(a),p),b0=point(s.placementPose(b),q);
+                V3 a1=point(one.inv,b0),b1=point(two.inv,a0);
+                float near=0,far=1;
+                for(int k=0;k<13;k++) {
+                    float t=(near+far)*.5f;
+                    if(crosses(s,one.root,p,(a1-p)*t)) far=t;
+                    else near=t;
+                }
+                if(!crosses(s,two.root,q,(b1-q)*(1-near))) return true;
+            }
+        }
+        return false;
+    };
+    int count=0,both=0,stacked=0,pairs=0;
+    for(int i=1;i+1<int(byId.size());i++) if(key(i)) {
+        if(key(i+1)) continue;
+        int l=i-1,r=i+1;
+        while(l>=0&&!wall(l)) --l;
+        while(r<int(byId.size())&&!wall(r)) ++r;
+        if(l<0||r==int(byId.size())) return 2;
+        bool pair=key(i-1);
+        if(pair) {++stacked; pairs+=overlap(i,i-1,true);}
+        ++count;
+        bool west=overlap(i,l,false),east=overlap(i,r,false);
+        if(west&&east) ++both;
+        else if(count-both<=7) {
+            auto p=s.placementPose(i).p;
+            std::printf("Recheck %d at %.3f %.3f %.3f, west %d east %d\n",i,p.x,p.y,p.z,west,east);
+            for(int k:{l,i,r}) {
+                auto a=s.placementPose(k);
+                auto n=s.blas[byId[k]->root];
+                std::printf("%d p %.4f %.4f %.4f width %.4f height %.4f offset %.4f, vertical bounds %.4f…%.4f\n",
+                            k,a.p.x,a.p.y,a.p.z,a.x.x,a.y.y,a.y.x,n.lo.y,n.hi.y);
+            }
+        }
+    }
+    std::printf("%d fitted keys. %d verified against both headers. %d of %d stacked pairs verified.\n",
+                count,both,pairs,stacked);
+    return !count || !stacked || count!=both || pairs!=stacked;
+}
+
 // Inspect new work from above the rootstock in the complete assembly.
 // A tree planted into the edge of a rock can pass a check for a hanging
 // root. Report stones which might instead cover part of its lower trunk.
@@ -526,6 +600,7 @@ int main(int argc,char** argv) {
     if(argc==3 && std::string_view(argv[1])=="--footing") return footing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--beds") return beds(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--bearing") return bearing(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--packing") return packing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--roots") return roots(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--views") return views(argv[2]);
     Scene s;
