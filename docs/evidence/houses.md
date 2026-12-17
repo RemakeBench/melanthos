@@ -517,7 +517,7 @@ F/O/J/D abbreviate face, oblique, join and detail. The camera prefix is `houses-
 | houses.socle | walls 1–5 | bond F/O/J/D, inlet F | Staggered footing, long headers, inset mortar, bedding and small stone packings against jamb |
 | houses.inner | walls 5–6 and the three upperdoor sheets | inlet F/O | Lower door over worn flags and the ramp into the room |
 | houses.entry | entry 1–6 | door F/O, bolt F/O, bolt O with two lens overrides below | Open entrance in the lane and a pair of closed leaves seen from both sides, top and bottom bearings on the courtyard face |
-| houses.cross | walls 7–8 | cross F/O | Rear range and wing seen obliquely from the street, plot 120 |
+| houses.cross | axis 1–4, walls 9 | hill D, return F/O/J, annex F | Transverse roofs across the residential slope and around plot 122 |
 | houses.return | walls 9–10 | annex F/O | Lower pitch landing on upper room of plot 122 |
 | houses.roof | roof 1–8 | deck F/O/J/D and outlet F/O/J/D | Slab falling in two directions, lifted rim, rebate through kerb and projecting scupper on timber, plot 85 |
 | houses.cap | roof 9–14 | coping F/O, cove F/O/J/D | Saddles with a rolled mortar fillet over the end stone at the higher return |
@@ -541,11 +541,14 @@ All captures use housing seed 0x8af52109, sample seed 42, preview denoising, def
 | d4 | upperdoor and light 1 | 576 × 324 | 3 | 17 / 23 | −0.29 / +0.07 | 212 |
 | ip, ia, ib | entry 1–4, 5, 6 | 576 × 324 | 3 | 25 / 25 | +0.091 / +0.33 for 1–4, +0.93 / +1.58 for 5–6 | 190 |
 | m | roof, walls, key except 3–4 | 672 × 378 | 3 | 14 / 20 | −0.18 / +0.13 | 237, 213, 250 respectively |
+| axis | axis 1–4 | 640 × 360 | 3 | 17 / 17 | −0.27 / +0.06 | 181 |
 | a | city, grades | 832 × 468 | 2 | 9 / 13 | −0.31 / 0 | 305, 187 respectively |
 
 [Hinge batches](../../out/scratch/houses-r6/hinges.txt) took 9.635 / 11.973 s, 3.451 / 4.348 s, 3.799 / 4.691 s and 1.354 / 1.497 s. [Masonry](../../out/scratch/houses-r6/masonry.txt) took 4.540 / 6.203 s. [Whole assembly](../../out/scratch/houses-r6/city.txt) took 22.494 / 38.469 s at zero and 12.088 / 11.195 s for the theatre pass.
 
 The [street entrance](../../out/scratch/houses-r6/entry.txt) uses 1.882 / 1.669 s for the first four panels. Entry 5 uses eye (−77.817,19.958,44.681), target (−77.519,20.065,45.088), vertical field 29°, taking 1.081 / 1.215 s. Entry 6 uses eye (−77.731,18.278,44.599), target (−77.478,18.14,45.074) and 29°, taking 1.167 / 1.312 s.
+
+The final `--panels` survey distinguished the original plot type from the roofs actually visible. At 160 × 90 the `cross-oblique` camera had seven samples of houses.cross. The [additional axis pair](../../out/scratch/houses-r6/axis.txt) took 2.137 / 2.982 s. Its first panel has 1,618 samples of the transverse roof label and the two overviews of plot 122 have 608 and 649 samples.
 
 ### Support and clearance surveys
 
