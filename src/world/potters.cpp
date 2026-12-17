@@ -276,31 +276,197 @@ struct District {
             return m;
         },mat);
     }
-    // The underlying turned section and pulled handles belong to the
-    // same family as the city's cargo. Hand pressure, lifting from the
-    // wheel, uneven drying and different firing positions alter the blank.
+    // The yard has its own turner. Pull the handle from two apertures
+    // in the outer wall, keeping the lining continuous behind both joins.
+    static Mesh leatherHard(bool jug,int variant) {
+        struct Section {float y,r;};
+        // Heights and radii in millimetres, measured up from the foot.
+        std::vector<Section> profile={{6,39},{5,61},{2,68},{.3f,73},{0,79},{.5f,86},{2,90},
+            {5,93},{9,94},{13,92},{16,88},{18,83},{21,79},{24,78},{28,79},{33,83},{38,88},
+            {51,99},{69,112},{88,124},{111,138},{135,150},{164,160},{192,168},{224,175},
+            {241,176},{259,177},{269,177},{272,177},{276,176.6f},{286,175},{295,173},
+            {302,171},{306,170},{315,167},{323,164},{328,162}};
+        const int lower=int(profile.size())+4;
+        auto append=[&](std::initializer_list<Section> knots){profile.insert(profile.end(),knots);};
+        append({{333,160},{338,158},{343,155},{348,152},{353,148},{358,144},{363,139},
+                 {368,133},{373,126},{378,118},{383,108},{388,98},{394,89},{400,82},{407,77}});
+        const int upper=int(profile.size())+4;
+        append({{412,75},{416,74},{420,73.5f},{424,73.3f},{428,73.5f},{432,73.9f},
+            {436,74.5f},{440,75.5f},{444,76.8f},{449,79},{454,82},{458,85}});
+        int startLip=int(profile.size());
+        append({{461,89},{464,94},{467,97},{470,99},{474,100},{478,100},{481,99},
+                {484,97},{487,94},{489,91},{490,87},{489,83},{486,80},{481,77},
+                {475,75},{469,73}});
+        int inside=int(profile.size());
+        append({{461,71},{450,68},{438,65},{426,63},{412,65},{402,70},{391,79},
+            {380,98},{369,117},{354,133},{337,148},{322,155},{304,161},{278,165},
+            {249,166},{221,165},{193,158},{169,150},{144,140},{119,127},{94,112},
+            {72,99},{56,86},{43,72},{34,62},{30,53},{29,38}});
+        float phase=variant*1.762f+.27f;
+        constexpr int n=128,hole=4;
+        const int end=int(profile.size());
+        auto dist=[](float col,float mid){
+            float x=col-mid;
+            return x< -n*.5f?x+n:x>n*.5f?x-n:x;
+        };
+        int roots[2]={jug?3*n/4:0,n/2},count=jug?1:2;
+        struct Face{int i,j,k;Tint col; Mat mat;};
+        std::vector<Face> faces;
+        std::vector<V3> verts;
+        auto push=[&](V3 p){verts.push_back(p);return int(verts.size())-1;};
+        auto cell=[&](int a,int b,int c,int d,Tint colour,Mat mat=DRY_CLAY) {
+            faces.push_back({a,b,c,colour,mat});faces.push_back({a,c,d,colour,mat});
+        };
+        auto ix=[&](int row,int col){return n*row+(col+n)%n;};
+        float sx=jug?.616f:1,sy=jug?.651f:1;
+        auto sculpt=[&](float row,float col) {
+            // Round the boundaries of the thumb-sized sockets. The
+            // clay to either side yields a little with the pull.
+            float v=row,a=col;
+            for(int k=0;k<count;k++)for(int y:{lower,upper}) {
+                float x=dist(col,roots[k])/hole,h=(row-y)/hole;
+                float edge=std::max(fabsf(x),fabsf(h));
+                if(edge>=1.86f)continue;
+                float roll=1-ease((edge-1)/.86f);
+                float scale=std::max(1.f,edge);
+                v-=hole*h*(1-sqrtf(1-.5f*x*x/(scale*scale)))*roll;
+                a-=hole*x*(1-sqrtf(1-.5f*h*h/(scale*scale)))*roll;
+            }
+            int i=std::min(int(v),end-2);
+            float y=mix(profile[i].y,profile[i+1].y,v-i);
+            float radius=mix(profile[i].r,profile[i+1].r,v-i);
+            float theta=a*TAU/n,t=y/490;
+            V3 out{cosf(theta),0,sinf(theta)};
+            float ring=bell((y-8)*.112f),toe=bell((y-23)*.083f);
+            float foot=(.03f+.051f*cosf(phase))*ring-(.059f+.012f*variant)*toe;
+            float belly=(.074f*sinf(phase)+.032f*cosf(phase*2))*bell((t-.36f)*4.75f);
+            float neck=bell((t-.854f)*10.41f),lip=ease((t-.892f)*12);
+            float wave=sinf(3*theta+phase)+.54f*sinf(6*theta-3*t+phase);
+            float thumb=bell((1-cosf(7*theta+phase+.46f*sinf(3*theta)))*1.57f);
+            float drag=bell((y-38+1.58f*cosf(2*theta+phase))*.397f);
+            float fold=.72f*cosf(y*.237f+1.56f*sinf(theta+phase))+.33f*sinf(y*.56f+2*theta);
+            float chip=bell((1-cosf(theta+phase*3))*112)+.59f*bell((1-cosf(theta-phase))*311);
+            float spout=jug?powf(fmaxf(0,sinf(theta)),10.f)*ease((t-.85f)*7):0;
+            float clay=1+belly+foot-.013f*drag+.014f*wave+.037f*sinf(phase)*bell((t-.683f)*7);
+            clay+=neck*(.062f*cosf(phase)-.031f*thumb)+lip*(.072f*sinf(phase-2)+.012f*wave);
+            if(jug)clay-=.152f*neck+.087f*lip;
+            float rub=.45f*sinf(13*theta+y*.066f)+.34f*cosf(29*theta+phase);
+            radius=radius*clay+.64f*fold+(ring+lip)*rub+17*spout-.99f*chip*(lip+ring);
+            y+=ease(y*.093f)*(1.67f*wave+lip*(2.1f*sinf(theta+phase)+rub-2.71f*chip)
+                +neck*(.94f-2.6f*thumb)+5*spout)+ring*2.6f*chip*ease(y*.21f);
+            return .001f*(out*(radius*sx)+Y*(sy*y)+X*(1.83f*t*sinf(phase)));
+        };
+        for(int i=0;i<end;i++)for(int j=0;j<n;j++) push(sculpt(i,j));
+        for(int i=0;i+1<end;i++)for(int j=0;j<n;j++) {
+            bool opening=false;
+            for(int k=0;k<count;k++)for(int y:{lower,upper})
+                if(fabsf(i+.5f-y)<hole&&fabsf(dist(j+.5f,roots[k]))<hole)opening=true;
+            if(opening)continue;
+            float a=TAU*(j+.5f)/n;
+            float y=profile[i].y;
+            float damp=bell((y-63+24*sinf(2*a+phase))*.018f);
+            float thumb=bell((1-cosf(a-2.6f))*4)*bell((y-330-16*cosf(a+phase))*.026f);
+            float f=(i>inside?.83f:.986f)-.203f*damp-.136f*thumb
+                +.024f*cosf(phase+y*.076f+.32f*cosf(a))+.041f*sinf(3*a+phase);
+            // Iron-bearing slip follows the true waver of the rim.
+            bool brush=variant==1||variant==4;
+            bool rim=i>=startLip+1&&i<inside-2;
+            bool band=!jug&&i<lower&&((y>=272&&y<276)||(y>=302&&y<306));
+            Tint tone=fade(variant==3?0xc1a695:0xdaac89,f);
+            bool wet=(brush && (rim||band))||(variant==2&&i<9);
+            if(wet)tone=fade(variant==4?0xc38a64:0x86523a,.87f+.09f*cosf(a*3+phase));
+            cell(ix(i,j),ix(i+1,j),ix(i+1,j+1),ix(i,j+1),tone,wet?CERAMIC:DRY_CLAY);
+        }
+        int bottom=push(Y*(sy*.006f)),top=push(Y*(sy*.028f));
+        for(int j=0;j<n;j++) {
+            faces.push_back({bottom,ix(0,j),ix(0,j+1),0x997657,DRY_CLAY});
+            faces.push_back({top,ix(end-1,j+1),ix(end-1,j),0xc1967b,DRY_CLAY});
+        }
+        for(int k=0;k<count;k++) {
+            int col=roots[k];
+            float a=TAU*col/n,phi=phase+.713f*k;
+            V3 radial{cosf(a),0,sinf(a)},side=cross(radial,Y);
+            auto base=sculpt(lower,col),neck=sculpt(upper,col);
+            float thick=(jug?.0082f:.0124f)*(1+.104f*sinf(phi)+.061f*cosf(3*phi));
+            V3 heel=base+radial*(sx*(.021f+.003f*cosf(phi)))+Y*(sy*.029f);
+            V3 head=neck+radial*(sx*(.041f+.009f*sinf(phi)))+Y*(sy*(.020f+.009f*cosf(phi)));
+            auto path=[&](float t) {
+                V3 p=heel+Y*(sy*.048f)+radial*(.0031f*sinf(phi));
+                V3 q=head+radial*(sx*.036f)+Y*(sy*.009f);
+                auto l=mix(heel,p,t),m=mix(p,q,t),r=mix(q,head,t);
+                return mix(mix(l,m,t),mix(m,r,t),t)+side*(.0027f*sinf(PI*t)*sinf(phi));
+            };
+            // Reuse the exact boundary loops. The top loop runs the
+            // other way around the strap as it returns to the neck.
+            constexpr int slices=8*hole;
+            std::array<int,slices> prior{};
+            for(int layer=0;layer<=36;layer++) {
+                std::array<int,slices> curr;
+                float t=saturate((layer-6)/24.f);
+                V3 p=path(t),along=normalize(path(t+.001f)-path(t-.001f)),up=normalize(cross(side,along));
+                for(int j=0;j<slices;j++) {
+                    int s=j/(2*hole),u=j%(2*hole)-hole;
+                    int h=s==0?u:s==1?hole:s==2?-u:-hole;
+                    int x=s==0?-hole:s==1?u:s==2?hole:-u;
+                    int from=ix(lower+h,col+x),to=ix(upper-h,col+x);
+                    if(layer==0){curr[j]=from;continue;}
+                    if(layer==36){curr[j]=to;continue;}
+                    float f=float(h)/hole,g=float(x)/hole;
+                    float l=f*sqrtf(1-.5f*g*g),r=g*sqrtf(1-.5f*f*f);
+                    float radius=thick*(.93f+.081f*cosf(t*TAU)+.042f*sinf(phi+5*l+6*t));
+                    // Press the strap wider towards the thumb and thin
+                    // the rising span. The neck join must pass below
+                    // the rolled lip, even on the shortest jug.
+                    V3 hold=p+up*(l*radius*(.94f-.107f*bell(r*4)))+side*(1.146f*r*radius);
+                    if(layer<6||layer>30) {
+                        bool start=layer<6;
+                        float v=(start?layer:36-layer)/6.f;
+                        V3 root=verts[start?from:to],centre=start?base:neck;
+                        V3 d=start?along:-along;
+                        auto i=mix(root,centre,start?.38f:.243f)+radial*(.0011f*sx);
+                        auto a=mix(root,i,v),b=mix(i,hold-d*(sx*.011f),v),c=mix(hold-d*(sx*.011f),hold,v);
+                        hold=mix(mix(a,b,v),mix(b,c,v),v);
+                    }
+                    curr[j]=push(hold);
+                }
+                if(layer)for(int j=0;j<slices;j++){
+                    int next=(j+1)%slices;
+                    float thumb=.94f+.058f*cosf(3*phi+layer*.22f+j*.16f);
+                    cell(prior[j],prior[next],curr[next],curr[j],fade(variant==3?0xc1a695:0xdaac89,thumb));
+                }
+                prior=curr;
+            }
+        }
+        // When surveying the assembly check that each directed edge
+        // has exactly one mate, including the two seams of each strap.
+        if(std::getenv("POLIS_POTTERS_BED")) {
+            std::map<std::pair<int,int>,int> edges;
+            for(auto f:faces) {
+                ++edges[{f.i,f.j}]; ++edges[{f.j,f.k}]; ++edges[{f.k,f.i}];
+            }
+            for(auto [key,q]:edges) if(q!=1||!edges.contains({key.second,key.first}))
+                throw std::logic_error("potters strap topology");
+        }
+        Mesh m;
+        std::vector<V3> normals(verts.size());
+        for(auto f:faces){
+            auto n=normalize(cross(verts[f.j]-verts[f.i],verts[f.k]-verts[f.i]));
+            for(auto j:{f.i,f.j,f.k})normals[j]+=n;
+        }
+        for(auto& n:normals)n=normalize(n);
+        for(auto f:faces) m.smooth(verts[f.i],verts[f.j],verts[f.k],normals[f.i],normals[f.j],
+            normals[f.k],f.mat,f.col);
+        return m;
+    }
+
     static Mesh vessel(Item item,int variant) {
+        if(item==Item::DryJar||item==Item::DryJug)return leatherHard(item==Item::DryJug,variant);
         Scene blank;
         props::Kit kit(blank);
         kit.place(item,{},"potters.blank",variant);
         bool fired=item==Item::OpenAmphora;
-        bool tall=item==Item::DryJar;
-        float height=fired?.71f:tall?.49f:item==Item::DryJug?.319f:.115f;
+        float height=fired?.71f:.115f;
         float phase=variant*1.661f;
-        if(tall || item==Item::DryJug) {
-            // Clay pulled from a thumb-sized fillet spans each join.
-            // Form the fillets on the same blank as the handle before
-            // the neck and shoulder are deformed in the hand.
-            Mesh weld;
-            if(tall)for(int sign:{-1,1}) {
-                geo::ellipsoid(weld,{sign*.143f,.352f,0},{.029f,.015f,.031f},DRY_CLAY,20,8,0xcb9972);
-                geo::ellipsoid(weld,{sign*.077f,.442f,0},{.014f,.019f,.021f},DRY_CLAY,20,8,0xc39069);
-            } else {
-                geo::ellipsoid(weld,{0,.191f,-.087f},{.023f,.014f,.017f},DRY_CLAY,20,8,0xc69065);
-                geo::ellipsoid(weld,{0,.285f,-.041f},{.016f,.012f,.011f},DRY_CLAY,20,8,0xc7926a);
-            }
-            blank.addMesh("potters.roll",std::move(weld));
-        }
         auto press=[&](V3 p) {
             float y=p.y/height,a=atan2f(p.z,p.x);
             float wave=.006f*sinf(3*a+phase)+.0035f*sinf(7*a+y*2)+.0018f*cosf(15*a-7*y);
@@ -313,26 +479,7 @@ struct District {
             float r=1+ease(p.y*21)*(curve+wave-.029f*loss-.014f*mark-.012f*blade
                 +.004f*sinf(191*p.y+1.76f*cosf(a-3*y)));
             float z=p.y+.0017f*y*sinf(a*3+phase)-.003f*loss;
-            float twist=0;
-            if(!fired && item!=Item::DryBowl) {
-                // Trim a deep concave throat above a splayed foot ring.
-                // The base and its undercut retain the original bearing.
-                float u=p.y*(tall?1:1.62f);
-                float foot=bell((u-.008f)*92),trim=bell((u-.024f)*96);
-                r+=((variant%3)*.041f+.077f)*foot-(.101f+.031f*(variant%2))*trim;
-                z-=u*.21f*bell(u*31);
-                float neck=bell((y-.846f)*11.7f),lip=ease((y-.92f)*13);
-                float thumb=bell((1-cosf(9*a+phase+.76f*sinf(4*a)))*1.67f);
-                float fluting=.033f*sinf(3*a+phase)+.021f*cosf(5*a-2*y);
-                float taper=.095f*cosf(phase)*bell((y-.463f)*5.6f);
-                r+=neck*(fluting-.051f*thumb)+lip*(.016f*sinf(4*a+phase)+.067f*cosf(phase))
-                    +taper-.037f*bell((y-.644f)*62);
-                z+=neck*.006f*(.74f-thumb)+.011f*lip*cosf(phase);
-                float pull=ease((y-.706f)*9)*ease((.965f-y)*27)*ease((sqrtf(p.x*p.x+p.z*p.z)-.096f)*21);
-                twist=pull*.0094f*sinf(2*phase+5*y);
-                z+=pull*(.005f*sinf(phase+3*a)+.004f*cosf(phase));
-            }
-            return V3{p.x*r+.002f*y*cosf(phase),z,p.z*r+twist};
+            return V3{p.x*r+.002f*y*cosf(phase),z,p.z*r};
         };
         Mesh m;
         for(auto t:blank.tris) {
@@ -344,19 +491,6 @@ struct District {
             float swipe=bell((y-.669f-.014f*sinf(a+phase))*16.1f)*bell((1-cosf(a-3.23f))*1.97f);
             Tint tint=fade(t.tint,1-(fired?.46f*fire:.29f*damp+.19f*wet+.24f*swipe));
             if(fired) tint=polis::tint(untint(tint)*untint(variant?0xcca383u:0xb07c56u));
-            if(!fired && item!=Item::DryBowl) {
-                float rad=sqrtf(p.x*p.x+p.z*p.z);
-                float v=t.a.y+.5f*(std::min({0.f,t.e1.y,t.e2.y})+std::max({0.f,t.e1.y,t.e2.y}));
-                bool rim=tall?v>.4589f:v>.299f;
-                bool belt=tall&&rad>.166f&&((v>.271f&&v<.277f)||(v>.307f&&v<.312f));
-                // Fresh iron-rich slip before firing. Some pieces have
-                // only a brush pass at the lip or along the cut foot.
-                bool dark=variant==1||variant==4;
-                if((dark && (belt||rim)) || (variant==2 && v*(tall?1:1.62f)<.014f)) {
-                    t.mat=CERAMIC;
-                    tint=fade(variant==4?0xb9825e:0x955336,.88f+.11f*sinf(3*a+phase));
-                } else if(variant==3) tint=fade(tint,1-ease((y-.785f)*19)*(.27f+.116f*cosf(a*2)));
-            }
             V3 u=press(t.a),v=press(t.a+t.e1),w=press(t.a+t.e2);
             if(t.smooth==NONE) m.tri(u,v,w,t.mat,tint);
             else {
@@ -455,6 +589,36 @@ struct District {
         }
         Mesh m;
         surface(m,nx,nz,at,SOIL,label==yard?floorMix:laneMix);
+        if(label==ascent || label==crossway || label==yard) {
+            // Seat the grains directly on the triangulated deposit.
+            // The walking line contains chips ground nearly flat and
+            // crumbs of the larger, sharper stones left at its edges.
+            auto fragments=label==yard?yard:grit;
+            bool pad=fabsf(f.p.y-19.36f)<.001f;
+            for(int i=1;i<nx;i++)for(int j=1;j<nz;j++) {
+                auto p=at(i,j);
+                if(pad&&fabsf(p.x)<1.34f)continue;
+                if(label==yard && (p.x<4.57f||p.x>9.88f||fabsf(p.z-73.4f)<2))continue;
+                float path=label==yard?p.x-6.2f+.3f*cosf(p.z):p.x;
+                float scatter=.21f+.1f*sinf(p.x*11+p.z*6)+.1f*cosf(p.z*21-p.x*5);
+                if(!r.chance(scatter))continue;
+                int k=r.index(32);
+                float d=r.range(.009f,.027f)*(.68f+.41f*ease(fabsf(path)));
+                auto q=normalize(cross(at(i,j+1)-at(i,j-1),at(i+1,j)-at(i-1,j)));
+                V3 side=normalize(cross(q,X)),front=cross(q,side);
+                auto grain=Affine{side,q,front,p}*rotY(r.range(-PI,PI))*scale(d);
+                part(fragments,f*grain,8300+k,[=]{
+                    Rng grit(seed+231*k);
+                    Mesh m;
+                    auto shade=fade(k%9?0xb5a79a:0xad8f73,grit.range(.51f,.99f));
+                    fragment(m,grit,{},1,k%9?LIMESTONE:TERRACOTTA,shade,k%5?.76f:1.22f);
+                    for(int t=0;t<k%6;t++)
+                        fragment(m,grit,{grit.range(-1.25f,1.74f),-.07f,grit.range(-.76f,.63f)},
+                            grit.range(.195f,.554f),SOIL,fade(shade,grit.range(.58f,1.18f)),.95f);
+                    return m;
+                });
+            }
+        }
         auto side=[&](V3 a,V3 b) {
             m.quad(a,b,{b.x,bottom,b.z},{a.x,bottom,a.z},SOIL,0x514853);
         };
@@ -507,6 +671,8 @@ struct District {
         auto dish=[&](float x,float z){
             float track=x-.18f*sinf(phase+z);
             float heel=bell((fabsf(track)-.36f)*3.53f);
+            if(cross) return (.012f*cosf(4*z+phase+x)-.019f*heel-.014f*bell(track*1.77f)
+                +.009f*sinf(7*x+.46f*z))*ease(z*2.41f);
             return -traffic*(.022f*bell(.94f*track)+.013f*heel)
                 *(.59f+.42f*ease((z-length+.6f)*2.2f));
         };
@@ -518,6 +684,9 @@ struct District {
                 +(.043f+.014f*cosf(z*11+x))*bell(edge*5);
             float fan=z-.058f*cosf(x*4.2f+phase)-.04f;
             h+=bell(fan*7)*(.036f+.017f*sinf(phase+x*9)+.009f*cosf(21*x));
+            float drag=z-.264f+.064f*sinf(phase+x*3)+.032f*cosf(x*15-z*3.4f);
+            h+=.017f*bell(drag*11)-.007f*bell((drag-.081f)*26);
+            if(cross)h+=.011f+.012f*sinf(phase+x*7+z*3)+.009f*cosf(z*9.47f+x*2.99f);
             // Loose banks meet across the drop under the outer stones.
             float last=ease((z-length+.24f)*4.16f);
             h-=last*(.011f+.098f*bell(edge*6));
@@ -545,9 +714,24 @@ struct District {
                 float slope=(dish(x+width,front)-dish(x,front))/width+g.range(-.029f,.029f);
                 float sink=g.range(-.012f,.027f)+(dish(centre,rear)-dish(centre,front))/deep;
                 if(pad||f.p.z==4||f.p.z+length==124) y=sink=slope=0;
-                if(cross) {y*=.5f;sink*=.5f;slope*=.5f;}
+                float yaw=g.range(-.057f,.054f);
+                if(cross) {
+                    // Joint lines wander and fan out at the landings.
+                    // Each face follows the same broken line as its
+                    // neighbour on the adjoining course.
+                    auto offset=[&](float z,float x){
+                        if(z==0||z==length)return 0.f;
+                        return .113f*sinf(phase+x*1.98f+z*1.3f)+.063f*cosf(4*x-z*2.3f);
+                    };
+                    float edge=front+offset(front,centre);
+                    deep=edge-rear-offset(rear,centre);
+                    dx+=edge-front;
+                    yaw-=(offset(front,x+width)-offset(front,x)+offset(rear,x+width)-offset(rear,x))*.28f/width;
+                    slope*=.68f;
+                    sink*=.84f;
+                }
                 auto loc=f*at(centre,y+sink*deep*.5f,front+dx-deep*.5f)
-                    *rotZ(slope)*rotX(sink)*rotY(g.range(-.057f,.054f));
+                    *rotZ(slope)*rotX(sink)*rotY(yaw);
                 block(name,loc,j?Paver:Tread,{},{width+.002f,.246f,deep+g.range(-.035f,.021f)},
                     fade(g.chance(.34f)?0x9a9298:0x9c98a7,g.range(.476f,.828f)));
                 if(x>-radius) {
@@ -730,7 +914,8 @@ struct District {
         std::array<V3,7> l{};
         Rng wear(seed+int(f.p.z*271+f.p.x*104));
         float tear=0;
-        int intervals=n+n/4;
+        int intervals=n+n*7/8;
+        float last=.017f;
         for(int j=0;j<=intervals;j++) {
             int i=j*n/intervals;
             float u=j*span/intervals,station=reverse?span-u:u;
@@ -742,13 +927,17 @@ struct District {
                 spread=reverse?.01f:b.z;
                 break;
             }
-            tear=tear*.66f+wear.range(-.011f,.011f);
+            float fine=bell((1-cosf(phase+u*15.21f))*3.16f);
+            tear=tear*.88f+wear.range(-.006f,.006f);
             float loss=std::max(.002f,allowance+value(rough,i)+tear+.014f*cosf(phase+u*1.34f));
-            float z=(spread+.018f+value(depth,i))*edge+.003f;
+            loss=.61f*last+.39f*loss;
+            last=loss;
+            loss+=.022f*fine*ease(.53f+cosf(phase+u*3.6f));
+            float z=(spread+.015f+value(depth,i)+.003f*tear)*edge+.003f;
             float h=y-loss*edge;
-            float older=.015f+.016f*ease(19*rough[i]+.47f+wear.range(-.46f,.65f));
-            std::array<V3,7> r={V3{u,h+.019f,-.014f},{u,h,z*.89f},{u,h+.011f,z},
-                {u,h+older,z+.001f},{u,h+older+.009f,z+.002f},
+            float older=.008f+.015f*ease(19*rough[i]+.47f+wear.range(-.46f,.65f));
+            std::array<V3,7> r={V3{u,h+.013f,-.014f},{u,h,z*.87f},{u,h+.005f,z},
+                {u,h+older,z+.001f},{u,h+older+.006f,z+.002f},
                 {u,y+.067f,z*.47f},{u,y+height,-.003f}};
             for(int k=0;k<6;k++) {
                 Tint colour=k<2?0xb19674:k==2?0xdac09c:k==3?fade(coat,.91f):coat;
@@ -1007,8 +1196,11 @@ struct District {
             float rough=.0056f*sinf(29*x+z*17)+.0051f*cosf(31*z-x*7);
             float beating=bell((x-6.615f+.32f*cosf(z*1.65f))*1.59f);
             float rut=bell((z-r.z0-1.3f+1.49f*sinf((x-4.31f)*.63f))*2.75f);
+            float traffic=x-5.854f+.36f*cosf(z*.93f)+.115f*sinf(z*5.22f);
+            float shoes=.008f*bell((fabsf(traffic)-.292f)*11)
+                -.022f*bell(traffic*4.77f)*(.776f+.224f*cosf(z*11.43f));
             float spread=ease((x-4.4f)*1.5f)*ease((9.56f-x)*1.3f)*ease((z-r.z0-.4f)*1.4f);
-            float low=rough-.013f*beating-.009f*rut+.022f*(1-rut)*(1-beating);
+            float low=rough+shoes-.013f*beating-.009f*rut+.022f*(1-rut)*(1-beating);
             return std::max(-.003f,h*(1-.88f*std::max(table,work)))+spread*low*(1-table)*
                 ease((r.z1-2.23f-z)*3)*ease((fabsf(x-6.77f)+fabsf(z-r.z0-4.f)-1.1f)*2);
         };
@@ -1360,10 +1552,25 @@ struct District {
             geo::append(m,dressed(Cap,8),at(0,.145f,0)*scale({.44f,.157f,.47f}),LIMESTONE,0xb4a696);
             geo::lathe(m,{},{{.137f,.144f},{.152f,.151f},{.189f,.131f},{.201f,.121f},
                 {.205f,.08f},{.164f,.073f}},LIMESTONE,40);
-            geo::lathe(m,{},{{.15f,.064f},{.17f,.068f},{.227f,.067f},{.256f,.091f},
-                {.47f,.097f},{.5f,.125f},{.515f,.124f}},WOOD,36,0x978476);
-            geo::lathe(m,{},{{.212f,.086f},{.218f,.094f},{.231f,.095f},{.241f,.087f}},BRONZE,36);
-            geo::lathe(m,{},{{.354f,.126f},{.391f,.16f},{.445f,.196f},{.462f,.326f},
+            // An oiled sleeve lets the journal turn. The swelling at
+            // the foot rests on the thrust face; the head keys onto
+            // the opposite end of the spindle over a tapered shoulder.
+            geo::lathe(m,{},{{.164f,.074f},{.198f,.077f},{.201f,.111f},
+                {.207f,.115f},{.211f,.112f},{.211f,.069f},{.164f,.069f}},BRONZE,64,0x856d53);
+            geo::lathe(m,{},{{.164f,.062f},{.169f,.068f},{.211f,.068f},{.211f,.094f},
+                {.229f,.099f},{.248f,.091f},{.253f,.087f},{.259f,.089f},{.321f,.094f},
+                {.334f,.116f},{.351f,.119f},{.355f,.113f},{.355f,.081f},
+                {.416f,.069f}},WOOD,48,0x91735a);
+            geo::lathe(m,{},{{.212f,.095f},{.212f,.102f},{.217f,.107f},{.229f,.106f},
+                {.233f,.102f},{.233f,.095f},{.212f,.095f}},BRONZE,48,0x956a4a);
+            geo::lathe(m,{},{{.334f,.112f},{.334f,.12f},{.337f,.122f},{.349f,.123f},
+                {.351f,.121f},{.351f,.112f},{.334f,.112f}},BRONZE,48,0xac8e68);
+            for(int k=0;k<4;k++){
+                V3 d{cosf(k*PI*.5f+.233f),0,sinf(k*PI*.5f+.233f)};
+                geo::post(m,d*.109f+Y*.342f,d*.126f+Y*.342f,.0054f,.0051f,BRONZE,10,.001f);
+            }
+            geo::lathe(m,{},{{.418f,.064f},{.416f,.071f},{.355f,.082f},
+                {.355f,.119f},{.364f,.133f},{.391f,.16f},{.445f,.196f},{.462f,.326f},
                 {.47f,.339f},{.485f,.345f},{.506f,.345f},{.517f,.339f},{.522f,.319f},
                 {.522f,.183f},{.52f,.178f},{.522f,.172f}},TERRACOTTA,64,0xb1a19b);
             geo::lathe(m,{},{{.521f,.088f},{.531f,.097f},{.539f,.118f},{.553f,.113f},
@@ -1528,6 +1735,12 @@ struct District {
             for(float sign:{-1,1}) {
                 geo::ashlar(m,{.047f,.012f,sign*.162f},{.233f,.093f,.116f},
                     LIMESTONE,straw.next(),.014f,0x977f69);
+                // Cheeks lean toward the toe and clasp the outside
+                // of the woven pad on both sides above the flags.
+                V3 foot{.054f,.004f,sign*.177f};
+                V3 end{.051f,.099f,sign*.115f};
+                geo::beam(m,foot,end,.121f,.059f,WOOD,.009f,0x9c774e,X);
+                geo::post(m,end-X*.029f,end+X*.033f,.013f,.011f,WOOD,13,.003f,0xc69261);
                 sweep(c*at(.091f,-.016f,sign*.224f),straw,.584f,1.12f,thrown);
             }
             // A small clay chock takes the rub where the rounded shoulder
@@ -1566,9 +1779,12 @@ struct District {
                 int k=(i+1)%n;
                 m.tri({},ring[0][i],ring[0][k],WOOD,charred?0x3b3631:0x967452);
                 m.tri(Y,ring[6][k],ring[6][i],WOOD,charred?0x63574f:0xc9a372);
-                for(int j=0;j<6;j++)
+                for(int j=0;j<6;j++) {
+                    Tint hot[]={0x746965,0x423531,0x2b201e,0x49372f,0x956244,0xde9c60};
+                    float depth=.76f+.21f*cosf(1.74f*i+kind);
                     m.quad(ring[j][i],ring[j+1][i],ring[j+1][k],ring[j][k],i<7?BARK:WOOD,
-                        i==10||i==11?0x5b3a1d:fade(charred&&j<=3?0x493d31:WHITE,r.range(.64f,.96f)));
+                        i==10||i==11?0x412821:fade(charred?hot[j]:WHITE,r.range(.64f,.96f)*depth));
+                }
             }
             for(int j=0;j<33;j++) {
                 int k=r.index(6),i=r.index(16);
@@ -1582,7 +1798,7 @@ struct District {
                 }
             }
             return m;
-        },INHERIT,charred?0x524741:0xf8dfcd);
+        },INHERIT,charred?0x9d8d7e:0xf8dfcd);
     }
     void cinders(Affine f,float radius,float level,int count) {
         part(fuel,f*at(0,level,0),451+(count>80),[=]{
@@ -1750,12 +1966,12 @@ struct District {
             for(int i=0;i<3;i++) {
                 float a=TAU*i/3+.213f;
                 Mesh rest;
-                constexpr int n=24;
+                constexpr int n=46;
                 V3 row[9][n];
                 for(int j=0;j<n;j++) {
                     float t=TAU*j/n;
                     float x=cosf(t),z=sinf(t);
-                    float r=ash.range(.95f,1.05f);
+                    float r=ash.range(.978f,1.022f)+.042f*cosf(3*t+i*1.6f);
                     row[0][j]={x*.102f*r,.195f,.376f+z*.086f};
                     row[1][j]={x*.112f*r,.247f,.376f+z*.095f};
                     row[2][j]={x*.096f*r,.261f,.365f+z*.088f};
@@ -1765,6 +1981,12 @@ struct District {
                     row[6][j]={x*.057f*r,.376f+.016f*z,.258f+z*.067f};
                     row[7][j]={x*.054f*r,.391f+.021f*z+.012f*x*x,.258f+z*.054f};
                     row[8][j]={x*.042f*r,.392f+.018f*z+.009f*x*x,.258f+z*.042f};
+                    for(int k=0;k<9;k++){
+                        float heel=bell((k-1)*.75f);
+                        row[k][j].x+=x*.027f*heel+.019f*(i-1)*sinf(k*.535f);
+                        row[k][j].y+=.003f*sinf(3*t+i*2.32f)-.015f*heel;
+                        row[k][j].z+=z*.018f*heel;
+                    }
                 }
                 for(int j=0;j<n;j++) {
                     int k=(j+1)%n;
@@ -1773,7 +1995,7 @@ struct District {
                     for(int r=0;r<8;r++) rest.quad(row[r][j],row[r+1][j],row[r+1][k],row[r][k],MUD_BRICK,
                         fade(r>4?0x31241c:0x966349,ash.range(.58f,1.f)*(1-.65f*bell((j-18)*.198f))));
                 }
-                geo::append(m,rest,rotY(a)*scale({1.319f,.967f,1.012f}));
+                geo::append(m,rest,rotY(a)*scale({1.159f+.135f*i,.967f,1.012f}));
                 for(int j=0;j<61;j++) {
                     float b=a+ash.range(-.492f,.47f),radius=ash.range(.297f,.453f);
                     fragment(m,ash,{radius*sinf(b),.222f,radius*cosf(b)},ash.range(.009f,.047f),
@@ -1914,17 +2136,25 @@ struct District {
                 PLASTER,78,0x84705b);
             geo::lathe(m,{},{{.45f,.311f},{.45f,.405f},{.582f,.395f},{.589f,.328f},
                 {.562f,.311f},{.45f,.311f}},PLASTER,78,0x84705b);
-            geo::lathe(m,{},{{.07f,.318f},{.377f,.318f},{.38f,.311f},
-                {.377f,.306f},{.377f,.265f}},WATER,87,0xb3d2cb);
+            geo::lathe(m,{},{{.07f,.318f},{.391f,.318f},{.395f,.311f},
+                {.391f,.306f},{.391f,.265f}},WATER,87,0xb3d2cb);
             for(int i=0;i<16;i++)
                 ringStone(m,r,.125f+i*(TAU-.25f)/16-.005f,.125f+(i+1)*(TAU-.25f)/16+.005f,
                     .334f,.127f,.311f,.401f,0,PLASTER,0x867965);
             // Socket through the lining and third stone course. Water
-            // bears just above the 370 mm invert of the horizontal pipe.
+            // bears 20 mm above the invert at the mouth of the pipe.
             Mesh bearing;
             geo::lathe(bearing,{},{{0,.046f},{.008f,.062f},{.114f,.093f},{.145f,.078f},{.151f,.051f},
                 {.151f,.037f},{0,.037f},{0,.046f}},PLASTER,32,0x8c7966);
             geo::append(m,bearing,at(0,.393f,.304f)*rotX(PI*.5f+.10f));
+            // Pack the two lower corners of the penetration. Leave
+            // the centre of the collar and the bore completely open.
+            for(int side:{-1,1}) {
+                geo::ashlar(m,{side*.092f,.395f,.407f},{.078f,.197f,.088f},
+                    MUD_BRICK,seed+side,.009f,0x977e6b);
+            }
+            geo::ashlar(m,{0,.476f,.391f},{.178f,.063f,.116f},
+                MUD_BRICK,seed+7,.008f,0x96785f);
             for(int j=0;j<4;j++) {
                 int n=j==3?9:12;
                 float first=j==2?.14f:j*.21f;
@@ -1968,10 +2198,54 @@ struct District {
             V3 tie=pot+Y*.208f;
             geo::tube(m,{{tie+X*.022f+Y*.043f,.005f},{tie+X*.011f+Y*.016f,.0056f},
                 {tie+Z*.012f,.006f},{tie-Y*.009f,.006f},{tie-Z*.012f,.006f},
-                {tie+Y*.016f,.006f},{tie+Y*.114f,.006f}},ROPE,8);
+                {tie+Y*.016f,.006f},{tie+Y*.119f,.006f}},ROPE,8);
             V3 pole={.049f,.685f,.088f};
-            geo::tube(m,{{pole-X*.617f,.025f},{pole-X*.48f,.035f},{pole-X*.295f,.036f},
-                {pole,.029f},{pole+X*.322f,.032f},{pole+X*.562f,.027f}},WOOD,14,0xa28975);
+            geo::tube(m,{{pole-X*.617f,.022f},{pole-X*.612f,.025f},{pole-X*.48f,.035f},{pole-X*.295f,.036f},
+                {pole,.029f},{pole+X*.322f,.032f},{pole+X*.558f,.027f},
+                {pole+X*.562f,.023f}},WOOD,24,0xa28975);
+            for(int side:{-1,1}) {
+                // A removable yoke sits in a pair of lined stone shoes.
+                // The seat follows the taper of the wood. Cord stops at
+                // the inside cheeks arrest axial motion under the load.
+                float rad=side<0?.0346f:.0311f;
+                V3 centre{side*.389f,pole.y,pole.z};
+                geo::ashlar(m,centre-Y*.056f,{.113f,.039f,.137f},LIMESTONE,
+                    seed+side,.005f,0x938270);
+                std::array<V3,12> section,prev{};
+                for(int i=0;i<=32;i++){
+                    float a=(i/32.f-.5f)*3.66f;
+                    V3 direction={0,-cosf(a),sinf(a)};
+                    float ru=rad+.014f+.006f*cosf(a);
+                    for(int k=0;k<6;k++) {
+                        float x[]={-.046f,-.043f,-.038f,.038f,.043f,.046f};
+                        float bevel=k==0||k==5?.004f:0;
+                        section[k]=centre+X*x[k]+direction*(rad+bevel);
+                        section[11-k]=centre+X*x[k]+direction*(ru-bevel);
+                    }
+                    if(i)for(int k=0;k<12;k++){
+                        int q=(k+1)%12;
+                        m.quad(prev[k],section[k],section[q],prev[q],k<5?BRONZE:LIMESTONE,
+                               k<5?0xb49371:0xae9583);
+                    }
+                    if(i==0||i==32)for(int k=0;k<5;k++) {
+                        if(i)m.quad(section[k],section[11-k],section[10-k],section[k+1],BRONZE);
+                        else m.quad(section[k],section[k+1],section[10-k],section[11-k],BRONZE);
+                    }
+                    prev=section;
+                }
+                std::vector<geo::Knot> stop;
+                for(int k=0;k<=120;k++) {
+                    float a=TAU*k/30;
+                    stop.push_back({centre-X*(side*(.05f+.00031f*k))
+                        +(Z*sinf(a)-Y*cosf(a))*(rad+.004f),.0052f});
+                }
+                V3 tip=stop.back().p;
+                stop.push_back({tip+V3{side*.015f,-.011f,.002f},.005f});
+                stop.push_back({tip+V3{side*.028f,-.007f,.018f},.005f});
+                stop.push_back({tip+V3{side*.027f,.024f,.036f},.005f});
+                stop.push_back({tip+V3{side*.02f,.046f,.028f},.004f});
+                geo::tube(m,stop,ROPE,10,0xbe9668);
+            }
             std::vector<geo::Knot> line;
             for(int j=0;j<=96;j++) {
                 float a=TAU*j/24;
@@ -2047,13 +2321,27 @@ struct District {
             {.317f,.027f},{.074f,.033f},{0,.022f},{0,.045f}},TERRACOTTA,24,0xc7ae8d);
         use(water,f*at(0,.393f,.304f)*rotX(PI*.5f+.10f),std::move(spout));
         Mesh run;
-        geo::tube(run,{{{0,.368f,.296f},.009f},{{0,.357f,.392f},.009f},
-            {{0,.344f,.592f},.007f},{{0,.34f,.624f},.007f},{{0,.325f,.652f},.005f},
-            {{0,.293f,.685f},.0046f},{{0,.214f,.726f},.0038f},{{0,.058f,.766f},.003f}},WATER,8);
-        for(int i=0;i<4;i++) {
-            float z=.509f+i*.366f,y=.064f-.009f*i;
-            geo::ellipsoid(run,{0,y,z+.184f},{.027f,.009f,.207f},WATER,18,8);
+        geo::ashlar(run,{0,.087f,.505f},{.203f,.108f,.046f},TERRACOTTA,seed+481,.009f,0x9d6949);
+        geo::tube(run,{{{0,.381f,.296f},.011f},{{0,.363f,.392f},.011f},
+            {{0,.347f,.592f},.009f},{{0,.342f,.624f},.008f},{{0,.325f,.652f},.0073f},
+            {{0,.293f,.685f},.0066f},{{0,.214f,.726f},.0058f},{{0,.058f,.766f},.0049f}},WATER,14);
+        // The impacted stream backs up at the inlet. Follow the fall
+        // of the jointed tiles with a single continuous free surface.
+        std::vector<geo::Knot> stream;
+        for(int i=0;i<=84;i++) {
+            float z=.52f+i*.0173f;
+            float fall=.025f*(z-.502f);
+            float ripple=.0019f*cosf(z*161)*bell((z-.766f)*16)+.0009f*sinf(36*z);
+            stream.push_back({{.003f*sinf(z*26),(.054f-fall+ripple)*2.5f,z},
+                              .048f+.003f*sinf(z*42)});
         }
+        stream.push_back({{0,.012f,1.995f},.041f});
+        stream.push_back({{0,-.009f,2.023f},.032f});
+        Mesh pour;
+        geo::tube(pour,stream,WATER,32,0xa7c9ba);
+        geo::append(run,pour,scale({1,.4f,1}));
+        geo::lathe(run,{0,0,2.175f},{{.002f,.188f},{.014f,.193f},{.016f,.177f},
+            {.015f,.108f}},WATER,48,0x9d9076);
         use(sill,f,std::move(run));
         pot(Item::Hydria,f,crockery,{-.692f,0,-.253f},.752f);
     }
@@ -2274,6 +2562,26 @@ struct District {
         w.view(name+"-detail",d.eye,d.aim,d.angle);
     }
     void cameras() {
+        inspect("rim",
+            {{102.652f,22.877f,9.471f},{103.454f,22.471f,10.124f},21},
+            {{103.002f,22.437f,10.016f},{103.343f,22.526f,10.222f},25},
+            {{103.447f,22.77f,10.507f},{103.362f,22.55f,10.212f},28},
+            {{103.211f,22.366f,10.438f},{103.317f,22.507f,10.231f},34});
+        inspect("shoe",
+            {{93.22f,18.295f,57.185f},{92.84f,18.080f,57.432f},34},
+            {{93.835f,18.222f,57.14f},{93.612f,18.080f,57.438f},33},
+            {{93.083f,17.992f,57.518f},{93.220f,17.808f,57.844f},24},
+            {{93.62f,17.984f,58.434f},{93.214f,17.745f,58.131f},33});
+        inspect("outflow",
+            {{93.477f,18.535f,58.659f},{93.243f,17.468f,58.911f},49},
+            {{93.797f,18.033f,59.969f},{93.22f,17.46f,59.368f},38},
+            {{93.569f,17.882f,58.564f},{93.227f,17.499f,58.408f},31},
+            {{93.022f,17.838f,59.989f},{93.224f,17.45f,59.564f},37});
+        inspect("journal",
+            {{106.336f,21.816f,12.82f},{106.312f,21.821f,12.184f},32},
+            {{106.844f,21.826f,12.394f},{106.31f,21.858f,12.17f},29},
+            {{106.035f,21.841f,12.421f},{106.246f,21.795f,12.219f},26},
+            {{106.036f,21.811f,12.277f},{106.207f,21.921f,12.195f},30});
         inspect("load",
             {{110.935f,19.732f,44.163f},{110.469f,19.364f,42.108f},46},
             {{109.484f,20.112f,43.664f},{110.42f,19.483f,42.163f},43},
