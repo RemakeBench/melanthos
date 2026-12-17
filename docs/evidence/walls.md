@@ -237,3 +237,74 @@ Use preview at 928 × 522, two indirect bounces, denoising on, renderer seed 42,
 | East 12 | 11 / −0.97 | 16 / +0.74 |
 
 The repeated hinge view first looked into the closed cover. Moving across the hinge reveals both fixed ends and the central barrel in deck 8. Light still filters between adjacent boards and through the clearance at the head of the rising door. Narrow streaks mark the ground at the bottom bevels. Compare the distinct pale headers in foot 2 with the broad plane in the earlier 7. The stonework still receives less direct light than the reference, especially at the tower front. Some angular chips remain visible above the packing in foot 4. The bank on the east is mostly in shade.
+
+## Fourth inspection · ridge and crossing
+
+Return to reviews 109 and 122. Use [clay](../../out/scratch/walls-r4/clay/) before [colour](../../out/scratch/walls-r4/colour/). The four two-column sheets read across, then down. Compare ridge 1 with [reference 7](../../refs/ref7.png) and the [preceding rehearsal](../../out/scratch/rehearsal/pair-7.png). The [predecessor detail](../../out/scratch/walls-r4/before.png) shares the 20° framing of ridge 3. That single comparison uses the prior full assembly on studio, 1120 × 630 at 9 samples, reduced to 824 px. New context panels include terrain, walls and houses. The planting, bowl, port and remaining modules belong to the separate integrated rehearsal.
+
+### Construction and sightlines
+
+Short, roughly squared stone now fills space between longer headers in the windward wall. The joints stagger within a course. Near the top, inclined flags bridge adjacent risers while the walking treads retain their levels. The returns carry the parapet across the tower corners. Projecting tongues of stone and darker grit fill the cuts beneath the lowest headers. Compare the bed of the curtain with the much steeper returns at the west and northeast towers. Broken fragments lie on planes fitted to the ground. The boulder on the northeast bank still covers part of that bed.
+
+The first version showed hard triangular highlights. Subdividing the stone surfaces, smoothing the edges of old breaks and using the coarse bedrock finish for unworked faces helped the finer joints read together. Reference 7 has stronger raking sun along the front. In this view the nearest tower's right cheek catches direct sun and its front stays in shadow. The [two sight samples](../../out/scratch/walls-r4/targets.txt) from the registered eye first hit the tower deck at 39.086 m and gallery at 41.695 m. These are the two tower rays from `vegetation_spur` against the partial scene. Only the assembled run tests the tree and sky openings.
+
+At the east gate five sill stones carry the transverse crown 626 mm outside the centreline. The crown follows the fall of the road and rises up to 22 mm over the road, increasing to 41 mm beside the shoes. Two worn tracks reduce the rise. Both surveyed lane centres remain at Y 17.5000. The lanes record bare grade, so use the raised stone surface under a foot at the sill itself. The [survey](../../out/scratch/walls-r4/survey.txt) also repeats all six staff supports.
+
+The first cut missed the diagonal of a shoe by 10.4 mm. The final heel clears that diagonal and the long edges have been trimmed at intermediate stations across each board. The checks include the analytical sill profile plus 2 mm, and a 672 × 760 mm rectangle over each plinth up to 52 mm above the pivot bed. Both leaves have **15.4 mm least sampled clearance**. Their closed tips both reach Y 17.5413. The level bar remains at Y 18.929. The survey takes 97 orientations for cutting, then checks 73 at eleven stations across each board and three across the thickness. These samples do not test every continuous contact or loose stone.
+
+### Map for both passes
+
+See the [inventory](../../out/scratch/walls-r4/labels.tsv) and cameras [open](../../out/scratch/walls-r4/views.tsv), [partway](../../out/scratch/walls-r4/middle-eyes.tsv) and [closed](../../out/scratch/walls-r4/closed-eyes.tsv). All panels are at zero seconds except ridge 2, a film sample at 48.000 s. The hatch and gate are static checking positions. The live town uses the open position.
+
+| Sheet and panels | Exact cameras and position |
+| --- | --- |
+| ridge.png 1–4 | 7, walls-film-1440, walls-ridge, walls-western-face |
+| ridge.png 5–8 | walls-lip-face, walls-lip-oblique, walls-lip-join, walls-lip-detail |
+| bed.png 1–5 | walls-bank-face, walls-bank-join, walls-bank-detail, walls-western-angle, walls-western-pad |
+| bed.png 6–10 | walls-bend-pad, walls-crag-foot, walls-crag-pad, walls-cape-pad, walls-bend-foot. For 10 use eye (−217.952, 48.9, −84.11) to clear the foreground rock |
+| bed.png 11–14 | walls-rise-west, walls-rise-east, houses-bank-face, houses-bank-oblique |
+| deck.png 1–4 | walls-deck-oblique, walls-pin, walls-lid, walls-ledge open |
+| deck.png 5–8 | walls-lid, walls-knuckle, walls-pull, walls-pull-join with lid upright. The opposite eye at 6 clears the brace |
+| deck.png 9–12 | walls-lid, walls-ledge, walls-pull, walls-pull-join with lid closed |
+| deck.png 13–14 | walls-deck-join open then closed |
+| east.png 1–4 | walls-swing, walls-grade, walls-saddle, walls-saddle-heel open |
+| east.png 5–6, 7–8 | walls-swing, walls-grade at 45° then shut |
+| east.png 9–14 | walls-toe, walls-saddle, walls-east-lock, walls-overlap, walls-rake, walls-saddle-heel shut |
+
+| Inventory label | Where to inspect |
+| --- | --- |
+| walls.curtain | Ridge 1, 3, 5–6 and bed 1–3. Upper and lower courses and the return into a tower |
+| walls.parapet | Ridge 3, 5–8. Tilt of flags on the rise and packing under the cap |
+| walls.walk | Ridge 6–8. Clear walking face under the new coping |
+| walls.tower | Ridge 1, 3–5 and bed 4–10. Header ends, limestone keys and buried foot |
+| walls.gallery | Ridge 1, 4–6 and deck 1, 3. Wall above the walk, sight opening and upper curb |
+| walls.deck | Deck 1–4, 13–14. Pegged floor, tongues in seams and joists |
+| walls.hatch | Deck 1, 3–14. Stops, knuckles, ring pivot and hollow in the last board |
+| walls.land | Bed 11–14, east 1–4, 7–10, 13–14. Bank packing and raised sill against the sockets |
+| walls.leaves | East 1–14. Sweep to the bar stop, weather strip, toe and pivot clearance |
+
+Unchanged work remains mapped above. For `walls.stair` use first inspection stairs, for `walls.eyes` use second inspection staff and wind, and for `walls.quay` and `walls.quay.roof` use first inspection quay and roof plus second inspection entries.
+
+### Settings and limitations
+
+On studio's A40 use the frozen release renderer `build/walls-r4/shot` for both passes. Use `--only terrain,walls,houses` with `POLIS_WALL_BED=1` for open. This built in 66.274 s with 21,325,437 unique triangles and 1,359,200 placements. Use `--only terrain,walls` with `POLIS_WALL_HALF=1` for middle or with `POLIS_WALL_SHUT=1` for closed. These took 57.637 and 58.190 seconds respectively with 14,933,355 unique triangles and 897,809 placements. The open cache was released before building the middle position to stay within the shared space. The open images remain.
+
+All inspection renders use 960 × 540 with denoising, centred 1/60 s shutter, sampling seed 42 and wall seed `0x2106fea9`. Use the registered light except east, which uses light 1 throughout. Use two indirect bounces except deck 14, which uses five. Build the two-column sheets with `analyze sheet` at panel widths 404 px for ridge, 317 for bed, 322 for deck and 321 for east. Entries below give samples per pixel and exposure in stops.
+
+| Panels | Clay | Colour |
+| --- | --- | --- |
+| Ridge 1–3, 7–8, bed 6, 9, 13–14 and deck 1–4 | 8 / −0.56 | 13 / 0 |
+| Ridge 4–6, bed 1–5, 11–12 and east 1–2, 4 | 9 / +0.76 | 15 / +1.14 |
+| Bed 7–8 | 8 / −0.56 | 15 / +1.14 |
+| Bed 10 | 10 / +0.87 | 15 / +0.47 |
+| Deck 5–8 | 10 / −0.51 | 15 / +0.40 |
+| Deck 9–12 and east 10, 12 | 11 / −0.65 | 15 / +0.46 |
+| Deck 13 | 12 / +2.82 | 18 / +4.38 |
+| Deck 14 | 46 / +4.92 | 68 / +7.06 |
+| East 3 | 9 / +0.76 | 13 / 0 |
+| East 5–6 | 11 / +0.72 | 15 / +1.67 |
+| East 7–9, 11, 13–14 | 11 / +0.79 | 15 / +2.03 |
+
+On the shared device the clay render of 7 took 0.285 s with PNG output. Colour at frame 1440 took 0.716 s and the closed soffit took 2.567 s. The underside needed a larger sample count and longer light paths. Some grain remains in this deep shadow.
+
+The last lid board has a hollow cut into its face for the folding ring. The middle position lifts the ring off its seat and exposes the through pin. Turn back to the closed view to see how the ring fits within the depth of the board. A loose tongue between floorboards interrupts the long bright seams from below. Compare deck 13–14 for the effect on light entering the room. At the east gate the former bright wedge has narrowed across the crossing. Daylight remains under the clearance cut beside the high shoe in east 14. The clay sill is pale in direct sun. The two sides of the seam read most clearly in east 9–10. The street shoulders behind the kerbs remain shaded. The images only establish the visible bearing surfaces.
