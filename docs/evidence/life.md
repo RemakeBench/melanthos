@@ -564,3 +564,58 @@ For [the three windows](../../out/scratch/life-r7/native.txt), both passes use 3
 In seats, the caller holds his hand high against the bright floor. The shorter turquoise figure bends toward him. The opposite players have their shoulders at different heights and stand at several depths. The outer pair on the left still overlap at the hem, and the player nearest the lower edge stands apart because of the space kept open for the hand match. In bridge, the market palm sits above the awning against the dark bay. The fingertips approach the stone lintel. Motion softens the first hand and another performer approaches the caller's raised hand from behind in the second view.
 
 In phrase the first claps open to a wide diagonal, then the short gold tunic on the opposite side leans toward the gap. The turquoise figure beside the caller comes close to his free forearm near 863. In rise the companies are legible mainly as two groups of silhouettes and shadows. Wrist angle and sole height are too small there to inspect. The side view in foot also foreshortens the lifted sandal. Use the front view for the air gap and the overhead row in palm for the two hands coming apart.
+
+## Closing assembly · Identifying the people in the wide views
+
+The [neutral sheets](../../out/scratch/life-context/clay/) and [matching colour sheets](../../out/scratch/life-context/colour/) use the frozen [closing assembly](../../out/scratch/closing/inputs.txt) at `968af6d`. Read **market, escort and greeting** as one walking party. **Stage** shows two people in different places on a raised platform. **Harbour, boat, workers and transfer** follow two shore crews. **Distance** locates the summit visitors and theatre audience. Read across each row, then down, and inspect all nine neutral sheets before opening the colour set. The [ray checks](../../out/scratch/life-context/rays.txt) project positions to a 3840 × 2160 gate from the top left. They also record the first object reached through the lens centre.
+
+### The five walkers in the square
+
+* **Market** follows the film lens at 648, 660, 672, 684, 696, 707, 714 and 719. In the first panel find the pot on the stall, then the upright figure just beyond its right edge. The walker with a mantle over one shoulder emerges from behind the stationary stallside speaker. The lower hand is obscured early in the crossing. The right hand comes level with the head in panel 6 and rises above it in 7–8. The table gives horizontal positions of that walker's head, in percent of each panel width.
+* **Escort** holds the group at 648, 684, 707 and 719, one instant per row. Left is `life-walkers-company`. Right is the reverse `life-walkers-answer`, looking toward the water. On the right, the basket crosses ahead of the greeter and the short tunic enters behind him.
+* **Greeting** uses `life-walkers-greeting` at those four times. In the first two panels the foreground speaker's arms cross the walking figure. Follow the hem and planted foot beyond this speaker. In colour the speaker wears a yellow skirt. The red mantle belongs to the moving figure farther back.
+
+| Frame | 648 | 660 | 672 | 684 | 696 | 707 | 714 | 719 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Head X (%) | 29.7 | 30.6 | 31.5 | 33.4 | 35.5 | 37.6 | 39.4 | 41.0 |
+| Palm ray first reaches | Jars | Neighbour | Walker | Walker | Neighbour | Walker | Walker | Walker |
+
+All five have the label `life.walkers` with placement tag `crossing`. In the locator, W0 is the short tunic behind the greeter, W1 the greeter, W2 the basket, W3 and W4 the more distant two. At 719 the raised palm is at (1681.55,1137.49). The planted pairs talking by the stalls are `life.neighbours`. The separate [hand match](../../out/scratch/life-r7/colour/bridge.png) shows the next caller in the theatre.
+
+### The two people against the stage wall
+
+**Stage** pairs frame 0 on the left with 792 on the right. Both figures keep their marks about 10.3 m apart. Both are `life.neighbours`. In the first row, camera 5, their heads are at 50% and 64% of the width in the shaded strip under the roof. The people in the sun below them are rehearsing. The second row, `theatre-platform-face`, brings the heads to 17% and 55%. The listener stands left of the left doorway. The speaker stands just right of the centre doorway.
+
+The third row, `life-chorus-stage`, isolates the speaker in blue. The fourth row, `theatre-porch-oblique`, puts the listener closest to the lens at the left. In these two samples the speaker's right palm shifts 167 mm and the listener's 55 mm. The motion is subtle in the shadow. These are standing gestures and the pair are too far apart for the images to establish a conversation between them.
+
+### The handoff above the work boat
+
+| Sheet | Time and lens | Identification |
+| --- | --- | --- |
+| Harbour | Left 0, right 1799. Above, numbered 8 and the last moving lens. Below, `life-shore-market`. | In the wide frames the west pair stands above the moored boat at 27% of width. The middle pair is at 37.5% by the lit gate. The nearer lens looks in over the boat toward the water steps. |
+| Boat | 8 above 1799. Window 1008 × 382 from (764,1082). | Look just above the boat's left half, a little right of the rack under the awning. The middle pair stands under the next awning at right. |
+| Workers | Left 8, right 1799. Windows 320 × 178. Upper row from (882,1174), lower from (1280,1174). | West pair above the boat and middle pair by the gate, both near the centre of their own panels. Compare the space between their upper bodies. |
+| Transfer | Rows at 1740, 1764, 1782, 1799. `life-shore-handover` left and `life-relay-dusk` right. | The west and middle pairs seen at working distance, left and right respectively. The giver wears red at the west post and blue at the middle post. The two receivers wear pale cloth. |
+
+In transfer the viewer can follow `life.giver` carrying the suspended package from the left, both people leaning into the bars, then `life.receiver` taking it alone on the right. The middle pair shares the grip at 1764. The west pair is about 11 frames behind. That explains why the giver's hands are still close to the staves in the third row of the west column. Both hands have cleared the package in the last row. These are stationary handoffs on the quay. The boat stays at its mooring.
+
+The [first-hit count](../../out/scratch/life-context/area.txt) separates optical access from legibility. At 4K in 8 the western figures together span X = 1019–1070, Y = 1235–1276. The bale occupies 110 pixel centres in a 14 × 9 rectangle and the bars only 30. The boat, rack and clothing merge in the printed view. Recasting rays that first hit a ship, ignoring all `ships.*` geometry, reveals four extra samples of the western receiver in 8 and five in 1799. These fall behind `ships.hawsers` at the feet. The hull itself left the load clear on this grid. The wide frame does not resolve how the hands take the weight.
+
+### Distant cast in 1 and 7
+
+**Distance** has three columns. The first uses the numbered camera unchanged. The next two keep the same eye, light, focus and aperture while aiming at the cast with a narrower vertical angle. These are inspection views only.
+
+| Plate | Middle | Right |
+| --- | --- | --- |
+| 1 | Summit and stair at 4.77° | Court wall at 0.618°. Follow the four heads left to right in front of the red wall. The person under the first column is `life.offering`, with three `life.worshippers` to the right. |
+| 7 | Upper benches at 4.79°. The seated group is left of the tall cypress. | Stage at 5.61°. The two `life.neighbours` stand under the roof. Two `life.chorus` figures overlap above the retaining wall at lower left. |
+
+In 1, the [head and chest rays](../../out/scratch/life-context/sight.txt) reach four heads at X = 2615, 2627, 2640 and 2651. The wall conceals most of their bodies. At one first-hit ray per pixel centre, just 22 rays reach any part of these four people. Two more touch another visitor farther right. In 7, five spectator head centres and two stage heads have clear paths. Some part of seven seated figures reaches the pixel grid. The revetment hides the caller and most of the chorus. Two actors from the answering group project on top of one another near X = 1337. These counts use pinhole rays at shutter centre and geometric first hits. Aperture, sampling noise, atmosphere and image reduction can all reduce what a viewer discerns.
+
+### Capture details
+
+The [shot list](../../out/scratch/life-context/picks.txt), [print widths](../../out/scratch/life-context/print.txt) and [log](../../out/scratch/life-context/matched.log) refer to the [registered cameras](../../out/scratch/closing/views.tsv). Non-numeric shot names take the `life-` prefix except for `theatre-` names and the three window names. All times are absolute frames at 30 fps, with zero for an unmarked view. The letter f followed by a frame selects the moving camera. The west handoff uses the registered lens with a capture-time lighting override from 1 to 8 to match dusk. All other views use their own lighting. The separate [distance log](../../out/scratch/life-context/distance.log) records the tighter diagnostic targets and [print width](../../out/scratch/life-context/distance-print.txt).
+
+The [study driver](../../out/scratch/life-context/study.cpp) read the frozen city and made 40 clay views followed by their colour matches. Each uses 768 × 432 and five samples per pixel, except 8 and 1799 at 3840 × 2160 and three samples for the dock windows. The full gate at three samples is grainy. The [distance driver](../../out/scratch/life-context/distance.cpp) used six samples at 1920 × 1080 for 1 and 7, then nine at 1024 × 576 for each closer look, with the same neutral then colour order. Both runs used seed 42, two indirect bounces, denoising, zero shutter width and −0.78 EV clay followed by 0 EV colour. GPU allocation on the closing RTX 4090 lasted 27.489 and 10.673 s respectively. The study driver creates the three windows from existing pixels after rendering.
+
+Only the inspection programs in `build/life-context` were compiled for this check. They read `build/closing/city.bin` and its cast log. The [locator](../../out/scratch/life-context/locate.cpp), [wide view checks](../../out/scratch/life-context/sight.cpp) and [area count](../../out/scratch/life-context/area.cpp) use the ordered placements for all 358 people. The area count uses one ray per pixel centre in the relevant windows, with no ray filtering on the first pass. The proof changes no camera, pose or lighting in the shared assembly.
