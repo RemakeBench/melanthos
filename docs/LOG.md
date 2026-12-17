@@ -3098,3 +3098,20 @@ Prioritise **spur bearing, wound edges and crowns**. The [tip test](../out/scrat
 | Track | 4 | 4 | 288, 324 and crop, 342. Painted eye, sheer, furled yard, ranks and changing blade angle. Regular white dots. |
 
 Prioritise **shoulder, lap and spray**. Blend chest into shoulder as the arm swings, pull the tunic edge clear, resolve separate thighs with a slack inner fold and vary compression where belt and seat meet cloth. Carry disturbed water astern of each entry with varied persistence. Compare 1 and 6 for propulsion, 2–5 for worn edges and dress, 7–8 for air. Focused harbour build. Continuous motion, submerged gaps and internal fastenings are only partly visible.
+
+## 127 · Where the trunk divides at the ledge
+
+**Minimum 2/5 clay and final for each olive.** A new reviewer locked all five [neutral sheets](../out/scratch/vegetation-r10/clay/) before [colour](../out/scratch/vegetation-r10/colour/), both target sheets and all eight originals. [Map and section](evidence/vegetation.md#inspection-10-sheets) for `7fa4924`.
+
+| Subject | Clay | Final | What reads |
+| --- | ---: | ---: | --- |
+| Spur setting | 4 | 4 | Setting 1–2 and Profile 3–4. Lean and asymmetrical fork above rock. |
+| Spur contact | 3 | 3 | Seat 1–4, 9–10, Profile 1–2. Flare enters earth. Facets and dark seam below. |
+| Spur roots | 2 | 2 | Clasp 1–4. Smooth tubes meet coarse ribs abruptly. Little sign of taper or division down the crack. |
+| Spur wound | 3 | 3 | Break 1–5. Torn fibres in deep recess, thick pleated ring projects. |
+| Hillside setting | 4 | 4 | Setting 3–4 and Profile 5–6. Shade under branching upright crown. Soft bark. |
+| Hillside contact | 3 | 3 | Seat 5–8. Enters grade on high side, narrows above shallow debris below. |
+| Hillside roots | 2 | 2 | Clasp 5–8. Angular hooks arch out of stem without change in thickness. |
+| Hillside wound | 3 | 3 | Break 6–10. Jagged shadowed interior, repeated swollen lip. |
+
+Prioritise **branching at grade, support and wound**. Continue bark ribs into flattened forks along the joints. Break the mound into smaller hollows, broaden the low buttress and partially bury stones. Distinguish the two breaks with incomplete healing and grey dry fissures. The [revised test](../out/scratch/vegetation-r10/section.txt) verifies no outer column with more than 50 mm of air on the grid. The junction still fails visually. Compare bark and weathering against 4, 5 and 7. No equivalent close view in the originals. Concealed support, species, cultivation and city placement are uncertain from the sheets.
