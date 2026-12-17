@@ -2673,3 +2673,39 @@ Prioritise **E at 44, D at 133–146 and B**. Blend rotation across tapered feat
 | headlands.beds | 3 | 3 | Cape A–D. Inlet walls and spur, projecting buttress plates end abruptly on smooth ground. |
 
 Prioritise **seabed, headlands and east island**. Interrupt crests and accumulate sediment against stones at the entrance and berth. Carry cape C–D across the slope with broken toes of fallen stone. Chip slab ends while preserving joints. Compare the entrance in 1 and fractures in 1, 3 and 8. The separate depth probes found at least 8.038 m in the entrance lane and 2.862 m at the berth. Images alone cannot confirm draft or hidden bearings. See 110 for moving water.
+
+## 108 · The occupied harbour and the ascent
+
+**Minimum 3/5 clay and final in both sets.** New independent reader saw all four neutral sheets first. City [clay](../out/scratch/assembly111/clay/) then [colour](../out/scratch/assembly111/colour/), timing samples [clay A](../out/scratch/union111/clay-a.png) and [B](../out/scratch/union111/clay-b.png) then [colour A](../out/scratch/union111/colour-a.png) and [B](../out/scratch/union111/colour-b.png). Compared the eight pairs, both boards and all eight original files. Scope is each composition as a whole. Use source `070280c` with [input hashes](../out/scratch/union111/inputs.txt). See [measurements](HANDOVER.md#the-departure-of-the-gull).
+
+| Pair | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| [1](../out/scratch/assembly111/pair-1.png) | 3 | 3 | Square sail approaches rubble arms. Matching landmarks, thin waterfront activity, compressed town and faint theatre. |
+| [2](../out/scratch/assembly111/pair-2.png) | 4 | 4 | Columns and capitals carry painted frieze and carved gable. Worshippers at altar. Less foreground detail and wear. |
+| [3](../out/scratch/assembly111/pair-3.png) | 4 | 4 | Woven shade, produce, spoked cart and stoa establish trade. Cliff climb dominates. |
+| [4](../out/scratch/assembly111/pair-4.png) | 4 | 4 | Rafters carry tiles above plaster and rubble. Potters, washing and pack traffic. Regular paving. |
+| [5](../out/scratch/assembly111/pair-5.png) | 3 | 3 | Stepped auditorium and braced stage. Broad bare orchestra, evenly spaced cast and sparse coast. |
+| [6](../out/scratch/assembly111/pair-6.png) | 4 | 4 | Planking, bound sail, steering oar, rope on post, plank and carriers show unloading. Sparse shipyard behind. |
+| [7](../out/scratch/assembly111/pair-7.png) | 3 | 3 | Coursed wall with projecting towers encloses town. Repeated parapets, bare foreground, miniature impression. |
+| [8](../out/scratch/assembly111/pair-8.png) | 3 | 3 | Rigged bows frame fire returns and sanctuary. Strong dusk, indistinct quay and processional route. |
+
+| Frame | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| 108 | 3 | 3 | Sailing entry. Sheds and shore seem isolated. |
+| 252 | 4 | 4 | Hull, quay, ropes, woven carriers and porters connect. |
+| 324 | 3 | 3 | Oared ship before open sheds. Repeated crews and obscure water contact. |
+| 431 | 3 | 3 | Stoppered amphorae in cord cradles. Rims, ties and cages repeat. |
+| 432 | 3 | 3 | Open pitchers and jars on timber. Smooth foot and handle joins. |
+| 540 | 4 | 4 | Loaded animal and pedestrian link shaded shop to sea. |
+| 648 | 4 | 4 | Working square framed by baskets, carts and portico. Abrupt climb. |
+| 792 | 3 | 3 | Actors beneath tiered seating. Spacing and gestures repeat. |
+| 936 | 4 | 4 | Aisles and banked seats wrap floor. Stage and circulation clear. |
+| 1068 | 3 | 3 | Fluted columns frame passage. Blurred foreground, chunky joints and empty threshold. |
+| 1206 | 4 | 4 | Drums, capitals and painted relief lead to cropped gable. |
+| 1295 | 3 | 3 | Hand under offering. Fingers merge at this size, angular wrist. |
+| 1296 | 3 | 3 | Bowl above rocky bank among houses. Exposed rim and abrupt grade. |
+| 1512 | 3 | 3 | Moles, square and theatre legible, repeated roofs and little activity. |
+| 1620 | 3 | 3 | Blocks on lines suspend bundled sail, nearly identical scallops. |
+| 1764 | 3 | 3 | Boats frame lit quay. Few distinct working groups across water. |
+
+Prioritise **7, 1 and 1068**. Look obliquely along less uniform parapets with rocks and scrub at the tower foot. Group handlers, awnings, ramps and moored craft at the working edge. Separate market and terraces. Bring the threshold, jambs and paving into focus and show a passerby. Small sheets limit fine joints. The closer finger study in 103 does not settle readability at this scale. No inference of continuous movement between samples.
