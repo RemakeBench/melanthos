@@ -3259,3 +3259,21 @@ Prioritise **dusk, temple and company**. Bring nearer bows into the frame, carry
 | Setting 3–4 | 4 | 4 | Crown and shadow fit the slope. Narrower and greener than the reference. |
 
 Prioritise **root taper, wound rims and bark**. Follow each ridge into the soil around rock, break the lips into varied splinters along grain and carry fissured grey-brown bark through the forks. Compare 4, 5 and 7. Visible growth and support identify mature olive-like trees. Exact species, buried continuity, fruiting and human use remain unverified in these panels.
+
+## 135 · The loaded jars
+
+**Minimum 3/5 clay and final.** Fresh judge locked four [clay](../out/scratch/props-r7/clay/) sheets before four [colour](../out/scratch/props-r7/colour/) sheets, both boards and all eight originals. [Panel guide](evidence/props.md#trial-7--the-jar-cut-on-the-quay) for `f2b7f1c`. The four-module study covers the shared transport kit. The small boats have separate open jars.
+
+| Panel and subject | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| Joints A–B, props.freight | 4 | 4 | Broad lattice carrier supports the pointed jar at the belly. |
+| A–B, props.amphora and props.open | 3 each | 3 each | Sealed and open, two handles, dark bore. Small toes and little visible lean on wall. Depth uncertain. |
+| C, binding | 4 | 3 | Double bands and loops clear. The uprights look like soft rope in colour. |
+| D, shoulder, neck and stopper | 3 | 3 | Abrupt seams at thick handles, disc under two cords and a large rolled lip. |
+| Contacts A–B, harbour.freight | 4 | 4 | Ring bases on stone enclose toes. Pale speckled wear. |
+| C–D, ships.freight | 4 | 4 | Rack and rope through handles restrain repeated units against posts. |
+| E–F, life.amphora | 3 | 3 | Fingers wrap both handles. Even spacing and rigid wrists convey little weight. |
+| Route A–D, 360, 396, 427 and 431 | 4 each | 4 each | Sealed loads read on the quay. Similar shoulders and stopper profiles. |
+| 431 at native scale | 3 | 3 | Faceted lip underneath, abrupt roots and polygonal knot with mottled wear. |
+
+Prioritise **roots and lips, stiff ribs and wrist alignment**. Blend strap ends deeper into the wall. Round the knot crossing and localise abrasion. Separate cane from cord, expose the base weave and lean loose jars into support. Vary pressure across opposed fingers. Compare 3, 4 and 6. These frames leave hidden contacts, seal fit and carrying motion uncertain.
