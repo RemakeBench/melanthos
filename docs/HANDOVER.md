@@ -736,3 +736,31 @@ The [new host](../out/scratch/resume111/configure.log) reports a 46,068 MiB A40 
 The [sweep](../out/scratch/resume111/director.log) took 510.617 s with other work running. All 1,800 shutter centres, fifteen moves, the two holds and eight stills passed. Minimum clearance was 0.7587 m above the theatre revetment on frame 864. View 5 was 1.4403 m from the nearest bench. These measurements apply to the earlier lenses in [108](LOG.md#108--the-occupied-harbour-and-the-ascent).
 
 The three new reviews share that starting point. Use the [wind test](evidence/vegetation.md#fruit-in-reverse-light--planting-inspection-8) at `ad1358b` for the additional angles in 111. The [focused hillside](evidence/theatre.md#final-fit-of-the-rock-and-earth) in 112 uses `36c4492` and changes the exposed rock around the banks. The [water review](evidence/sea.md#round-11--harbour-shallows-and-the-open-reach) in 113 uses the original assembly with the `c792f2f` kernels. The later bank and kernel changes need a new full build together before production.
+
+## Reading reviews 90–113 against the inventory
+
+The [336 labels](../out/scratch/resume111/labels.tsv) describe assemblies. A label can have multiple contacts and states. For example, resolving the lower bearing on an open door leaves the top hinge to be checked separately. Read this index alongside [the earlier index](#reading-reviews-4689) and the per-subject tables in the [review log](LOG.md). The last column names visible issues that still require work at this snapshot. These counts do not include separate lighting, optics, motion or edit tests.
+
+| Prefix | Labels | Further reviews | Checks to carry forward |
+| --- | ---: | --- | --- |
+| terrain | 23 | 46, 60, 78, 96, 102, 107 | Erosion at roots, pinning between courses, slate shapes, parallel bed furrows and cape toes. |
+| walls | 13 | 68, 109 | Meeting gap of shut leaves, underside of deck lid and rock at tower foot. |
+| acropolis | 13 | 56, 74, 80, 99 | Load path through cut on turns, inner bearing and shoulder against the cliff. |
+| temple | 10 | 65, 98 | Fruit membranes, carved horses, gestures under the moulding. |
+| sculpture | 18 | 67, 103 | Flow of both carved shores, knees and garment pressure on seats. Hands under bronze passed at close range. |
+| theatre | 12 | 54, 57, 75, 83, 100, 112 | Aisle edges, runnel and shelf bedding. Verify ensemble readability from above. |
+| agora | 16 | 49, 105 | Splash at impact, gravel transitions at aprons, water feeds and bearing at the stoa. |
+| harbour | 19 | 64, 86 | Shell cavities at waterline, overlapping stones on moles and landing scuffs. |
+| ships | 22 | 48, 82, 104, 108 | Furled sail repeats, workboat fitting, freight chocks and landing shadow. |
+| galleys | 8 | 63, 85, 108 | Crew variety, shoulder rotation, keel, bearings and slipway. |
+| houses | 39 | 52, 69, 88, 95 | Unseen upper pivots, backing at plaster losses, bonding and roof variation. |
+| potters | 30 | 47, 50, 55, 84 | Cistern outlet and pole, incremental gravel burial, crossing. |
+| market | 28 | 49, 53, 77 | Weak movement of the red canopy, stripe fixings, load restraint. |
+| vegetation | 13 | 59, 72, 89, 93, 104, 111 | Broken wood on both olives, roots and exposed fruit. |
+| understory | 11 | 73, 89 | Soil between plants, cereal sheath, mastic and layers of cover. |
+| animals | 11 | 70, 106 | Wing wrists, toes at water entry, sacks at pannier rims. |
+| life | 20 | 53, 66, 91, 108 | Exchange after release, weight shift on deck, formation and response. |
+| cloth | 10 | 55, 71 | Short rag, regular gusts on hems and response at loaded corners. |
+| effects | 20 | 76, 88, 104 | Fire and wick at ignition, cooking coals, kiln and forge, repeated smoke. |
+
+For `terrain.sea` follow 62, 79, 81, 90, 94, 101, 110 and 113. The section pairs in 94 address three hidden water contacts in 90. The exposed ridges at the island, offshore banding and trader wakes remain visible in 113. For the occupied lighting, lenses and cut compare 51, 57, 58, 61, 87, 92, 97, 100, 104 and 108 with the assembly studies. A successful clearance probe, colour match or projection test cannot raise a visual grade.
