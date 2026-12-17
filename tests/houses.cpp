@@ -247,6 +247,181 @@ int inlets(const char* cache) {
     return tested!=261||contact||bad;
 }
 
+// Intersect just one physical part. In particular, ignore the bronze
+// shoe itself when testing the supporting threshold and lintel below.
+float contact(const Scene& s,unsigned id,V3 from,V3 direction) {
+    auto f=inverse(s.placementPose(id));
+    V3 p=point(f,from),d=vector(f,direction);
+    float best=100;
+    auto scan=[&](const auto& self,unsigned root)->void {
+        auto& n=s.blas[root];
+        if(n.count==0) {
+            self(self,n.first); self(self,n.first+1);
+            return;
+        }
+        for(unsigned i=n.first;i<n.first+n.count;i++) {
+            auto& t=s.tris[i];
+            V3 r=p-t.a,h=cross(d,t.e2),q=cross(r,t.e1);
+            float det=dot(h,t.e1);
+            if(fabsf(det)<1.e-11f) continue;
+            float x=dot(r,h)/det,y=dot(q,d)/det;
+            if(x<0||y<0||x+y>1) continue;
+            float hit=dot(q,t.e2)/det;
+            if(hit>0) best=std::min(best,hit);
+        }
+    };
+    scan(scan,s.placementInstance(id).root);
+    return best;
+}
+
+// Shoe and strap pairs precede each opening in registration order.
+// Match them to the two fitted pivots in the common kit by position
+// and direction. The kit's upper socket points down into the stile.
+int bearings(const char* cache) {
+    auto s=Scene::load(cache);
+    auto shape=[&](unsigned id) {return s.blas[s.placementInstance(id).root];};
+    auto shoe=[&](unsigned id) {
+        if(id>=s.placementCount()||!s.label(id).starts_with("houses.")) return false;
+        auto b=shape(id);
+        return fabsf(b.lo.y+.033f)<.0001f&&fabsf(b.hi.y-.014f)<.0001f&&
+               fabsf(b.hi.x-.056f)<.001f&&fabsf(b.lo.x+.048f)<.001f;
+    };
+    int faults=0,pairs=0,measured=0;
+    float highest=0,deepest=0,largest=0,angular=0,minlap=1;
+    std::map<std::string,int> sample;
+    for(unsigned i=0;i<s.placementCount();i++) {
+        if(!shoe(i)) continue;
+        unsigned frame=i;
+        while(shoe(frame)) frame+=2;
+        if(frame-i!=4&&frame-i!=8) return 1;
+        for(unsigned j=i;j<frame;j+=2) {
+            bool top=(j-i)%4;
+            Affine a=s.placementPose(j);
+            auto unit=normalize(a.y);
+            float error=10,tilt=10;
+            unsigned pivot=0;
+            for(unsigned k=frame+2;k<std::min(s.placementCount(),frame+43);k++) {
+                auto b=shape(k);
+                if(fabsf(b.lo.y+.011f)>.0001f||fabsf(b.hi.y-.092f)>.0001f) continue;
+                auto c=s.placementPose(k);
+                if(length(c.p-a.p)>=error) continue;
+                error=length(c.p-a.p); tilt=length(unit-normalize(c.y)); pivot=k;
+            }
+            auto moving=s.placementPose(j+1);
+            error=std::max(error,length(moving.p-a.p));
+            tilt=std::max(tilt,length(unit-normalize(moving.y)));
+            if(!pivot||error>.0001f||tilt>.0001f) {++faults;continue;}
+            // The matching upper and lower straps follow the two pins.
+            auto strap=s.placementPose(pivot+2);
+            error=std::max(error,length(strap.p-a.p));
+            tilt=std::max(tilt,length(unit-normalize(strap.y)));
+            largest=std::max(largest,error);
+            angular=std::max(angular,tilt);
+            minlap=std::min(minlap,shape(pivot).hi.y-shape(pivot+2).lo.y);
+            std::string label(s.label(i));
+            ++sample[label+(top?" above":" below")];
+            ++pairs;
+            // The two dogs each extend 33 mm below the shoe into
+            // actual frame material. Test axis and both dog centres.
+            for(float x:{-.037f,0.f,.038f}) {
+                auto p=point(a,{x,.023f,0});
+                float depth=contact(s,frame+unsigned(top),p,-unit)-.023f;
+                highest=std::max(highest,-depth);
+                deepest=std::max(deepest,depth);
+                ++measured;
+                if(depth>(x==0?.011f:.033f)||depth<-.009f) {
+                    if(faults<4) std::printf("Check %s at %.4f %.4f %.4f under %.5f\n",
+                        label.c_str(),p.x,p.y,p.z,depth);
+                    ++faults;
+                }
+            }
+        }
+        i=frame-1;
+    }
+    for(auto& [tag,count]:sample) std::printf("%s %d\n",tag.c_str(),count);
+    std::printf("%d bearings, largest offset %.8f m, direction difference %.8f, "
+                "least pin height beyond ferrule start %.5f m.\n",pairs,largest,angular,minlap);
+    std::printf("%d timber and stone probes. Supporting surface %.6f to %.6f m "
+                "under seat, %d flags.\n",measured,-highest,deepest,faults);
+    return !pairs||faults||largest>.0001f||angular>.0001f||minlap<.074f;
+}
+
+// Trace three lanes along the actual roof and through each kerb. Start
+// on the earthen deck before the clay intake. Report the highest lip
+// separately from the total drop to the end of the projecting trough.
+int outlets(const char* cache) {
+    auto s=Scene::load(cache);
+    float lip=0,minDrop=1;
+    int n=0,rays=0,good=0;
+    for(auto& i:s.instances) {
+        if(s.label(i.id)!="houses.roof") continue;
+        auto b=s.blas[i.root];
+        if(b.lo.z>-.225f||b.lo.z<-.278f||b.hi.z<.549f||b.hi.z>.591f||
+           b.lo.x>-.116f||b.lo.x<-.17f) continue;
+        auto f=s.placementPose(i.id);
+        ++n;
+        for(float x:{-.021f,0.f,.021f}) {
+            float first=0,last=0,least=1.e5f,rebound=0;
+            bool through=true;
+            for(int k=0;k<=95;k++) {
+                float z=-.412f+.01f*k;
+                V3 p=point(f,{x,0,z})+V3{0,.18f,0};
+                plant_test::Ray ray{p,{.00001f,-1,.00001f}};
+                ray.cast(s,[](auto id){return id=="houses.roof";});
+                ++rays;
+                float y=p.y-ray.best;
+                if(k==0) first=y;
+                least=std::min(least,y);
+                rebound=std::max(rebound,y-least);
+                if(k>=34&&ray.id!=i.id) through=false;
+                last=y;
+            }
+            minDrop=std::min(minDrop,first-last);
+            lip=std::max(lip,rebound);
+            if(through) ++good;
+        }
+    }
+    std::printf("Outlets %d, surface samples %d, clear paths through kerb %d of %d. "
+                "Minimum fall %.5f m, largest local rise %.5f m.\n",n,rays,good,3*n,minDrop,lip);
+    return n!=84||good!=3*n||minDrop<.03f;
+}
+
+// At the uncut centreline of every stone bay, find the load-bearing
+// platform or retained ground. Ignore wall skins, objects and people.
+int footings(const char* cache) {
+    auto s=Scene::load(cache);
+    float low=1,high=-1;
+    std::map<std::string,int> hits;
+    int sections=0,flags=0,probes=0;
+    for(auto& i:s.instances) {
+        if(s.label(i.id)!="houses.socle") continue;
+        auto b=s.blas[i.root];
+        // A bay is expressed on 0..1 in the three local axes. The
+        // accompanying inner mud backing has a centred origin.
+        if(b.lo.y<-.025f||b.hi.y<.979f||b.hi.x<.958f) continue;
+        auto g=s.placementPose(i.id);
+        ++sections;
+        for(float x:{.162f,.5f,.838f}) {
+            auto p=point(g,{x,0,.5f});
+            plant_test::Ray r{p+V3{0,.12f,0},{.00001f,-1,.00001f}};
+            r.cast(s,[](auto id) {
+                return id=="houses.terrace"||id=="houses.gallery"||
+                       id=="houses.loft"||id=="houses.stair";
+            });
+            float overlap=.12f-r.best;
+            ++probes;
+            low=std::min(low,overlap); high=std::max(high,overlap);
+            ++hits[r.id==NONE?"empty":std::string(s.label(r.id))];
+            if(overlap<0&&flags++<5)
+                std::printf("Check %.4f %.4f %.4f overlap %.5f m.\n",p.x,p.y,p.z,overlap);
+        }
+    }
+    for(auto& [tag,n]:hits) std::printf("%s %d\n",tag.c_str(),n);
+    std::printf("%d bays, %d probes. Platform overlap %.5f to %.5f m. %d flags.\n",
+                sections,probes,low,high,flags);
+    return !sections||flags;
+}
+
 // Count visible labels to distinguish header blocks from wall plaster,
 // or otherwise similar roofs. This pinhole trace is at mid-shutter.
 int panels(const char* cache) {
@@ -335,6 +510,9 @@ int recesses(const char* cache) {
 }
 }
 int main(int argc,char** argv) {
+    if(argc==3 && std::string_view(argv[1])=="--footings") return footings(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--outlets") return outlets(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--bearings") return bearings(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--inlets") return inlets(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--lamps") return lamps(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--clear") return clear(argv[2]);

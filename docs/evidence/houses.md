@@ -486,3 +486,80 @@ On dev the frozen renderer and full cache are `build/terrain-r10/orbit` and `bui
 * All 62 [court crowns](../../out/scratch/houses-r5/vegetation_court.txt) and 22 [lane trees](../../out/scratch/houses-r5/vegetation_lanes.txt) cleared the sampled envelopes. The workshop branch stays at least 0.5897 m from the line and posts. Individual moving leaf tips were outside this survey.
 
 The stepped route and the gap below the sanctuary remain visible in 1 and 3. From 7 and the closer theatre pass, clay decks and short gables break the former band of ridge tiles. Several upper backs still follow a straight boundary, with small high shutters and similar tiled courses. The waterfront in 8 retains more uninterrupted masonry than the reference and has less contrast between the lamp groups. At the gate toes the dust carries through the first flags. A narrow straight change of texture survives nearer the upper kerb. The return close-ups still show a fine line on the plate in shoe 3 and regular ends under the high rafter. Bearing 2–3 show the lower member meeting the plaster and the stone below. The new mortar nearly fills the vertical joints in bond 4, with small recesses at the corners. Some lime speckling recurs across the upper walls. The isolated pots are rigid and the paired washing check in this assembly covers the two ends at a single instant.
+
+## Sixth assembly · upper bearings, earthen repairs and roof drainage
+
+Use the [clay sheets](../../out/scratch/houses-r6/clay/) before [colour](../../out/scratch/houses-r6/colour/) for `6f042d8`. The 261 plots use the same strip survey, including the 84 low roofs and 111 lattice lights. A binary comparison of full precision text records gave 1,433 identical anchors and paths against R5, including the tree centres, lamps and washing fittings. [Plot and opening log](../../out/scratch/houses-r6/summary.txt), [labels](../../out/scratch/houses-r6/labels.tsv) and [cameras](../../out/scratch/houses-r6/views.tsv) describe the housing selection. Other housing labels retain the exact panel keys in rounds 1–5. The small pilots outside the clay and colour directories are excluded from the final sets.
+
+### The hanging leaf
+
+In each sheet the camera prefix is `houses-` followed by the sheet stem. Panels 1 and 2 are `face` outside and `inside` in the room. Panels 3 and 4 show the two corners with `lintel` and `sill`, using `high` and `low` on the wide leaves where the broad view strikes the panel edge. Panels 5 and 6 use `head` and `foot` for the strap and stile. Panels 7 and 8 are `crown` and `heel`, grazing the shoe, thrust washer and turning collar. Read across then down.
+
+| Sheet | Label | Plot | Left opening, radians | Contact |
+| --- | --- | ---: | ---: | --- |
+| light-shut | houses.shutter | 2 | 0 | Exterior fastenings, two leaves against their stops |
+| light-ajar | houses.shutter | 20 | 0.572317 | Timber cheek inside the reveal and turning strap |
+| light-wide | houses.shutter | 5 | 1.218018 | Upper ferrule behind the swung plank and lower sill fixing |
+| upperdoor-shut | houses.inner | 3 | 0 | Hanging inside the upper room, light from next window |
+| upperdoor-ajar | houses.inner | 4 | 0.696000 | Aperture behind the upper shoe, clearance under the stile |
+| upperdoor-wide | houses.inner | 24 | 1.294370 | Inward leaf and lintel at large angle |
+
+These are six installed openings on different houses. Their positions are static. Only the visible side of a buried pin can be resolved optically. The survey matches the actual placements of each pair of sockets and straps to the shoes above and below the opening. A ray against the appropriate sill or head tests the centre of the pin and each of the two dogs. For all 9,386 bearings the [largest axis offset](../../out/scratch/houses-r6/bearings.txt) was 0.00000763 m. The pin projects 78 mm beyond the start of the ferrule. All 28,158 probes met supporting material within the insertion depths. The dark band below the upper flange in row four is the iron washer. The floor survey checks the opening under the stiles separately.
+
+### Masonry and roof panels
+
+F/O/J/D abbreviate face, oblique, join and detail. The camera prefix is `houses-` unless otherwise indicated.
+
+| Label | Sheet and panels | Cameras | Construction or use |
+| --- | --- | --- | --- |
+| houses.repair | key 1–10 | repair F/O, key inside/back, repair J/D, key F/O/J/D | Plot 117. Split above lintel, corresponding lime patch inside, exposed ends of the wash and earthen bed of the laths |
+| houses.lime | key 1–6, walls 1–2 and 5 | repair F/O/J/D, key inside/back, bond F/O, inlet F | Coat turns and chipped sides above the base, room side retouched |
+| houses.socle | walls 1–5 | bond F/O/J/D, inlet F | Staggered footing, long headers, inset mortar, bedding and small stone packings against jamb |
+| houses.inner | walls 5–6 and the three upperdoor sheets | inlet F/O | Lower door over worn flags and the ramp into the room |
+| houses.entry | entry 1–6 | door F/O, bolt F/O, bolt O with two lens overrides below | Open entrance in the lane and a pair of closed leaves seen from both sides, top and bottom bearings on the courtyard face |
+| houses.cross | walls 7–8 | cross F/O | Rear range and wing seen obliquely from the street, plot 120 |
+| houses.return | walls 9–10 | annex F/O | Lower pitch landing on upper room of plot 122 |
+| houses.roof | roof 1–8 | deck F/O/J/D and outlet F/O/J/D | Slab falling in two directions, lifted rim, rebate through kerb and projecting scupper on timber, plot 85 |
+| houses.cap | roof 9–14 | coping F/O, cove F/O/J/D | Saddles with a rolled mortar fillet over the end stone at the higher return |
+| houses.wing | roof 11–12, walls 7–8 | cove F/O, cross F/O | Higher wing on 91 and court access on 120 |
+| houses.market | grades 1–2 | market F/O | People climbing to the central square and landings between street blocks |
+| houses.gateway | grades 3–8 | ramp F/O/J/D, bank F/O | Approach from each gate, buried heads at the edge and first flags |
+| houses.gravel | grades 7–10 | bank F/O/J/D | Banks of small stones below the curb and sides of the gate ramp |
+| Plot groups and roof batches | city 1–8 | 1, 7, 8, 5, terrain-film-1296, hill O/F, shore J | Full assembly from both sides of the city, upper range at the theatre and seaward courts |
+
+### Reproduction
+
+The housing-only frozen renderer on studio is `build/houses-r6/render`, with `own.bin` in the same directory. Use `--only houses` at construction with `POLIS_HOUSES_BED=1`, `--cache`, `--inventory` and `--list-cameras`. Build took 7.517 s for 4,015 meshes, 6,371,026 unique triangles and 452,269 placements. The complete assembly uses `build/ensemble/render` and `build/ensemble/city.bin`. All nineteen modules took 203.725 s for 35,587 meshes, 84,136,092 unique triangles, 2,363,748 placements and 87 lights. See the [assembled inventory](../../out/scratch/ensemble/labels.tsv), [camera positions](../../out/scratch/ensemble/views.tsv) and [source hashes](../../out/scratch/ensemble/inputs.txt).
+
+All captures use housing seed 0x8af52109, sample seed 42, preview denoising, default shutter 1/60 s, t = 0 except city 5 at 43.2 s. Morning for clay and the separate construction studies, otherwise use the registered lights. Assemble the two-column sheets with `build/analyze sheet`. Pairs in the table give clay then colour. The higher exposures in interior views trace the indirect light entering the house. Both passes use the actual doors, walls and ceiling.
+
+| Group | Panels | Source | Indirect bounces | Samples | EV | Panel width |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| d1 | upperdoor 2–8, except wide 3–4 | 576 × 324 | 5 | 102 / 135 | +6.23 / +7.81 | 212 |
+| d2 | upperdoor-wide 3–4, light 2, key 3–4 | 576 × 324 | 5 | 70 / 94 | +4.64 / +6.22 | 212, key 250 |
+| d3 | light 3–8 | 576 × 324 | 4 | 32 / 41 | +0.79 / +1.46 | 212 |
+| d4 | upperdoor and light 1 | 576 × 324 | 3 | 17 / 23 | −0.29 / +0.07 | 212 |
+| ip, ia, ib | entry 1–4, 5, 6 | 576 × 324 | 3 | 25 / 25 | +0.091 / +0.33 for 1–4, +0.93 / +1.58 for 5–6 | 190 |
+| m | roof, walls, key except 3–4 | 672 × 378 | 3 | 14 / 20 | −0.18 / +0.13 | 237, 213, 250 respectively |
+| a | city, grades | 832 × 468 | 2 | 9 / 13 | −0.31 / 0 | 305, 187 respectively |
+
+[Hinge batches](../../out/scratch/houses-r6/hinges.txt) took 9.635 / 11.973 s, 3.451 / 4.348 s, 3.799 / 4.691 s and 1.354 / 1.497 s. [Masonry](../../out/scratch/houses-r6/masonry.txt) took 4.540 / 6.203 s. [Whole assembly](../../out/scratch/houses-r6/city.txt) took 22.494 / 38.469 s at zero and 12.088 / 11.195 s for the theatre pass.
+
+The [street entrance](../../out/scratch/houses-r6/entry.txt) uses 1.882 / 1.669 s for the first four panels. Entry 5 uses eye (−77.817,19.958,44.681), target (−77.519,20.065,45.088), vertical field 29°, taking 1.081 / 1.215 s. Entry 6 uses eye (−77.731,18.278,44.599), target (−77.478,18.14,45.074) and 29°, taking 1.167 / 1.312 s.
+
+### Support and clearance surveys
+
+Compile `tests/houses.cpp` on the pod using the R2 command and the new build directory. Apply the bearing, inlet, store, outlet and footing modes to the isolated cache. The full city checks use the shared cache. These probes sample the actual triangles at their rendered positions.
+
+* `--bearings` covers the three opening labels as described above. The additional 522 pairs on houses.entry are the same assembly on the street doors. The upper room door sheets show the single-leaf version in detail.
+* `--inlets` found [17,440 gaps](../../out/scratch/houses-r6/inlets.txt) under the leaves on 261 paved inlets. The smallest was 16 mm. `--stores` found no direct sky in [44 screened storage bays](../../out/scratch/houses-r6/stores.txt).
+* `--outlets` follows the three routes through each roof kerb, from tamped clay 412 mm before the edge to the end of the projected channel. The [24,192 samples](../../out/scratch/houses-r6/outlets.txt) found the channel as the top surface in all 252 passages through the kerb. Minimum net fall was 79.86 mm. The largest local rise was 2.07 mm at the clay lip, enough to leave a little water behind.
+* `--footings` identifies each separately instanced stone bay at the base of a wall and checks the platform underneath at three points across its width. All [30,846 hits](../../out/scratch/houses-r6/footings.txt) over 10,282 bays reached the raised platform or retained earth. The footing overlapped this supporting geometry by 43.50–55.01 mm.
+* `--gates` found [changes of 1.23 and 1.74 mm](../../out/scratch/houses-r6/gates.txt) across 22 mm at the two lower ramp connections. The [drains](../../out/scratch/houses-r6/drains.txt) had 15.8 mm minimum residual fall with no flags on 261 grates.
+* `--clear` found 78 of 86 [soil beds](../../out/scratch/houses-r6/bed.txt) still suitable for the wider crowns under the R3 filter. None of 46,107 route samples hit a housing or workshop projection below 2.14 m. The [17 lit sill saucers](../../out/scratch/houses-r6/lamps.txt) each gave 13 expected contacts with `--lamps`. The full and isolated inventories agree on all 39 housing rows.
+
+### Findings and limits
+
+In the trial views the inside hinges were lost against the unlit backing. Keeping the view fixed and exposing for the interior revealed the strap, collar and pin. It also clips the exterior sky behind the wide-open door. The shut door still shows some indirect-light noise in clay. The new earth bed holds both slats, with clay returning over them in places. The repair barely registers on the inner face. Its lighter edge can be seen at upper right in key 4. The narrow wedge of the cracks still shows some angular changes of direction close up. The first version of the seal against the higher wall ended too high, exposing a black slot. The lowered edge is shown in roof 13–14.
+
+Powder and the lower stone heads blend into the cart ramp in grades 3–8. The upper kerb still projects above the verge. Pebbles in 9–10 have some sharp flats. Opposing falls lead into the clay spout in roof 5–8. This is a dry surface check and provides no measure of runoff capacity. In city 1 and 5 there are visibly separate groups of pale and dark fired clay. The closer row in 7 remains warm under the low sun and several room backs still line up. The harbour in 8 concentrates the lamps near the gates and retains a more continuous built edge than the original. The three angle studies do not establish clearance through every intermediate shutter position.
