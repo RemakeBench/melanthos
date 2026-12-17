@@ -332,7 +332,21 @@ V3 pinchPivot(int side,int i){
     float r=sqrtf(sq(50.f)-sq(root.x*1000.f));
     return mm(root.x*1000.f,-56+r*cosf(.94f),80+r*sinf(.94f))-root;
 }
-Mesh phalanges(int side,Grasp g,int i,bool distal=false){
+// Hinge at the second knuckle for a hand that lets a round stave go.
+// The centre is also used by the attached animation channel.
+V3 releaseJoint(int side,int i){
+    float r=i==3?.00848f:i==2?.00964f:i==1?.01041f:.01014f;
+    float radiusAtFinger=radius(Steer)+r*.881f;
+    float arc=i==3?.058f:i==2?.076f:i==1?.081f:.072f;
+    float angularReach=arc/radiusAtFinger+.219f;
+    float start=i==0?.048f:i==1?.138f:i==2?.065f:-.178f;
+    float angle=.487f*angularReach+.513f*start;
+    V3 p=centre(Steer)+mm(-side*(29.4f-19.6f*i),0,0);
+    p+=(Y*cosf(angle)+Z*sinf(angle))*(radiusAtFinger+.003f);
+    p-=X*(side*(1.34f-i)*.0023f*sq(.487f));
+    return p-fingerRoot(side,Steer,i);
+}
+Mesh phalanges(int side,Grasp g,int i,bool distal=false,bool release=false){
     Mesh m;
     bool thumb=i==4,loaded=radius(g)>0||g==Pinch||g==Cup;
     V3 base=fingerRoot(side,g,i);
@@ -440,7 +454,7 @@ Mesh phalanges(int side,Grasp g,int i,bool distal=false){
             net(col,j)=pt+axis*(span*flesh*s)+up*(co*span*k)-base;
         }
     }
-    bool bend=g==Pinch&&!thumb;
+    bool bend=(g==Pinch||(g==Steer&&release))&&!thumb;
     int start=distal?4*divs:0;
     Net section(sides,bend&&!distal?4*divs+1:net.rows-start);
     for(int row=0;row<section.rows;row++)for(int col=0;col<sides;col++)
