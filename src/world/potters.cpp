@@ -2288,7 +2288,10 @@ struct District {
                 }
                 return m;
             });
-            block(sill,f,Paver,{0,.069f-i*.009f,z+.175f},{.321f,.101f,.383f},0x99846f,MUD_BRICK);
+            // Support the outer barrel at its belly. The low point
+            // of the inner tile stays above this course throughout
+            // the lap, including where the wider socket bears.
+            block(sill,f,Paver,{0,.035f-i*.009f,z+.175f},{.321f,.101f,.383f},0x99846f,MUD_BRICK);
             for(float sign:{-1,1}) {
                 block(sill,f,Rubble,{sign*.156f,.089f-i*.009f,z+.18f},{.116f,.15f,.371f},0x977869);
                 for(int j=0;j<3;j++)
@@ -2332,7 +2335,7 @@ struct District {
             float z=.52f+i*.0173f;
             float fall=.025f*(z-.502f);
             float ripple=.0019f*cosf(z*161)*bell((z-.766f)*16)+.0009f*sinf(36*z);
-            stream.push_back({{.003f*sinf(z*26),(.054f-fall+ripple)*2.5f,z},
+            stream.push_back({{.003f*sinf(z*26),(.057f-fall+ripple)*2.5f,z},
                               .048f+.003f*sinf(z*42)});
         }
         stream.push_back({{0,.012f,1.995f},.041f});
@@ -2570,7 +2573,7 @@ struct District {
         inspect("shoe",
             {{93.22f,18.295f,57.185f},{92.84f,18.080f,57.432f},34},
             {{93.835f,18.222f,57.14f},{93.612f,18.080f,57.438f},33},
-            {{93.083f,17.992f,57.518f},{93.220f,17.808f,57.844f},24},
+            {{93.349f,17.955f,57.664f},{93.224f,17.808f,57.844f},29},
             {{93.62f,17.984f,58.434f},{93.214f,17.745f,58.131f},33});
         inspect("outflow",
             {{93.477f,18.535f,58.659f},{93.243f,17.468f,58.911f},49},
