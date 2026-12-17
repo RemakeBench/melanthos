@@ -501,6 +501,32 @@ int soundings(const char* cache) {
     return faults || !rubble || proud;
 }
 
+// The theatre owner runs a stepped entrance across the raised bank.
+// Test the finished terrain, including the loose rock, against the
+// unchanged base on which those steps were surveyed.
+int theatreExit(const char* cache) {
+    Scene s=Scene::load(cache);
+    constexpr V3 start{-131.50f,0,-86.32f},end{-135.8f,0,-94.035f};
+    V3 right=normalize(cross(end-start,V3{0,1,0}));
+    int covered=0,count=0;
+    float high=-1e3f;
+    for(int j=0;j<=120;j++) for(int i=-19;i<=19;i++) {
+        V3 p=mix(start,end,j/120.f)+right*(i*.075f);
+        p.y=ground(p.x,p.z);
+        plant_test::Ray ray{p+V3{0,18,0},{1e-7f,-1,1e-7f}};
+        ray.cast(s,[](auto label){return label.starts_with("terrain.");});
+        float depth=18-ray.best;
+        high=std::max(high,depth);
+        ++count;
+        if(ray.id==NONE || depth>.003f) {
+            if(++covered<=5) std::printf("Check %.4f %.4f %.4f rise %.4f\n",p.x,p.y,p.z,depth);
+        }
+    }
+    std::printf("Theatre access width 2.85 m, %d samples, %d over 3 mm or missing. "
+                "Maximum rise %+.3f mm\n",count,covered,high*1000);
+    return covered!=0;
+}
+
 // Trace vertically through the bearing of a coping slab. The
 // local bearing is the flat Y=0 polygon. Downward rays starting
 // above it measure the highest exposed part of the course below.
@@ -657,6 +683,53 @@ int roots(const char* cache) {
     return !trees || buried;
 }
 
+// Attribute exposed rock and the cut behind the wall to the mesh
+// actually visible at the camera. Use a separate set of close views
+// since a bare survey omits the framing of the city-wide checks.
+int faces(const char* cache) {
+    Scene s=Scene::load(cache);
+    int errors=0;
+    for(std::string_view name:{"terrain-rebate-detail","terrain-rebate-join","acropolis-abut-5",
+                              "terrain-climb-oblique","terrain-climb-detail","terrain-shoulder-detail",
+                              "terrain-film-648","terrain-film-1008","terrain-film-1038",
+                              "terrain-film-1068","1","3","8"}) {
+        auto c=s.findCamera(name);
+        if(!c) return 2;
+        V3 forward=normalize(c->target-c->eye);
+        V3 side=normalize(cross(forward,c->up)),up=cross(side,forward);
+        float scale=tanf(radians(c->vfov)*.5f);
+        auto at=[&](float u,float v) {
+            V3 d=forward+(side*((2*u-1)*16/9)+up*(1-2*v))*scale;
+            plant_test::Ray ray{c->eye,d};
+            ray.cast(s,[](auto label){return label!="terrain.sea";});
+            return ray;
+        };
+        std::printf("%.*s at 320 by 180\n",int(name.size()),name.data());
+        std::map<std::string,int> visible;
+        for(int y=0;y<180;y++)for(int x=0;x<320;x++) {
+            auto hit=at((x+.5f)/320,(y+.5f)/180);
+            if(hit.id==NONE) continue;
+            auto tag=s.label(hit.id);
+            if(tag.starts_with("terrain.spur")||tag.starts_with("acropolis.")) ++visible[std::string(tag)];
+            if(tag.starts_with("temple.")) ++visible["temple"];
+        }
+        for(auto& [tag,n]:visible)std::printf("  %s %d\n",tag.c_str(),n);
+        if(name=="terrain-rebate-detail") for(float v:{.31f,.43f,.57f}) {
+            for(float u:{.38f,.43f,.49f,.51f,.55f,.59f}) {
+                auto hit=at(u,v);
+                if(hit.id==NONE) continue;
+                V3 p=hit.eye+hit.d*hit.best;
+                auto label=s.label(hit.id);
+                std::printf("  (%.2f,%.2f) %.*s at %.2f %.2f %.2f\n",
+                            u,v,int(label.size()),label.data(),p.x,p.y,p.z);
+            }
+        }
+        if((name=="1"||name=="3"||name=="8"||name=="terrain-film-648")&&
+           (!visible["temple"]||!visible["acropolis.turns"])) ++errors;
+    }
+    return errors;
+}
+
 // Pinholes at the centre of the shutter. Count first-hit samples so
 // a future bank or root change can be checked against the visible
 // temple, street, theatre rim and the top of the island in the build.
@@ -699,10 +772,12 @@ int main(int argc,char** argv) {
     if(argc==3 && std::string_view(argv[1])=="--footing") return footing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--beds") return beds(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--soundings") return soundings(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--exit") return theatreExit(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--bearing") return bearing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--packing") return packing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--roots") return roots(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--views") return views(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--faces") return faces(argv[2]);
     Scene s;
     buildWorld(s,"terrain,acropolis,houses,potters,survey,test");
     if(argc==2) {

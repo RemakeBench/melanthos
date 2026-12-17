@@ -994,7 +994,12 @@ void earthTri(Mesh& m,V3 a,V3 b,V3 c,V3 na,V3 nb,V3 nc,int depth=0) {
         V3 soil=V3(.695f,.623f,.561f)*(.94f+.19f*band+.18f*grit);
         if(fines>.924f || (fines>.66f && up<.41f)) {
             mat=CRAG;
-            V3 rock=V3(.87f,.799f,.692f)*(.93f+.19f*band);
+            float bedding=p.y+.242f*x-.187f*z+1.42f*noise(x*.13f,z*.146f);
+            float open=step(.27f,.034f,fabsf(noise(.68f*bedding,x*.19f-z*.113f)));
+            float wet=step(.54f,.07f,fabsf(noise(x*.48f+z*.317f,.19f*p.y)));
+            V3 rock=mix(V3(.952f,.902f,.851f),V3(.623f,.541f,.461f),
+                        .37f*open+.28f*wet+.19f*step(.49f,.91f,up));
+            rock*=.966f+.13f*band+.086f*grit;
             tone=mix(soil*V3(.927f,.851f,.773f),rock,step(.77f,1,fines));
         } else tone=soil*(1+.19f*fines);
     } else {
@@ -1038,7 +1043,7 @@ void earthTri(Mesh& m,V3 a,V3 b,V3 c,V3 na,V3 nb,V3 nc,int depth=0) {
         }
     }
     auto shade=[&](V3 v) {
-        float continuity=step(.059f,.755f,dot(normal,v));
+        float continuity=step(.059f,mat==CRAG?.622f:.755f,dot(normal,v));
         return normalize(mix(normal,v,continuity*(mat==CRAG?.873f:.956f)));
     };
     m.smooth(a,b,c,shade(na),shade(nb),shade(nc),mat,tint(tone));
@@ -1738,6 +1743,15 @@ float sockets(float x,float z) {
     for(auto& p:trees) d=std::min(d,sq(x-p[0])+sq(z-p[1]));
     return sqrtf(d);
 }
+// Theatre exit between the two unaltered tree pockets. Distance is
+// perpendicular to the stair, including the end clearances.
+float theatreExit(float x,float z) {
+    constexpr float dx=-4.30f,dz=-7.715f;
+    float u=x+131.5f,v=z+86.32f;
+    float s=saturate((u*dx+v*dz)/(dx*dx+dz*dz));
+    return hypotf(u-s*dx,v-s*dz);
+}
+
 // Ballast shed from the outer walls. Clip the long sides of each
 // parent fragment with an inclined parting and a younger oblique
 // split. Preserve the fresh edge below the softer worn arris.
@@ -1780,6 +1794,86 @@ Mesh ballast(uint32_t seed) {
     }
     return worn(std::move(m),.62f,true);
 }
+// The limestone exposed by the summit cut has a hard, sloping cap,
+// friable marl partings and vertical joints extended by runoff. Use a
+// watertight cube atlas. Every point, including a shared arris, sees
+// the same bedding and erosion. The full profile survives on the
+// sawn heel, the exposed head is more deeply fluted.
+Mesh summitStone(uint32_t seed) {
+    Rng g(seed);
+    float fault=g.range(-.31f,.48f);
+    float dip=g.range(-.162f,.19f),pitch=g.range(-.149f,.11f);
+    float swing=g.range(-.62f,.39f),phase=g.range(-6.74f,8.66f);
+    float joint=g.range(.18f,.35f);
+    float tilt=g.range(-.384f,.38f);
+    float a=g.range(.74f,1.14f),b=g.range(.719f,1.133f);
+    float div=g.range(.38f,.66f);
+    V3 washLime=mix(V3(.86f,.851f,.779f),V3(.987f,.957f,.936f),g.unit());
+    auto course=[&](V3 p){return p.y+dip*p.x+pitch*p.z+.067f*noise(2*p.x+phase,p.z*2.1f);};
+    auto layer=[&](float h) {
+        return std::min({fabsf(h+div),fabsf(h-.082f+fault*.28f),
+                         fabsf(h-.639f+tilt*.27f)});
+    };
+    auto pointOn=[&](V3 v) {
+        V3 u=normalize(v);
+        float x=u.x,y=u.y,z=u.z;
+        // The two joint families cut at different angles. Limit their
+        // runs with the neighbouring face rather than an axial end cut.
+        float cut=std::max({x*1.09f+tilt*z,-x*a+.19f*y,y+dip*x+pitch*z,
+                            -y-.178f*z,z*b+.136f*x,-z-.26f*y,
+                            .69f*x+.79f*z,-.7f*x+.62f*z-.217f*y,
+                            -.53f*x-.67f*z,.66f*x-.58f*z+.37f*y,
+                            .61f*x+.78f*y-.22f*z,-.534f*x+.816f*y+.22f*z});
+        u=u/(.61f*cut+.39f);
+        float h=course(u),m=u.x+swing*u.z+fault*h;
+        float marble=noise(2.66f*m+phase,h*2.14f+.493f*u.z);
+        float silt=noise(5.93f*m+phase,u.z*4.918f+4.76f*h);
+        float grain=noise(13.6f*u.x+phase-7*u.z,12.86f*h+7.53f*u.z);
+        float line=m+.086f*marble+.024f*silt;
+        float q=u.z-.6f*u.x+.223f*h+.07f*silt;
+        float cleft=std::min(fabsf(line-.44f+.24f*tilt),fabsf(line+.39f-.26f*tilt));
+        float open=step(.22f,.036f,cleft)*(.65f+.39f*marble);
+        float split=step(.139f,.012f,fabsf(q-.138f))*
+                     step(.27f,-.46f,line+.73f*h);
+        float flute=step(.39f,.034f,fabsf(noise(4.97f*line+phase,.73f*h+u.z)));
+        float depth=step(.154f,.014f,layer(h+.043f*silt))*
+                    step(-.63f,.71f,marble+h-.32f*m);
+        float crust=step(-.56f,.41f,h+.39f*u.z);
+        float fall=.148f*depth+joint*open+.111f*split+flute*(.022f+.096f*crust);
+        float chip=step(.32f,.61f,silt-.37f*marble)*.067f;
+        float scale=.897f+.067f*marble+.056f*silt+.025f*grain-chip;
+        V3 p=u*std::max(.413f,scale-fall);
+        p.x+=.157f*p.y*tilt;
+        p.z+=p.y*.129f*swing;
+        return p;
+    };
+    Mesh m;
+    constexpr int n=29;
+    for(int axis=0;axis<3;axis++)for(float sign:{-1.f,1.f}) {
+        V3 grid[n+1][n+1];
+        for(int i=0;i<=n;i++)for(int j=0;j<=n;j++) {
+            V3 v{};
+            v[axis]=sign;
+            v[(axis+1)%3]=float(2*i-n)/n;
+            v[(axis+2)%3]=sign*float(2*j-n)/n;
+            grid[i][j]=pointOn(v);
+        }
+        for(int i=0;i<n;i++)for(int j=0;j<n;j++) {
+            V3 a=grid[i][j],b=grid[i+1][j],c=grid[i+1][j+1],d=grid[i][j+1];
+            V3 p=(a+b+c+d)*.25f;
+            float h=course(p);
+            float streak=noise(7.4f*(p.x+.82f*p.z)+phase,.91f*p.y+2*p.z);
+            float wet=step(.193f,.029f,layer(h))*(.72f+.48f*streak);
+            float load=step(.86f,.54f,length(p));
+            V3 grime=mix(washLime,V3(.586f,.521f,.459f),.46f*wet+.32f*load);
+            auto tone=tint(grime*(.927f+.096f*streak+.052f*noise(4.7f*p.y,3*p.z+phase)));
+            if(length2(b-d)<length2(a-c)) m.quad(b,c,d,a,CRAG,tone);
+            else m.quad(a,b,c,d,CRAG,tone);
+        }
+    }
+    return worn(std::move(m),.91f);
+}
+
 struct Rocks {
     Scene& scene;
     std::array<MeshId,32> blocks{},chips{},ledges{},plates{},shale{},shore{},joints{};
@@ -1787,7 +1881,7 @@ struct Rocks {
     std::array<MeshId,25> washes{};
     std::array<MeshId,27> leaves{};
     std::array<MeshId,32> spalls{},splits{},flints{},clefts{};
-    std::array<MeshId,32> theatreStone{};
+    std::array<MeshId,32> theatreStone{},capeStone{};
     std::array<MeshId,32> chipsFine{};
     std::array<MeshId,137> ballastStones{};
     std::array<float,32> peak{},radiusXZ{};
@@ -1845,6 +1939,8 @@ struct Rocks {
                 if(std::min({a,b,c})<sq(.168f)*std::max({a,b,c})) return;
             }
             if(std::string_view(label)=="terrain.polis") {
+                if(meets(-139,-97,-128,-83) && theatreExit(p.x,p.z)<1.46f+hypotf(r.x,r.z))
+                    return;
                 if(meets(-60,14,34,82,.018f)) return;
                 // Give the cypress row, the two theatre wing trees
                 // and the olives beside the west stoa a real pocket
@@ -1887,7 +1983,8 @@ struct Rocks {
         for(size_t i=0;i<blocks.size();i++) {
             blocks[i]=add("terrain.limestone",worn(fracture(rootSeed+i,7),.936f));
             chips[i]=add("terrain.scree",worn(fracture(rootSeed+i+41,3),.968f));
-            Mesh shelf=jointBlock(rootSeed+i+2908,false,i/8);
+            capeStone[i]=add("terrain.headlandStone",jointBlock(rootSeed+i+2908,false,i/8));
+            Mesh shelf=summitStone(rootSeed+i+2908);
             for(auto& f:shelf.tris) for(V3 p:{f.a,f.a+f.e1,f.a+f.e2}) {
                 peak[i]=std::max(peak[i],p.y);
                 radiusXZ[i]=std::max(radiusXZ[i],hypotf(p.x,p.z));
@@ -2026,6 +2123,11 @@ struct Rocks {
         else if(std::string_view(name)=="terrain.hills.lenses")
             colour*=.639f+.239f*noise(.056f*pose.p.x,.048f*pose.p.z);
         float stain=g.range(.685f,1);
+        if(std::string_view(name)=="terrain.spur.beds") {
+            float lode=noise(.218f*pose.p.x-.143f*pose.p.z,.57f*pose.p.y);
+            colour=mix(V3(.91f,.824f,.728f),V3(.84f,.864f,.853f),.58f+.37f*lode);
+            stain=.84f+.12f*lode+.12f*noise(.15f*pose.p.x,.31f*pose.p.z);
+        }
         if(std::string_view(name)=="terrain.seabed.rubble")
             colour=mix(V3(1,.979f,.912f),colour*stain,.24f);
         else colour*=stain;
@@ -2059,7 +2161,7 @@ struct Rocks {
                     auto root=translate({p.x,g-.16f*height,p.z})*
                         rotY(yaw-.43f+.39f*shear)*rotZ(-.21f+.31f*shear);
                     float radius=std::min(size,2.71f*height);
-                    set(joints[(shape+3*j)%32],root*scale({radius,height,.791f*radius}),
+                    set(capeStone[(shape+3*j)%32],root*scale({radius,height,.791f*radius}),
                         CRAG,tint(colour*(1+.173f*shear)),name);
                     for(float sign:{-1.f,1.f}) {
                         V3 q=point(root,{radius*.628f*sign,0,radius*.383f});
@@ -2097,7 +2199,7 @@ struct Rocks {
         constexpr float height[]={0,3.61f,4.27f,10.35f,cycle};
         float lo=foot.y+datum-b*.85f,hi=foot.y+datum+b*.951f;
         float dip=.342f+.266f*side,tilt=.233f+.25f*fold;
-        float slip=.31f+.35f*fold;
+        float slip=.22f+.27f*fold;
         float heading=strike+.67f*side;
         float hinge=g.range(-.167f,.261f);
         for(float start=cycle*floorf(lo/cycle); start<hi;start+=cycle) {
@@ -2110,8 +2212,8 @@ struct Rocks {
                 // Near a split, this fragment can be a few decimetres
                 // deep even on a ten-metre parent bed. Taper the outer
                 // projection away and let only the rooted heel survive.
-                float radius=std::min(1.937f*half,a*g.range(.87f,1.29f)*band);
-                float depth=std::min(1.434f*half,c*g.range(.849f,1.18f)*band);
+                float radius=std::min(1.57f*half,a*g.range(.87f,1.19f)*band);
+                float depth=std::min(1.26f*half,c*g.range(.82f,1.11f)*band);
                 if(j==1) { radius*=.731f; depth*=.68f; }
                 Affine level{{1,-dip,0},{slip,1,hinge},{0,tilt,1},foot};
                 level=level*translate({0,y-foot.y,0})*rotY(heading+g.range(-.23f,.241f));
@@ -2132,8 +2234,9 @@ struct Rocks {
                         if(ground(sample.x,sample.z)>=sample.y) { sunk=true;break; }
                     }
                     if(!sunk) return;
-                    V3 hue=mix(V3(.826f,.737f,.583f),V3(1,.956f,.896f),band);
-                    set(joints[i],pose,material,tint(hue*(band*g.range(.83f,1))),"terrain.spur.beds");
+                    float haze=noise(.31f*p.x-.13f*p.z,.22f*p.y);
+                    V3 hue=mix(V3(.834f,.748f,.667f),V3(.989f,.969f,.942f),.54f+.39f*haze);
+                    set(joints[i],pose,material,tint(hue*((.44f+.56f*band)*g.range(.85f,1))),"terrain.spur.beds");
                 };
                 insert(level*scale({radius,half,depth}));
                 if(j!=1 && a>1.46f) {
@@ -2245,11 +2348,15 @@ void theatreShoulder(const Rocks& rocks) {
             float pocket=step(.78f,4.76f+.92f*rib,sockets(x,z));
             float turn=step(-63,-74,z)*step(65+reach,48+reach,r);
             float spread=step(42.18f,44.43f,r)*toe*turn*pocket;
+            // Feather the fill down under the steps. Keep scatter
+            // draws at all stations so remote sockets are unchanged.
+            float keep=step(1.68f,2.375f,theatreExit(x,z));
             float crest=47.83f-.146f*(r-44)+.64f*rib+cleave+.231f*crimp;
             float layer=std::min(48.84f,crest)-y;
             float rise=spread*(layer+.157f*fbm(2.17f*x,2.217f*z)+g.range(-.035f,.043f));
             float h=y+rise-.22f*(1-spread);
-            line[j]={x,h,z}; lift[j]=h-y;
+            float top=mix(y-.31f,h,keep);
+            line[j]={x,top,z}; lift[j]=top-y;
             if(i && j && std::max({lift[j],lift[j-1],last[j],last[j-1]})>-.16f) {
                 float peat=.919f+.124f*rib+.051f*crimp;
                 bool outcrop=rib>.281f && layer>1.88f;
@@ -2265,7 +2372,7 @@ void theatreShoulder(const Rocks& rocks) {
             if(size<.029f) continue;
             float breadth=size*g.range(.56f,.94f);
             float thickness=size*(buttress?g.range(.391f,.851f):g.range(.28f,.534f));
-            auto pose=translate({x,h-.39f*thickness,z})*rotY(buttress?.448f+.264f*rib:g.range(-1.8f,1.62f))*
+            auto pose=translate({x,top-.39f*thickness,z})*rotY(buttress?.448f+.264f*rib:g.range(-1.8f,1.62f))*
                       rotZ(-.139f-.063f*crimp)*rotX(-.184f)*scale({size,thickness,breadth});
             MeshId id=buttress?rocks.theatreStone[g.index(32)]:rocks.chips[g.index(32)];
             rocks.set(id,pose,CRAG,tint(V3(1,.897f,.739f)*g.range(.56f,.97f)),"terrain.polis");
@@ -2570,6 +2677,25 @@ void rootSoil(const Rocks& rocks,float x,float z,float span,const char* tag) {
             soil.quad(ring[i-1][j],ring[i][j],ring[i][k],ring[i-1][k],SOIL,
                       tint(base*(light+.065f*noise(p.x*16.6f,p.z*18.71f))));
         }
+        // Continue the moist soil over the lip and into the fracture.
+        // A long radial sample can cross the root of a vertical joint
+        // where its neighbour turns back against exposed rock.
+        if(x>0 || lens) {
+            V3 a=ring[rows-1][j],b=ring[rows-1][k];
+            for(int t=1;t<=6;t++) {
+                auto into=[&](int l) {
+                    V3 p=ring[rows-1][l];
+                    float u=t/6.f;
+                    float run=u*(.026f+.041f*noise(p.x*17,p.z*13));
+                    p.x=mix(p.x,x,run); p.z=mix(p.z,z,run);
+                    p.y-=u*(lens?.34f:1.18f);
+                    return p;
+                };
+                V3 c=into(k),d=into(j);
+                soil.quad(a,d,c,b,SOIL,tint(base*(.72f-.049f*t)));
+                a=d;b=c;
+            }
+        }
     }
     rocks.scene.place(rocks.scene.addMesh(tag,worn(std::move(soil),.918f,true)));
 }
@@ -2637,6 +2763,7 @@ void stairLedges(const Rocks& rocks) {
             if(span-t-len<.8f) len=span-t;
             float drop=g.range(3.92f,5.681f)+.49f*cosf(1.373f*t+k);
             float width=g.range(2.91f,4.31f),tilt=g.range(-.43f,.42f);
+            if(k==5) width*=.73f;
             float phase=g.range(-3,3);
             constexpr int n=46,h=63;
             V3 p[n+1][h+1];
@@ -2659,7 +2786,8 @@ void stairLedges(const Rocks& rocks) {
                 }
                 float X=wall+side*d;
                 float fall=std::max(.91f*end,step(.724f,1,v));
-                y-=cut*2.11f;
+                y-=cut*(k==3?.64f:2.11f);
+                if(k==5) y-=step(.22f,.83f,v)*(.83f+1.41f*split);
                 y=mix(y,std::min(y,ground(X,z)-.19f),
                       std::max(sq(fall),step(.81f,.02f,a)));
                 // Cross faults continue into the deep outer lip of
@@ -2687,14 +2815,36 @@ void stairLedges(const Rocks& rocks) {
                 a.y=std::min(a.y-1,ground(a.x,a.z)-.872f);
                 return a;
             };
+            // Work each broken end in inclined bands down to the
+            // receiving bank. Both sides use the same corner samples.
+            auto endgrain=[&](V3 a,V3 b) {
+                auto edge=[&](V3 top,V3 bottom,float t) {
+                    V3 q=mix(top,bottom,t);
+                    float r=q.y+.413f*q.z+.193f*q.x;
+                    float split=step(.32f,.013f,fabsf(noise(.84f*r,.76f*q.z)));
+                    float face=noise(.37f*q.z+.23f*r,.43f*r);
+                    float shed=.153f*face+.147f*noise(1.47f*r,2.83f*q.z)-
+                               .294f*split+.035f*noise(6.1f*r,4.57f*q.z);
+                    float run=sinf(t*PI)*step(.811f,1.63f,fabsf(top.x-wall));
+                    q.x+=side*shed*run;
+                    q.z+=run*(.133f*face+.29f*shed);
+                    return q;
+                };
+                V3 v=a,w=b,low=toe(a),high=toe(b);
+                for(int t=1;t<=28;t++) {
+                    V3 d=edge(a,low,t/28.f),c=edge(b,high,t/28.f);
+                    face(v,w,c,d);
+                    v=d;w=c;
+                }
+            };
             for(int i=0;i<n;i++)for(int j=0;j<h;j++){
                 auto a=p[i][j],b=p[i][j+1],c=p[i+1][j+1],d=p[i+1][j];
                 face(a,b,c,d);
                 face(toe(d),toe(c),toe(b),toe(a));
-                if(!i) face(b,a,toe(a),toe(b));
+                if(!i) endgrain(b,a);
                 if(!j) face(a,d,toe(d),toe(a));
-                if(i==n-1) face(d,c,toe(c),toe(d));
-                if(j==h-1) face(c,b,toe(b),toe(c));
+                if(i==n-1) endgrain(d,c);
+                if(j==h-1) endgrain(c,b);
             }
             rocks.scene.place(rocks.scene.addMesh("terrain.spur",worn(std::move(m),.87f,true)));
             t+=len;
@@ -2702,7 +2852,69 @@ void stairLedges(const Rocks& rocks) {
     }
 }
 
+// Trace the exposed edges of faulted beds around the two promontories
+// below the court. Follow a bed from west to south across the turn.
+// A heightfield leaves the front lip missing on a steep bank. Seat it
+// at the first crossing with the actual triangle, one core per station.
+void collar(const Rocks& rocks) {
+    Rng g(rootSeed+9866);
+    for(int wall=0;wall<3;wall++) {
+        bool west=wall==0;
+        float low=west?-100:wall==1?11:63,high=west?-36:wall==1?39:151;
+        auto sample=[&](float u,float v) {
+            float x=west?1+v:u,z=west?u:-24-v;
+            return V3{x,ground(x,z),z};
+        };
+        for(float u=low;u<high;u+=g.range(.61f,1.42f)) {
+            float run=west?u+71:u-66;
+            float dip=.117f*run+1.67f*noise(.094f*u,.31f*wall);
+            float bend=fbm(.171f*u,wall+.331f,3);
+            float shadow=step(.15f,.013f,fabsf(noise(.096f*run,.15f*wall)));
+            V3 a=sample(u,0);
+            for(float v=1;v<=32;v+=1) {
+                V3 b=sample(u,v);
+                float dist=b.y-a.y;
+                if(dist>.56f) for(float bed=floorf((a.y+dip)/2.86f)+1;bed*2.86f-dip<=b.y;bed++) {
+                    float y=bed*2.86f-dip;
+                    if(y<27 || y>81.9f) continue;
+                    float vein=noise(.19f*run+.084f*bed,.16f*bed+.49f*wall);
+                    float tongue=step(-.55f,.38f,vein-.41f*shadow+.26f*bend);
+                    if(g.chance(.54f-.49f*tongue)) continue;
+                    float q=v-1+(y-a.y)/dist;
+                    V3 p=sample(u,q);
+                    float width=g.range(.584f,1.38f)*(.61f+1.19f*tongue);
+                    float rise=width*g.range(.56f,1.33f);
+                    float reach=width*g.range(.55f,1.27f);
+                    float pitch=.21f+.59f*vein+.16f*bend;
+                    float yaw=(west?-PI*.5f:0)+.31f*noise(.29f*u,.11f*bed);
+                    Affine base=translate(p)*rotY(yaw)*rotZ(-pitch)*rotX(.23f*vein);
+                    base.p.y-=.28f*rise;
+                    float cap=83.53f;
+                    if(p.x>51 && p.x<108) cap-=.53f*std::max(0.f,p.z-summitRecess+3*width);
+                    if(base.p.y+2.61f*width>cap) continue;
+                    auto stone=[&](V3 c,V3 sizes,float tilt){
+                        auto frame=base*translate(c)*rotY(tilt)*scale(sizes);
+                        float floor=ground(frame.p.x,frame.p.z);
+                        if(floor+sizes.y*.81f<frame.p.y) return;
+                        frame.p.y=std::min(frame.p.y,floor-.131f*sizes.y);
+                        V3 color=mix(V3(.798f,.731f,.656f),V3(.978f,.949f,.916f),tongue);
+                        rocks.set(rocks.joints[g.index(32)],frame,CRAG,tint(color*g.range(.86f,.99f)),
+                                  "terrain.spur.beds");
+                    };
+                    stone({}, {width,rise,reach},0);
+                    stone({.379f*width,-.681f*rise,.51f*reach},
+                          {.713f*width,.68f*rise,.773f*reach},.36f*vein);
+                    if(vein>0) stone({-.64f*width,.29f*rise,.31f*reach},
+                                    {.561f*width,.79f*rise,.821f*reach},-.63f*pitch);
+                }
+                a=b;
+            }
+        }
+    }
+}
+
 void cliffs(const Rocks& rocks) {
+    collar(rocks);
     stairLedges(rocks);
     rootSoil(rocks,62.6177f,-42.6618f,1.648f,"terrain.spur");
     rootSoil(rocks,-224.29f,-116.88f,1.331f,"terrain.hills");
@@ -3569,8 +3781,12 @@ void ridgeBeds(const Rocks& rocks) {
             // Thick slabs continue across saddles, then flatten towards
             // the ridge crest. Their long edge casts on the cut below.
             float cap=step(.72f,.15f,gradient);
-            float hg=width*g.range(.53f,1.39f)*(1-.49f*cap);
-            a*=1.39f+.263f*massif;
+            float distant=step(1290,2950,-z);
+            float hg=width*g.range(.47f,1.14f)*(1-.52f*cap)*(1-.39f*distant);
+            a*=1.26f+.207f*massif;
+            tx=clamp(tx,-.19f,.25f);
+            tz=clamp(tz,-.19f,.21f);
+            sink+=.147f+.183f*distant;
             float base=ground(x,z)-hg*sink;
             if(cover>.046f && gradient>.17f) {
                 Affine plate{{1,tx,0},{0,1,0},{0,tz,1},{x,base,z}};
@@ -4489,7 +4705,16 @@ V3 outcrops(const Rocks& rocks) {
 }
 
 void inspect(World& w,BondStudy joints,V3 drift) {
-    for(int frame:{1296,1512,1583}) w.s.addCamera("terrain-film-"+std::to_string(frame),sampleFilm(frame));
+    for(int frame:{108,648,1008,1038,1068,1296,1512,1583,1764})
+        w.s.addCamera("terrain-film-"+std::to_string(frame),sampleFilm(frame));
+    w.view("terrain-climb-face",{1,32,226},{77,59,-58},17);
+    w.view("terrain-climb-oblique",{-10,16.65f,81.5f},{29,61,-39},28,3);
+    w.view("terrain-climb-join",{-15,52,-9},{28,57,-53},36,3);
+    w.view("terrain-climb-detail",{99,68,-18},{121,58,-39},27);
+    w.view("terrain-bench-face",{27,72,-17},{39,60,-33},39);
+    w.view("terrain-bench-oblique",{61.81f,74,-21},{59,65,-38},41);
+    w.view("terrain-bench-join",{34,72,-27},{37,66,-32},39);
+    w.view("terrain-bench-detail",{67,74,-31},{59.7f,68,-38},32);
     auto focus=[](float x,float z) {return V3{x,ground(x,z),z};};
     auto tide=[](float x,float z) {
         float dz=ground(x,z)<0?-1:1;
