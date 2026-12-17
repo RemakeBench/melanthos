@@ -817,3 +817,31 @@ The [complete low-resolution movie](../out/scratch/rehearsal/review.mp4) runs 60
 Frame 1066 in this rehearsal has a change in mean luma of +0.85 followed by −0.09 at 1067. The transient in the previous check is absent. The arm at 719 still merges with the far awning. Compare the next cast trial separately.
 
 The [encode](../out/scratch/rehearsal/encode.log) used the in-project C++ YUV conversion, x264 at CRF 14 slow and AAC-LC stereo at 320 kb/s with [the master](../audio/score.wav). The [container check](../out/scratch/rehearsal/movie.txt) found 1,800 unique picture times and exactly 2,880,000 stereo sample periods from zero after accounting for 1,024 ticks of AAC priming. The new [signature](../out/scratch/rehearsal/signature.txt) matched the local 116,247,916-byte copy. These tests verify stream timing. They do not constitute a listening test.
+
+### Matching the colours and pricing the edit
+
+The [neutral views](../out/scratch/rehearsal/clay/) and [colour views](../out/scratch/rehearsal/colour/) contain plates for all eight cameras and two sheets of benchmark frames. Read plate 1 then 5, across then down. The underlying test plates were rendered at 1920 × 1080, [16 samples neutral](../out/scratch/rehearsal/clay-frames.log) then [48 in colour](../out/scratch/rehearsal/colour-frames.log), three bounces. The [statistics](../out/scratch/rehearsal/stats.txt) give these display luma values in 8-bit units. The reference is on the left of each pair.
+
+| Pair | Target mean | Scene mean | Target σ | Scene σ |
+| --- | ---: | ---: | ---: | ---: |
+| [1](../out/scratch/rehearsal/pair-1.png) | 100.28 | 96.73 | 47.12 | 39.49 |
+| [2](../out/scratch/rehearsal/pair-2.png) | 134.91 | 135.29 | 54.62 | 53.12 |
+| [3](../out/scratch/rehearsal/pair-3.png) | 119.44 | 117.88 | 60.45 | 58.76 |
+| [4](../out/scratch/rehearsal/pair-4.png) | 119.07 | 117.58 | 53.37 | 55.20 |
+| [5](../out/scratch/rehearsal/pair-5.png) | 134.93 | 134.40 | 52.71 | 54.54 |
+| [6](../out/scratch/rehearsal/pair-6.png) | 128.78 | 126.63 | 61.25 | 60.56 |
+| [7](../out/scratch/rehearsal/pair-7.png) | 112.00 | 114.87 | 53.61 | 47.78 |
+| [8](../out/scratch/rehearsal/pair-8.png) | 73.60 | 74.01 | 39.09 | 36.02 |
+
+The largest departures are in the two deep panoramas. Compare their separation of buildings, mountains and water by eye. Agreement on brightness alone tells little about whether the materials or the occupied spaces hold up.
+
+For time estimates see the [neutral poses](../out/scratch/rehearsal/clay-cost.log) at 1280 × 720 and 12 samples and [isolated colour timings](../out/scratch/rehearsal/colour-cost.log) at 3840 × 2160 and 48 samples. These are single test exposures across the edit. They use three indirect bounces and the same shutter as the rehearsal. The sixteen test frames took 203.829 s in the loop and 210.526 s overall. The frame times below include the filter and download. Cache refit and PNG output overlap rendering.
+
+| Frames | Measured seconds | Number represented |
+| --- | --- | --- |
+| 108, 252, 324, 431 | 18.624, 8.249, 19.369, 10.278 | 216, 72, 72, 72 |
+| 432, 540, 648, 792 | 8.635, 12.776, 12.121, 12.601 | 72, 72, 144, 144 |
+| 936, 1068, 1206, 1295 | 14.957, 7.409, 8.271, 11.532 | 144, 144, 108, 36 |
+| 1296, 1512, 1620, 1764 | 20.579, 14.858, 3.441, 19.247 | 144, 144, 72, 144 |
+
+The weighted 24,504 s correspond to 6.81 GPU-hours and $6.06 for tracing at $0.89/h on this type of host. After approval, six equal-speed workers split before 216, 576, 864, 1296 and 1494 would take about 4,023, 4,270, 3,560, 4,529, 3,766 and 4,357 s respectively. The last boundary is within the continuous reverse and requires matching camera evaluation, world digest, settings and presentation times. The longest workload takes 75.5 min before overhead. Adding 15–25 min per host gives a planning range of 91–101 min and $7.39–$8.28. Availability, transfer and changed geometry are further uncertainties. If needed, linear sample scaling projects $5.05 for tracing at 40 samples or $4.54 at 36. Recheck the budget and benchmark before choosing a rate. Keep the whole 60 s and 3840 × 2160 frame size.
