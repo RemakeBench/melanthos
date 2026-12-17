@@ -2568,3 +2568,21 @@ Prioritise **lift, galley bow and wake forks**. Draw out the sheet into thinner 
 | Motion samples | 3 | 3 | 1008, 1296, 1512 each 4/4. Angular patch by the return in 1038 at 3/3. |
 
 Prioritise **root B, abut C with cleft A–B, and ridges A and C–D**. Raise the soil beneath the flare and sink roots into a packed fissure. Expose the bench and retain rubble on ledges. Branch the gullies and continue strata through the divide. Refs 1–3 and 8 have finer fractures and gradual soil transitions, 4–7 lower, more weathered coastal profiles. A separate survey resolved all 206,917 bed placements. Hidden bearings, root tips below grade and continuous movement remain unverified visually. Water and trees have separate assessments.
+
+## 103 · The pressure of the thumb
+
+**Minimum 3/5 clay and final.** Fresh independent reviewer inspected all seven [clay sheets](../out/scratch/sculpture-r3/clay/) before the [colour set](../out/scratch/sculpture-r3/colour/), both boards and refs 1–8. See [round 3 map](evidence/sculpture.md#round-3-panel-key). Prefix `sculpture.`.
+
+| Subject | Clay | Final | Visible evidence |
+| --- | ---: | ---: | --- |
+| libation, libation.phiale | 4 each | 4 each | A1, B1–3, thumb and pad. Bracelet-wearing bronze offers a fluted bowl. Spread fingers below, thumb braces flute. Layered rim, crease and nail. |
+| spray, spray.olive | 4 each | 4 each | A2, B4–6, eye. Opposed thumb and wrapped fingers hold branching spray. Inset eyes. Rounded fingers and proud lids. |
+| east.procession | 4 | 4 | C1–3. Handler leads horned bull by red halter with ribbons and rosette. Lifted hoof, planted feet, conspicuous leafy belly support. |
+| east.elder | 3 | 3 | C4–5. Gesturing elder on post and rail chair. Rigid lap turns abruptly into hanging folds. |
+| east.shore | 3 | 3 | C6–10. Figures recline on hands and robes along slope. Tubular waves and abrupt transitions. |
+| west.deer | 4 | 4 | D1–4. Feeding and stepping deer on plinth. Ears, antlers, hooves. Leafy supports repeat. |
+| west.shore | 3 | 3 | D5, D10–11. Turn on hip and hands. Repeated bent tube on slab. |
+| west.listeners | 3 | 3 | D6–9. Seated witnesses turn toward dance. Stretcher rails, ledges in garments. |
+| west.chorus and grips | 4 each | 4 each | D12–15. Gathered hanging cloth in curled fingers, sag and hem. Thick, smooth folds. |
+
+At 1291 and 1295 the thumb tip meets the rim. A narrow wedge beneath the scalloped edge deepens in colour. B2–3 show support more clearly than the native crops. No appreciable change over four frames. Prioritise **east.shore, west.shore and west.listeners**. Carve water from continuous mass with tapered lips and undercuts. Vary crest spacing and connect arms and robes to the flatter troughs. Model knees and pressure against chairs, including C5. Compared with ref 2 the bronze is warmer here and folds less finely cut. Other references guide scale, wear and light. Bearing width, bowl interior, complete stances, concealed chair joints and base attachments remain uncertain.
