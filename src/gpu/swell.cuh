@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.cuh"
+#include "../small_boats.hpp"
 
 namespace polis::gpu {
 
@@ -980,6 +981,13 @@ DEV Swell swellAt(const World& world,V3 location,float time,uint32_t mask) {
     return sea;
 }
 
+// Only the ships module registers four merchant wakes. It also owns the
+// open boats, whose soles lie below local crests. Keep the frame transform
+// and strake lookup out of the much hotter open-water stepping loop.
+__device__ __noinline__ bool insideBoat(V3 p,float time) {
+    return boats::dry(p,time);
+}
+
 // Clip to the proxy footprint and the narrow excursion of the interface.
 // The steepest rays have one root. At grazing incidence step in ray order
 // to the first crossing. Estimate travel from local tilt and curvature,
@@ -1009,6 +1017,8 @@ __device__ __noinline__ bool seaCrossing(const World& world,Ray ray,V3 inv,float
         float f=sign*y;
         float closing=sign*(dot(ray.d,sea.gradient)-ray.d.y);
         if(fabsf(f)<.000012f || (bracketed && far-previous<.00004f)) {
+            if(world.wakeCount>=4 && boats::nearBerth(p) && insideBoat(p,world.time))
+                return false;
             if(p.y>=.026f) {
                 // Keep the nearest solid hit untouched inside a hull.
                 uint32_t hulls=mask;
