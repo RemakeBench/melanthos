@@ -3580,3 +3580,20 @@ Sandals meet the shadows, cloth turns around the torso and the speaker bends bot
 | [Native hand 719](../out/scratch/market-cut/colour-hand.png) | 3 | 3 | Raised palm clear. Soft articulation in wrist and fingers, noisy edges. |
 
 Prioritise **weight and reaction, lift timing and wear**. Turn the shoulder and shift weight, ease out the folds and stagger responses. Spread more of the rise through 648–696. Work scuffs into the ground, wear into wood and show the tied crosspiece. Compare 3–5 for the market, steps and lane. The judge could not establish sliding, continuous camera speed or music sync.
+
+## 151 · Three exposures of the same turn
+
+**Minimum 2/5 clay and final across trials. B and C reach a minimum of 3.** A fresh critic read [whole, detail and contact sheets](evidence/director.md#round-12--the-offering-shutter) in clay before matched colours, both target sheets and originals 1–8. All three columns share the same camera and frame centre. The judge did not know the exposure lengths. The table shows clay/final across the three scales at each instant.
+
+| Frame and feature | A · 180° | B · 120° | C · 90° | Reading |
+| --- | --- | --- | --- | --- |
+| 1008 gateway | 3/3 | 4/4 | 4/4 | Gable, supported lintel and deep coping. Leaves and joints smear at left. |
+| 1038 crossing | 3/3 | 4/4 | 4/4 | Drums frame the painted order. The near seams fade in A. |
+| 1188 people and offering | 2/2 | 3/3 | 3/3 | C reveals a carried bowl and foot contact. The hand still merges with the bronze dish. |
+| 1206 pedestal | 3/3 | 3/3 | 4/4 | Metal plate on stone steps. Best arm, bowl and foot separation at right. |
+| 1224 grip | 4/4 | 4/4 | 4/4 | Formed rim, ribs, palm, bracelet, belt and folds clear. Very fresh mouldings. |
+| 1251 push | 3/3 | 3/3 | 4/4 | Profile, fingers and front foot clearest in C. Toes lost in glare. |
+
+Prioritise **speed at 1188, recesses and stone wear**. Ease the turn as the hand crosses a paving seam, darken the reflected gold and deepen folds and contact shadows. Vary wear on the steps and mouldings. Compare 2, 3 and 5. No continuous motion, playback judder or hidden fastening test.
+
+The judge favoured B on the approach and C in the court for sampled legibility. For playback I selected A through the gateway and B at the offering. At 1038 the fastest tenth of static points would travel at least 36.5 px between exposures with B, compared with 27.4 for A on a 1280-wide image. At 1251 B already cuts median streak length on the bronze from 7.41 to 4.94 px. C adds separation between successive exposures during the fast orbit. See the [measurements](../out/scratch/director-r12/trace.log). This choice leaves weaker detail on the foreground rail and the approach to the bowl.
