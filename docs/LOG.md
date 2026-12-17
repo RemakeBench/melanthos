@@ -2479,3 +2479,18 @@ Prioritise **polis, pinning and shale**. Run erosion, embedded grit and irregula
 | Wide 3, 1764 | 4 | 4 | Timber supports the canopy above wares at the quay. Clear even at dusk. |
 
 Prioritise **hand and bowl, jug mouth and handle, orchestra silhouettes**. Put the focal plane through the bearing and retain contrast in the bronze. Smooth the turning and the attachment on the jug. Higher sampling alone leaves these two problems visible. Compare the smallest figures against a supersampled crop, including the curved stone behind. No evidence of motion between these times.
+
+## 98 · Ties, grips and carved limbs
+
+**Minimum 3/5 clay and final for both labels.** Fresh judge saw all six [neutral sheets](../out/scratch/temple-r3/clay/) before [colour](../out/scratch/temple-r3/colour/), both boards and originals 1–8. [Panel key](evidence/temple.md#east-temple--round-3). Feet A–B supersede horse G–H. East gives context. The offering views lift the roof. Wider views precede the final correction to the feet.
+
+| Subject | Clay | Final | Identification, support and use |
+| --- | ---: | ---: | --- |
+| temple.naos fruit | 3 | 3 | Offer A–D. Pomegranates by dish, torn rind, radial partitions and spilled seeds. Lobes repeat and matte seeds sit sparsely among tubular ribs. |
+| temple.naos wreaths | 4 | 4 | Offer E–H. Twisted branches bound with cord over round peg. Blocky knot above cloth tails, some thin leaves. |
+| temple.relief horses | 3 | 3 | Horse A–D, bearing A–B. Diagonal pair of hooves on ledge, other pair lifted. Bit and bridle clear. Abrupt fetlocks, conical hooves and regular mane. |
+| Riders | 3 | 3 | Horse A, C, E–F, feet A. Thigh bears on flank, foot hangs free. Parallel fingers close around loop leading to bit. Blunt toes. |
+| Gestures | 3 | 3 | People A–C, E–G, feet B. Grapple, wreath presentation and raised dance clasp. Similar wrist grips with thumb underneath. Heel and ball meet ledge, tapered sole. |
+| Offerings and dress | 3 | 3 | People D, H. Pair reach across footed bowl on pedestal. Unclear transfer. Bosses and tails at belt crossing pleats. Stiff overfold. |
+
+Prioritise **fruit, horses and gestures**. Pack uneven translucent seeds in thin membranes. Vary the crown and maturity. Continue the modelling of shoulder and haunch down through the pastern to a loaded hoof. Vary the locks. Shape opposed thumbs and knuckles for each particular hold, flatten contact surfaces and gather folds at the belt. Ref 2 has paler figures, refs 3 and 6 more varied produce and bindings. Attachments behind the relief and peg, and interior lighting under the roof, remain unexamined here.
