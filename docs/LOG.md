@@ -3322,3 +3322,20 @@ Prioritise **finger roots, recumbent figures and material separation**. Shape kn
 | City 503 | 4 | 4 | Open ware and pointed storage jars together. Cropped stand. |
 
 Prioritise **trestle, outfall and wheel**. Show a low view of feet, braces and loaded planks together. Embed outfall stones in graded fines, show wetting and disturbance at the impact. Distinguish socket and axle, add rings of damp slip and wear. Compare 4 and 6. The static poses cannot establish wheel rotation, continuous drainage or editing rhythm.
+
+## 138 · From the counter to the workshop
+
+**Minimum 3/5 clay and final.** A fresh reader locked all four [clay sheets](../out/scratch/earthen/clay/) before opening the four [colour sheets](../out/scratch/earthen/colour/), both boards and originals 1–8. The [view key](HANDOVER.md#freight-across-four-districts) follows the shared kit in the assembled city at `af67851`. These views include the splayed legs missing from the crops in 137.
+
+| Sheet and panels | Subjects | Clay | Final | Reading |
+| --- | --- | ---: | ---: | --- |
+| Counter 1–4 | agora.goods, agora.counters | 4, 4 | 4, 4 | Jar supported by cage and packing. Bowls and jug on thick planks and pegged legs with diagonals and stretcher. |
+| Counter 5–8 | agora.goods, agora.counters | 3, 4 | 3, 4 | Feet on boards and paving. Very square ends, few goods with glossy bands and regular handles. |
+| Stock 1–4 | houses.stock, houses.drain | 4, 3 | 4, 3 | Fruit and jar sit clear of lintelled opening. Two narrow edges to curb, uncertain fall. |
+| Stock 5–8 | market.amphorae | 4 | 4 | Protected and bare jars with distinct feet. Regular bands and lids. |
+| Restraint 1–4 | market.amphorae, market.cargo | 4, 4 | 4, 4 | Stoppers and necks tied to wrapped stakes and peg. Bases hidden. |
+| Restraint 5–8 | potters.unfired, potters.trestle | 4, 4 | 4, 4 | Turned lips and ring feet. Braces and projecting joints under thick planks. |
+| Display 1–4 | potters.unfired, potters.trestle | 3, 4 | 3, 4 | Two people can reach the board. Similar bodies, tight grips and little handling. |
+| Display 5–8 | potters.trestle, potters.threshold | 4, 4 | 4, 4 | Stand clear of stepped entrance with sill, jambs and pegged lintel. |
+
+Prioritise **throwing, runoff and wear**. Vary feet and grip clearance. Show a pot being inspected. Recess the channel, expose its slope and settle sediment by the outlet. Wear the board ends, joints and stone underfoot. Compare 3, 4 and 6. The views do not establish firing state, actual drainage or hidden contacts.
