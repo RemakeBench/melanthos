@@ -3499,3 +3499,34 @@ For the motion samples read frame, clay/final. The two values for 1206 refer to 
 | [C](../out/scratch/revision/colour/poses-c.png) | 1008 3/3 · 1038 3/3 · 1188 3/3 · 1206 edit 3/3 · 1224 3/3 · 1251 3/3 | Built stair and portal lead to the full offering on a stepped base. The edit reveals more of it. Streaks, stiff folds and bright metal persist. |
 
 Prioritise **the approach, inhabited slopes and contacts**. In 1, 3 and 8 separate the gateway, stair and temple, interrupt the scarp with ledges and plants. Vary courts, trees, roofs, craft and hills, bringing a slope back into 5 and 7. Work on wear, active porters and the grip of the bronze. Only sampled images were available.
+
+## 147 · Native detail during travel
+
+**Minimum 1/5 clay and final. C also reaches only 1 at its weakest.** An independent judge used [clay A](../out/scratch/closing/clay/windows-a.png), [B](../out/scratch/closing/clay/windows-b.png) and [C](../out/scratch/revision/clay/windows-c.png), with poses as locators, before [colour A](../out/scratch/closing/colour/windows-a.png), [B](../out/scratch/closing/colour/windows-b.png) and [C](../out/scratch/revision/colour/windows-c.png), both boards and eight originals. These scores describe 576 × 336 windows from disconnected 4K cost samples. Origins in [A and B](../out/scratch/closing/windows.tsv) and [C](../out/scratch/revision/windows.tsv). See 146 for the surrounding frames.
+
+| Panel | Frame | Clay | Final | Reading at 1∶1 |
+| --- | ---: | ---: | ---: | --- |
+| A1 | 108 | 3 | 3 | Rigged sail and corner tackle. Tubular folds and little tension at the ties. |
+| A2 | 252 | 3 | 3 | Porters with sacks and jars over stone joints. Little weight in the grips. Bright seams. |
+| A3 | 324 | 3 | 3 | Mast and block over rowers. Blur and the rail hide hand contact. |
+| A4 | 431 | 3 | 3 | Stopped and lashed rim, hard facets and twist that looks painted. |
+| A5 | 432 | 3 | 3 | Rolled lip and attached handle, indistinct firing and wear. |
+| A6 | 540 | 3 | 3 | Handler and donkey with woven panniers. Rigid harness and rodlike tail. |
+| A7 | 648 | 3 | 3 | Striped shade on light posts before the stoa. Patchy walls and stiff figures. |
+| A8 | 792 | 3 | 3 | Pinned folds on performers with splayed hands. Thin line crosses the ground. |
+| B1 | 936 | 3 | 3 | Stone seats with notched stairs and growth. Repeated joints and soft edges. |
+| B2 | 1068 | 3 | 3 | Pedestrians and column bases. Repeating weeds and bright slabs. |
+| B3 | 1206 first | 1 | 1 | Painted cornice. Travel obliterates the relief. |
+| B4 | 1295 | 2 | 2 | Thumb under fluting. Nail soft, contact in shadow. |
+| B5 | 1296 | 2 | 2 | Theatre treads merge, spectators indistinct. |
+| B6 | 1512 | 3 | 3 | Square with stalls and tiled porticos. Uniform roofs. Little surface on open ground. |
+| B7 | 1620 | 4 | 3 | Cloth and hem hang from lashings. Fibres and timber grain lost in low light. |
+| B8 | 1764 | 3 | 3 | Moored boat, quay and workers around lights. Little tidal wear. |
+| C1 | 1008 | 1 | 1 | Streaked foliage and rock. Gate outside window. |
+| C2 | 1038 | 2 | 2 | Joint in sloping coping. Bearing concealed by motion. |
+| C3 | 1188 | 1 | 1 | Red between pale borders. No clear connection. |
+| C4 | 1206 edit | 2 | 2 | Bronze, arm and dish replace the cornice here. Fingers lost. |
+| C5 | 1224 | 3 | 3 | Belt, bracelets and fingers under a fluted bowl. Smooth elbow, glare on metal and abrupt drum joints. |
+| C6 | 1251 | 2 | 2 | Streaks on the hand and dish. |
+
+Prioritise **exposure, support evidence and wear**. Test shorter shutters through fast turns and more samples. Reposition windows to check the entrance, feet, plinth and paving. Deepen local chips, damp and grime. Vary rope lay, cloth tension and grips. Neither continuous motion nor temporal noise can be judged here.
