@@ -3015,3 +3015,27 @@ Peak frames in panel order are 1233, 511, 579, 27, 566, 316, 1103 and 913. The [
 | 1764 | 3 | 3 | Planks and stays frame harbour. Figures small, hill route dim. |
 
 Prioritise **harbour framing, skyline and repetition at human scale**. Enlarge the inbound sail, separate the quay from the row behind and light the climb between landings. Vary courtyard crowns and eaves, soften cliff facets, expose paths onto theatre terrace. Wear projecting tier ends and vary crew, company and grip shapes on clay and bronze. These panels cannot establish motion, concealed joins or route continuity between views.
+
+## 123 · From the first sail to the last reflection
+
+**Minimum 3/5 clay and final.** A fresh judge locked the three [neutral storyboards and three neutral details](HANDOVER.md#the-second-recorded-cut) before the matching six colour sheets, Passage, Reply, both overview boards and all eight originals. Read rows across [I](../out/scratch/rehearsal/colour-1.png), [II](../out/scratch/rehearsal/colour-2.png) and [III](../out/scratch/rehearsal/colour-3.png). The judge received the score grid and position of the strongest hit. This was a visual assessment of `2c913fc`.
+
+| Row | Frames | Clay | Final | Reading of the cut |
+| --- | --- | ---: | ---: | --- |
+| I.1 | 0–215 | 3 | 3 | Sail and wake point between moles toward summit. Little apparent travel in 7.2 s against rows of roofs. |
+| I.2 | 216–287 | 4 | 4 | Push reveals yard bindings, planking and line at active berth. Clean timber. |
+| I.3 | 288–359 | 3 | 3 | Track follows coordinated oar sweep. Similar ranks and blade intervals feel mechanical. |
+| I.4 | 360–431 | 4 | 4 | Transport jars protected by woven slings and bound stoppers. Pale wear repeats. |
+| I.5 | 432–503 | 3 | 3 | Match to ring feet and thick lips of open pottery. Joints look applied. Second push slows action. |
+| II.1 | 504–575 | 4 | 4 | Same shop at left on widening to handler and loaded donkey. Straight paving and walls. |
+| II.2 | 576–719 | 3 | 3 | Cart and baskets frame traders under cliff. Exchange lost among gestures. |
+| II.3 | 720–863 | 3 | 3 | Red caller carries through. Answers suffer from fixed spacing and poses. |
+| II.4 | 864–1007 | 4 | 4 | Rising reverse connects aisles, stage, curved rows and sea. Supports and wear recede quickly. |
+| II.5 | 1008–1151 | 3 | 3 | Doorway clean at 1064–71. Rapid lift from ramp, crossing and turn along temple. |
+| III.1 | 1152–1259 | 4 | 4 | Abrupt reset before bronze. Fluted drums under carved pediment. Altar and worship less legible. |
+| III.2 | 1260–1295 | 3 | 3 | Ribbed offering bowl in palm. Facets at fingers and wrist. Prepares change of scale. |
+| III.3 | 1296–1583 | 4 | 4 | Bowl matches tier curve on peak. Retreat connects town to port. Repetition and limited foreground depth. |
+| III.4 | 1584–1655 | 3 | 3 | Lashed sail recalls second shot. Little motion in four beats. |
+| III.5 | 1656–1799 | 3 | 3 | Bows carry rigging into reflections. Distant workers and clipped summit. |
+
+Prioritise **call and reply, gate and harbour**. Isolate the raised palm, stagger gestures and weight. Hold a line along the ramp and match travel across 1151–52. Increase progress of the arriving sail and draw close enough to see workers by the fires. The 25-bar grid puts cuts at bar entrances except the two-beat pickup on frame 1260. The strongest observed visual phrase is the change of scale at 1296. No listening test or claim of continuous motion from the sampled panels.
