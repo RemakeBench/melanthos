@@ -3377,3 +3377,24 @@ Prioritise **landing, plinth and yard**. Consider a closer insert showing hands 
 | Rise | 3 | 3 | 864–1007. Groups visible, individual responses and spectators recede. |
 
 Prioritise **wrists and palms, weight shifts and audience movement**. Shape the knuckles and meet on cupped palms. Turn through the waist and pull the cloth with the hips and thighs. Differentiate watching, waiting and reacting in the tiers. Compare 3 and 5. Recheck the market with moving poses and the correct scope in the integrated edit. These samples cannot verify continuous contact or sound.
+
+## 141 · The ridge and the east crossing
+
+**Minimum 3/5 clay and final.** A fresh judge inspected all 50 [neutral panels](../out/scratch/walls-r4/clay/) before their [colours](../out/scratch/walls-r4/colour/), both target sheets and originals 1–8. [Map and states](evidence/walls.md#fourth-inspection--ridge-and-crossing) for `968af6d`. R, B, D, E mean Ridge, Bed, Deck and East. Scope `walls.` on terrain with houses. The gate and lid stand at fixed positions for inspection.
+
+| Subject | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| Tower | 4 | 4 | R1–4, B7. Rubble lookout with interlocked corners, clear upper stage and a very clean horizontal band. |
+| Gallery | 3 | 3 | R3–6. Lintelled opening and slit. Floor and recess hard to place. |
+| Curtain | 4 | 4 | R1–6. Thick stepped wall with large base stones and packing. |
+| Walk, parapet | 3 each | 3 each | R3, 5–8. Flat flags, little bedding or wear. Narrow stacks with long vertical joints. |
+| Footing, bed | 4, 3 | 4, 3 | B1–14. Buried courses follow the bends. Faceted green banks with thin projecting edges. |
+| Deck | 4 | 4 | D1–3, 9, 13–14. Pegged boards on joists around ladder well. |
+| Hatch | 4 | 4 | D1–6, 9–10, 13–14. Battened lid appears to clear ladder and cover opening. |
+| Hatch hardware | 3 | 3 | D2, 4, 6–8, 10–12. Knuckles, straps and recessed pull. Sawtooth rim and tubular casting. |
+| Land | 3 | 3 | E1–7, 13–14. Roofed passage with repetitive jambs and bare threshold. |
+| Leaves, meeting | 4 each | 4 each | E1, 5–8, 10–12. Rails and diagonal ties. Bar within and cover strip outside. Light leaks through separate board seam. |
+| Toe, heel | 3, 4 | 3, 4 | E4, 6–10, 13–14. Bevelled ends. Collared pin on plate and stone. Wedge of light below closed leaves. |
+| Sill, fastening | 3, 4 | 3, 4 | E2–4, 7–12, 14. Fresh stone at crossing. Bar bridges metal keepers, pulls and studs visible outside. |
+
+Prioritise **parapet bonding, sill fit and the hatch recess**. Break the vertical joints across courses and flatten the bearing surfaces. Keep the swing clear while tightening the heel fit and wearing the crossing. Turn the straps around their fasteners and smooth the rim by hand. Compare 7, then 1, 3 and 8. Motion, locking and concealed joints are unproven.
