@@ -2627,3 +2627,16 @@ At 1291 and 1295 the thumb tip meets the rim. A narrow wedge beneath the scallop
 | C12 | 2 | 2 | Warm return convincing in colour. Clay water almost featureless. |
 
 Prioritise **P2, P3 and C12**. Round fruit and light the stem junction with a small contact shadow. Roll leaf edges and show variation in thickness across the overlap. Show grazing light on relief below the source in the same clay frame, vary reflection width with the crests. No evidence for flicker, intervening motion or hidden lamp and plank mounts.
+
+## 105 · From fountain head to gravel
+
+**Minimum 3/5 clay and final.** Independent reader inspected all five [clay sheets](../out/scratch/agora-r3/clay/) before [colour](../out/scratch/agora-r3/colour/), both boards, originals 1–8 and [location in 3](../out/scratch/assembly85/pair-3.png). See [panel key](evidence/agora.md). Prefix `agora.`.
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| aprons | 3 | 3 | Street A–H, low A–B. Flags at stair and curb. Chipped patch in packed earth, broad faces with pale seams. Little thickness exposed. |
+| feeds | 3 | 3 | Risers A–H. Bedded stone feet, pinned metal bands on backing blocks. Sleeved wall entries. Nearly identical terracotta bends and bright fittings. |
+| water | 3 | 3 | Water A–H, time 1–4. Lion heads fill trough and jar. Overflow crosses supported lip to channel and falls. Glassy strips at jar and outlet, cloudy flume. |
+| drain, gravel | 3 | 3 | Water F–H, time 4. Wet round stones in lined pit. Similar lobes with little visible depth or escape path. |
+
+Prioritise **water, aprons and feeds**. Let thinner streams follow the jar and break away. Couple foam and reflection loss to impact. Expose flag sides, settle corners and pack grit into joints. Vary socket and band edges and deposit minerals near pins. Retain the opening in 3. Compare relief in 2 and 4–6, reflections in 1 and 6–8. Times 0, .0333, .1, .42 and 1.2 s show changes in ripples, highlights and spray. Jar and main outlet barely move. Continuous motion and buried supply and drainage remain unverified.
