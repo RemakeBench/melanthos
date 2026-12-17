@@ -206,17 +206,90 @@ void grip(Mesh& m,std::initializer_list<Knot> mm,Coat coat) {
     geo::tube(m,path,coat.mat,16,coat.color);
 }
 
-void handles(Mesh& m,Item item,Coat coat) {
-    for(float d:{-1.f,1.f}) {
-        if(item==Item::Amphora) {
-            grip(m,{
-                {{d*146,520,0},26},{{d*147,531,0},23},{{d*147,548,0},19},
-                {{d*144,574,0},16},{{d*140,610,0},15},{{d*136,640,0},15},
-                {{d*132,654,0},15},{{d*125,665,0},16},{{d*115,672,0},16},
-                {{d*103,675,0},16},{{d*89,671,0},17},{{d*73,664,0},19},
-                {{d*56,663,0},16}},coat);
-            geo::ellipsoid(m,{d*.146f,.521f,0},{.027f,.016f,.027f},coat.mat,16,8,coat.color);
+// Pull a wide ribbon of wet clay up from the shoulder and work the
+// free end back into the neck. The two flared ends follow the curved
+// thrown wall as they flatten under the potter's thumb.
+void transportEar(Mesh& m,float side,unsigned style,Coat coat) {
+    struct Station {float x,y,r,width;};
+    constexpr Station high[]={
+        {146,545,20,21},{145,556,18,19},{143,579,16,17},
+        {140,610,15,16},{138,631,15,16},{135,647,15,16},
+        {130,659,15,17},{122,668,15,17},{111,672,15,18},
+        {101,671,15,18},{91,666,16,18},{83,659,16,19},
+        {76,653,17,20},{70,650,18,21}
+    };
+    constexpr Station bowed[]={
+        {149,545,19,22},{149,557,17,19},{145,579,15,18},
+        {140,610,15,16},{135,630,14,16},{129,643,14,17},
+        {122,653,14,17},{114,659,14,18},{105,661,14,19},
+        {97,661,14,19},{89,658,15,19},{83,654,15,20},
+        {77,650,16,21},{71,647,17,22}
+    };
+    const auto& rail=style ? bowed:high;
+    const float bias=side*(style ? -1.f:1.f);
+    auto sample=[&](int i,float a) {
+        float c=cosf(a),s=sinf(a);
+        float thumb=bell((c-.05f)*3)*.075f;
+        float x,y,z;
+        if(i<4) {
+            // Trace the footprint over the actual radius of the belly.
+            constexpr float span[]={35,32,27,23};
+            constexpr float rise[]={-3.3f,.4f,2.4f,6.7f};
+            float w=span[i]*(1+.04f*bias*s);
+            x=rail[0].x+w*c;
+            z=w*(style?.94f:.86f)*s;
+            float r=sqrtf(x*x+z*z);
+            float h=transit[20].y;
+            for(int j=18;j<26;j++) {
+                auto p=transit[j],q=transit[j+1];
+                if(p.r>=r && r>=q.r) h=mix(p.y,q.y,(r-p.r)/(q.r-p.r));
+            }
+            y=h+rise[i]+.63f*sinf(a*3+bias);
+            if(i==3) y=mix(y,540.f,.44f);
+        } else if(i<31) {
+            // Half steps on the bend keep the inner edge of the strap
+            // continuous even where the section comes round the crown.
+            int j=(i-4)/2;
+            float t=((i-4)%2)*.5f;
+            auto at=[&](int k) { return rail[std::clamp(k,0,13)]; };
+            auto u=at(j-1),p=at(j),q=at(j+1),v=at(j+2);
+            V3 e{p.x,p.y,0},f{q.x,q.y,0};
+            V3 m0=(f-V3{u.x,u.y,0})*.5f,m1=(V3{v.x,v.y,0}-e)*.5f;
+            V3 mid=mix(e,f,t*t*(3-2*t))+m0*(t*sq(1-t))-m1*(sq(t)*(1-t));
+            V3 tangent=normalize(mix(m0,m1,t));
+            float pressure=1-.083f*bell(s*4.f)*saturate(c)+.023f*sinf(a*3+bias);
+            float arm=mix(p.r,q.r,t)*c*pressure;
+            x=mid.x+tangent.y*arm;
+            y=mid.y-tangent.x*arm;
+            z=mix(p.width,q.width,t)*s*(1-thumb);
+            float bend=saturate((mid.y-613)/45);
+            y+=bias*2.4f*bend;
+            z+=bias*2.7f*bend;
+            float join=saturate((96-mid.x)/25);
+            x=mix(x,mid.x+1.8f,join);
+            y=mix(y,(style ? 644.f:647.f)+17*c+1.5f*bias-5*sq(saturate(c)),join);
+        } else {
+            constexpr float height[]={18,20,22,24};
+            constexpr float width[]={22,24,26,28};
+            constexpr float bulge[]={8.6f,4.4f,1.54f,-1.87f};
+            int j=i-31;
+            y=(style ? 644.f:647.f)+height[j]*c+1.5f*bias-5*sq(saturate(c));
+            z=width[j]*s+2.7f*bias;
+            float r=59.f+clamp((y-630.f)*.075f,0,2.45f);
+            x=sqrtf(r*r-z*z)+bulge[j]+.37f*sinf(a*4+bias);
         }
+        return V3{x*side,y,z*side}*.001f;
+    };
+    Rng rng(4340+style);
+    thrown(m,35,28,sample,[&](int i,float) {
+        float press=bell((i-2.f)*.32f)+bell((i-33.f)*.27f);
+        return Coat{coat.mat,fade(coat.color,.972f-.047f*press)};
+    },rng);
+}
+
+void handles(Mesh& m,Item item,Coat coat,unsigned style) {
+    for(float d:{-1.f,1.f}) {
+        if(item==Item::Amphora) transportEar(m,d,style,coat);
         if(item==Item::Jar || item==Item::DryJar) {
             grip(m,{
                 {{d*142,353,0},25},{{d*148,367,0},21},{{d*151,385,0},17},
@@ -325,12 +398,12 @@ Mesh vessel(Item item,unsigned style) {
         float rub=bell((y-376-11*cosf(3*a+phase))/28)+.64f*bell((y-249)/16)
                  +.94f*bell((y-17)/21)+.76f*bell((y-666)/16);
         float impact=.46f+.42f*sinf(7*a+phase)+.21f*cosf(y*.043f+a*3);
-        float wear=cargo ? rub*saturate(impact)*.28f : .002f;
-        if(mark==Lip) return {CERAMIC,0xeac8ac,.078f};
+        float wear=cargo ? rub*sq(saturate(impact))*.027f : .002f;
+        if(mark==Lip) return {CERAMIC,0xeac8ac,cargo ? .011f:.078f};
         return {clay.mat,fade(clay.color,.96f+.032f*sinf(y*.17f+phase)),wear};
     };
     thrown(m,int(shape.size()),figured ? 84:64,sample,surface,rng);
-    handles(m,item,figured ? slip : clay);
+    handles(m,item,figured ? slip : clay,style);
     return m;
 }
 
@@ -361,36 +434,89 @@ void fringe(Mesh& m,V3 end,V3 lead,float radius,unsigned seed) {
     }
 }
 
-Mesh stopper() {
+Mesh stopper(unsigned style) {
     Mesh m;
-    // Staved plug with an expanded head, fibres squeezed below the flange
-    // and a pair of retaining turns taken over the crown.
-    geo::lathe(m,{},{{.673f,.046f},{.682f,.052f},{.704f,.054f},
-        {.710f,.061f},{.713f,.066f},{.721f,.066f},{.725f,.062f}},
-        WOOD,36,0xd0bca2);
-    hoop(m,{0,.708f,0},.060f,.0051f,SAIL,0xc0a584);
-    for(int i=0;i<3;i++)
-        hoop(m,{0,.664f+.0058f*i,0},.065f+.0013f*i,.0032f,ROPE,0xa57b63);
-    for(float s:{-1.f,1.f}) {
-        float x=s*.016f;
-        geo::tube(m,{
-            {{x,.667f,.063f},.003f},{{x,.676f,.070f},.003f},
-            {{x,.686f,.079f},.003f},{{x,.693f,.083f},.003f},
-            {{x,.701f,.083f},.003f},{{x,.710f,.079f},.003f},
-            {{x,.721f,.067f},.003f},{{x,.726f,.061f},.003f},
-            {{x,.728f,.054f},.003f},{{x,.728f,-.054f},.003f},
-            {{x,.726f,-.061f},.003f},{{x,.721f,-.067f},.003f},
-            {{x,.710f,-.079f},.003f},{{x,.701f,-.083f},.003f},
-            {{x,.693f,-.083f},.003f},{{x,.686f,-.079f},.003f},
-            {{x,.676f,-.070f},.003f},{{x,.667f,-.063f},.003f}},ROPE,7,0x9a7568);
+    // A pared plug closes on a wad of fibre. Draw the crown in under
+    // the two cords, leaving a little swelling between their tracks.
+    float spread=style?.020f:.014f;
+    constexpr Band plug[]={{673,46},{682,52},{704,54},{710,61},{713,66},
+        {719,66},{722,65},{724,62},{725,57},{725,46},{725,29},{725,9}};
+    auto sample=[&](int i,float a) {
+        float y=plug[i].y,r=plug[i].r;
+        float head=saturate((y-710)/13);
+        float irregular=1.12f*sinf(3*a+style)+.43f*sinf(8*a+1.21f*style);
+        float crush=bell((fabsf(r*cosf(a))-spread*1000)/6);
+        float nick=bell((1-cosf(a-1.14f-2.31f*style))*108);
+        r+=head*(irregular-1.5f*style-.91f*nick);
+        y+=head*(-1.23f+.41f*irregular-.77f*crush-.94f*nick);
+        return (radial(a)*r+up*y)*.001f;
+    };
+    Rng rng(29453+style);
+    thrown(m,int(std::size(plug)),48,sample,[&](int i,float){
+        return Coat{WOOD,fade(style?0xb99571:0xd0bca2,i==6?1.14f:1.f)};
+    },rng);
+    for(int layer=0;layer<2;layer++) {
+        std::vector<Knot> packing;
+        for(int j=0;j<54;j++) {
+            float a=TAU*j/54;
+            V3 p=radial(a)*(.060f+layer*.0037f+.00081f*sinf(6*a+style));
+            p.y=.707f+.0033f*layer+.00084f*sinf(8*a+style);
+            packing.push_back({p,.0038f+.00068f*sinf(3*a+.2f)});
+        }
+        packing.push_back(packing.front());
+        geo::tube(m,packing,SAIL,7,layer?0xae8751:0x82623f);
     }
-    geo::tube(m,{
-        {{-.016f,.666f,.065f},.003f},{{-.010f,.661f,.067f},.003f},
-        {{0,.665f,.071f},.003f},{{.004f,.671f,.071f},.003f},
-        {{.002f,.677f,.066f},.003f},{{-.005f,.675f,.067f},.003f},
-        {{-.009f,.668f,.071f},.003f},{{-.006f,.656f,.074f},.003f},
-        {{.003f,.635f,.071f},.003f},{{.008f,.613f,.069f},.002f}},ROPE,7,0xbf946c);
-    fringe(m,{.008f,.613f,.069f},{.005f,-.022f,-.002f},.002f,73121);
+    // One continuous binding rises in a spiral under the rolled lip.
+    std::vector<Knot> binding;
+    for(int j=0;j<=150;j++) {
+        float t=j/150.f,a=PI*.5f+TAU*(3*t+.031f);
+        float r=.0642f+.0039f*t+.00042f*sinf(5*a);
+        float y=.662f+.0174f*t+.00065f*sinf(3*a+style);
+        binding.push_back({radial(a)*r+up*y,.00331f});
+    }
+    geo::tube(m,binding,ROPE,8,style?0xb48854:0x95663e);
+    for(float s:{-1.f,1.f}) {
+        float x=s*spread;
+        float side=.084f-.001f*style;
+        std::vector<Knot> tie;
+        constexpr Band path[]={{666,64},{670,69},{677,72},{685,79},{690,82},
+            {695,84},{702,84},{709,81},{715,75},{721,68},{725,63},{727,59},{728,52}};
+        auto lead=[&](int i,float sign) {
+            float y=path[i].y*.001f;
+            y-=.00123f*saturate((y-.713f)/.014f);
+            float b=saturate((y-.678f)/.012f);
+            float r=path[i].r*.001f+b*(side-.084f);
+            tie.push_back({{x,y,sign*r},.0034f+.00031f*sinf(i*.65f)});
+        };
+        for(int i=0;i<13;i++) lead(i,1);
+        for(int i=-5;i<=5;i++) {
+            float t=i*.2f;
+            tie.push_back({{x+.0009f*cosf(t*PI),.72637f+.00038f*sq(t),-.046f*t},.00343f});
+        }
+        for(int i=12;i>=0;i--) lead(i,-1);
+        geo::tube(m,tie,ROPE,9,style?0xb68b64:0x96633e);
+        // A loose strand sits proud where the cord leaves the crown,
+        // then compresses against the plug before passing over its edge.
+        std::vector<Knot> ridge;
+        for(int j=0;j<=83;j++) {
+            float t=j/83.f,a=TAU*5*t;
+            float z=.056f-.112f*t;
+            float y=.72647f+.00026f*sq(2*t-1);
+            float r=.00332f+.00039f*sq(2*t-1);
+            ridge.push_back({{x+.00082f*cosf((2*t-1)*PI)+r*cosf(a),y+r*sinf(a),z},.00061f});
+        }
+        geo::tube(m,ridge,ROPE,5,style?0xc69d75:0xba8662);
+    }
+    float dip=style?.621f:.603f;
+    float sweep=style?-.027f:.006f;
+    V3 end{sweep,dip,.066f};
+    geo::tube(m,{{{-spread,.666f,.064f},.0034f},{{-.016f,.663f,.069f},.0035f},
+        {{-.008f,.662f,.073f},.0034f},{{0,.666f,.074f},.0033f},
+        {{.001f,.673f,.072f},.0034f},{{-.005f,.677f,.070f},.0034f},
+        {{-.012f,.673f,.076f},.0033f},{{-.012f,.666f,.079f},.0034f},
+        {{-.012f,.655f,.077f},.0033f},{{sweep*.54f-.004f,.642f,.070f},.0032f},
+        {end,.00261f}},ROPE,8,0xaf7a4d);
+    fringe(m,end,{sweep*.46f+.004f,dip-.642f,-.004f},.00261f,73121+style);
     return m;
 }
 
@@ -464,7 +590,7 @@ Mesh basket(bool freight) {
         std::vector<Knot> path;
         for(int k=0;k<=8;k++) {
             float v=k/8.f;
-            float drift=.009f*sinf(a*4+v*7)*sinf(PI*v);
+            float drift=(freight?.027f:.009f)*sinf(a*4+v*7)*sinf(PI*v);
             path.push_back({p(a+drift,v),mix(.0068f,.0053f,v)});
         }
         geo::tube(m,path,ROPE,7,cane(rng));
@@ -480,7 +606,15 @@ Mesh basket(bool freight) {
             float a=TAU*j/samples;
             float d=.0119f*cosf(j*PI*.25f+PI*i);
             float dv=.006f*sinf(5*a+i*.8f)+.0018f*sinf(19*a+i);
-            path.push_back({p(a,v+dv,d),thick*(1+.055f*cosf(8*a))});
+            float pinch=1;
+            if(freight) {
+                float bound=sq(cosf(8*a));
+                pinch=1-.13f*bound;
+                d*=1-.072f*bound;
+                dv+=.0065f*sinf(3*a+.32f*i);
+                a+=.027f*sinf(a*4+v*7)*sinf(PI*v);
+            }
+            path.push_back({p(a,v+dv,d),thick*(1+.055f*cosf(8*a))*pinch});
         }
         path.push_back(path.front());
         geo::tube(m,path,ROPE,6,cane(rng));
@@ -500,11 +634,12 @@ Mesh basket(bool freight) {
     for(int j=0;j<stakes;j++) {
         float a=j*TAU/stakes;
         for(int k=0;k<2;k++) {
+            float bias=freight ? .004f*cosf(j*2.1f):0;
             std::vector<Knot> binding;
             for(int i=0;i<=12;i++) {
                 float u=i/12.f;
                 float b=TAU*u;
-                float shift=(k-.5f)*.025f+.038f*sinf(b-.7f);
+                float shift=(k-.5f)*(.025f+bias)+.038f*sinf(b-.7f);
                 V3 q=p(a+shift,1,.0134f*cosf(b))+up*(.023f*sinf(b)-.010f);
                 binding.push_back({q,.0027f});
             }
@@ -537,6 +672,31 @@ Mesh basket(bool freight) {
     return m;
 }
 
+// Clamp the border against a replaced stake with two turns taken
+// down through the upper crossing. Reeve the end under both turns.
+Mesh cageKnot() {
+    Mesh m;
+    std::vector<Knot> tie;
+    for(int i=0;i<=48;i++) {
+        float t=i/48.f,b=TAU*2*t;
+        float x=.195f+.0133f*cosf(b)+.0018f*sinf(b);
+        float y=.374f+.032f*sinf(b);
+        float z=.017f*(t-.5f)+.004f*sinf(b+.92f);
+        tie.push_back({{x,y,z},.00291f-.00034f*sq(sinf(b))});
+    }
+    tie.push_back({{.209f,.381f,.009f},.00291f});
+    tie.push_back({{.208f,.384f,.001f},.00291f});
+    tie.push_back({{.205f,.380f,-.006f},.0028f});
+    tie.push_back({{.200f,.372f,-.008f},.0028f});
+    tie.push_back({{.202f,.365f,-.004f},.0028f});
+    tie.push_back({{.207f,.364f,.004f},.0028f});
+    tie.push_back({{.209f,.359f,.012f},.0026f});
+    tie.push_back({{.204f,.343f,.019f},.0023f});
+    tie.push_back({{.201f,.326f,.025f},.0019f});
+    geo::tube(m,tie,ROPE,7,0xc4a270);
+    fringe(m,tie.back().p,{-.003f,-.017f,.006f},.0019f,85137);
+    return m;
+}
 
 
 // Each of these has its own rounded section, with the overall shape
@@ -1534,10 +1694,20 @@ void Kit::place(Item item,const Affine& pose,std::string_view label,uint32_t see
         Affine offset;
         if(item==Item::Freight) {
             add(Item::Freight,0,[]{return basket(true);},{},fade(WHITE,rng.range(.73f,1.f)));
+            for(unsigned i=0;i<2+(seed%2);i++) {
+                unsigned stake=((seed>>3)+i*(seed%2 ? 5u:7u))%16;
+                add(Item::Freight,1,cageKnot,rotY(stake*TAU/16),tone);
+            }
             offset=translate({0,.020f,0});
         }
         add(Item::Amphora,seed%2,[&]{return vessel(Item::Amphora,seed%2);},offset,tone);
-        if(item!=Item::OpenAmphora) add(Item::Amphora,2,stopper,offset);
+        if(item!=Item::OpenAmphora) {
+            unsigned plug=seed%2;
+            // Carried amphorae and their stoppers share one animation
+            // track. Keep both in the same local frame for the hands.
+            float twist=item==Item::Freight ? rng.range(-.33f,.33f):0;
+            add(Item::Amphora,2+plug,[plug]{return stopper(plug);},offset*rotY(twist));
+        }
         return;
     }
     case Item::Jug:

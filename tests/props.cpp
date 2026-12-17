@@ -26,11 +26,45 @@ void require(bool ok,const char* message) {
     if(!ok) throw std::runtime_error(message);
 }
 
+void checkTransport() {
+    Scene s;
+    props::Kit kit(s);
+    for(unsigned style=0;style<2;style++) {
+        auto begin=s.tris.size();
+        auto id=s.placementCount();
+        kit.place(Item::Amphora,{},"carried",style);
+        require(s.placementCount()==id+2,"carrier needs body and stopper");
+        Affine body=s.placementPose(id),cap=s.placementPose(id+1);
+        require(length(body.p-cap.p)+length(body.x-cap.x)+length(body.y-cap.y)<1e-6f,
+                "stopper changed the carrier's local frame");
+        for(float sign:{-1.f,1.f}) {
+            V3 grip=props::amphoraGrip;
+            grip.x*=sign;
+            V3 lo{1},hi{-1};
+            for(auto j=begin;j<s.tris.size();j++) {
+                auto t=s.tris[j];
+                if(t.mat!=TERRACOTTA) continue;
+                for(auto v:{t.a,t.a+t.e1,t.a+t.e2}) {
+                    V3 d=v-grip;
+                    if(fabsf(d.y)<.003f && length(d)<.026f) {
+                        lo=minv(lo,d);
+                        hi=maxv(hi,d);
+                    }
+                }
+            }
+            require(lo.x<-.012f && hi.x>.012f && lo.z<-.013f && hi.z>.013f,
+                    "carried amphora no longer spans hand anchors");
+        }
+    }
+}
+
 void check() {
+    checkTransport();
     Scene s;
     props::Kit kit(s);
     std::vector<std::array<float,3>> originalStops;
     float originalHang=0;
+    size_t freightCost=0;
     for(auto [item,name]:items) {
         auto start=s.tris.size();
         auto meshes=s.meshCount();
@@ -40,9 +74,13 @@ void check() {
         float knotRoom=1.f,hang=1.f;
         std::vector<std::array<float,3>> stops;
         bool slung=item==Item::SlungCrate;
+        if(item==Item::Freight) {
+            freightCost=s.tris.size()-start;
+            require(freightCost<105224,"unexpected transport jar cost");
+        }
         if(slung) {
             require(s.meshCount()==meshes+1,"slung crate copied the timber");
-            require(start<500000,"original kit exceeded its budget");
+            require(start-freightCost+70224<500000,"original kit exceeded its budget");
             require(s.tris.size()-start<35000,"unexpected grip cost");
         }
         for(size_t i=start;i<s.tris.size();i++) {
@@ -88,7 +126,7 @@ void check() {
     for(auto [item,name]:items) for(unsigned seed=2;seed<24;seed++)
         kit.place(item,{},name,seed);
     require(count==s.tris.size(),"kit failed to reuse meshes");
-    require(count<535000,"unexpected number of unique triangles");
+    require(count<570000,"unexpected number of unique triangles");
     s.build(0,1.f/60);
     require(s.inventory().size()==std::size(items),"inventory label mismatch");
     for(auto& row:s.inventory()) {
@@ -101,6 +139,8 @@ void check() {
             require(v.y<.36f,"fruit exceeds basket clearance");
         if(row.label=="crate" || row.label=="slung")
             require(row.hi.y<.463f && v.x<.742f && v.z<.510f,"case exceeds freight envelope");
+        if(row.label=="freight")
+            require(row.hi.y<.7515f && v.x<.425f && v.z<.425f,"jar exceeds freight rack");
     }
     std::cout<<s.meshCount()<<" meshes "<<count<<" unique triangles "
              <<s.instances.size()<<" placements\n";

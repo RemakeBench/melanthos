@@ -385,3 +385,66 @@ ops/remote 'build/props-r6/render --load build/props-r6/kit.bin --quality previe
     --shot grip-a-face,grip-b-above,grip-c-fall,grip-d-stop --clay --out build/props-r6/clay &&
   build/props-r6/analyze sheet out/scratch/props-r6/clay/grips.png 2 640 build/props-r6/clay/shotgrip-*.png'
 ```
+
+## Trial 7 · The jar cut on the quay
+
+The shared transport kit covers the quay, the merchant's rack and the carried amphora. The separate open water jars in the small boats belong to the ships module. [Round 97](../LOG.md#97--depth-behind-the-cork-and-at-the-bowl) isolated the cork and binding at full focus. [Round 108](../LOG.md#108--the-occupied-harbour-and-the-ascent), [round 121](../LOG.md#121--high-water-at-the-eight-boats) and [the rehearsal](../LOG.md#122--the-second-rehearsal-in-the-landscape) motivated another look at the shoulder joints and wear against [reference 6](../../refs/ref6.png). The [earlier cut](../../out/scratch/rehearsal/colour-rims.png) shows similar pale patches and handle profiles across the quay jars.
+
+### Joints and binding
+
+The two pulled handle profiles differ through the outward bow, span of the crown and angle into the neck. Both retain the old hand centres. Each starts as a broad patch following the actual radius of the shoulder, narrows around the grip and widens again into the curve of the neck. The shoulder and neck attachments are part of the strap mesh. The carried body and stopper still share a single local frame and two placement IDs. The open jar is a single placement.
+
+Two pared wooden plugs retain a pad of fibre under their flanges. Their different cord spacings, compression channels, retaining turns and trailing ends are visible from above. The cord now rises continuously in a spiral under the lip. In the stand the paired turns ease inward at each stake. Two or three extra bindings follow the upper crossings at different posts. The first trial of those bindings had a sharp reversal at the last turn. Leading the tail around the outside of the turn fixed the inverted normals. The final stand has the original orientation, keeping the reported rack envelope tight.
+
+The number of actual small recesses in the fired body was reduced at the shoulder and lip. The transport branch in the pottery material still follows the local throwing ridges, damp side and contact lines. Lighter deposits have less contrast and cover less of the handled areas. Firing variation and the local-frame projection remain in place.
+
+### Panel map
+
+Read each sheet across and then down, [clay first](../../out/scratch/props-r7/clay/) and [colour second](../../out/scratch/props-r7/colour/). The fixture uses the same placements as Trial 4. The four-module study includes terrain, harbour, ships and life. Its background excludes the other districts. Separate pottery evidence covers frame 432 and the next push.
+
+| Sheet | Panel | Subject | Camera or frame |
+| --- | --- | --- | --- |
+| joints | A, B | `props.freight`, `props.amphora`, `props.open` against the `fixture.stage` supports | cargo-a-face, cargo-b-above |
+| joints | C, D | `props.freight` upper wicker binding, shoulder, neck and stopper | cargo-c-binding, cargo-d-lip |
+| contacts | A, B | `harbour.freight` from above and below | harbour-freight-detail, harbour-freight-low |
+| contacts | C, D | `ships.freight` with the ship's battens and retaining cords | ships-freight-detail, ships-rack-oblique |
+| contacts | E, F | `life.amphora` at the carrier's hand | life-amphora-palm, life-amphora-detail |
+| route | A, B | `harbour.freight` at the start and middle of the push | 360 at 12.000 s, 396 at 13.200 s |
+| route | C, D | `harbour.freight` at the change of focus | 427 at 14.233 s, 431 at 14.367 s |
+| f431 | Single crop | `harbour.freight` at native sampling | 431, x 1460, y 510, width 864, height 558 |
+
+### Checks and costs
+
+On the studio A40, the props construction test passed in 1.45 s. Both ear styles span the hand anchors. The moving assembly retains the stopper transform. Across seeds 0–23 the packed kit fits inside 424.177 × 750.905 × 423.900 mm. The tilted sealed and open jars still meet floor and wall to within 0.3 mm at the two fixture placements. The slung case test still measures 426.555 mm between its stopper knots.
+
+The new freight group uses 82,674 unique triangles for both forms, up 12,450. The full kit reuses 44 meshes and 543,002 unique triangles across 5,188 placements. The test keeps the earlier budgets for the other items and allows 35,000 more triangles for the freight family. The partial assembly took 69.241 s, with 20,544 meshes, 22,233,269 unique triangles and 911,162 placements. The inventory includes 1,354 `harbour.freight`, 577 `ships.freight` and 174 `life.amphora` placements, including the individual parts of each assembly.
+
+The fixture and registered contacts are at time zero. The route uses the edit camera, its moving focus, a 1/60 s shutter and frame times at 30 fps. All pairs use seed 42, two indirect bounces and the standard denoiser. The fixture uses 1152 × 648 at 10 samples per pixel. The contacts use 1216 × 684 at 12. The route uses 1920 × 1080 at 20, with a separate 3840 × 2160 still at 24 for the native crop.
+
+The ship inspection shows a line passing through the open handle in C and along the group in D. The inner turns of the lower stand remain partly hidden. In E and F the hand wraps around the grip between the two broadened roots. The crown profile and height of the binding vary among the quay jars. The nearest dark jar retains pale spots on the rubbed shoulder. At native scale the rim retains a few facets under the lip and the rear cord shows some grain against the defocused background. These are sampled frames, with no claim of continuous contact during every movement.
+
+### Reproduction on studio
+
+Run the fixture separately to check the tilted vessels. Keep the renderer, camera sampler, test executable and analyser from the same build. Include the inventory option during the CPU cache build. The two film commands below generate inspection stills. No video encoder is involved. Render clay first, then repeat the GPU commands without `--clay` and change `clay` to `colour` in the output paths.
+
+```sh
+POD=studio ops/remote --noslot 'mkdir -p build/props-r7 out/scratch/props-r7/{clay,colour} &&
+  flock build/build.lock cmake --build build -j10 &&
+  cp build/{render,film,props_test,analyze} build/props-r7 &&
+  ctest --test-dir build -R "^props$" --output-on-failure &&
+  build/props-r7/props_test build/props-r7/kit.bin &&
+  build/props-r7/render --only terrain,harbour,ships,life --cache build/props-r7/scene.bin \
+    --inventory build/props-r7/labels.tsv --list-cameras build/props-r7/views.tsv'
+POD=studio ops/remote 'cd build/props-r7 &&
+  ./render --load kit.bin --w 1152 --spp 10 --clay --out clay/kit \
+    --shot cargo-a-face,cargo-b-above,cargo-c-binding,cargo-d-lip &&
+  ./analyze sheet ../../out/scratch/props-r7/clay/joints.png 2 448 clay/kit/shotcargo-*.png &&
+  ./render --load scene.bin --w 1216 --spp 12 --clay --out clay \
+    --shot harbour-freight-detail,harbour-freight-low,ships-freight-detail,ships-rack-oblique,life-amphora-palm,life-amphora-detail &&
+  ./analyze sheet ../../out/scratch/props-r7/clay/contacts.png 2 432 \
+    clay/shot{harbour-freight-detail,harbour-freight-low,ships-freight-detail,ships-rack-oblique,life-amphora-palm,life-amphora-detail}.png &&
+  ./film --load scene.bin --frames 360,396,427,431 --w 1920 --spp 20 --clay --out clay/film &&
+  ./analyze sheet ../../out/scratch/props-r7/clay/route.png 2 576 clay/film/0*.png &&
+  ./film --load scene.bin --frames 431 --w 3840 --spp 24 --clay --out clay/native &&
+  ./analyze crop clay/native/0431.png ../../out/scratch/props-r7/clay/f431.png 1460 510 864 558'
+```

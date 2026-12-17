@@ -695,23 +695,27 @@ DEV V3 pottery(Material& m,const Surface& h,float pixel,bool detail,const Instan
         float drift=.083f*kiln+.042f*red+.013f*wash;
         float shoulder=smoothStep(.184f,.018f,fabsf(level-mark+drift));
         float fieldWear=saturate(.47f+.41f*side+.81f*kiln+.361f*red);
-        float use=.38f+.61f*trips;
+        // Contact at the cane bands leaves a dull rubbed patch.
+        // Restrict the pale bloom to one damp cheek. Crystals cling
+        // in the deeper scores but wear away on a frequently held ear.
+        float use=.26f+.69f*trips;
         float deposit=saturate(use*(.86f*abrasion+1.16f*shoulder*fieldWear)+.22f*saltAir*run);
         float grit=.718f*pit+.467f*slip+.196f*wash+.382f*fine+.164f*red;
         // Crystals in the spent slip break up its edge at close focus.
         Noise fleck=field(p+V3(.0003f*pit),1151.f,pixel);
         float crystal=fleck.value-.5f;
         grit+=.522f*crystal;
-        float loss=smoothStep(.292f,.459f,grit+.222f*deposit+.081f*trips-.066f);
+        float loss=smoothStep(.319f,.486f,grit+.191f*deposit+.067f*trips-.067f);
         float trace=smoothStep(.036f,.37f,.51f*salt+.332f*wash+.24f*deposit);
         float wheel=smoothStep(.177f,.351f,line+.096f*slip);
         float contact=pinch*(.91f+.47f*wash+.34f*pit);
         m.color*=mix(V3(1),V3(.744f,.675f,.623f),contact+.435f*lash);
         m.color*=1+.126f*line+strap*(.09f*red+.155f*pit+.161f*wash);
-        float layer=.077f*trace+.037f*run+.083f*abrasion+.134f*wheel+loss*(.257f+.427f*deposit);
-        m.color=mix(m.color,V3(.77f,.655f,.526f),layer*(1-.758f*strap));
-        m.color*=1+crystal*(.167f+.246f*loss);
-        g+=fleck.grad*(.337f+.62f*loss);
+        float layer=.063f*trace+.029f*run+.059f*abrasion+.079f*wheel
+                   +loss*(.147f+.283f*deposit)*(.43f+.57f*fieldWear);
+        m.color=mix(m.color,V3(.718f,.566f,.427f),layer*(1-.863f*strap));
+        m.color*=1+crystal*(.119f+.181f*loss);
+        g+=fleck.grad*(.214f+.35f*loss);
         m.rough=clamp(.646f+.161f*trace-.137f*lip-.118f*rub-.063f*line-.239f*pinch-.081f*lash,.338f,.91f);
         return modelGradient(inst,g*(.072f+.041f*loss)*(1-.46f*pinch));
     }
