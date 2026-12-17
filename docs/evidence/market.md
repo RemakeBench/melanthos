@@ -340,3 +340,99 @@ The trial at 612 showed regular ridges across the ends of the parcels, a line ri
 In 6F the fixed doubled cloth still covers the upper rail over the thinned area. The diagonal brace can be seen through the open yarns beneath it. The torn ends on the right shift against the hill from 6F to 6G. A group of threads still swings together at each individual attachment. The left corner of the stripe lifts in 6K and curls outward again in 6L. Its join near the blue band can look sharply creased. In 6D the nearest wheel and table edge remain visible on either side of the crossing.
 
 In the [direct comparison](../../out/scratch/market-r3/comparison.png) the right image leaves more sky around the upper-left canopy and less shaded ground below than ref3. The stoa sits lower and the temple is smaller. The market pottery is darker and more highly decorated than the plain stock in refs 4 and 6. [Source measurements](../../out/scratch/market-r3/stats.txt) give mean display luma 120.31 against 119.44 for ref3, saturation 40.88% against 43.84%, and R−B 24.38 against 34.52. No local exposure correction was used. For sheets 5–6 the five renderer runs per pass took 49.263 s in clay and 44.935 s in colour including image output and repeated scene loading on the shared device.
+
+## Round 4 · A travelling fold and a loaded cart
+
+Revision `2c913fc` addresses [review 77](../LOG.md#77--under-the-awnings) with the camera and casting from the later assembly. The previous movement test measured rotation at the fringe. The fixed view in round 3 showed little change in the main cloth. This round measures the body of each woven panel as well as its attachment.
+
+The red edge now has six folded laps over the sloping rail with doubled stitching and cord passing around the support. Adjacent pieces meet along sewn widths. Each column of cloth follows a moving bend from the fixed top to the free edge. The angle changes first at the upper part of a fold, then at the edge, with a different delay across its width. The length of warp between each pair of points remains fixed. A sideways gust therefore raises the bottom edge. Both sides of the material follow the same moving grid, with individual twists for groups of loose ends. The first trial showed light between neighbouring edges and timber through the red cloth at frame 612. The revision increases the number of motion samples, adds an allowance along the edges, softens the turn of each fold and limits the inward deflection over the centre brace.
+
+### Sheet and camera map
+
+See [inventory](../../out/scratch/market-r4/labels.tsv), [cameras](../../out/scratch/market-r4/views.tsv) and [checks](../../out/scratch/market-r4/checks.txt). Read each sheet across four columns, then down. In the first eight rows below, append `-face`, `-oblique`, `-join` and `-detail` to the listed camera in order. The last row of sheet 3 has four separate names.
+
+| Sheet | Panels | Camera | Construction or contact |
+| --- | --- | --- | --- |
+| [Clay 1](../../out/scratch/market-r4/clay/1.png) · [Colour 1](../../out/scratch/market-r4/colour/1.png) | A–D | `market-madder` | `market.madder` over the fruit, diagonal binding, seam and loose fibre |
+| 1 | E–H | `market-stripes` | `market.stripe` on the pottery side, joined bands over the inboard brace |
+| 1 | I–L | `market-header` | `market.madder` gathered under three cord turns at the doubled upper edge |
+| [Clay 2](../../out/scratch/market-r4/clay/2.png) · [Colour 2](../../out/scratch/market-r4/colour/2.png) | A–D | `market-socket` | `market.poles` with driven and chipped stake heads, packing stones, crossed and frayed bindings |
+| 2 | E–H | `market-packet` | `market.bales` with rounded folds beside the crushed tie channels and a stitched end |
+| 2 | I–L | `market-folds` | `market.linen` folded inside a handled chest, four combinations of width, sag and selvage |
+| [Clay 3](../../out/scratch/market-r4/clay/3.png) · [Colour 3](../../out/scratch/market-r4/colour/3.png) | A–D | `market-restraint` | `market.cargo`, `market.linen` and `market.bales` from both sides of the loaded cart to the pegs |
+| 3 | E–H | `market-fasten` | `market.cargo` and `market.linen` along the tie channels, raised edges and reverse lock over the iron pegs |
+| 3 | I–L | `market-cart-oblique`, `market-shade-face`, `market-linen-face`, `market-stores-oblique` | Cart, sale at the staked canopy, unchanged counter runner, packed end of the pottery stall |
+
+[Clay 4](../../out/scratch/market-r4/clay/4.png) and [colour 4](../../out/scratch/market-r4/colour/4.png) use four fixed times. Each column uses the same scene clock across all four rows. The numbered context for all the revised labels is camera `3`. The moving lens uses the same scene times as the fixed lens.
+
+| Panels | 576 at 19.2 s | 612 at 20.4 s | 648 at 21.6 s | 719 at 23.96666667 s |
+| --- | --- | --- | --- | --- |
+| 4A–D | `3` | `3` | `3` | `3` |
+| 4E–H | `market-madder-join` | `market-madder-join` | `market-madder-join` | `market-madder-join` |
+| 4I–L | `market-stripes-detail` | `market-stripes-detail` | `market-stripes-detail` | `market-stripes-detail` |
+| 4M–P | `market-film-576` | `market-film-612` | `market-film-648` | `market-film-719` |
+
+The striped cloth completes a cycle in about 73 frames, so three columns on sheet 4 show similar states. [Clay 5](../../out/scratch/market-r4/clay/5.png) and [colour 5](../../out/scratch/market-r4/colour/5.png) add intermediate angles at frames 594, 627 and 681, or 19.8, 20.9 and 22.7 s, in three columns. A–C use `market-madder-join` and D–F use `market-stripes-detail`.
+
+### What the measurements cover
+
+On the studio A40 the seven-module assembly built in 75.272 s. The frozen scene contains 33,728 meshes, 27,746,301 unique triangles and 929,972 placements, including 140 people. It omits housing, plantings, harbour and atmospheric effects among other modules. In 1B, 1F and 4A–D the clear ground and water beyond the stalls are a consequence of this selection. Compare [the earlier occupied square](../../out/scratch/assembly111/pair-3.png) for surrounding roofs and planting.
+
+The probe exited successfully in 35.410 s. At time zero and at all 144 frame centres from 576 through 719 both rays from camera 3 to (85, 90, −80) and (85, 95, −80) clear the market meshes. The left fabric reaches X −11.5634 and the right reaches −7.3596. The full market keeps a passage from X −11.5083 to −8.3671. The hand targets retain 246.536 mm clearance from other static objects excluding the counter. The previous fruit, wheel and cart stand measurements hold. This checks the market around the exchange, without assessing finger motion or contact with moving garments.
+
+For each canopy the test reconstructs each common point from the first three vertices of its local coordinate frame. The red grid has 192 intervals by 18, the striped one 168 by 16. Each has 160 motion keys. The probe samples the frame centres and both shutter limits from 576 through 719, for 432 timed samples plus time zero. It compares the fixed points with their initial positions, the corners of neighbouring triangles with one another and each fringe pivot with the centre of its hem segment. Values below are in millimetres. The X and Y ranges are means over the width.
+
+| Cloth | Maximum rail drift | Maximum corner difference | Maximum fringe drift | X / Y ranges two thirds down | X / Y ranges at hem |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Madder | 0.040 | 1.210 | 0.045 | 398 / 114 | 515 / 145 |
+| Stripe | 0.039 | 1.419 | 0.051 | 234 / 93 | 305 / 108 |
+
+The corner comparison measures common centre points before the edge allowance. It does not prove a continuously watertight surface throughout an exposure or test collisions with individual yarns. Motion is periodic and kinematic. In particular, the main panel carries a moving fold while the top stays bound. The method does not simulate cloth-to-cloth contact.
+
+### Findings against the references
+
+Against the fixed sky in 4A–D the red edge rises above the central tie and sweeps back down the left of the frame. In 4E–H and 5A–C the same seam bends under the stationary cord. In 4J and 5F the blue hem lifts far enough to show the return above the diagonal brace. The dyed bands stay together at the former moving overlap. The red cloth looks heavier and transmits less light than the torn cloth in ref3. Some steep bends still show shallow facets in the fixed camera. In 4P the cart and the end of the counter remain on opposite sides of the travellers, with the red garment in the crossing.
+
+In 2F–H the cloth compresses around the crossing cords and rolls back toward the stitched end, similar to the deck packets in ref6. The folded stock has four outlines in the chest and two narrow channels under the cart lines. In 3E–G the lines bear on the topmost cloth at its turned edge. The cords span the space to the side of the cart and turn twice around each peg in 3D and 3H. The loose rope ends appear angular at this magnification. Small gaps between individual folds remain visible in the chest and the exposed timber is cleaner than the posts in refs 4 and 6. The folded goods and cart were checked visually from these angles. The probe measures ground and basket clearances and cannot establish pressure at every individual tie.
+
+### Replay
+
+The construction seed is `0x9a601d0`. Use a CPU-only `POD=studio ops/remote --noslot` call for the build and the probe. All cache and source image paths below are on the pod.
+
+```sh
+B=build/market-r4
+O=out/scratch/market-r4
+mkdir -p "$B"/{clay,colour} "$O"/{clay,colour}
+flock build/build.lock cmake --build build -j10
+cp build/render "$B/orbit"
+cp build/analyze "$B/analyze"
+cp build/market_check "$B/probe"
+"$B/orbit" --only terrain,acropolis,temple,agora,market,animals,life \
+  --cache "$B/city.bin" --inventory "$O/labels.tsv" --list-cameras "$O/views.tsv"
+"$B/probe" "$B/city.bin" >"$O/checks.txt"
+```
+
+Use a slotted `POD=studio ops/remote` call with the same B and O for each pass. Both use renderer seed 42, the registered camera lighting, two indirect bounces, denoising and 1/60 s shutter. Clay uses 10 samples at −0.61 EV. Colour uses 16 at 0 EV. Sheets 1–3 use 832 × 468 at time zero in one batch of 36 views. Sheet 4 uses 896 × 504 and sheet 5 uses 736 × 414. The commands show the first row and first time column in each group. For the full batch substitute all 36 comma-separated names from the map and repeat each timed render for the indicated columns, changing both the film frame and scene time. For colour, substitute `colour` for both directory names, use `--spp 16` and omit `--clay --exposure -0.61`.
+
+```sh
+T=$B/clay
+E=$O/clay
+"$B/orbit" --load "$B/city.bin" --w 832 --clay --spp 10 --exposure -0.61 \
+  --shot market-madder-face,market-madder-oblique,market-madder-join,market-madder-detail --out "$T"
+"$B/orbit" --load "$B/city.bin" --w 896 --clay --spp 10 --exposure -0.61 --time 19.2 \
+  --shot 3,market-madder-join,market-stripes-detail,market-film-576 --out "$T/f576"
+"$B/orbit" --load "$B/city.bin" --w 736 --clay --spp 10 --exposure -0.61 --time 19.8 \
+  --shot market-madder-join,market-stripes-detail --out "$T/f594"
+"$B/analyze" sheet "$E/1.png" 4 346 "$T"/shotmarket-{madder,stripes,header}-{face,oblique,join,detail}.png
+"$B/analyze" sheet "$E/2.png" 4 346 "$T"/shotmarket-{socket,packet,folds}-{face,oblique,join,detail}.png
+"$B/analyze" sheet "$E/3.png" 4 346 "$T"/shotmarket-{restraint,fasten}-{face,oblique,join,detail}.png \
+  "$T"/shotmarket-{cart-oblique,shade-face,linen-face,stores-oblique}.png
+"$B/analyze" sheet "$E/4.png" 4 382 "$T"/f{576,612,648,719}/shot3.png \
+  "$T"/f{576,612,648,719}/shotmarket-madder-join.png \
+  "$T"/f{576,612,648,719}/shotmarket-stripes-detail.png \
+  "$T"/f{576,612,648,719}/shotmarket-film-*.png
+"$B/analyze" sheet "$E/5.png" 3 282 "$T"/f{594,627,681}/shotmarket-madder-join.png \
+  "$T"/f{594,627,681}/shotmarket-stripes-detail.png
+```
+
+The 58 source images per pass took 34.546 s in clay and 44.026 s in colour including repeated scene loads and PNG output. The paired evidence, inventory, test output and view list occupy 9.8 MiB.
