@@ -2528,3 +2528,21 @@ Prioritise **rock C and E–H, inner B–C and scope A–B**. Bed low courses on
 | 108 outlines | 4 / 4 | 4 / 4 | Projecting eaves, gables and stepped wall clear. Slightly cleaner diagonals on left. |
 
 Prioritise **tread and riser contrast, arms against drapery and leaf clusters**. Preserve continuous worn edges through curve, gaps from torsos and feet below hems, and space between uneven sprays. Refs 5 and 7 for performers and stairs, 1, 4 and 7 for tiling and trees. Keep native 4K. The reviewer preferred left with moderate confidence on 1296 and low confidence on 108. Right resolved no additional construction and showed more fine grain. No assessment of buried contacts or motion.
+
+## 101 · What the blades leave behind
+
+**Minimum 3/5 clay and final.** Fresh independent reviewer inspected eight [clay sheets](../out/scratch/sea-r9/clay/) before their [colour pairs](../out/scratch/sea-r9/colour/), both boards and refs 1–8. [Cameras, time steps and timings](evidence/sea.md#round-9--moving-contacts-and-trailing-water). Scope `terrain.sea`. Exposed shows the dry blade positions, City shows both craft types in service. Port replaces the earlier helm trial.
+
+| Contact | Clay | Final | Visible evidence |
+| --- | ---: | ---: | --- |
+| Galley bow | 3 | 3 | Bows A–D. Water climbs stem and splits along planks. High rounded peaks and vertical white bands. |
+| Merchant stair bow | 4 | 4 | Bows E–H. Low pressure ridge wraps around stem and trails alongside. |
+| Port steering | 3 | 3 | Exposed A, Port A–D. Shaft penetrates changing mound with dimple and streak. Direction of force unclear. |
+| Drive and recovery | 4 | 4 | Exposed B, Drive A–F. Entry, disturbed patches, release and renewed drive at 2.09 s. |
+| Oblique stroke | 4 | 4 | Stroke A–D. Tips clear troughs and re-engage, regular crest spacing. |
+| Blade drainage | 3 | 3 | Lift A–F. Thick loops break into beads, landing hard to separate from chop. |
+| ships.inbound | 3 | 3 | Fork A–B. Twin trails with repeated bright knots. |
+| ships.roads | 3 | 3 | Fork C–D. Narrower fork, ridges recur on both sides. |
+| ships.offing | 3 | 3 | Fork E–F. Wide broken fork, symmetric arms. |
+
+Prioritise **lift, galley bow and wake forks**. Draw out the sheet into thinner threads and show impacts against a clearer patch. Lower the rounded wave and sweep crests aft with broken foam on the edges. Vary the decay of each wing and add fine churn at the stern. Compare side wash with ref 1 and visibility of steering contact with ref 6. Fork shows time zero. The multiple exposures elsewhere cannot prove continuous motion.
