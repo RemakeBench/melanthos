@@ -593,3 +593,70 @@ The contact probes ran against this one cache in 95 s. Use the executable matchi
 * [Sight](../../out/scratch/vegetation-r7/sight_check.txt) retains all 9,747 first hits on the theatre trim at frames 1296–1314. The [market](../../out/scratch/vegetation-r7/acropolis_check.txt) has zero obstructed poses in the 144-frame sample. The [62 olive courts](../../out/scratch/vegetation-r7/vegetation_court.txt) and [22 lane trees](../../out/scratch/vegetation-r7/vegetation_lanes.txt) meet the tested clearances. Permanent wood at the workshop stays at least 0.5897 m from the line and posts.
 
 The arm is thinner in 7 than the gnarled branch in the original, with a shorter hanging spray. The wall and roof line occupy more of the foreground than in the earlier camera. At the foot there are visible angular chips and smooth rock between the fingers. Thick shoulders obscure parts of the recessed cut on the spur and hillside, especially in rind 2–3. The wild cut is in deep shade. These views cannot establish the fit of roots inside solid rock. The four sampled wind positions show changes near the tips, with little change at the limb or when seen across the city. They do not establish continuity between samples.
+
+# Fruit in reverse light · planting inspection 8
+
+The [morning study](../../out/scratch/sky-r5/parts-L.png) looked straight at the underside of a crop at the workshop. The first four new inspection lenses use the same [absolute positions and angles](../../out/scratch/sky-r5/viewpoints.tsv). This keeps the leaf overlap in the west and the nose of the workshop olive in view when a twig or a stalk moves during construction. For the other angles the lens follows the actual fruit at rest. See the silver margins and the olive stems against bright sky in [2](../../refs/ref2.png), the broad roots and grazing light in [7](../../refs/ref7.png) and the canopy over the steps in [4](../../refs/ref4.png).
+
+The oil olive now has a continuously shaded skin with 32 sectors and 19 intervals from the persistent calyx to the off-centre style. Both the dry and cultivated stock grow a forked pedicel, four calyx lobes and scaly axillary buds. Each leaf turns about its midrib through thirteen sections. The two cuticles follow a different profile and meet at the curled edge. A narrow vein stands proud underneath. The fruit, stalks, buds and leaves all move with their parent spray.
+
+At a large break on an exposed olive, the bole surface now turns inward to make space for the split heartwood. A shallow lip of callus sits over it. Narrow lateral roots fork below the shoulder and bend with the grade. On the ledge, the bed of shale narrows more sharply toward the fissure and carries the same surveyed fall as the axial root. The high arm has more girth behind its bearing shoots. The plane branches at several heights with low, draping side sprays. Lane and court leaders vary in height, reach and the direction they seek light. The narrow cypress bears a second set of ascending fans and six tapering knots at the tip.
+
+## Inspection sequence
+
+Open [clay](../../out/scratch/vegetation-r8/clay/) before [colour](../../out/scratch/vegetation-r8/colour/). Read across each row. Except for numbered city views, add the prefix `vegetation-` to the names in the table. Labels use `vegetation.`.
+
+| Sheet | Label and panel order |
+| --- | --- |
+| olive | 1–4 potter-day, potter-back, wild-back, sacred-back repeat P1–P4. 5–8 potter-stem, potter-sun, wild-stem, sacred-stem look along and across the stalks. |
+| edge | Unscaled 184 × 99 regions of olive 2 and 3 at (318, 125) and (257, 114). Same rectangles as C8 and C9. |
+| roots | 1–4 spur, 5–8 hillside. Each uses join, ledge, cut, rind. 9–10 belly and fissure look up and down at the spur root. |
+| crowns | 1–4 plane-face, plane-oblique, plane-fork, bifurcation. 5–8 lane-face, forks, lane-fork, foreshore. 9–12 spire-face, spire-oblique, spire-fork, spire-crest. |
+| street | 1–2 cross and gate show the lane and court canopies. 3–5 step-shade, post, 4 show the workshop. 6 western housing and wall at 108. 7–8 spur-face and hillside-face. |
+| view | 1 frame 108, 2 still 7, 3 rim and 4 elbow on the upper arm of the spur. |
+| breeze | Rows track spur, hillside, pine and spire. Columns give seconds 0, 0.5, 1, 1.5 and 2. Each camera stays fixed. |
+| side | Same time grid, using the alternate sway lenses. |
+| low | Same order and times as breeze. Looking up to trace the edges against the sky. |
+| calyx | Rows show the wild and sacred olives, from the opposite ray to olive 3 and 4 and then two side angles 71 mm from the fruit. |
+| seat | Additional reverse of sacred fruit and stalk against the water. |
+
+## Repeating the inspection
+
+The shared assembly used `POLIS_BOTANY=1` during the cache build. The city, production renderer and analyser live in `build/resume111`. On the studio host, use `POD=studio ops/remote --noslot` for compilation and the CPU checks. The [standalone test](../../tests/vegetation_wind.cpp) uses the same CUDA renderer as the stills. Build once with the command below. Pass `build/resume111/city.bin` to each separate check. Use GPU slots for both graphics invocations.
+
+```sh
+d=build/vegetation-r8
+mkdir -p "$d"
+flock build/build.lock g++ -std=c++20 -O2 -Wall -Isrc tests/vegetation_wind.cpp build/libpipeline.a build/libscene.a build/libimages.a -L/usr/local/cuda/lib64 -lcudart -o "$d/wind"
+"$d/wind" build/resume111/city.bin "$d/clay" clay
+"$d/wind" build/resume111/city.bin "$d/colour" colour
+"$d/wind" build/resume111/city.bin "$d/clay-low" clay low
+"$d/wind" build/resume111/city.bin "$d/colour-low" colour low
+```
+
+Seed 42, three indirect bounces, 1/60 s shutter and denoising throughout. Time zero except breeze, side and low. The frame 108 sample uses its camera and dawn illumination with the trees at zero for the spacing comparison. Crop the wall from that 1920 × 1080 render at (350, 245) with a 260 × 150 rectangle. Its field corresponds to the western wall in inspection 100 at half resolution. Use `analyze sheet OUTPUT COLUMNS WIDTH INPUTS...` in panel order above. Two columns for olive, edge, roots, crowns, street and view at 346, 184, 266, 256, 260 and 322 px respectively. Three for calyx at 216. Five for breeze at 170, side at 162 clay and 153 colour, low at 147. Seat uses the production renderer with `--shot vegetation-sacred-stem --pos 115.706,88.969,-54.718 --target 115.713,88.979,-54.674 --vfov 45` and a resize to 230 px.
+
+| Source | Render width | Clay samples and EV | Colour samples and EV |
+| --- | ---: | --- | --- |
+| Olive, edge | 720 | 22, −0.75 | 56, 0 |
+| Roots, rim and elbow | 672 | 8, −0.58 | 16, +0.26 |
+| Crowns and street except 4 and wall | 608 | 7, −0.68 | 13, +0.13 |
+| 108, wall | 1920 | 7, −0.70 | 15, 0 |
+| 4 and 7 | 784 | 7, −0.70 | 15, 0 |
+| Breeze and side | 416 | 6, −0.48 | 11, +0.28 |
+| Low | 464 | 8, −0.23 | 14, +0.59 |
+| Calyx | 560 | 16, −0.38 | 36, +0.56 |
+| Seat | 384 | 26, −0.39 | 26, +0.38 |
+
+On the shared A40 the main batches took 60.789 and 149.266 s. The [low clay](../../out/scratch/vegetation-r8/clay-low.txt) and [low colour](../../out/scratch/vegetation-r8/colour-low.txt) batches with calyx took 25.485 and 47.216 s. Seat took 8.306 and 8.232 s including loading.
+
+The low angle separates the moving tips more clearly than the overhead view, especially on the pine. Calyx 1 shows the little cup over the stalk. A foreground blade masks most of the sacred fruit in the second row, hence the separate seat angle. The fruit stays dark against the sun, and a long sharp band marks the rib in olive 3. Several root shoulders are still angular, especially on the high side of the rock. The western housing crop retains a regular rhythm of similarly sized crowns. The seven framing checks only measure the protected regions at the specified times.
+
+## Contact and motion readings
+
+The [inventory](../../out/scratch/resume111/labels.tsv), [lenses](../../out/scratch/resume111/views.tsv) and [inputs](../../out/scratch/resume111/inputs.txt) belong to the shared assembly. It built in 206.088 s with 82,923,520 unique triangles, 35,516 meshes and 2,344,572 placements. The [swept bounds](../../out/scratch/vegetation-r8/survey.txt) include a margin for the full rotation at each pivot. The workshop foliage stays at least 0.587 m from the washing line and 0.2678 m from the cloth envelope.
+
+* [Feet](../../out/scratch/vegetation-r8/vegetation_foot.txt) found support for 1,943 centres. Terrain and slope acceptance differ from inspection 7, which had 2,020. The upper ledge is 4.954 mm above the west root origin. None of 2,592 rays reached the lower end of the axial root. The three trees over the seabed mesh have positive bed heights of 1.54–1.72 m. The plane bark colour range occurs only on that species.
+* [Court](../../out/scratch/vegetation-r8/vegetation_court.txt) checked 62 crowns and [lanes](../../out/scratch/vegetation-r8/vegetation_lanes.txt) checked 22 trees. Timber clears the line and posts by 0.5897 m, the roof under the southern canopy by 1.281 m or more. The [step survey](../../out/scratch/vegetation-r8/vegetation_shade.txt) counted 25,514 changes between sun and workshop olive shadow over five intervals.
+* [View 7](../../out/scratch/vegetation-r8/vegetation_spur.txt) has 2,128–2,193 hits on the olive among 33,969 samples, across seven times. Its lowest point projects to y .0775. No glint, island window or terrain silhouette rays overlap the tree. [Theatre](../../out/scratch/vegetation-r8/sight_check.txt) has 9,747 first hits on the parapet, with a maximum error of 0.173 px for the 21 marks. [Market](../../out/scratch/vegetation-r8/acropolis_check.txt) has zero obstructed exposures of 144.
+* The [clay log](../../out/scratch/vegetation-r8/clay-times.txt) and [colour log](../../out/scratch/vegetation-r8/colour-times.txt) track a terminal vertex on each shoot in world space at 120 Hz for two seconds. The farthest displacement from time zero is 330 mm at the spur, 348 mm on the hillside, 474 mm on the pine and 152 mm on the spire. The largest reported pivot drift is 0.070 mm after inversion of the scene transform. This measures the moving shoot relative to its socket. It does not measure cellular flex along a blade or sway of the entire tree in a gale.
