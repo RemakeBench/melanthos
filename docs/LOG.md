@@ -3297,3 +3297,28 @@ Prioritise **roots and lips, stiff ribs and wrist alignment**. Blend strap ends 
 | Cut 1295, 1296 | 3, 4 | 3, 3 | Dish becomes theatre. Repeated roofs and sparse streets suggest a model. |
 
 Prioritise **finger roots, recumbent figures and material separation**. Shape knuckles into the palm. Thicken the bed of the waves and carry weight through wrists, elbows and cloth. Wear the base, vary bronze polish and preserve highlights on west stone. Compare 2, then 1, 5 and 7 for the reverse. Concealed pins, intersections and continuous motion remain unverified.
+
+## 137 · The potters’ stair and water supply
+
+**Minimum 2/5 clay and final.** A fresh reader locked eight neutral sheets before the eight matching colours in the [district study](../out/scratch/potters-r4/), both target sheets and all eight originals. [Guide](evidence/potters.md#round-4--wet-clay-axle-and-overflow). Use `af67851` for the town, `9ade61b` for the later cistern and channel. City uses the camera poses at time zero. Other districts are omitted outside that sheet. Prefix `potters.`.
+
+| Sheet and subject | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| Wares 1–8, unfired | 4 | 4 | Thick open mouths, joined loops, flared feet, throwing bands. The slip looks finished. |
+| Wares 1, 3, trestle | 2 | 2 | Seamed planks and part of a splayed support. Crop hides brace and footing. |
+| Cistern 1–8 | 4 | 4 | Seated timber, rope and suspended bucket above coursed well. Faceted coping. |
+| Cistern 6–8 drain, 1 and 7 yard | 3 each | 3 each | Hollow spout through square setting, filament of water. Little splash or traffic wear at stone edge. |
+| Channel 1–4, drain | 3 | 3 | Overlapping ceramic collars between stones. Uniform bevels and dark bedding gaps. |
+| Channel 1–2, 4 yard | 2 | 2 | Angular rubble and flat brown pools. Unclear drainage into soil. |
+| Wheel 1–8 | 3 | 3 | Disc with centred pot on spindle and stone. Speckling and little evidence of wet slip. |
+| Wheel 1–2 basin, 3 and 5–8 bearing | 3 each | 3 each | Basin and tool in deep shade. Hub, collar pin and socket hidden by concentric mouldings. |
+| Landing 1–4 stair | 4 | 4 | Thick chipped treads rise into shop. Some flat facets. |
+| Landing 5–8 crossing, 2–8 grit, 3 threshold | 3 each | 3 each | Slab edges, straight gaps and scattered bright chips. Sill rises from stair, interior obscured. |
+| Shop 1–4, 6 amphora and chocks | 4, 3 | 4, 3 | Pointed storage jars on bound saddles. Shallow seats, limited lateral restraint and little toe abrasion. |
+| Shop 4–8 render and socle | 4 | 3 | Plaster with thickness over stone. Smooth scallops and spot stains. |
+| Fire 1–4 hearth and wood | 3 each | 3 each | Three rests on masonry circle over crossed split fuel. Repeated blocks, blunt ends and little ash. |
+| City 431, 432 | 4 each | 4 each | Stoppered cargo in baskets gives way to open ware on feet. |
+| City 4 | 4 | 3 | Stair connects display with the sea. High viewpoint and regular paving. |
+| City 503 | 4 | 4 | Open ware and pointed storage jars together. Cropped stand. |
+
+Prioritise **trestle, outfall and wheel**. Show a low view of feet, braces and loaded planks together. Embed outfall stones in graded fines, show wetting and disturbance at the impact. Distinguish socket and axle, add rings of damp slip and wear. Compare 4 and 6. The static poses cannot establish wheel rotation, continuous drainage or editing rhythm.
