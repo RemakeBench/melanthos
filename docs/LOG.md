@@ -2444,3 +2444,19 @@ Prioritise **7, 1 and the red strakes**. Break regular distant spacing, tighten 
 | Plot variety | 4 | 3 | City 1–8. Different hillside, court and waterfront plans. Flat tops and repeated warm colours against refs 1, 5, 7, 8. |
 
 Prioritise **repair, bearings and the wall foot**. Expose irregular plaster and an earthen core embedding chips and laths. Show pins under lintels and over sills with leaf clearance. Interlock the courses and small packing stones under irregular mortar and render. No motion test here. Visual samples cannot establish hidden joins or every plot.
+
+## 96 · Gate banks, wall returns and road metal
+
+**Minimum 3/5 clay and final.** Independent judge saw all fourteen [clay plates](../out/scratch/terrain-r10/clay/) before [colour](../out/scratch/terrain-r10/colour/), both boards and the eight originals. See [views and tests](evidence/terrain.md#round-10--the-gate-banks-and-terrace-joints). Head supersedes shims D and fitted. The remaining shims show single inserts. Use prefix `terrain.` below.
+
+| Label | Clay | Final | Visible evidence |
+| --- | ---: | ---: | --- |
+| polis | 3 | 3 | Overview, strip, step, gate, stoa, cut C. Graded earth carries streets and stairs. Gate C–D abrupt at margins, parallel ridges crowd roots in stoa D and cut C. |
+| terraces.wall | 3 | 3 | Return A–D, farm A–B. Lapped courses turn to retain earth. Dented smooth upper blocks sit over deep recesses. |
+| terraces.pinning | 3 | 3 | Shims A–C, head. Single and double wedges to stabilise stones. Several tips project, opposing contact hard to see. |
+| terraces.coping | 3 | 3 | Caps A–D. Thick chipped flags shelter the wall head. Smooth band below hides supports. |
+| terraces.talus | 4 | 4 | Toe A–D. Slabs lie against wall over banked chips. Convincing size variation and overlap, some similar profiles. |
+| hills.shale | 3 | 3 | Flake A–D, farm D. Splitting outcrop has soft parallel outlines like stacked plates. |
+| road.gravel | 3 | 3 | Rut A–D, farm C. Windrows in wheel tracks and at verge. Isolated clusters on smooth ground. |
+
+Prioritise **polis, pinning and shale**. Run erosion, embedded grit and irregular earth into tree base and gate. Recess keys between supporting faces and show the stacked bearings. Break and bury outcrop edges at different angles and depths. Compare grit in refs 3–5 and stone contacts in 6–7. Probes of 8,554 joints, 3,393 stacked pairs and 6,196 caps establish intersections only. The panels do not show internal bonding.
