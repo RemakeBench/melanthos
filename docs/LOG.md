@@ -3530,3 +3530,20 @@ Prioritise **the approach, inhabited slopes and contacts**. In 1, 3 and 8 separa
 | C6 | 1251 | 2 | 2 | Streaks on the hand and dish. |
 
 Prioritise **exposure, support evidence and wear**. Test shorter shutters through fast turns and more samples. Reposition windows to check the entrance, feet, plinth and paving. Deepen local chips, damp and grime. Vary rope lay, cloth tension and grips. Neither continuous motion nor temporal noise can be judged here.
+
+## 148 · Supports from porch to plinth
+
+**Minimum 2/5 clay and final.** A new critic checked [clay](../out/scratch/revision/clay/supports.png) before [colour](../out/scratch/revision/colour/supports.png), the two target sheets and originals 1–8. The six poses in C locate these [additional windows](../out/scratch/revision/supports.tsv) from the same exposures. Read across each pair before moving down.
+
+| Panel and frame | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| 1 · 1008 | 4 | 4 | Fluted drums, broad capitals and abaci carry a deep beam. Underside clear. Very fresh paint. |
+| 2 · 1038 | 3 | 3 | Heavy lintel and open timber door. Connection and bearing in noisy shade. |
+| 3 · 1188 | 3 | 3 | Colonnade under the portico. Soft joints and capital profiles. |
+| 4 · 1206 | 3 | 3 | Bronze stands on a stepped plate projecting over stone. Contact blurred. |
+| 5 · 1224 | 3 | 3 | Sandals, toes, thick sole and corner studs. Front foot rests on metal, rear in deep shade. Sharp regular mouldings. |
+| 6 · 1224 | 2 | 2 | Boxy pedestal spans uneven paving. Dark triangular gaps below the front. No clear fitted bed. |
+| 7 · 1251 | 2 | 2 | Foot and plate lose definition in the push. |
+| 8 · 1224 | 3 | 3 | Fluted offering over an upturned palm. Rolled rim clear, fingers appear joined and highlights overwhelm patina. |
+
+Prioritise **motion, bedding and bronze contact**. Shorten exposure or ease the fastest travel and give the load points time on screen. Level a bed, fit paving against its edges and wear the corners. Separate fingers, clarify the far foot and vary ridges and recesses. Compare 2 and 3 for the order, 4–6 for stone joints. These frames cannot establish motion continuity, hidden fixtures or the dish wall section.
