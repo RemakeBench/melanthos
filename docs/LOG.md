@@ -3433,3 +3433,17 @@ Prioritise **R’s framing, the push to the bowl and bronze finish**. Keep the w
 | Distance 5–6, tighter tiers and stage | 2, 1 | 2, 1 | Seated groups, two narrow figures by doors behind wall. |
 
 Prioritise **silhouettes, weight and gait**. Clear the hand against open space, give the stage figures indirect light and separate the dock workers from posts and glare. Show finger closure, a falling free loop and the receiver taking weight. Rotate shoulders and vary gaze and cloth response. Compare 3, 5, 7 and 8 for the groups, 6 for effort. Continuous movement and hidden grips remain unverified. The [pixel survey](../out/scratch/life-context/area.txt) finds only a 14 × 9 px bounding box around the western bale even at 4K. The boat sits below the bale and contributes to the visual overlap.
+
+## 144 · A longer approach to the hand
+
+**Minimum 3/5 clay and final for both paths.** A fresh reader inspected [B and C](../out/scratch/director-r10/bc-clay.png) and [native crops](../out/scratch/director-r10/push-clay.png) in clay before [B and C](../out/scratch/director-r10/bc-colour.png) and [crops](../out/scratch/director-r10/push-colour.png) in colour, both target sheets and all eight originals. See the [sample order](evidence/director.md#round-10--one-beat-for-the-bronze). C is the selected approach in `a4a04ae`.
+
+| Panel and subject | B clay, final | C clay, final |
+| --- | --- | --- |
+| Rows 1–3, eaves to figure, 1188–1215 | 3, 3 | 3, 3 |
+| Rows 3–5, statue and pedestal, 1215–1233 | 3, 3 | 4, 4 |
+| Rows 6–10 and all five details, 1241–1258 | 3, 3 | 3, 3 |
+
+The judge preferred C. The background walkers leave the picture sooner. Both views show the gesture at the end. Note the different interval in 142. B there was judged from 1224 to 1241. C shows the entire figure for the beat centred on 1224 and gives the approach nine more frames.
+
+Prioritise **reveal, bowl separation and highlights**. Establish more of the eaves before 1188. At B 1251 and C 1246 the stripe crosses the wrist and bowl. A passerby enters at the far left. Reduce shoulder glare and cut deeper folds. Compare the stone underfoot with 2. These views omit the beginning, continuous playback and the actual cut.
