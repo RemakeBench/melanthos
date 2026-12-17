@@ -3240,3 +3240,22 @@ Prioritise **third seat, rock and gutter**. Continue the shelf under C and remov
 | 8 | 3 | 3 | Firelight on the sea, readable quay courses. Hulls merge into shore below small temple. |
 
 Prioritise **dusk, temple and company**. Bring nearer bows into the frame, carry the mast across in place and separate the summit. Show a common plane across the temple cut and establish the bowl sooner. Stage two unequal groups and bring the transfer into view. The [frame tests](../tests/director.cpp) measure a point on the hand and a point on the cornice. They leave body position, roof direction and perceived movement to this assessment. Small samples cannot establish flicker, foot contact, continuous motion or fine edge work.
+
+## 134 · From the crown to the base of two olive trees
+
+**Minimum 3/5 clay and final on each tree.** A fresh judge inspected all six [clay](../out/scratch/vegetation-r11/clay/) sheets before all six [colour](../out/scratch/vegetation-r11/colour/) sheets, both boards and eight originals. Use the [key](evidence/vegetation.md#inspection-11-sheets). The scope is `vegetation.spur` and `vegetation.hillside` on the planted ground.
+
+| Tree and panels | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| Spur seat 1–4, 9–10 | 3 | 3 | Broad base on ledge interrupted by blunt stub and soil collar. |
+| Clasp 1–4, rake 1–2 | 3 | 3 | Thick roots spread downhill. Angular ridges meet smooth trunk at seams. |
+| Break 1–5 | 3 | 3 | Splintered core recessed under thick folds like petals. |
+| Profile 1–4 | 3 | 3 | Heavy fork above bent base. Even grooves and pinched crotch. |
+| Setting 1–2 | 4 | 4 | Spreading asymmetric crown fills the gap in the rock. |
+| Hillside seat 5–8 | 3 | 3 | Firm trunk enters bank. Abrupt uphill cut. |
+| Clasp 5–8, rake 3–4 | 3 | 3 | Short buttresses brace tree. Pointed wedges appear separate and end abruptly. |
+| Break 6–10 | 3 | 3 | Vertical split into dark wood. Parallel flakes and smooth rim. |
+| Profile 5–6 | 3 | 3 | Upright crown borne on heavy limbs. Straight flutes and seam through fork. |
+| Setting 3–4 | 4 | 4 | Crown and shadow fit the slope. Narrower and greener than the reference. |
+
+Prioritise **root taper, wound rims and bark**. Follow each ridge into the soil around rock, break the lips into varied splinters along grain and carry fissured grey-brown bark through the forks. Compare 4, 5 and 7. Visible growth and support identify mature olive-like trees. Exact species, buried continuity, fruiting and human use remain unverified in these panels.
