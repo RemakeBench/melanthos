@@ -3412,3 +3412,24 @@ Prioritise **parapet bonding, sill fit and the hatch recess**. Break the vertica
 The upper order spans the fluted columns. The bronze woman offers a bowl from a metal plate on a stepped base. L crops the foot throughout the beat. In M, the worshippers and a distant shrine still compete for attention. R keeps the figure large and complete through the beat, with one worshipper giving scale.
 
 Prioritise **R’s framing, the push to the bowl and bronze finish**. Keep the whole figure on the downbeat. Ease the acceleration after 1241 and check contrast against the columns at 1251. Vary the thick folds, tame the glare and weather the pedestal. Compare 2. The samples cannot establish continuous speed, music sync or the cut to macro.
+
+## 143 · The people in the wide shots
+
+**Minimum 0/5 clay and final, for visibility.** A fresh judge locked the nine [clay sheets](../out/scratch/life-context/clay/) before all nine [colours](../out/scratch/life-context/colour/), both target sheets and all eight originals. [Map and ray tests](evidence/life.md#closing-assembly--identifying-the-people-in-the-wide-views) at `c319b80`. Scope `life.` on the `968af6d` city. This time the moving group at market was explicitly identified before the clay pass. A zero means the specified activity could not be identified **at the scale shown**. These grades remain separate from the score for the composition.
+
+| Subject and panels | Clay | Final | Reading |
+| --- | --- | --- | --- |
+| Market 1–8, walkers stride, raised hand, companions | 2, 1, 2 | 2, 1, 2 | Red figure behind pots and another pedestrian. Palm merges with awning. |
+| Escort odd, even and Greeting 1–4, same three subjects | 3 each | 3 each | Sandals change stance, elbow rises, palm opens. Carrier with basket and blue companion separate late. Shoulders and skirt rigid. |
+| Stage 1–2, neighbours in 5 | 0 | 0 | Pair lost in roof shade. |
+| Stage 3–4, 5–6, 7–8 | 1, 3, 2 | 1, 3, 2 | Two marks at doors. Blue alone has belt and bordered hem, stands on boards. Oblique view shows little interaction. |
+| Harbour 1–2, west and centre transfers | 0, 0 | 0, 0 | Neither action identifiable in wide 8 or last frame. |
+| Harbour 3–4, west and centre | 0, 1 | 0, 1 | Firelight locates figures. Ownership of load unclear. |
+| Boat 1–2, Workers 1–2 and 3–4 | 1 each, 2, 2 | 1 each, 2, 2 | In the narrower strip the silhouettes merge with gear. Enlargement shows facing pairs and stance changes. |
+| Transfer odd, west giver, receiver, load, grip, handoff | 3, 3, 3, 2, 3 | 3, 3, 3, 2, 3 | Red to white. Bundle rises as knees bend. Finger closure unclear. |
+| Transfer even, centre, same subjects | 3, 3, 3, 2, 3 | 3, 3, 3, 2, 3 | Blue to white. Shared lift and release. Free loop upright and load level when carried on one side. |
+| Distance 1–3, summit in 1 through three lenses | 0, 1, 2 | 0, 1, 2 | Flecks become heads and shoulders above parapet only on tightest lens. |
+| Distance 4, tiers and stage in 7 | 1, 0 | 0, 0 | Figures lost against warm stone. |
+| Distance 5–6, tighter tiers and stage | 2, 1 | 2, 1 | Seated groups, two narrow figures by doors behind wall. |
+
+Prioritise **silhouettes, weight and gait**. Clear the hand against open space, give the stage figures indirect light and separate the dock workers from posts and glare. Show finger closure, a falling free loop and the receiver taking weight. Rotate shoulders and vary gaze and cloth response. Compare 3, 5, 7 and 8 for the groups, 6 for effort. Continuous movement and hidden grips remain unverified. The [pixel survey](../out/scratch/life-context/area.txt) finds only a 14 × 9 px bounding box around the western bale even at 4K. The boat sits below the bale and contributes to the visual overlap.
