@@ -2807,3 +2807,27 @@ Prioritise **both broken limbs, roots and olive blades**. Tear bark and expose s
 | Cut 1295–1296 | 3 | 3 | City 2B to 3A. Width, centre and lower arc match closely. Roof and town interrupt the upper edge. |
 
 Prioritise **tread ends, bedding and wet fringe**. Close end gaps and retain shadows between risers from the reverse. Fracture the long shelves into shorter supports with earth between. Add gravel bars and feather the water into exposed sediment. The [two](../out/scratch/theatre-r6/sight.log) [surveys](../out/scratch/theatre-r6/bank-sight.log) each registered all 9,747 hits. These verify projection. The sheets cannot settle motion, buried flow paths or precise dating.
+
+## 113 · The water around the breakwaters
+
+**Minimum 3/5 clay and final.** New independent judge read the twelve final [clay sheets](../out/scratch/sea-r11/review/clay/) before [colour](../out/scratch/sea-r11/review/colour/), both boards and all eight originals. See [lighting and pose map](evidence/sea.md#round-11--harbour-shallows-and-the-open-reach) for `c792f2f`. Opaque clay with a grazing sun establishes physical relief and contact. Optical effects are judged in colour.
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| Dry shoal | 3 | 3 | Shoal column 1. Sand slopes under berth. Thin fragments especially in row 3. |
+| Wet shoal | 4 | 4 | Columns 2–3. Shifting light on bottom beside oar and shaded hull. |
+| Edge | 4 | 4 | Rows 1–2. Water rises along planks. Reflection breaks at end. Ribbon highlights. |
+| Berth | 4 | 4 | Green shallows and shadow, refraction at steering blade as in ref 6. |
+| Source | 4 | 4 | Rows 1–3. Amber reflection follows brazier at both times, moving ridges under masonry. Close glints soft. |
+| Theatre | 4 | 4 | Boats in chop against distant island, dense glitter to left relative to ref 5. |
+| Land 1, 2 | 4, 3 | 4, 3 | Glitter resolves beyond roof. Distant swells compress against a bright line from lower down. |
+| Glint | 3 | 3 | Sun path on right. Fanning bands to left and blurred purple strip. |
+| Beach row 1 | 3 | 3 | Wash retreats from rock, crossed pattern in clay. |
+| Beach row 2 | 3 | 3 | Channel between shelves. Concentric rings near tip and square patches below. Thin lip along rocks. |
+| Rock | 3 | 3 | Foam settles between protrusions. Diagonal repeats persist in both wet clay panels without filtering. |
+| Pressure row 1 | 4 | 4 | Galley. Trough under stem changes as crests rise at shoulders. |
+| Pressure row 2 | 3 | 3 | Merchantmen. Parallel waves under diverging trails, especially middle. |
+| Paint | 4 | 4 | Dark edge follows planking and hints of red return from slant view. |
+| Skim | 3, 3, 4 | 3, 3, 4 | Broad waxy foregrounds, then warm ridges against wall. |
+
+Prioritise **bands at 7 and horizon, rings near the entrance and western shelf, wakes**. Break up offshore alignment and carry finer relief toward the horizon. Scatter the fronts at each stone and reduce them in shelter. Vary crest length, spacing and foam decay behind each stern as in 1. Refs 2 and 3 offer no direct comparison, 4 only a glimpse. No inference of continuous wetting or smooth motion from the samples.
