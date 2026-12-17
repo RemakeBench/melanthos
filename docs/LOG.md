@@ -3154,3 +3154,22 @@ Prioritise **temple cut, dusk and gate**. Keep the corner in the same part of th
 | Timed | 4123 | 4123 | Clear route at 648. Only a blurred slope at 1008. Distant hill at 1038. Ridge visible beyond court at 1068. |
 
 Prioritise **switchback seats, rock continuity and root beds**. Terminate wall courses against visible bedrock cuts and clear spikes over dressed faces. The [surface test](../out/scratch/terrain-r13/faces.txt) identifies the upright in Cleft B as `acropolis.turns`. Carry joints through adjoining beds and vary ledges, runoff and eroded thickness as in 1–3, 6 and 8. Deepen beds uphill and gather angular chips below the fractures as in 4, 5 and 7. These district studies omit other modules. Section is an exterior view. Cropping and blur limit judgments of continuity and buried contact.
+
+## 130 · Across the roofs and behind the screen
+
+**Minimum 2/5 clay and final.** New reviewer locked all four [clay sheets](../out/scratch/houses-r7/clay/) before [colour](../out/scratch/houses-r7/colour/), both boards and the eight original images. [Map](evidence/houses.md#seventh-assembly--stepped-workrooms-and-roof-groups) for `6225d01`. The city sheet places the two later poses at their camera coordinates in the static assembly.
+
+| Subject | Clay | Final | What reads |
+| --- | ---: | ---: | --- |
+| Return | 3 | 3 | Fan 1–6. Braced posts and deep head under roof around upper room. Repeated slat bays. |
+| Roof | 3 | 3 | Fan 5–8. Pitched tile and segmented coping. Ribbed appearance. Hard to read laps and fall near wall. |
+| Shutter, shade wing | 3 each | 3 each | Sun 1–4. Boards above sill, swing and pivot unclear. Peg and diagonal brackets under slatted shade. Even grain. |
+| Gallery, portico | 3 each | 3 each | Sun 5–8. Projecting joists carry railed walk. Beam, knees and shade over post. Uncertain access, ground and wall bearings. |
+| Lime, socle | 3 each | 3 each | Lime 1–14. Lower edge has depth. Scattered specks, smooth flat stone and aligned shallow joints. |
+| Inner reveal | 2 | 2 | Lime 3–4, 13–14. Edge, sill and inside face. Little sense of the wall section. |
+| Repair | 2 | 2 | Lime 5–14. Broken red earthen core with projecting fragments, no clear bond. |
+| Variety, integration | 3 each | 3 each | City 1–6. Ochre and lime, terraces, screens and gables. Stepped streets. Similar massing, openings, straight wall and roof runs below theatre. |
+| Use | 2 | 2 | City 1–6. Activity near boats and seats, hard to follow to the house fronts and upper rooms. |
+| Scale | 4 | 4 | City 1–6. Storeys read against trees, theatre, steps and walls. |
+
+Prioritise **wall section, occupation and tile laps**. Set stones into a recessed core with distinct coats and a trowelled patch. Show the jamb with both faces in 4. Trace the gallery approach from the door, connect work to the house entrances, place wear at handholds and vary shutters. Expose tile ends and vary pegs and timber as in 4 and 5. Compare 3–4 and 6–8 for occupied spaces. Small static views cannot establish full access, fastening or the moving clearance checked in other studies.
