@@ -2851,3 +2851,25 @@ Prioritise **bands at 7 and horizon, rings near the entrance and western shelf, 
 | 1764 | 3 | 3 | Boats frame lights, difficult to read interaction ashore. |
 
 Prioritise **5, 8 and 1065–1151**. Turn the company toward one open-armed speaker. Bring the berth closer, keep the bows low and light the inland route. Reveal the temple corner with room underfoot. The [threshold sample](../out/scratch/director-r6/transition.log) holds a smooth local mean at 1066 and 1067. No assurance of continuous motion or fine wear in these sheets. Compare routes and activity with 3, 4 and 6.
+
+## 115 · The right hand opens
+
+**Minimum 3/5 in the close action studies and 0/5 across the six assembly panels, clay and final.** A fresh judge locked scores on all thirteen [clay sheets](../out/scratch/life-r5/clay/) and the bottom row of the [director's details](../out/scratch/director-r6/detail-clay.png) before [colour](../out/scratch/life-r5/colour/), [details](../out/scratch/director-r6/detail-colour.png), the two target boards and all eight originals. [Action guide](evidence/life.md#round-5--two-answers-and-a-change-of-hands) for `90eb7ef`. Scores refer to people and their actions. Read left to right across each row.
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| Quay, stair, gateway, workers | 4, 4, 4, 3 | 4, 4, 4, 3 | Shore 1–9. Traffic follows paving, stair and gate. Relation between load and recipient unclear. |
+| Quay relay, conversation | 3, 4 | 3, 4 | Relay 1–6, 7–9. Load stays low on one side, workers separate. Speakers and listeners differentiated. |
+| Basket, porter | 4 each | 4 each | Freight 1–9. Hands on opposing loops, load bears on shoulder with support at tie. Limited compression. |
+| Seller, buyer and fruit return | 4 each | 4 each | Exchange 1–12. Palm underneath, closing fingers over fruit. Lift, shared hold at 72, release at 84, seller has fruit by 108–126. Fingers smooth. |
+| Line and deckhand | 4 each | 4 each | Hauling 1–16. Moving stance and elbows, changing grip on twisted line. Far end and actual travel uncertain. |
+| Handler | 4 | 4 | Handling 1–9. Tied section, purchase and slack beside pack animal. Partly obscured attachment. |
+| Greeting | 4 | 4 | Greeting 1–6. Raised arm toward partner then dip and reach to company. |
+| Cut | 3 | 3 | Bridge 696, 707, 719 to 720, 727, 736. Linked gesture and red garment, large jump in scale and facing. |
+| Leader and answers | 4 each | 4 each | Chorus 1–9. Two curved groups vary knee bend and hand height. More regular than 5. |
+| Step, clap | 3, 4 | 3, 4 | Beats 1–6, 7–9. Lift and plant hidden by hem, visible bend farther out. Hands meet at 747 and part by 765. |
+| Audience | 4 | 4 | Audience 1–9. Hip rests on stone, hands rise from knees. |
+| Court walker | 4 | 4 | Gate 1–6 and director detail. Figure advances across paving beyond doorway. Passage through the door itself unseen. |
+| Cast at 1, 8, 5, 792, 846, 1296 | 0, 1, 4, 4, 4, 2 | 0, 1, 4, 4, 4, 2 | Assembly 1–6. No legible grouping in 1, silhouettes in 8. Theatre answers and audience readable, reduced to rough stage cluster in 1296. |
+
+Prioritise **the quay from 1 and 8, the waterfront handoff and the dancer's step**. Show the deck and handlers against open paving. Trace a shared grip to the receiving hand, keeping sightlines clear of cargo. Use a lower three-quarter angle on the feet and free the ankle from the skirt. Bring the silhouette of the red arm closer across 719 to 720. These samples cannot verify intermediate movements or hidden contacts. The [screen survey](../out/scratch/life-r5/entry.txt) puts the whole traveller below and left of the picture at 1151, with a closest head distance of 9.155 m when any of that figure might be visible.
