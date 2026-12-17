@@ -3115,3 +3115,23 @@ Prioritise **shoulder, lap and spray**. Blend chest into shoulder as the arm swi
 | Hillside wound | 3 | 3 | Break 6–10. Jagged shadowed interior, repeated swollen lip. |
 
 Prioritise **branching at grade, support and wound**. Continue bark ribs into flattened forks along the joints. Break the mound into smaller hollows, broaden the low buttress and partially bury stones. Distinguish the two breaks with incomplete healing and grey dry fissures. The [revised test](../out/scratch/vegetation-r10/section.txt) verifies no outer column with more than 50 mm of air on the grid. The junction still fails visually. Compare bark and weathering against 4, 5 and 7. No equivalent close view in the originals. Concealed support, species, cultivation and city placement are uncertain from the sheets.
+
+## 128 · From the stern to the landing
+
+**Minimum 3/5 clay and final.** Independent reviewer locked the neutral [sea](../out/scratch/director-r7/sea-clay.png), [court](../out/scratch/director-r7/court-clay.png) and [details](../out/scratch/director-r7/detail-clay.png) before the corresponding [sea](../out/scratch/director-r7/sea-colour.png), [court](../out/scratch/director-r7/court-colour.png) and [detail](../out/scratch/director-r7/detail-colour.png) colours, both boards and all eight originals. [Map](evidence/director.md#round-7--from-the-stern-to-the-landing) for cameras at `4746cf0` with the earlier `da0d755` scene. S, C and D give sheet, row and column. Scope is composition and use along the route.
+
+| View | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| 1 | 4 | 4 | S11, D11. Rigged merchant and wake lead through the gap up to the sanctuary. Little separation in terraces. |
+| 5 | 3 | 3 | S12, D21. Company below post-supported roof. Audience cut off and narrow coast above. |
+| 8 | 4 | 3 | S13, D41. Quay workers, tied boats and hill. Hulls merge into the shadowed landing. |
+| 0–215 | 4 | 4 | S21–23, D12. Clear approach and change in size. Stern near edge, yard near mole at end. |
+| 288–359 | 4 | 4 | S31–33, D22. Swing to broadside against sheds. Blade entry reads. Cropped mast and tight bow. |
+| 719–720 | 3 | 3 | S52–53. Market between produce and cart becomes performers on similar ground. Gesture a weak connection. The intended echo of the raised arm is hard to read as a relay. |
+| 1008–1068 | 3 | 3 | C11–32, D31. Blurred shift from ramp, deep open door frames the paved court. |
+| 1080–1151 | 4 | 4 | C33–43, D32. Full colonnaded corner opens up. People for scale. Little sky above roof. |
+| 1151–52 | 3 | 3 | C43 to C51. Entrance, sculpture and altar appear but diagonal reverses at similar size. Hard to find the corner. |
+| 1295–96 | 4 | 4 | C52–53. Fluted bowl in bronze hand becomes the theatre on the strongest beat. Best cut. |
+| 1655–1764 | 3 | 3 | S41–51, D42. Rigging at sunset into the lit quay. Loss of mast and warm sky as boats enter. |
+
+Prioritise **temple cut, dusk and gate**. Keep the corner in the same part of the image and change shot size. Carry rigging into the first quay frame and separate the hulls from dark walls. Aim towards the opening sooner on the last turn. No evidence of continuous motion, sound, collisions or exact hand contact between frames. This set omits the street in 4.
