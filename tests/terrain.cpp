@@ -402,6 +402,105 @@ int beds(const char* cache) {
     return !total||unresolved||thin;
 }
 
+// Clip every triangle in the berth and at the entrance against a
+// rectangular prism in plan. A linear triangle reaches its highest
+// point at a clipped vertex, including on a sloping rubble face.
+int soundings(const char* cache) {
+    Scene s=Scene::load(cache);
+    int faults=0;
+    auto soil=[](std::string_view name) {
+        return name.starts_with("terrain.") && name!="terrain.sea";
+    };
+    auto inspect=[&](const char* label,Bounds area,float required) {
+        V3 highest{0,-1e4f,0};
+        int clips=0;
+        std::string source;
+        for(auto& inst:s.instances) {
+            if(!soil(s.label(inst.id))) continue;
+            auto pose=inverse(inst.inv);
+            auto visit=[&](auto& self,uint32_t id)->void {
+                const Node& node=s.blas[id];
+                if(!area.overlap(transform(node,pose))) return;
+                if(!node.count) {self(self,node.first);self(self,node.first+1);return;}
+                for(uint32_t k=node.first;k<node.first+node.count;k++) {
+                    auto& tri=s.tris[k];
+                    V3 q[12]={point(pose,tri.a),point(pose,tri.a+tri.e1),point(pose,tri.a+tri.e2)};
+                    int n=3;
+                    for(int axis:{0,2})for(float sign:{-1.f,1.f}) {
+                        float c=sign<0?area.lo[axis]:area.hi[axis];
+                        V3 next[12];
+                        int m=0;
+                        for(int i=0;i<n;i++){
+                            V3 a=q[i],b=q[(i+1)%n];
+                            float u=(a[axis]-c)*sign,v=(b[axis]-c)*sign;
+                            if(u<=0) next[m++]=a;
+                            if((u<0&&v>0)||(u>0&&v<0)) next[m++]=mix(a,b,u/(u-v));
+                        }
+                        n=m;
+                        std::copy_n(next,n,q);
+                    }
+                    clips+=n>0;
+                    for(int i=0;i<n;i++) if(q[i].y>highest.y) {
+                        highest=q[i];
+                        source=s.label(inst.id);
+                    }
+                }
+            };
+            visit(visit,inst.root);
+        }
+        std::printf("%s X[%g,%g] Z[%g,%g] %d triangles, least depth %.4f m at %.4f %.4f on %s\n",
+            label,area.lo.x,area.hi.x,area.lo.z,area.hi.z,clips,-highest.y,
+            highest.x,highest.z,source.c_str());
+        if(!clips || -highest.y<required) ++faults;
+    };
+    inspect("Merchant",{{107,-100,171},{134,5,181}},2.8f);
+    inspect("Entrance",{{-20,-100,222},{20,5,336}},2.8f);
+    inspect("Western hull",{{26,-100,221},{53,5,241}},2.8f);
+    inspect("Eastern hull",{{50,-100,218},{75,5,238}},2.8f);
+    std::printf("Depth to first terrain (m). X -90 -70 -50 -30 -20 -10 0 10 20 30 50 70 90\n");
+    for(float z:{181.f,200.f,220.f,240.f,250.f,260.f,270.f,280.f,290.f,300.f,320.f,340.f}) {
+        std::printf("Z%3.0f",z);
+        for(int x:{-90,-70,-50,-30,-20,-10,0,10,20,30,50,70,90}) {
+            plant_test::Ray ray{{float(x),2,z},{1e-6f,-1,1e-6f}};
+            ray.cast(s,soil);
+            std::printf(" %5.2f",ray.best-2);
+            if(ray.id==NONE) ++faults;
+        }
+        std::printf("\n");
+    }
+    int rubble=0,proud=0;
+    for(auto& inst:s.instances) if(s.label(inst.id)=="terrain.seabed.rubble") {
+        ++rubble;
+        V3 p=inverse(inst.inv).p;
+        if(p.y>ground(p.x,p.z)+.002f) ++proud;
+    }
+    std::printf("%d rubble placements, %d centres >2 mm above bare grade\n",rubble,proud);
+    // Isolate the visible edges across the right flank of the cape.
+    // A downward cast from each attachment gives the free projection
+    // of the stone face over the bare grade at the same point in plan.
+    if(auto c=s.findCamera("terrain-cape-detail")) {
+        auto forward=normalize(c->target-c->eye);
+        auto side=normalize(cross(forward,c->up)),up=cross(side,forward);
+        std::printf("Cape visible stone heights over earth (m)\n");
+        float high=0;
+        V3 corner;
+        int count=0;
+        for(int i=0;i<40;i++) for(int j=0;j<48;j++) {
+            float u=.597f+.009f*i,v=.46f+.009f*j;
+            V3 d=forward+(side*((2*u-1)*16/9)+up*(1-2*v))*tanf(radians(c->vfov)*.5f);
+            plant_test::Ray ray{c->eye,d};
+            ray.cast(s,soil);
+            if(ray.id==NONE||s.label(ray.id)!="terrain.headlands.beds") continue;
+            V3 p=ray.eye+ray.d*ray.best;
+            float height=p.y-ground(p.x,p.z);
+            if(height>high) {high=height;corner=p;}
+            ++count;
+        }
+        std::printf("%d samples, tallest %.4f m at %.2f %.2f %.2f\n",count,high,corner.x,corner.y,corner.z);
+    }
+    return faults || !rubble || proud;
+}
+
 // Trace vertically through the bearing of a coping slab. The
 // local bearing is the flat Y=0 polygon. Downward rays starting
 // above it measure the highest exposed part of the course below.
@@ -599,6 +698,7 @@ int views(const char* cache) {
 int main(int argc,char** argv) {
     if(argc==3 && std::string_view(argv[1])=="--footing") return footing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--beds") return beds(argv[2]);
+    if(argc==3 && std::string_view(argv[1])=="--soundings") return soundings(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--bearing") return bearing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--packing") return packing(argv[2]);
     if(argc==3 && std::string_view(argv[1])=="--roots") return roots(argv[2]);
