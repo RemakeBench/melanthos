@@ -701,3 +701,70 @@ The baseline is `build/sea-r8/reference` with SHA-256 prefix `a73e483c2595b763`.
 | Total | 2.412 | 2.441 |
 
 The [revised](../../out/scratch/sea-r8/repeat-locked.log) and [original](../../out/scratch/sea-r8/repeat-reference.log) versions repeated in reverse order to within .001 s per view. All repeat images matched the first run of their respective version byte for byte. The nine views together cost 1.2% more, the five numbered views 2.8% more. View 8 alone rose by 12%. The close galley wake was faster in both runs. These samples measure the two builds on this cache. No film timing is inferred from the wake improvement.
+
+## Round 9 · Moving contacts and trailing water
+
+### Inspection order
+
+Read the eight [clay](../../out/scratch/sea-r9/clay/) sheets in the table first and then all eight [colour](../../out/scratch/sea-r9/colour/) counterparts. The water is `terrain.sea` throughout. The vessel names identify its contacts in the [assembly](../../out/scratch/lighting91/labels.tsv). Letters count from the top left across each row. The small pilot images at the root and the earlier unpaired clay `helm.png` are development records. Use **Port** for the corrected steering study.
+
+| Subject | Panels | Evidence |
+| --- | --- | --- |
+| `galleys.steering` and `galleys.oars`, dry | A port blade at rest in its bearing, B working bank. Both at 0 s without the sea. Compare with A in Port and Drive respectively | [Clay Exposed](../../out/scratch/sea-r9/clay/exposed.png) · [Colour Exposed](../../out/scratch/sea-r9/colour/exposed.png) |
+| `galleys.hull` and `ships.stair` bow contacts | A–C fixed ahead of the approaching red stem, D from the sunny side. E–G fixed low across the slow merchant, H looking back across the opposite side | [Clay Bows](../../out/scratch/sea-r9/clay/bows.png) · [Colour Bows](../../out/scratch/sea-r9/colour/bows.png) |
+| `galleys.steering` port | A–C fixed low along the shaft, D high from the opposite side of the blade | [Clay Port](../../out/scratch/sea-r9/clay/port.png) · [Colour Port](../../out/scratch/sea-r9/colour/port.png) |
+| `galleys.oars` pressure and recovery | `galleys-oars-blades` at 0, .35, .67, .93, 1.81 and 2.09 s. Drive, last pull, release, lift, catch, next pull | [Clay Drive](../../out/scratch/sea-r9/clay/drive.png) · [Colour Drive](../../out/scratch/sea-r9/colour/drive.png) |
+| `galleys.oars` second angle | `galleys-oars-cycle` at .35, .67, .93 and 2.09 s from the final build. Crop y=87, height 342 | [Clay Stroke](../../out/scratch/sea-r9/clay/stroke.png) · [Colour Stroke](../../out/scratch/sea-r9/colour/stroke.png) |
+| `galleys.oars` film, drips and return ripples | Six fixed samples during extraction on the upper bank. Watch the lower hem of the blade and then the short waves directly underneath | [Clay Lift](../../out/scratch/sea-r9/clay/lift.png) · [Colour Lift](../../out/scratch/sea-r9/colour/lift.png) |
+| `ships.inbound`, `ships.roads`, `ships.offing` | One vessel per row in that order. A, C, E look low from the quarter in `ships-quarter-inbound`, `ships-quarter-roads`, `ships-quarter-offing`. B, D, F show the two branches from above. All at 0 s | [Clay Fork](../../out/scratch/sea-r9/clay/fork.png) · [Colour Fork](../../out/scratch/sea-r9/colour/fork.png) |
+| Use in water | A numbered view 1, B `galleys-hull-oblique` at 0 s. Compare the inbound merchant with Fork A–B and the working bank with Drive A | [Clay City](../../out/scratch/sea-r9/clay/city.png) · [Colour City](../../out/scratch/sea-r9/colour/city.png) |
+
+### Reproduction
+
+All eyes are above sea level. `build/city.bin` on light has 73,235,522 unique triangles, 2,272,343 instances and 87 lamps. Use `--seed 42 --bounces 2`, the [registered cameras](../../out/scratch/lighting91/views.tsv) or the table below with `--shot 1 --aperture 0`. All times are seconds. Metal pins, blade shapes, steering bearings, hull motion and the 170 individual oar poses are unchanged. Exposed uses the separate dry binary from [round 8](#camera-and-rendering-conditions) at 0 s, the same cache, lenses, exposures, shutter and seed as the corresponding wet views. The normal executables initialise fittings at time zero before advancing to the requested instant.
+
+```
+sheet     panels  --pos                 --target               --vfov  --time
+Bows      A–C     -65.19,.336,210.33    -69.5,.13,210          19      0 .34 .68
+          D       -67.13,.48,214.66     -69.93,.175,210.33     29      .34
+          E–G      102.48,.66,207.16     100.62,.06,210.5      27      0 .44 .88
+          H         99.31,1.13,207.24    101.03,.23,210.55     32      .44
+Port      A–C    -104.27,.483,208.23   -101.66,.13,207.59     27      0 .34 .68
+          D      -105.01,1.94,205.59   -102.47,.08,207.5      30      .34
+Lift      A–F     -83.69,.396,216.9     -84.38,.114,215.08    12.1    .725 .792 .85 .92 1.015 1.09
+Fork      B       -15,31,391            -34,.3,366            45      0
+          D       -67,24,648            -82,.3,628            42      0
+          F       140,27,606            125,.3,588            43      0
+```
+
+City uses complete 1280 × 720 frames at 7 samples and −.65 EV in clay, 15 and 0 EV in colour. Other views use 864 × 486 at 7 samples and −.49 EV in clay, 14 and +.31 EV in colour except 13 colour samples in Exposed. The close panels keep the full source width. They show 353 rows starting at y=88 except Lift at y=72 and Fork, which uses 373 rows starting at y=107 for low eyes and y=90 for high. Lift uses a stopped shutter to separate transparent droplets. The other views use the centred 1/60 s exposure.
+
+### Changes
+
+The galley and slow sheltered merchant split a travelling packet at their bows. It remains continuous across the stem and each flank has its own rising pressure shoulder, steeper lip and hollow. The finer points of the lip rise above the main crest and carry flecks of air. This is a displaced height field with foam varying at the edge. It cannot form overhangs or throw detached bow spray. Compare [the previous galley](../../out/scratch/sea-r5/colour/bow.png) and [sheltered merchant](../../out/scratch/sea-r5/colour/stair.png). In Bows A–C the high point moves off the middle of the post. E–G show the smaller crest rolling below the planks as the slow merchant meets each swell.
+
+At the port steering blade a second pulse sheds on the opposite side of the groove. The location of the boil depends on the surrounding wave height and the returning eddy. The preliminary low view showed black patches where a sharply curled profile turned its normal back towards the hollow. Port uses the slope of the combined height at 2 mm spacing in this small area.
+
+Blade pressure now depends on velocity at the water crossing, including forward travel of the hull, entry speed, feather and the depth of the lower edge. The direction reverses as the blade slides through the water. The recovery train grows at different rates by seat and the disturbances from neighbouring oars add together. The original 2.4 s period and small individual offsets are retained.
+
+A narrow film clings to the moving edge between releases. A deterministic sequence keyed by bank, tier, station and cycle picks one to three draining regions. Short parcels stretch along the lower edge as well as downwards, thin and part. Their initial velocity comes from the turning blade with a small amount of slip. Both crossings of each triaxial ellipsoid transmit and reflect light. A returning pulse follows the launch of the first fold. Its flight time uses 9.81 m/s² and an estimate of the receiving surface, so the impulse can lead or trail an individual droplet as another crest crosses. Smaller drops share that response.
+
+The three faster merchants leave wider diverging groups and a second broken strip behind each quarter. The inner and outer rolls grow at different rates. Draught, speed and cross-sea direction change how long the pale water lasts. The offing bow and the sheltered merchant stern retain their previous profiles.
+
+Fork B shows the broadest pale wake. In City A the lower frame edge clips most of its length, as in [reference 1](../../refs/ref1.png). The bright groups are still coarser than in the reference. Lift A–C resolve the film breaking at the leading edge. Some attached sections look rounded in clay. At the wider scale of Drive the returning rings merge into surrounding turbulence, so a specific impact is hard to track.
+
+### Cost and versions
+
+The bow studies and overhead merchant views used `build/sea-r9/wash` (SHA-256 prefix `b832df0f2af7dd23`). The final build `build/sea-r9/fixed` (`5cb79b109d3c4f7b`) supplied Port, Lift, Drive, the low merchant views and City. Between these builds the changing port groove received a more stable slope, the draining hem stayed attached longer and the release ripples acquired a varying expansion rate. The bow and merchant wake profiles are identical across these builds.
+
+The two primary kernels keep `__launch_bounds__(128,3)` and 168 registers per thread. The ordinary and diagnostic stacks rose from 1264 and 1296 to 1312 and 1344 bytes respectively. No additional persistent GPU allocation. The RTX 4090 tests traced at .85 s, 1248 × 702 with 8 samples and two indirect bounces. Trace times are seconds in [the original](../../out/scratch/sea-r9/bench-before.log) (`0aaaff760c6acedc`), [the intermediate](../../out/scratch/sea-r9/bench-wash.log) and [the final](../../out/scratch/sea-r9/bench-fixed.log).
+
+| Views | Original | Final |
+| --- | ---: | ---: |
+| 1, 6, 7, 8 | .336, .171, .446, .371 | .337, .173, .449, .374 |
+| galleys-hull-wake, galleys-hull-oblique | .111, .293 | .120, .286 |
+| galleys-oars-cycle, galleys-oars-blades | .334, .319 | .372, .395 |
+| ships-quarter-inbound, roads, offing | .252, .180, .161 | .260, .183, .164 |
+| Total | 2.974 | 3.113 |
+
+The four numbered views rose by .68% combined. The largest increase was in the close view of the lifting blades, 24% at the tested instant. These single frames cannot establish performance throughout the stroke or prove continuity between samples.
