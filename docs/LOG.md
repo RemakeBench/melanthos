@@ -2967,3 +2967,18 @@ Prioritise **cloth, hitches and linen**. Transmit more light, break up threads a
 | Atmosphere, lights | City A–D, Shore E–H | 4, 3 | 3, 3 | Gold and blue depth. Door lights pick out waterfront. Weak roof smoke and broad wash over gate. |
 
 Prioritise **flame edges, smoke and fuel**. Break the ribbons into transparent tips with independent timing. Check the canopy gap. Light irregular plumes against roofs and pavement as in 2 and 7 and narrow the gate spill as in 8. Vary cuts, ash and scorching against 3–6. Pairs at zero and 0.73 s test change. Shore, People and 1764 show the dusk arrangement at 58.8 s. The [root and support checks](../out/scratch/effects-r3/checks.txt) and [sampled clearances](../out/scratch/effects-r3/quay.log) leave continuous motion and flicker synchronisation unverified.
+
+## 121 · High water at the eight boats
+
+**Minimum 3/5 clay and final.** A fresh judge locked six [neutral sheets](../out/scratch/ships-r6/clay/) before six [colour sheets](../out/scratch/ships-r6/colour/), both target boards and all eight originals. [Map and method](evidence/ships.md#round-6--fractions-of-a-metre-at-the-waterline) for `b365e10`. Scope the four-module harbour study.
+
+| Subject | Panels | Clay | Final | What reads |
+| --- | --- | ---: | ---: | --- |
+| ships.freight | Freight 1–12 | 4 | 3 | Open jars on timber with coils, ropes and pegs. Hollow neck, substantial lip and lower handle bearing clear. Upper transition abrupt in 6 and 12. Pale wear appears raised in 7 and 12. |
+| ships.work | Oars 1–12 | 3 | 3 | Saddles and capped pegs on thwarts. Cord ties, wound collars and seized ends. Sharp edges, intervals and projecting tips in 8–12. |
+| Eight inner water contacts | Crests odd 1–15 and Comparison | 4 each | 4 each | No blue crossing of the floor under mast, cargo or gear. The four pairs show the change. |
+| Eight outer water contacts | Crests even 2–16 | 4 each | 4 each | Water reaches wet lower planks beneath nets and paint without visible trench. Smooth contact line. |
+| Neck, floor, outside | Edges 1–12 | 4 each | 4 each | Clear necks and floors, changing waterline at 0, 1233, 1656 and 1799. |
+| Route | Route 1–6 | 3 | 3 | Prow, steering oar, lowered sail, plank and mooring as in 6. Less gear than 8. Distant boats merge with quay. Dry freight in 5–6. |
+
+Peak frames in panel order are 1233, 511, 579, 27, 566, 316, 1103 and 913. The [crossing probe](../out/scratch/ships-r6/crests.tsv) reports no leaks or exterior shifts. Prioritise **oar collars, jar finish and route**. Round the strand edges and bury the loose tails. Flatten abrasion, ease the upper join into the neck and check it against 3, 4 and 6. Separate working gear from quay silhouettes without shifting stations. No inference of hidden joints or continuous exclusion between samples.
