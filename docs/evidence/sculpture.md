@@ -195,3 +195,62 @@ Use the round 2 batch method with this cache, three indirect bounces, seed 42 an
 | eye | 2800 × 1575 | 12 / 18 | −0.10 / +0.27 | 1.432 / 1.819 |
 | 1291 | 3840 × 2160 | 12 / 48 | −0.70 / 0 | 4.294 / 18.264 |
 | 1295 | 3840 × 2160 | 12 / 48 | −0.70 / 0 | 4.183 / 20.434 |
+
+## Round 4 panel key
+
+The [second rehearsal](../../out/scratch/rehearsal/colour-rims.png) puts the wrist and brow of the thumb against a pale column. At that scale the outer fingers merged. In this version the forearm continues through the bracelets into the palm as a single carved surface. The thumb rises earlier, and the first and second fingertips take the bowl at different distances from the wrist. The little finger drops and turns up again. The first underside test revealed a projecting end in the web. The web now broadens from the root of the thumb itself. The vessel, its centre at (101, 86.1, −76), its lip and the lenses are unchanged.
+
+Use [clay](../../out/scratch/sculpture-r4/clay/) first, then [colour](../../out/scratch/sculpture-r4/colour/). The loose images in the parent folder are trials. Numbers run left to right across rows. Prefix [placement names](../../out/scratch/sculpture-r4/labels.tsv) with `sculpture.` and [view names](../../out/scratch/sculpture-r4/views.tsv) with `sculpture-`.
+
+| Placement | Panels | What to inspect |
+| --- | --- | --- |
+| libation | Cut 1–3, Grip 2–6, Thumb and Profile pairs | Whole gesture, wrist and returning fingertips |
+| libation.phiale | Cut 1–3, Grip 1–5, Thumb and Profile pairs | Opening over the central boss, support under the flutes, thumb against rib |
+| libation.base | Cut 1, Grip 6 | Scale and setting. Corner pins and footplate in round 2, 1A–C |
+| east.elder | East 1–3 | Front and side of knees, resting hand, shift from calf to seat |
+| east.shore | East 4–6 and 7–9 | Two complete poses, planted hand, turn of free wrist, stretched cloth and overhanging water |
+| west.listeners | West 1–3 and 4–6 | Hands and twist over low chairs, the bearing on each seat and the hollow between the knees |
+| west.shore | West 7–9 and 10–12 | Opposite gestures, support at the elbow, undercut crest and mantle pulled over a raised knee |
+
+The other placements retain the inspection views in [round 3](#round-3-panel-key) and [round 2](#round-2-panel-key). The gables face in opposite directions. [The earlier assembly in view 2](../../out/scratch/assembly111/pair-2.png) establishes their scale. Only the east end faces this lens.
+
+| Placement | Prior matched sheets | Contact |
+| --- | --- | --- |
+| spray | Round 3 A2, B4–5, eye | Stem in hand, socket under brow |
+| spray.olive | Round 3 A2, B4–6 | Curved branch, fruit and leaves |
+| spray.base | Round 2 2A–D, 2H | Plate and fasteners under feet |
+| east.throne | Round 2 3A–G, 4A | Chair, lap and staff |
+| east.victory | Round 2 3B, 3D, 3G, 4A | Wreath and wings |
+| east.procession | Round 3 C1–3 | Rein, hooves and bracing foliage |
+| east.offering | Round 2 3D, 3H, 5A–B | Dish over palm |
+| west.lyre | Round 2 6A–E, 7A, 8A | Strings and bridge |
+| west.dance | Round 3 D12–15 | Low and raised hands, suspended cloth |
+| west.chorus | Round 3 D12–15 | Caught ends of veils |
+| west.deer | Round 3 D1–4 | Necks, legs and carved supports |
+
+| Sheet | Columns × panel width in pixels | Order |
+| --- | --- | --- |
+| Cut | 2 × 529 | Frames 1259, 1260, 1295, 1296 |
+| Profile | 2 × 724 | Frames 1291, 1295. Crop 1816 × 730 at (1030, 1142) before reduction |
+| Thumb | 2 × 444 | Frames 1291, 1295. Native 444 × 302 at (1554, 1173) |
+| Grip | 3 × 388 | libation-inside, libation-profile, libation-carving, libation-under, libation-wrist, libation-oblique |
+| East | 3 × 324 | east-elder, east-chair, east-sit, east-l-surf, east-l-foam, east-l-bank, east-r-surf, east-r-cloth, east-r-crest |
+| West | 3 × 322 | west-l-seat, west-l-chair, west-l-sit, west-r-seat, west-r-chair, west-r-sit, west-l-surf, west-l-crest, west-l-bank, west-r-surf, west-r-cloth, west-r-foam |
+
+In the [clay profile](../../out/scratch/sculpture-r4/clay/profile.png) and [colour profile](../../out/scratch/sculpture-r4/colour/profile.png) the thumb maintains contact and a sliver of the background separates the lower fingers. A small triangular crease catches the reflection at the index root. The film lens softens the nail edge and the contact shadow is still deep under the boss. Grip 3 and 4 expose the underside. [Cut](../../out/scratch/sculpture-r4/colour/cut.png) shows the dramatic change of scale at 1260 and the correspondence with the theatre at 1296. The bowl occupies little space at 1259. These are sampled instants.
+
+The low chairs now use separate guides for cloth passing over the shin and knee and cloth running down behind the calf into the compressed seat. The mantle falls into the space between the knees. Incised borders still step on portions of the lap. At the ends a continuous carved bed runs from each arm under the hip into the troughs. Broad masses thin into curling lips with unequal reaches. The shoulder wraps, raised knees and catch of the hem vary between sides. The roof throws a deep shadow into the hollows of the water. Chair tenons and undersides of beds remain concealed.
+
+### Round 4 reproduction
+
+The studio build used the shared lock, refreshed the sculpture source timestamp on the pod and copied `render`, `film` and `analyze` to `build/sculpture-r4`. The isolated inventory took 2.702 s for 64 meshes, 2,027,028 unique triangles and 75 placements across the 18 labels. All gable vertices passed the existing 2 mm tolerance. Building `--only acropolis,temple,sculpture` with `--inventory` and `--cache build/sculpture-r4/proof.bin` took 8.584 s for 1,119 meshes, 6,722,436 unique triangles and 70,378 placements. This subset includes the temple and paving but omits activity in the court and more distant reflections. **Frame 1296 alone uses the earlier full assembly in `build/steps/city.bin`** with the same frozen film executable. It establishes the reverse side of the cut.
+
+Run the static batches with `render --load`, `--quality preview` and comma-separated `--shot` names from the table. Use `film --load` with `--frames` for both cut rows and both native details. Equivalent view registrations are libation-1259, libation-1260, libation-1291, libation-1295 and libation-1296. Frame times are 41.9667, 42, 43.0333, 43.1667 and 43.2 s respectively. The bronze and carvings are static. Inspection time is zero. Seed 42, three indirect bounces, denoising, a centred 1/60 s shutter and a clay pass before each colour pass apply throughout. Assemble in the order above with `analyze crop` and `analyze sheet`. Shared A40 batch times include setup and writing PNGs.
+
+| Panels | Source dimensions | Samples per pixel, clay / colour | EV, clay / colour | Seconds, clay / colour |
+| --- | --- | --- | --- | --- |
+| Grip and East | 1152 × 648 | 16 / 20 | −0.12 / −0.08 | 6.180 / 19.184 |
+| West | 1152 × 648 | 16 / 20 | +1.56 / −0.58 | 4.809 / 15.826 |
+| Cut 1–3 | 1440 × 810 | 14 / 22 | −0.22 / 0 | 2.317 / 3.034 |
+| Cut 4 | 1440 × 810 | 14 / 22 | −0.22 / 0 | 16.537 / 14.512 |
+| Thumb and Profile | 3840 × 2160 | 16 / 48 | −0.55 / 0 | 21.117 / 22.451 |
