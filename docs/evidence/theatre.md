@@ -339,3 +339,88 @@ Use `build/analyze sheet OUTPUT.png COLUMNS WIDTH` followed by the source frames
 The [clay inspection of 5](../../out/scratch/theatre-r5/clay/fixed.log) took 5.944 s including loading and the [clay details](../../out/scratch/theatre-r5/clay/details.log) took 13.205 s. [Colour 5](../../out/scratch/theatre-r5/colour/fixed.log) took 7.284 s and the [colour details](../../out/scratch/theatre-r5/colour/details.log) took 21.113 s. On this RTX A4500 the [colour probe](../../out/scratch/theatre-r5/time.log) measured 0.925 s for frame 864, 1.543 s for 1296 and 1.256 s for 1512 excluding the scene load.
 
 The [luma comparison](../../out/scratch/theatre-r5/stats.log) gives 132.13 ± 44.83 in 5 against 134.93 ± 52.71 in [reference 5](../../refs/ref5.png). The coarse seats carry a continuous grain across the crown. Some dressed replacements still have a brighter edge, particularly in seats 2B. The foreground retains less contrast than the photograph. The dark track now reaches the shallow water in drain 2C–D. The pools are small enough to lose in view 5. View 7 gives 113.04 ± 50.22 against 112.00 ± 53.61 in [reference 7](../../refs/ref7.png). The cypresses and uphill houses remain visible beyond the bank. The near wall runs below the frame by 1512.
+
+## Round 6 · Back slope, walking stones and wet ground
+
+The theatre keeps its 36 seat courses, five seated bearings, twelve rehearsal marks, wing entrances and front of the coping. The six flights now use a separate tread profile. Each of 432 steps overlaps the stone below and has a dressed top, a projecting nose of 14–33 mm and a raked face. The hollow from passage varies between 2 and 13 mm. A fracture can remove more material on one edge or at the leading corner.
+
+Four beds of crumbling rock extend into the sloping ground outside the upper walk. The earth between them follows the breaks in height. The rock withdraws around tree sites, with buried heels, angled fissures and projections of different lengths. At five planted sites on the sides and two above them, smaller roots branch into the heaved soil. The points along each fork follow the surface of its own mound.
+
+The two mouths still empty over worn stone into low patches of standing water. Across each wash the bed varies in width, the damp edge extends beyond the hollow and the fall eases towards the pool. The soil mesh determines the mineral colour and burial of the chips and shingle. Fragments spread into nearby drier sand, with coarser deposits in small groups. Each low line is probed at 73 stations, 10 mm apart. Starting at the last sill the builder allows at most 0.04 mm rise at a station, rejects soil below −119 mm and requires 8 mm or more water depth at the far point. This tests the bed in the centre of each run. The water is still.
+
+Read [clay](../../out/scratch/theatre-r6/clay/) first, then the matching [colour](../../out/scratch/theatre-r6/colour/). Read across A–D within each row. The [inventory](../../out/scratch/theatre-r6/labels.tsv) and [camera list](../../out/scratch/theatre-r6/views.tsv) cover the assembly under test. The table gives the suffixes after the camera prefix in each row. Contacts on unchanged seats and the skene retain the earlier panel maps.
+
+| Label | Contact | Camera prefix and suffixes in order | Sheet and panels | Context |
+| --- | --- | --- | --- | --- |
+| `theatre.revetment` | Back slope between houses and walk | `theatre-revetment-` rear, corner, town, ridge | bank 1A–D | 7, 1296, 1314 |
+| `theatre.revetment` | Bedding, breaks in projection and soil | `theatre-revetment-` lime, shelf, fault, ledge, bed | bank 2A–D, 3A | 7, 1296 |
+| `theatre.revetment` | Trunks in scree, secondary roots | `theatre-revetment-` olive, upper, roots | bank 3B–D | 5, 7 |
+| `theatre.aisles`, `theatre.benches` | Full flight, seat joins, lower landing and wear | `theatre-aisles-` face, oblique, join, detail | joins 1A–D, native A–C | 5, 864, 1296 |
+| `theatre.drain`, `theatre.orchestra` | Crossing, descending channel, stone mouth, wash on both sides | `theatre-drain-` join, run, exit, silt, fall, pool, spread, west | joins 2A–D, 3A–D | 5, 864 |
+
+[City](../../out/scratch/theatre-r6/clay/city.png) has two columns. Row 1 contains stills 5 and 7. Row 2 contains 864 and 1295, the last frame of the bronze bowl. Row 3 shows the match at 1296 and the same edge on 1314. Row 4 continues to 1368 and 1512 for context on the ascent. The [native sheet](../../out/scratch/theatre-r6/clay/native.png) retains single pixels from the 3840 × 2160 sources. Its three 448 × 260 crops start at (1516,1856) in 5 and (1758,1193), (2192,1066) in 1296, measured from the upper left. The corresponding colour sheets are [city](../../out/scratch/theatre-r6/colour/city.png) and [native](../../out/scratch/theatre-r6/colour/native.png).
+
+### Reproducing round 6
+
+The [isolated build](../../out/scratch/theatre-r6/alone.log) took 5.914 s, with 1,079 meshes, 3,659,572 unique triangles and 105,219 placements. It checked the two outlet slopes, the five seated bearings and the twelve marks for the chorus. The camera height check covered the centre and ends of the shutter over frames 720–1007. It uses a conservative bound on the tiers. The full assembly used the same theatre source and seed `0x494b524941` on the studio A40. See [source hashes](../../out/scratch/resume111/inputs.txt) and [frozen binaries](../../out/scratch/theatre-r6/inputs.txt).
+
+For a fresh build use the shared lock on the pod. Use `POD=studio ops/remote --noslot` for the CPU calls and `POD=studio ops/remote` for the images. The shared directory on studio is `build/resume111`. The camera names in `shots` are the 24 inspection names in the table, joined by commas. The files under `build/theatre-r6` can be reproduced with the following commands. Render both passes in the same order. In colour, set `d=build/theatre-r6/colour`, remove both `--clay` and `--exposure -.71`, and set 14 samples at 704 and 832 pixels wide and 16 samples at 3840. Keep three indirect bounces, seed 42, denoising on and a centred 1/60 s shutter. Registered views use time zero. The film uses the moving pose and camera at frame / 30 s.
+
+```sh
+r=build/resume111
+d=build/theatre-r6/clay
+mkdir -p "$r" "$d"
+flock build/build.lock cmake --build build -j10
+cp build/render build/film build/analyze "$r/"
+"$r/render" --only theatre --inventory build/theatre-r6/alone.tsv --list-cameras build/theatre-r6/alone-views.tsv
+POLIS_BOTANY=1 POLIS_LIFE_CONTACTS=1 "$r/render" --cache "$r/city.bin" --inventory "$r/labels.tsv" --list-cameras "$r/views.tsv"
+build/sight_check "$r/city.bin"
+```
+
+```sh
+"$r/render" --load "$r/city.bin" --shot "7,$shots" --w 704 --spp 6 --bounces 3 --seed 42 --clay --exposure -.71 --out "$d"
+"$r/film" --load "$r/city.bin" --frames 864,1295,1314,1368,1512 --w 832 --spp 6 --bounces 3 --clay --exposure -.71 --out "$d/wide"
+"$r/render" --load "$r/city.bin" --shot 5 --w 3840 --spp 6 --bounces 3 --seed 42 --clay --exposure -.71 --out "$d/5.png"
+"$r/film" --load "$r/city.bin" --frames 1296 --w 3840 --spp 6 --bounces 3 --clay --exposure -.71 --out "$d/full"
+```
+
+Use `analyze crop INPUT.png OUTPUT.png X Y 448 260` for the three native panels. Give `analyze sheet` the output name, then columns and panel width, then the input files in the table order. For bank and joins use 4 and 352, for city use 2 and 432 and for native use 3 and 448.
+
+### Checks on the assembled city
+
+The [shared build](../../out/scratch/resume111/city.log) took 206.088 s for 35,516 meshes, 82,923,520 unique triangles, 2,344,572 placements and 87 lamps. The largest sole displacement reported for a planted foot was 2.46 × 10⁻⁷ m. The [rim survey](../../out/scratch/theatre-r6/sight.log) tested 513 rays at each shutter centre over frames 1296–1314. All 9,747 hit the revetment. The largest error at 21 registration marks was 0.173 px at 3840 × 2160. This verifies the projected edge against the approved camera. It does not measure the shape of the bronze in 1295.
+
+In [clay](../../out/scratch/theatre-r6/clay/details.log) the 25 inspection views including still 7 took 21.177 s, the [five smaller poses](../../out/scratch/theatre-r6/clay/poses.log) 13.550 s, [still 5](../../out/scratch/theatre-r6/clay/fixed.log) 18.238 s and [1296](../../out/scratch/theatre-r6/clay/film.log) 23.851 s including load and output. The two larger frames took 11.657 s and 11.443 s after setup. The A40 was shared during these inspections.
+
+In joins 1C–D the flatter walking stones and the dark rebate separate the two treads per course. The front edges show varying lengths of damage. Some of the noses are still very straight. On the opposite side of the orchestra the lower landing meets the crossing in 2A. At the outlets in 2D and 3A–D, darker fines and shallow pools extend between the clusters of stones. There is less gravel on the left in 3B. The change from damp to dry ground is easier to trace in colour. The sheet cannot demonstrate runoff.
+
+The [colour details](../../out/scratch/theatre-r6/colour/details.log) took 50.771 s, the [five poses](../../out/scratch/theatre-r6/colour/poses.log) 23.589 s, [still 5](../../out/scratch/theatre-r6/colour/fixed.log) 44.512 s and [1296](../../out/scratch/theatre-r6/colour/film.log) 38.419 s including load and output. After setup the last two took 36.277 s and 28.977 s. Use the extra [clay](../../out/scratch/theatre-r6/clay/aisle.png) and [colour](../../out/scratch/theatre-r6/colour/aisle.png) crops at (2010,1228), 304 × 188, for the central flight of `theatre.aisles` in 1296. The edge between the aisle and tier ends shows in native A and the right of native B. The central aisle is legible as a descending strip at 1296. Individual steps lose separation viewed from above and behind, especially in clay. The fronts of the courses are clearer on the turn in native C.
+
+[Whole-frame luma](../../out/scratch/theatre-r6/colour/stats.txt) for 5 is 133.75 ± 53.08 against 134.93 ± 52.71 in [reference 5](../../refs/ref5.png). The immediate shore still has less building and planting behind the skene, and the chorus stands in a broader open area. In 7 it is 109.77 ± 48.75 against 112.00 ± 53.61 in [reference 7](../../refs/ref7.png). The houses, bank and theatre can all be followed in city 1B and 3A–4B. The older lip maintains its curve through the change in viewpoint.
+
+### Final fit of the rock and earth
+
+The complete assembly above is the first fit. Its bank 1B and 1D showed high, narrow spurs beside the trees. In the final source each shelf samples the **actual earthwork triangles** along its foot, middle and outer projection. The top and toe descend with the bed where it dips into the tree pockets. The placement change is confined to `theatre.revetment`. The [revised inventory](../../out/scratch/theatre-r6/bank.tsv) has 18,388 placements and 10,935,750 effective triangles for this label. All other theatre counts and bounds are unchanged.
+
+Use **bed** in [clay](../../out/scratch/theatre-r6/clay/bed.png) and [colour](../../out/scratch/theatre-r6/colour/bed.png) for the final bank. Three columns, A–C across. These panels supersede the first fit of the exposed ledges in bank 1A–3A. The full assembly remains useful for checking occupation, motion and adjoining buildings. The smaller build includes terrain, houses and planting with the theatre. It omits the rest of the city including cast and curtain walls. The planting selection and shadows differ. The registered 1296 camera uses the correct lens and position with everything at time zero in this smaller build.
+
+| Final panel | Camera | Replaces or supplements |
+| --- | --- | --- |
+| bed 1A, 1B | 7, theatre-f1296 | New slope at the angles of city 1B and 3A and the rear approach of bank 1A |
+| bed 1C, 2A | theatre-revetment-corner, theatre-revetment-ridge | Same eyes as bank 1B and 1D. Check both exposed ends and contact above the houses |
+| bed 2B, 2C | theatre-revetment-lime, theatre-revetment-ledge | Same eyes as bank 2A and 2D. Check the return and fractured shelves in place of the earlier detail group bank 2A–3A |
+| bed 3A–C | theatre-revetment-olive, theatre-revetment-upper, theatre-revetment-roots | Alternate light on trunk and root contacts of bank 3B–D. Use bed 3B in place of the shaded bank 3C |
+
+The [focused check](../../out/scratch/theatre-r6/bank.log) took 125.691 s. The [second rim survey](../../out/scratch/theatre-r6/bank-sight.log) again found 9,747 hits with 0.173 px maximum error. These limits apply to the two assemblies tested. Recheck the revised slope in the next complete city. The [final input hashes](../../out/scratch/theatre-r6/bank-inputs.txt) identify this source and renderer. The studio cache is `build/theatre-r6/bank.bin`.
+
+```sh
+b=build/theatre-r6
+flock build/build.lock cmake --build build -j10
+cp build/render build/sight_check "$b/"
+"$b/render" --only terrain,theatre,houses,vegetation --inventory "$b/bank.tsv" --list-cameras "$b/views.tsv" --cache "$b/bank.bin"
+"$b/sight_check" "$b/bank.bin"
+```
+
+Use the same seed, time and shutter as the first fit. All bed views are 640 × 360. For rows 1–2, use six samples in clay at −0.71 EV, twelve in colour at 0 EV, three indirect bounces. The batch also checked the shelf, bed and fault eyes. Use row 3 at four bounces, twelve samples at −0.41 EV in clay and twenty at +0.56 EV in colour. An earlier brighter test lost detail at the lightest tree and is omitted. Arrange with `analyze sheet` at three columns, 280 pixels per panel.
+
+The focused [clay pass](../../out/scratch/theatre-r6/clay/fit.log) took 7.915 s on the bank and 9.149 s on the final root exposures. [Colour](../../out/scratch/theatre-r6/colour/fit.log) took 10.556 and 13.911 s. In bed 1C the four exposed edges now break into the ground around the trees. The steepest patch at right is still quite bare. At the opposite corner in bed 2A the soil runs up almost to the lowest exposed masonry. The taper of the buried branches is clearest in bed 3B–C.
