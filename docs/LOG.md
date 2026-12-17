@@ -2640,3 +2640,22 @@ Prioritise **P2, P3 and C12**. Round fruit and light the stem junction with a sm
 | drain, gravel | 3 | 3 | Water F–H, time 4. Wet round stones in lined pit. Similar lobes with little visible depth or escape path. |
 
 Prioritise **water, aprons and feeds**. Let thinner streams follow the jar and break away. Couple foam and reflection loss to impact. Expose flag sides, settle corners and pack grit into joints. Vary socket and band edges and deposit minerals near pins. Retain the opening in 3. Compare relief in 2 and 4–6, reflections in 1 and 6–8. Times 0, .0333, .1, .42 and 1.2 s show changes in ripples, highlights and spray. Jar and main outlet barely move. Continuous motion and buried supply and drainage remain unverified.
+
+## 106 · Weight transfer
+
+**Minimum 3/5 clay and final.** Fresh judge inspected all six [clay sheets](../out/scratch/animals-r3/clay/) before the [matching colour](../out/scratch/animals-r3/colour/), both boards, originals 1–8 and earlier usage in [3](../out/scratch/assembly85/pair-3.png) and [4](../out/scratch/assembly85/pair-4.png). [Angles and measurements](evidence/animals.md). Each time below is a frame at 30 Hz.
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| Donkey | 4 | 4 | A 498, 504, 516, 548. Forehoof lifts, swings past loaded limb, plants and takes weight. Distinct ears, mane and fetlocks. Bulky hoof edges. |
+| Panniers and saddle | 4 | 4 | B 0 and 24. Bound rims and handles, angled bars over pad. Wider spacing than ref 4. |
+| Sacks | 3 | 3 | B. Tied in straw. Tall collar flares rigidly, folds broad, little response to rim. |
+| Halter and lead | 3 | 3 | A and B. Straps cross muzzle and cheek, slack line runs to handler. Fastening unclear. |
+| Goat | 3 | 3 | C 53, 60, 67, 83. Horns, beard and muzzle lift from prominent rounded shoulder. Little weight shift. |
+| Browse | 3 | 3 | C. Stem bends toward muzzle, detached tip rises. Bite and separation obscured. |
+| Footing | 3 | 3 | F 67, 83. Split hoof braced as near leg shifts. Toe obscured by bank. |
+| Gull feet | 3 | 3 | D 108, 124, 133, 136, 139, 146, 156, 159. Webs descend and lift clear, little flex under drag. |
+| Spray | 3 | 3 | D 133–146. Opaque turquoise ridge and similar large beads at contact. |
+| Gull wing | 3 | 3 | E 31, 44, 58. Feathers over bending wrist, upright slab at 44, stacked edges. |
+
+Prioritise **E at 44, D at 133–146 and B**. Blend rotation across tapered feather roots. Thin the sheets and disperse spray with a fading trail from each foot. Gather cloth at varying tension with compression and delayed settling. Ref 4 establishes the pack animal. In the earlier assembly of 3 the animal is less distinct than in the reference. Other originals give indirect guidance on material and light. No continuous gait, concealed sole, sack contents or jar score here.
