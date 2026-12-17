@@ -2709,3 +2709,30 @@ Prioritise **seabed, headlands and east island**. Interrupt crests and accumulat
 | 1764 | 3 | 3 | Boats frame lit quay. Few distinct working groups across water. |
 
 Prioritise **7, 1 and 1068**. Look obliquely along less uniform parapets with rocks and scrub at the tower foot. Group handlers, awnings, ramps and moored craft at the working edge. Separate market and terraces. Bring the threshold, jambs and paving into focus and show a passerby. Small sheets limit fine joints. The closer finger study in 103 does not settle readability at this scale. No inference of continuous movement between samples.
+
+## 109 · The meeting stiles and tower deck
+
+**Minimum 3/5 clay and final.** Independent reader locked all 30 [neutral panels](../out/scratch/walls-r3/clay/) before [colour](../out/scratch/walls-r3/colour/), viewed all eight original references on the target boards and full-size 7, plus [occupied location](../out/scratch/assembly111/pair-7.png). See [pose map](evidence/walls.md#third-inspection--crossfall-bearings-and-deck).
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| Tower and curtain | 4 | 3 | Foot 1. Tower projects over housing. Lit caps, front remains flat and dark compared with 7. |
+| Ridge | 4 | 4 | Foot 2. Coursed slope with stepped coping and substantial returns. |
+| Tower footing | 4 | 3 | Foot 3. Dressed corners frame rubble. Smooth bank and hard facets obscure bearing. |
+| Crag | 3 | 3 | Foot 4. Packing between bearing stones and narrow strip of scree. |
+| Bends | 4 | 3 | Foot 5–6. Offset courses and wedges enter grade. Triangles and repeated rounded edges. |
+| Ramp banks | 3 | 3 | Foot 7–8. Thin edge over dark recess between pavement and gravel. |
+| Grain and pins | 3 | 3 | Deck 1–2. Raised heads, one apparently on seam, little wear. |
+| Open, upright | 4 each | 4 each | Deck 3–6. Straps rotate with barrel between fixed ears beside framed ladder. |
+| Shut | 3 | 3 | Deck 7–8. Dark slot at hinge. No visible lifting grip above. |
+| Soffit | 3 | 3 | Deck 9–10. Beams under planks frame opening. Light through long joints. |
+| Passage and grade | 4 | 4 | East 1–2. Open leaves clear track under timber soffit. |
+| Sill | 4 | 4 | East 3–4. Banded pivots over pinned plates on bevelled pads. |
+| Swing | 4 | 4 | East 5–6. Clear at intermediate angle. |
+| Shut | 3 | 3 | East 7–8. Braced halves barred together. Bright wedge underneath. |
+| Bar | 4 | 4 | East 9. Timber slides through pinned keepers. |
+| Lower fit | 3 | 3 | East 10. Undercut widens at meeting line. |
+| Head | 4 | 4 | East 11. Collar in lintel plate, adequate headroom. |
+| Pulls and straps | 4 | 3 | East 12. Bosses secure hardware. Matching gloss, little wear. |
+
+Prioritise **east 7–10, deck 7–10 and foot 1 and 3–6**. Shape the threshold under the moving leaves, show bearing and add a recessed grip at the lid, step the footing into rock with less regular packing. Refs 1, 3, 7 and 8 guide terrain, others stone, timber and wear. Three poses leave continuous movement, buried work and ramp support uncertain. The sampled bare-grade clearances exceed 50 mm and do not account for all loose chips.
