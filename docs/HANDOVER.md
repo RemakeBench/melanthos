@@ -779,3 +779,24 @@ The [continuous sweep](../out/scratch/ensemble/director.log) sampled all 1,800 s
 | Are the moving leaves and drains supported? | The subsequent [9,386 bearings](../out/scratch/houses-r6/bearings.txt) and [84 outlets](../out/scratch/houses-r6/outlets.txt) passed their contact and fall probes. See review 116 for the remaining visible issues. |
 
 For review of small actions use [the unpainted views](../out/scratch/sight116/clay/) first, then [the colour views](../out/scratch/sight116/colour/). These are windows into diagnostic 3840 × 2160 test frames at 12 and 40 samples respectively, three indirect bounces, seed 42. The reduced context sheet pairs 1 with 5, 8 with 1296 and 719 with 720. The crops retain the source pixel size. Waterfront and crew show the two depths of view 1. Dusk shows the central berth from view 8. Company shows the floor of 5 and bowl the reverse above it at 1296. Gesture stacks 719 above 720 at equal scale. The widths differ from the reduced panels in 115. Keep both records to distinguish the limits of the animatic from those of the underlying poses.
+
+## Rehearsal at 2c913fc
+
+[Host and toolchain](../out/scratch/rehearsal/configure.log) · [C++ and CUDA inputs](../out/scratch/rehearsal/inputs.txt) · [Tests and score](../out/scratch/rehearsal/compile.log) · [Scene](../out/scratch/rehearsal/city.log) · [Inventory](../out/scratch/rehearsal/labels.tsv) · [Cameras](../out/scratch/rehearsal/views.tsv)
+
+This is the first full rehearsal with the occupied harbour, improved water, new gateway move and market exchange. Use the sources at `2c913fc`. The 4090 host compiled with CUDA 12.8 for architecture 89. The five CTests passed in 2.52 s. The score test measured −16.20 LUFS, −1.80 dBTP and peak pair 2,074,148 as before. The nineteen modules took 122.497 s to build on this host. The assembly contains 48,137 meshes, 85,471,142 unique triangles, 2,376,350 instances, 4,723,153 top-level nodes, 94 lamps, 54 plumes and five wakes. The 336 inventory labels are unchanged. The additional meshes include the separately moving pieces of the two shades. The cast remains at 358. Trace inputs include both the cache digest `181b7ef8183b22e6` and the renderer digest `b8d2629c0de85e13`.
+
+The [neutral inspection](../out/scratch/rehearsal/clay.log) used 45 individual poses at 960 × 540, nine samples, −0.70 EV, three bounces, seed 42. In [one](../out/scratch/rehearsal/clay-1.png), [two](../out/scratch/rehearsal/clay-2.png) and [three](../out/scratch/rehearsal/clay-3.png), each row is one move, showing its entry, an interior sample and its last frame. Use these before colour. Retain the [first rehearsal](../out/scratch/rough/review.mp4) for comparison. Its hash is in the [earlier record](../out/scratch/rough/signature.txt), which records its original path.
+
+All six assembly tests passed with that renderer and cache. The composition sweep ran from 05:39:17 to 05:46:31 UTC with the 20-sample rehearsal in flight.
+
+| Probe | Result |
+| --- | --- |
+| [Fire and supports](../out/scratch/rehearsal/effects_check.log) | First non-flame surface at or above the base of all 627 tongues. At four sampled times maximum base motion 0.0666 mm. |
+| [Quay](../out/scratch/rehearsal/quay_check.log) | At 181 times, people and loads kept 0.1600 m from tripods and 0.1601 m from bowls. |
+| [Moving shade](../out/scratch/rehearsal/market_check.log) | Both sightlines clear. Passage from X −11.508 to −8.367. Largest seam difference 1.419 mm with mean horizontal hem ranges of 515 and 305 mm. |
+| [Temple](../out/scratch/rehearsal/acropolis_check.log) | All 3,024 rays clear of the acropolis. |
+| [Theatre](../out/scratch/rehearsal/sight_check.log) | 9,747 hits in 9,747 rays. Largest registration error 0.173 px. |
+| [Director](../out/scratch/rehearsal/director_check.log) | All 1,800 shutter centres, 15 moves, two holds and 51 gate rays passed. Minimum 0.7587 m at 864. Nearest still clearance 0.8834 m at 5. |
+
+This snapshot includes the changes reviewed in [118](LOG.md#118--across-the-thwarts), [119](LOG.md#119--gusts-above-the-stalls) and [120](LOG.md#120--fuel-under-the-flame). It predates the water exclusion inside the small boats and the second quay transfer. At this snapshot the low soles can be awash inside the hull, particularly in the inspection view of the forward jars. Check the revised hull sections before approving a master.
