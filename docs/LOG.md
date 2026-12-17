@@ -3597,3 +3597,20 @@ Prioritise **weight and reaction, lift timing and wear**. Turn the shoulder and 
 Prioritise **speed at 1188, recesses and stone wear**. Ease the turn as the hand crosses a paving seam, darken the reflected gold and deepen folds and contact shadows. Vary wear on the steps and mouldings. Compare 2, 3 and 5. No continuous motion, playback judder or hidden fastening test.
 
 The judge favoured B on the approach and C in the court for sampled legibility. For playback I selected A through the gateway and B at the offering. At 1038 the fastest tenth of static points would travel at least 36.5 px between exposures with B, compared with 27.4 for A on a 1280-wide image. At 1251 B already cuts median streak length on the bronze from 7.41 to 4.94 px. C adds separation between successive exposures during the fast orbit. See the [measurements](../out/scratch/director-r12/trace.log). This choice leaves weaker detail on the foreground rail and the approach to the bowl.
+
+## 152 · The descent to the bowl
+
+**Minimum 3/5 clay and final for each edit.** A fresh judge preferred `4b08a3a`. The [descent](../out/scratch/shutter-cut/clay-descent.png), [entry](../out/scratch/shutter-cut/clay-gate.png), [last five moves](../out/scratch/shutter-cut/clay-3.png) and [arc](../out/scratch/shutter-cut/arc-clay.png) in clay came first, including the [previous entry](../out/scratch/revision/clay-gate.png) and [closing moves](../out/scratch/revision/clay-3.png). Then the judge compared colours, both target sheets and originals 1–8. [Previous descent](../out/scratch/revision/descent.png) was additional colour context. Its separate intermediate frames had no paired clay sheet.
+
+| Subject and frames | Clay | Final | Reading in the new edit |
+| --- | ---: | ---: | --- |
+| [Entry 1151–1152](../out/scratch/shutter-cut/colour-gate.png) | 4 | 4 | Roof slope and wall anchor the jump inward. Fluted drums carry capitals and a beam under painted relief. |
+| [Orbit 1170–1236](../out/scratch/shutter-cut/colour-descent.png) | 4 | 4 | Around the corner to the second colonnade and court. The statue enters low at 1188, distinct by 1206. |
+| Bronze on plinth 1206–1259 | 3 | 3 | Plate over stepped stone. Rounded stacked folds, bright gold and clean base look manufactured. |
+| Push 1224–1259 | 4 | 4 | Moving columns and increasing scale lead to the arm. Dish briefly merges with a shaft. |
+| [Match 1259–1260](../out/scratch/shutter-cut/colour-3.png) | 4 | 4 | Fluted dish, palm, bracelets and patina stay clear across the change. Inner thickness hidden. |
+| [Arc 108–1799](../out/scratch/shutter-cut/arc-colour.png) | 4 | 4 | Vessel to alley and square, then sacred court. Bowl shape returns in the theatre. Lashed sail and two hulls bring us back to the harbour. |
+
+The sharper ornament at 1152 and clearer descent in 1188–1206 gave the preferred edit stronger landmarks. The change leaves the forms and framing intact.
+
+Prioritise **bronze, stone and dusk activity**. Hang narrower folds from shoulder and belt, deepen undercuts and reduce gold highlights. Break straight edges and vary joints and dirt at the plinth. Group dock workers, boats and freight more visibly. Compare 2 and 8. Still samples leave motion cadence, sound and concealed joints unverified.
