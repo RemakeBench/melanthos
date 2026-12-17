@@ -45,48 +45,66 @@ bool ray(V3 origin,V3 v,V3 a,V3 b,V3 c,float& dist) {
     return true;
 }
 
-// In placement order the red web precedes its independently keyed
-// tows. The striped widths are pairs of upper and lower turns joined
-// along an axis in local cloth coordinates. Measure relative root
-// drift as well as the change of angle, since counting moving instances
-// would also pass a set of panels rotating together.
-bool attachment(Scene& scene,const std::set<uint32_t>& red,const std::set<uint32_t>& blue){
-    if(red.size()!=85||blue.size()!=16)return false;
-    std::vector<uint32_t> r(red.begin(),red.end()),b(blue.begin(),blue.end());
-    std::vector<V3> anchors,axis;
-    std::array<float,92> swing{};
-    float drift=0,gap=0;
-    auto pose=[&](uint32_t id){return inverse(scene.placementInstance(id).inv);};
-    for(int k=576;k<=719;k++)for(int step=-1;step<=1;step++){
-        scene.time=k/float(FILM_FPS)+step*FILM_SHUTTER*.5f;
-        auto web=scene.placementInstance(r.front()).inv;
-        std::vector<V3> direction;
-        for(size_t i=1;i<r.size();i++){
-            auto local=web*pose(r[i]);
-            if(anchors.size()<i)anchors.push_back(local.p);
-            drift=std::max(drift,length(local.p-anchors[i-1]));
-            direction.push_back(normalize(local.y));
+// Reconstruct the moving warp grid from the affine cells in placement
+// order. Adjacent triangles should give the same result on every shared
+// corner. Check the rail at t=0, each hinge on the way down, the fringe
+// roots and the excursions of the cloth itself at the moving hem.
+bool webCheck(Scene& scene,const std::set<uint32_t>& ids,const char* label,int nx,int ny){
+    if(ids.size()!=size_t(nx*(ny*2+1)))return false;
+    std::vector<uint32_t> order(ids.begin(),ids.end());
+    std::vector<V3> pins;
+    std::vector<Bounds> travel(nx+1),body(nx+1);
+    struct Node{bool seen=false;V3 p{};};
+    std::vector<Node> grid((nx+1)*(ny+1));
+    float gap=0,root=0,drift=0;
+    auto pose=[&](int k){return inverse(scene.placementInstance(order[k]).inv);};
+    auto index=[&](int i,int j){return j*(nx+1)+i;};
+    for(int sample=-1;sample<432;sample++){
+        scene.time=sample<0?0:(576+sample/3)/float(FILM_FPS)+(sample%3-1)*FILM_SHUTTER*.5f;
+        std::fill(grid.begin(),grid.end(),Node{});
+        auto check=[&](int i,int j,V3 p){
+            Node& n=grid[index(i,j)];
+            if(n.seen)gap=std::max(gap,length(p-n.p));
+            else n={true,p};
+        };
+        int serial=0;
+        for(int j=0;j<ny;j++)for(int i=0;i<nx;i++)for(int flip:{0,1}){
+            int x=i+flip,y=j+flip,d=flip?-1:1;
+            auto tx=pose(serial++);
+            check(x,y,tx.p);
+            check(x+d,y,tx.p+.05f*tx.x);
+            check(x,y+d,tx.p+.05f*tx.y);
         }
-        for(size_t i=0;i<b.size();i+=2){
-            auto a=pose(b[i]),c=pose(b[i+1]);
-            for(float x:{-1.84f,1.84f}){
-                V3 met{x,-.161f,.026f};
-                gap=std::max(gap,length(point(a,met)-point(c,met)));
+        for(int i=0;i<=nx;i++){
+            V3 top=grid[i].p,hem=grid[index(i,ny)].p;
+            if(sample<0)pins.push_back(top);
+            else{
+                drift=std::max(drift,length(top-pins[i]));
+                travel[i].add(hem);
+                body[i].add(grid[index(i,ny*2/3)].p);
             }
-            direction.push_back(normalize((inverse(a)*c).y));
-        }
-        if(axis.empty())axis=direction;
-        for(size_t i=0;i<direction.size();i++){
-            float angle=acosf(clamp(dot(direction[i],axis[i]),-1.f,1.f));
-            swing[i]=std::max(swing[i],angle);
+            if(i<nx){
+                V3 seat=(hem+grid[index(i+1,ny)].p)*.5f;
+                root=std::max(root,length(pose(serial++).p-seat));
+            }
         }
     }
-    float redTurn=*std::min_element(swing.begin(),swing.begin()+84);
-    float blueTurn=*std::min_element(swing.begin()+84,swing.end());
-    std::printf("432 time samples. Red attachment drift %.7f m, stripe hinge gap %.7f m\n",drift,gap);
-    std::printf("Smallest relative angular excursion from first sample red %.6f stripe %.6f radians\n",
-                redTurn,blueTurn);
-    return drift<.002f&&gap<.002f&&redTurn>.13f&&blueTurn>.13f;
+    auto stats=[&](const std::vector<Bounds>& positions){
+        V3 sum{};
+        for(auto bounds:positions)sum+=bounds.high-bounds.low;
+        return sum/float(positions.size());
+    };
+    V3 avg=stats(travel),mid=stats(body);
+    std::printf("%s at rest and 432 samples. Rail drift %.7f m, seam gap %.7f m, fringe pin %.7f m\n",
+                label,drift,gap,root);
+    std::printf("Mean X and Y ranges at 2/3 drop %.6f %.6f m and hem %.6f %.6f m\n",
+                mid.x,mid.y,avg.x,avg.y);
+    return drift<.001f&&gap<.002f&&root<.002f&&mid.x>.055f&&avg.x>.11f&&avg.y>.055f;
+}
+bool attachment(Scene& scene,const std::set<uint32_t>& red,const std::set<uint32_t>& blue){
+    bool a=webCheck(scene,red,"Madder",192,18);
+    bool b=webCheck(scene,blue,"Stripe",168,16);
+    return a&&b;
 }
 
 struct Measurement {
