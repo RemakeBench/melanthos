@@ -2494,3 +2494,23 @@ Prioritise **hand and bowl, jug mouth and handle, orchestra silhouettes**. Put t
 | Offerings and dress | 3 | 3 | People D, H. Pair reach across footed bowl on pedestal. Unclear transfer. Bosses and tails at belt crossing pleats. Stiff overfold. |
 
 Prioritise **fruit, horses and gestures**. Pack uneven translucent seeds in thin membranes. Vary the crown and maturity. Continue the modelling of shoulder and haunch down through the pastern to a loaded hoof. Vary the locks. Shape opposed thumbs and knuckles for each particular hold, flatten contact surfaces and gather folds at the belt. Ref 2 has paler figures, refs 3 and 6 more varied produce and bindings. Attachments behind the relief and peg, and interior lighting under the roof, remain unexamined here.
+
+## 99 · Bearing at the turns
+
+**Minimum 3/5 clay and final.** New independent judge inspected all 25 [neutral panels](../out/scratch/acropolis-r6/clay/) before the [colour set](../out/scratch/acropolis-r6/colour/), both boards and eight originals. See [coverage](evidence/acropolis.md) for the occupied assembly at `f0850b3`. The feet on the temple relief predate the final change in 98. Prefix `acropolis.` below.
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| approach | 4 | 4 | Foot A–F. Broad steps from paved apron. Jointed cheeks bear on rocky bank with chips, dirt and grass. |
+| turns | 3 | 3 | Inner A–D, rock A–I. Connected pedestrian switchbacks on high retaining walls. Unclear cliff joints. |
+| Inside coping | 3 | 3 | Inner A–D. Inclined cap over upright panels, stepped second lip below. Slot and exposed ends in B–C. |
+| Supports A, B, D | 4 each | 4 each | Rock. Coursed walls over broad rock shoulders, some repeated angles. |
+| Supports C, E, F | 3 each | 3 each | Rock. Thin stacked projections, striped return at E and partly hidden bearing at F. |
+| Inner seams | 3 each | 3 each | Rock G–H. Vertical cleft, difficult to tell cut bed from overlap. |
+| Diagonal splay | 4 | 4 | Rock I. Thick courses turn over solid pier. |
+| Visibility from 3 | 4 | 3 | Scope A. Lower run clear but higher ones merge with cliff above square. |
+| Visibility from 8 | 3 | 3 | Scope B. Pale lower flight, upper stair lost in dusk. |
+| Nearer and elevated | 4 each | 4 each | Scope C–E. Alternating walls and treads clear around the spur. |
+| Tighter from 8 | 4 | 4 | Scope F. Clear from porch to summit, triangular pockets repeat. |
+
+Prioritise **rock C and E–H, inner B–C and scope A–B**. Bed low courses on wider stepped ledges, break shelf projections, fit curb ends to each landing and show drainage through the slot. Keep the alignment and bring pale coping out against the cliff in 3 and 8. See refs 1, 3 and 8 for separation, others for local wear. No visual proof of hidden foundations, drainage continuity or pedestrian motion. The [survey](../out/scratch/acropolis-r6/access.txt) reports no failures in 1,100 coping checks and no blocked market rays.
