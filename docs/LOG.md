@@ -3277,3 +3277,23 @@ Prioritise **root taper, wound rims and bark**. Follow each ridge into the soil 
 | 431 at native scale | 3 | 3 | Faceted lip underneath, abrupt roots and polygonal knot with mottled wear. |
 
 Prioritise **roots and lips, stiff ribs and wrist alignment**. Blend strap ends deeper into the wall. Round the knot crossing and localise abrasion. Separate cane from cord, expose the base weave and lean loose jars into support. Vary pressure across opposed fingers. Compare 3, 4 and 6. These frames leave hidden contacts, seal fit and carrying motion uncertain.
+
+## 136 · The bronze and the carved shores
+
+**Minimum 3/5 clay and final.** Fresh reader locked all six [clay](../out/scratch/sculpture-r4/clay/) sheets before the six [colour](../out/scratch/sculpture-r4/colour/) sheets, both boards and all eight originals. See the [map](evidence/sculpture.md#round-4-panel-key) for `118afd9`. The court study omits other districts. The reverse at 1296 uses `c90b1ba`. Prefix `sculpture.`.
+
+| Subject | Clay | Final | Evidence |
+| --- | ---: | ---: | --- |
+| libation.base | 3 | 3 | Grip 1, 6 and 1259. Studded plate on stepped stone. Pristine edges and paving joint. |
+| libation | 3 | 3 | Grip 6 and 1259. Standing bronze, bent elbow and paired bracelets. Rounded folds and bright mottling obscure weight. |
+| Gesture and libation.phiale | 4 each | 4 each | Grip 1–6 and 1260, 1295. Open palm offers empty fluted bowl. Central boss, rim ornaments, thickness and dark recesses. |
+| Support | 3 | 3 | Grip 2–5 and profile 1291, 1295. Fingertips bear against metal. Seam at index root, flat palm and hooked little finger. |
+| Thumb | 4 | 3 | Both native crops. Nail, crease and contact clearer in clay. Blur and blue-green glint soften edge. |
+| east.elder | 4 | 4 | East 1–3. Speaker, raised palm, other hand on knee. Cloth bends over thick chair with stretchers. |
+| east.shore | 3 each | 3 each | East 4–9. Recliners beside breakers. Left wrist blends into arm, right folds bridge gap above thin curl. |
+| west.listeners | 4, 4 | 4, 3 | West 1–6. Leaning and upright figures on braced seats. Light flattens second lap, repeated stone and sharp paint. |
+| west.shore | 3 each | 3 each | West 7–12. Elbow support, raised arm and bent knee under slope. Soft wrist, repeated waves and thin base. |
+| Cut 1259, 1260 | 3, 3 | 3, 3 | Same side of bearer. Sparse court and visible hand joins. |
+| Cut 1295, 1296 | 3, 4 | 3, 3 | Dish becomes theatre. Repeated roofs and sparse streets suggest a model. |
+
+Prioritise **finger roots, recumbent figures and material separation**. Shape knuckles into the palm. Thicken the bed of the waves and carry weight through wrists, elbows and cloth. Wear the base, vary bronze polish and preserve highlights on west stone. Compare 2, then 1, 5 and 7 for the reverse. Concealed pins, intersections and continuous motion remain unverified.
