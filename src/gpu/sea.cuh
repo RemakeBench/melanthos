@@ -90,20 +90,22 @@ __device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z
             float curl=row.curl(i,k,d);
             float s,c; __sincosf(a,&s,&c);
             float plunge=row.plunge(c);
-            if(plunge+p.y>0) {
+            if(plunge+p.y>-.042f) {
                 float dx=-.828f*s,dy=h+plunge,dz=sqrtf(L*L-dx*dx-dy*dy);
-                float t=(h-p.y)/dy;
+                float t=saturate((h-p.y)/dy);
                 float ax=u-dx*t,az=z-reach-dz*t;
                 // Pressure lip at the actual intersection of the blade
                 // with the swell, trailing back over the buried toe.
-                float f=clamp((ax*dx+az*dz)/(dx*dx+dz*dz),0,1-t);
-                ax+=.058f-f*dx; az-=f*dz;
+                float f=clamp((ax*dx+az*dz)/(dx*dx+dz*dz),0,.79f*(1-t));
+                float approach=clamp(2.17f*c*t-1.2f,-1,1);
+                ax+=(.119f+.028f*curl)*approach-f*dx;
+                az-=f*dz+.051f*s;
                 float r=sqrtf(ax*ax+az*az+.0001f);
                 float q=r+breakup;
-                float front=smoothStep(0,.069f,plunge+p.y)*smoothStep(.166f,.032f,q);
+                float front=row.drive(s,c,t,plunge+p.y)*smoothStep(.189f,.023f,q);
                 float push=.213f*cosf(33*q-2.64f)*front*smoothStep(.15f,.04f,pixel);
                 slope+=(forward*ax+side*az)*(push/r);
-                churn=fmaxf(churn,front*(.68f-.34f*ax/r)*row.load(curl,time,k));
+                churn+=front*(.62f-.44f*approach*ax/r)*row.load(curl,time,k);
             }
             // Shear each submerged path into several broken crescents.
             // Vorticity and bubbles diminish through the feather.
@@ -123,11 +125,12 @@ __device__ __noinline__ void oarWash(V3 p,float time,float pixel,float x,float z
                 float streak=smoothStep(.16f+.068f*age,.025f,fabsf(edge-.061f*roll));
                 float swirl=smoothStep(.18f+.27f*age,.01f,r+1.82f*breakup);
                 float lift=clamp(.54f+.34f*roll+.34f*curl-.21f*ax/r,.22f,1.16f);
-                churn=fmaxf(churn,lift*fade*(.68f*streak+.39f*swirl));
+                churn+=lift*fade*(.58f*streak+.221f*swirl);
             }
         }
     }
-    slope+=(clump.grad*.18f+fizz.grad*.28f)*churn;
+    churn=1.31f*(1-__expf(-1.14f*churn));
+    slope+=(clump.grad*.21f+fizz.grad*.36f)*churn;
     float spray=field(p+V3(.082f,.62f,-.066f)*time,181.f,pixel).value;
     float aerated=smoothStep(.44f,.83f,fizz.value+.62f*(clump.value-.5f)+.57f*(spray-.5f));
     foam=fmaxf(foam,saturate(churn*(.036f+.81f*aerated)*(.61f+.77f*clump.value)));
@@ -192,6 +195,16 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
                 crest+=wave.following*(lip*.147f*wave.energy+line*6.45f);
                 slope+=(grain.grad+wave.outerNormal*__sinf(gap*21))*line*(2.23f*resolved);
             }
+            if(wave.turnOver>0) {
+                // Flecks torn away at the upturned edge. The pressure
+                // and detached sunlit points follow separate time scales.
+                Noise spray=field(drift+grain.grad*.031f+V3(0,.36f*time,0),54.f,pixel);
+                float specks=smoothStep(.59f,.78f,spray.value+.42f*eddy);
+                float jet=wave.burst*__expf(-sq((q-.027f)/.13f));
+                foam=fmaxf(foam,saturate(jet*(.105f+1.23f*specks)));
+                slope+=(spray.grad*.29f+grain.grad*.411f)*lip*wave.turnOver*resolved;
+                crest*=.58f+.77f*wave.turnOver;
+            }
             foam=fmaxf(foam,saturate(crest*(.008f+1.52f*bubbles)));
             slope+=(grain.grad*.27f+wave.normal*(.147f*__sinf(q*28.f)))*lip*wave.energy*resolved;
             continue;
@@ -207,6 +220,12 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
             if(steer.peel>0) {
                 float roll=q-.231f-.208f*steer.aft+.034f*steer.pulse;
                 wash+=steer.peel*__expf(-sq(roll/.228f))*(.51f+.58f*way);
+            }
+            if(galley && bank<0) {
+                float flap=q+.16f+.147f*steer.aft-.093f*steer.surge;
+                float boil=steer.aft-.49f+.18f*steer.surge+.037f*steer.breakup;
+                wash+=steer.fade*(.82f*__expf(-sq(flap/.175f))*(1-steer.surge)
+                             +.95f*__expf(-sq(boil/.217f)-sq(q/.37f)));
             }
             foam=fmaxf(foam,saturate(wash*(1.13f*bubbles+.014f)));
             slope+=(grain.grad*.22f+forward*(.26f*steer.pulse))*wash*resolved;
@@ -232,6 +251,21 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
         float trail=galley?.43f:.28f+.62f*sq(way);
         float energy=wave.energy*(galley?.72f:.285f+.71f*way);
         foam=fmaxf(foam,saturate(wave.energy*aeration*smoothStep(trail,.003f,u)*wash*bubbles*1.54f));
+        if(wave.foamAge>0) {
+            float fork=(wave.comb-.76f*eddy)/wave.width;
+            float curl=__sinf(1.79f*t+2.89f*eddy-2.34f*time+.43f*z*bank);
+            float inner=__expf(-sq(fork*1.65f))*(.51f+.37f*curl);
+            float outer=__expf(-sq(edge))*(.32f+.86f*packet);
+            float swept=wave.foamAge*(inner+outer);
+            // Shred the two pressure strips into overlapping strands.
+            // At a distance retain coverage of the broken bubbles.
+            float stretch=field(drift-forward*(.81f*dot(drift,forward)),
+                                2.41f,pixel).value;
+            float raft=smoothStep(.26f,.74f,stretch+.43f*eddy+.112f*curl);
+            float pale=bubbles*(.41f+1.62f*raft)+(.007f+.138f*raft)*(1-.51f*resolved);
+            foam=fmaxf(foam,saturate(swept*pale*(.29f+.88f*way)));
+            slope+=(grain.grad*.36f+side*(.28f*curl))*swept*resolved;
+        }
         float rip=__sinf(q*15+2.3f*eddy);
         float turbulent=__expf(-sq(edge*.56f));
         slope+=((side+forward*wave.dr)*(.181f*rip*turbulent)
