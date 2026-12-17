@@ -419,3 +419,80 @@ All views were rendered at 1040 × 585 with two indirect bounces, default denois
 The dry survey includes both heel extrema and a further 78 mm allowance on the mobile laps. The two framing envelopes stay 5.826 m apart. Left and right clear the eastern arm by 8.584 and 7.973 m and the lens by 8.634 and 8.748 m respectively. The depth margins are 2.490 and 2.172 m. The four separate leads at these boats stay at least 4.598 m from the lens. The life check reports maximum planted sole displacement 0.000000239 m, grip error 0.000000120 m and load grip error 0.000000969 m.
 
 At 1584–1655 the outline distinguishes a short gathered end, deep middle fold and rising sections against the pink sky. The small repairs and seam staining are more legible in daylight. The frame crops much of each gunwale at 1656. Each loose lip has its own phase and 24 angular keys about the yard, while the turns follow the hull. The motion at the tuck is small. These samples show selected instants of authored movement. They cannot establish continuous cloth behaviour, pressure under the wraps or steering travel under load.
+
+## Round 6 · Fractions of a metre at the waterline
+
+[Review 118](../LOG.md#118--across-the-thwarts) identified a real wave crossing the floor in round 5 Load 3–4. The working sole reaches 93 mm in the mould loft. After scale and heel the local crest can stand substantially higher. In `b365e10` the new [shared offsets](../../src/small_boats.hpp) place the water boundary in the planking of each of the eight open boats. The registration, scale, heel, crew anchors and whole fleet of larger ships retain their original values.
+
+### How the cut works
+
+* A ray must first converge on the continuous ocean. Only the two strips of moorings need a second check. The module supplies four merchant wakes when present. This keeps other scene selections clear of invisible hulls. A candidate at the fish quay or the east mole is tested against just one nearby open boat.
+* The intersection is transformed back to boat coordinates with the same roll, frequency, phase and off-centre pivot used in the scene. The rotation uses the shutter centre because the renderer evaluates the hull that way. Waves use the actual sample time. In the local section, a search between plank edges finds the immersed half-breadth after longitudinal taper and keel rise. The boundary sits half a plank thickness inwards, measured normal to the plank in that section. I packed the short butt seams with tar as well as the horizontal seams.
+* An interior crossing leaves the previous solid hit alone. This works for incident, shadow and reflected rays. Since the false interface never reaches shading, it cannot initiate a false refracted path on the floor. Water outside the hull still shades with the ordinary wave normal and transmits into the submerged planking.
+
+### Measured at every frame
+
+The [CUDA check](../../tests/ships.cu) reconstructs the production soundings on the frozen four-module cache. At all 1,800 frame centres it compares the analytic surface with the rolled sole on 32 longitudinal stations and seven transverse positions per boat. Two further columns at local X ±1.472 m lie outside each hull. The probe asks the sea solver directly, bypassing any solid that could hide a bad crossing. Rays travel from above and below. A changed or absent exterior root beyond 0.11 mm fails the check. An interior hit above the sole fails it too.
+
+[Results](../../out/scratch/ships-r6/crests.tsv) cover 3,225,600 interior points and 921,600 exterior points. Without the hull, the surface overtops 69,548 sampled positions. With the cut there are zero interior overtops and zero missing or displaced exterior roots in the test. These are spatial samples of the four-module scene. The full city adds another wake. The probe does not integrate all shutter times or every oblique path.
+
+The independent CPU audit rasterizes both sides of the actual shell at 4.5 mm longitudinal by 5.8 mm vertical spacing, through the full wave range. On each side 468,408 positive-width samples remained inside the wood's outer face. Minimum unscaled lateral reserves were 11.95 and 14.00 mm. [Audit text](../../out/scratch/ships-r6/audit.txt) also reports a minimum 5.826 m between the framing hull envelopes, maximum sole displacement 0.000000239 m, grip error 0.000000123 m and load grip error 0.000000969 m.
+
+| Crests panels | Boat at X in m | Frame | Highest sampled surface above sole, mm | Exposed samples before cut |
+| --- | --- | ---: | ---: | ---: |
+| 1–2 | left 41.16 | 1233 | 190.48 | 36,940 |
+| 3–4 | right 58.29 | 511 | 176.42 | 20,805 |
+| 5–6 | fishing −70.00 | 579 | 25.42 | 329 |
+| 7–8 | work −11.24 | 27 | 59.24 | 4,559 |
+| 9–10 | fishing 19.61 | 566 | 25.64 | 364 |
+| 11–12 | work 46.38 | 316 | 55.44 | 3,666 |
+| 13–14 | work 100.77 | 1103 | 42.63 | 2,769 |
+| 15–16 | fishing 127.92 | 913 | 19.78 | 116 |
+
+The standalone compilation on studio used the matching scene library and a CPU slot. Run the second command with a regular GPU slot.
+
+```sh
+/usr/local/cuda/bin/nvcc -std=c++20 --use_fast_math -O3 -arch=sm_86 -I src tests/ships.cu build/libscene.a -o build/ships-r6/crest
+build/ships-r6/crest build/ships-r6/scene.bin
+```
+
+### Contact and wear
+
+In the first trial a circular cap at the end of a strap reached through the inner neck. I replaced those caps with flared oval footprints following the actual shoulder and neck profiles, starting 1.9 mm inside the outer surface. The strap is pulled away from these two beds and builds to a rounded loop. Freight 8 looks back into the jar. There is no longer a dark spike. The rolled lip now has several small changes in section across its upper face. Slip wear follows the mouth and the rope contact, with a darker interior.
+
+The collars carry a compact yarn beneath three twisted strands. Each turn follows the leather with a changing pitch. The second-to-last turn rises to let the line pass back under it. The short end bears across the other turns, whipped behind the tips. The ends are most visible in Oars 8 and 10. A small ridge between the individual plies remains visible under extreme magnification in 12.
+
+### Round 6 panel key and timings
+
+The [clay sheets](../../out/scratch/ships-r6/clay/) and [matched colour sheets](../../out/scratch/ships-r6/colour/) use the same row order, counted across from the upper left. Camera names below take `ships-` except numbered views. Groups of four run face, oblique, join, detail. See [camera parameters](../../out/scratch/ships-r6/views.tsv), [ship inventory](../../out/scratch/ships-r6/ships.tsv), [ship counts](../../out/scratch/ships-r6/ships.txt) and [combined inventory](../../out/scratch/ships-r6/labels.tsv).
+
+| Sheet | Columns × pixels | Labels and cameras |
+| --- | --- | --- |
+| freight | 4 × 349 | `ships.freight` on `ships.left`. 1 fore-face, 2 neck-face, 3 neck-oblique, 4 neck-detail, 5–8 slipware, 9–12 strap. The first eight match round 5 Load 1–8 |
+| oars | 4 × 327 | `ships.work`. 1 seats-face, 2 rests-face, 3 rests-join, 4 crush-detail, 5–8 loom, 9–12 ferrule. Round 5 Oars 11–12 return at 6 and 8, Contact 7–8 at 7 and 5 |
+| crests | 4 × 265 | `ships.left`, `ships.right`, `ships.fishing`, `ships.work` in the order of the crest table above. Each pair uses bilge-N then ashore-N, with N from 0 through 7 |
+| edges | 3 × 287 | `ships.left` and `ships.freight` with fixed daylight eyes neck-oblique, float-join, float-face. Rows at frames 0, 1233, 1656 and 1799 |
+| comparison | 4 × 246 | `ships.left` and `ships.freight`. 1–2 neck-oblique, 3–4 neck-detail at frame 0. 5–6 bilge-0, 7–8 float-join at 1233. Each pair uses the **same new cache**, with the frozen round 5 renderer first and round 6 renderer second |
+| route | 2 × 340 | 1 view 6 and 2 view 8 at 0 s, 3 film-1656, 4 film-1799, 5 neck-face and 6 neck-detail at 1233. Registration of the landing and framing vessels |
+
+Comparison 5 and 7 show the earlier through-water view of the inner boards and foam. In 6 and 8 the floor is dry. The shadow on the floor is deep at this hour and the correction is much less apparent in clay. The outside views in Crests and Edges still show the raised water, refraction against the immersed strakes and changing reflections. The dark hollow below the turn in Oars 8 is the passage for the returning tail. The flared foot catches a highlight in Freight 9–10. Its join is easier to see looking across the surface in 11.
+
+The private `build/ships-r6/scene.bin` on studio contains terrain, harbour, ships and life, with 20,507 meshes, 21,687,077 unique triangles and 906,827 placements. Construction took 71.099 s. Ships alone took 11.061 s, with 174 meshes, 5,239,004 unique triangles and 851 placements. This selection omits the lit city backdrop, galleys and other modules. The comparison uses `build/ships-r5/render` for odd panels only. All other views use `build/ships-r6/render`. The matching sheet tool is `build/ships-r6/analyze`.
+
+Studio A40, 1040 × 585, two indirect bounces, default denoising, seed 42, geometry seed `0x596f8cb3`. Clay uses 6 spp at −0.53 EV and colour 10 spp at 0 EV. Frame 0 has a 0.001 s shutter. All other shots use seconds equal to frame divided by 30, with a 0.0166667 s shutter. The [saved set](../../out/scratch/ships-r6/) occupies 8.31 MiB. Batch times in seconds include cache read, additional inspection angles and PNG output.
+
+| Batch | Clay | Colour |
+| --- | ---: | ---: |
+| Base | 11.301 | 17.834 |
+| 1233 | 5.267 | 7.071 |
+| 511 | 2.890 | 3.245 |
+| 579 | 3.201 | 2.867 |
+| 27 | 3.192 | 3.528 |
+| 566 | 3.130 | 2.923 |
+| 316 | 2.522 | 2.987 |
+| 1103 | 2.820 | 3.273 |
+| 913 | 2.935 | 3.105 |
+| 1656 | 3.865 | 4.833 |
+| 1799 | 3.786 | 4.837 |
+| Old renderer at 0 | 3.045 | 3.400 |
+| Old renderer at 1233 | 3.005 | 3.498 |
