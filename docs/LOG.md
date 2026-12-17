@@ -2831,3 +2831,23 @@ Prioritise **tread ends, bedding and wet fringe**. Close end gaps and retain sha
 | Skim | 3, 3, 4 | 3, 3, 4 | Broad waxy foregrounds, then warm ridges against wall. |
 
 Prioritise **bands at 7 and horizon, rings near the entrance and western shelf, wakes**. Break up offshore alignment and carry finer relief toward the horizon. Scatter the fronts at each stone and reduce them in shelter. Vary crest length, spacing and foam decay behind each stern as in 1. Refs 2 and 3 offer no direct comparison, 4 only a glimpse. No inference of continuous wetting or smooth motion from the samples.
+
+## 114 · Across the harbour and through the gateway
+
+**Minimum 3/5 clay and final.** A new independent judge read the [neutral frames](../out/scratch/director-r6/frames-clay.png) and [details](../out/scratch/director-r6/detail-clay.png) before the [colour frames](../out/scratch/director-r6/frames-colour.png) and [details](../out/scratch/director-r6/detail-colour.png), both overview sheets and all eight originals. Scope composition and legibility of use. [Panel map](evidence/director.md#round-6--from-the-ship-to-the-square) and [source list](../out/scratch/ensemble/inputs.txt).
+
+| View | Clay | Final | Visible construction and use |
+| --- | ---: | ---: | --- |
+| 1 | 4 | 4 | Sail, rubble arms, covered slips and climb to sanctuary. Square and landing still compressed beside 1. |
+| 5 | 3 | 3 | Curved benches face a raised timber stage. Arms extend and one steps. Shared orientation suggests procession more than a dialogue. |
+| 7 | 4 | 4 | Towers and uneven parapets wrap theatre and town. Open gaps, small orchestra and waterfront. |
+| 8 | 3 | 3 | Two hulls frame the waterfront. Detail shows stall, workers and ship. Thin quay and lost stair in full view. |
+| 0, 108, 215 | 4 each | 4 each | Moving town behind sail and wake toward gap in arms. Clear sheds, obscure transfer. |
+| 1008 | 4 | 4 | Outcrop and diagonal stonework below gate explain ascent. Few treads visible. |
+| 1065–1068 | 3 each | 3 each | Deep jambs and bound door planks. Walker beyond sunny threshold. Light and shadows consistent across samples. Court mostly hidden. |
+| 1080 | 3 | 3 | Doorway opens onto the isolated figure by the side wall. |
+| 1102 | 4 | 4 | People and paving on several planes below raised colonnade, softer near figures. |
+| 1151 | 4 | 3 | Columns support ornamented entablature, nearest people cut off. Entrance absent compared with 2. |
+| 1764 | 3 | 3 | Boats frame lights, difficult to read interaction ashore. |
+
+Prioritise **5, 8 and 1065–1151**. Turn the company toward one open-armed speaker. Bring the berth closer, keep the bows low and light the inland route. Reveal the temple corner with room underfoot. The [threshold sample](../out/scratch/director-r6/transition.log) holds a smooth local mean at 1066 and 1067. No assurance of continuous motion or fine wear in these sheets. Compare routes and activity with 3, 4 and 6.
