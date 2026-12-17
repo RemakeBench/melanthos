@@ -656,3 +656,28 @@ The [first-hit map](../out/scratch/vegetation-r7/frame-hits.txt) uses 224 × 126
 There are 2,071 acropolis hits in view 3 but only 45 temple hits. The narrow slit up to the frieze [remains clear](../out/scratch/vegetation-r7/acropolis_check.txt) to 21 test points in each of the 144 exposures. For another approach compare the area actually visible at 3, 576 and 648 as well as these rays. A camera that sees the sanctuary but loses the sellers and tables misses the market. For the cut, both hands project to about x .436, but the hand rises nearly 0.095 picture heights and the second figure is larger. The [cropped pair](../out/scratch/director-r5/detail-colour.png) shows how the direction and size of the gesture change. Inspect the upper hand against the cloth behind it while the greeter turns.
 
 At the summit the [return and gutter survey](../out/scratch/vegetation-r7/acropolis_check.txt) still passes. Six shutter centres from 1,063 through 1,068 each see the upper landing at all three test points. Carry the test beyond the doorway to see whether both temple faces emerge in time for the cut to 1,152. Hold the offering out to 1,295. The [registration check](../out/scratch/vegetation-r7/sight_check.txt) again found all 9,747 hits with 0.173 px maximum error. Keep the [downbeat](../audio/score_map.md) at stereo pair 2,073,600 and the loudest sample 548 pairs later.
+
+### Housing and changes in viewing distance
+
+The [combined inventory](../out/scratch/terrain-r10/labels.tsv) for reviews 95 and 96 comes from a build of 73,740,318 unique triangles and 2,290,104 placements. It includes the new roof types, shutters, gates and stoa fill. The later re-cut of the upper packing stones was examined separately. The [floor check](../out/scratch/boundary96/inlets.log) repeated the isolated side-door survey against this assembly. All 261 openings contributed across 16,888 samples. The smallest leaf clearance was again 16 mm. This does not establish the seating of the top hinges.
+
+The [first-hit table](../out/scratch/boundary96/angular.tsv) identifies 39 housing labels across the stills and housing probes, with adjacent cloth, effects and plants recorded separately. Repeat with `tests/houses.cpp`, options `--inlets` and `--panels`, on the same city cache. At 160 × 90, all 14,400 rays in each of the tighter pivot views land on `houses.shutter`. Even perfect coverage of this label leaves the upper bearing out of sight. To prove contact, carry a view from the sill along the hinged edge to the lintel, with enough room inside the opening to see the underside of the timber.
+
+When repeating the [lens tests](evidence/optics.md), keep the same source, device, binary and cache for both frame orders. The [film driver](../src/film.cpp) and the [still driver](../src/main.cpp) initialise the sea soundings and timber associations at time zero with the film shutter before uploading the requested pose. The [hash comparison](../out/scratch/optics/final.txt) covers 431, 432 and 1295 in both orders and a separate still at 431. Check the [radius threshold](../out/scratch/optics/gates.txt) again if a lens, focus distance or image width changes. The current 180 active frames include 360–503 and 1260–1295.
+
+### Distribution by shot
+
+The [first six-way estimate](#the-occupied-district-and-the-second-timing-study) can be simplified to one contiguous job per device. Split at 216, 576, 864, 1296 and 1494. Keep 1296 at the head of its file for the cut on the strongest attack. The only division inside a shot now falls on beat 83 in the retreat over the theatre. Frame 1494 is 49.8 seconds from the beginning, or stereo pair 2,390,400. Do not split the soundtrack. Encode the whole score once per output and check the merged video against it.
+
+For planning only, keep the sixteen weights above and substitute the [nine-frame trial](../out/scratch/optics/colour-C.log) at the six shared times. 108, 431, 432, 1295, 1296 and 1764 took 17.996, 9.507, 8.250, 10.903, 17.668 and 17.399 seconds each at 48 samples on the 4090. The two tests used different hosts and different versions of the city. These estimates include neither worker startup nor the encode and retrieval.
+
+| Frames, end excluded | From the earlier 16 tests, seconds | Substituting six measurements, seconds |
+| --- | ---: | ---: |
+| 0–216 | 3,503 | 3,887 |
+| 216–576 | 3,725 | 3,763 |
+| 576–864 | 3,212 | 3,212 |
+| 864–1296 | 4,065 | 4,057 |
+| 1296–1494 | 3,121 | 3,221 |
+| 1494–1800 | 3,579 | 3,851 |
+
+The mixed estimate is 21,991 seconds, 6.11 GPU-hours, $5.44 at the observed $0.89/h rate. The slowest device would take about 68 minutes, or about 90 minutes at 64 samples under linear scaling. Refresh the full set after changes to sky, coast and scene. Verify the visual cut and continuous motion across every worker boundary with the same settings on both sides.
