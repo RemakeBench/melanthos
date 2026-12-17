@@ -768,3 +768,72 @@ The two primary kernels keep `__launch_bounds__(128,3)` and 168 registers per th
 | Total | 2.974 | 3.113 |
 
 The four numbered views rose by .68% combined. The largest increase was in the close view of the lifting blades, 24% at the tested instant. These single frames cannot establish performance throughout the stroke or prove continuity between samples.
+
+## Round 10 · Crossing seas, sheltered water and blade release
+
+Compare each matching PNG in [clay](../../out/scratch/sea-r10/clay) first and [colour](../../out/scratch/sea-r10/colour) second. Read left to right, top to bottom. Clay is opaque. The dry comparisons omit the water interface to expose its supports.
+
+| Sheet | Subject and camera order |
+| --- | --- |
+| passage | Complete views 1 and 7. Follow the channel between the arms in 1 and the narrow sun path at right in 7. |
+| land | Centre of 5 and 6 as landmarks. |
+| channel | terrain-throat-face dry, then wet. terrain-throat-oblique at right. |
+| shores | Eastern island terrain-lip-oblique, western island terrain-lip-join, cape terrain-lip-detail. Each row shows dry, wet at 0, wet at 1.42 s. |
+| shoal | terrain-shoal-detail in the same sequence. Seabed rubble and berth caustics. |
+| dusk | C12 effects-quay-face with its source and the spreading return at 0 and 1.42 s. |
+| lift | 0.758, 0.845 and 0.937 s. A draining edge, separated drops and the return to disturbed water. |
+| steer | Head on, along the bow, port steering blade and the trailing hollow from above. |
+| cross | Looking aft across the quarters of Inbound, Roads and Offing. |
+
+The first five studies and Dusk use the new R12 terrain assembly in `build/sea-r10/city.bin` on light. The scene contains 76,291,336 triangles and 2,294,908 instances. The build predates a later change on the high western cape. Wet studies use `build/sea-r10/final` (SHA-256 prefix `1958b4bccde79fb2`). The dry controls use the R8 private section executable with POLIS_DRY_BED=1 on the same cache. Renderer, film output and cache formats require no diagnostic changes.
+
+Lift, Steer and Cross use the earlier `build/lighting100/city.bin` with the new wake geometry in `build/sea-r10/locked` (`63c878dc25a3ce87`). The final version also accounts for gust and exposure derivatives, damps wind ripples under sheltered strakes and samples transverse facets for reflected lamps. The profiles of the wakes and droplets are unchanged.
+
+All source views use 848 × 477, two indirect bounces, seed 42, 7 clay and 15 colour samples. Registered views use −.55 and 0 EV. Custom views use −.49 and +.25 EV, zero aperture and shot 1 unless specified. Shutter is 1/60 s centred except for the stopped Lift sequence.
+
+```
+Sheet    Eye                     Aim                   VFOV  Time
+Lift     -83.69,.396,216.9      -84.38,.10,215.08     12.1  .758 .845 .937
+Steer    -65.19,.336,210.33     -69.5,.13,210         19    .34
+         -67.13,.48,214.66      -69.93,.175,210.33    29    .68
+         -104.27,.483,208.23    -101.66,.13,207.59    27    .34
+         -105.01,1.94,205.59    -102.47,.08,207.5     30    .68
+Cross    -15,31,391             -34,.3,366            45    0
+         -67,24,648             -82,.3,628            42    0
+         140,27,606             125,.3,588            43    0
+Eye      -355.4,.53,239         -353.5,.16,233.2      17    0 1.42
+         8,.60,365              -13,.21,341           12.7  0
+Lamp     5,.19,165              0,1.02,149            26    0 1.42  shot 8
+Paint    130,.16,192            122,-.23,178          17    0
+         130.2,.63,183.1        121.5,-.136,178.5     23    .45     shot 6
+```
+
+Edges continues Land at the top of 5 and the bottom of 6. In 5 only a sliver of open water shows past the theatre. Eye looks across the advancing shelf towards the cape and back into the harbour over the exposed waves. Lamp shows C12 from a lower angle with the same origin for both times. Paint follows the red strake from the side, then from the end. The brightest part of its image is concentrated tight against the hull. Clear turquoise and the bottom dominate farther out.
+
+A slow varying horizontal current bends and stretches the incoming wave groups. Smaller crossing waves ride the long rollers. The deformation and its amplitude fade out within 12 m of z=425 to retain the spectrum sampled for the gull landing in animals.cpp. The surveyed ledges lift an incoming short wave and return a weaker one. Slow pockets of entrained air can stay over the shelf after the crest recedes. At the berth, two additional short waves and the unresolved angular spread bend the illumination crossing the interface, softening the transmitted shadow on the bottom. Only the submerged path uses this modification. The visible silhouette of a hull stays solid. The calmer strip just beside a hull is located by actual ray hits.
+
+A cross current now shifts one merchant wake arm inward and the other outward, changing both their width and how quickly white water disperses. The galley stem throws less water straight upward. The steering blade leaves a narrower pressure ridge and a second trailing hollow. The attached film and separated strands are thinner. Two short ballistic drops now rise from the estimated landing point of the first strand. Their launch uses mean height while the expanding impact ring samples local wave height. These can separate under a steep crest. In Lift the secondary drops are small enough to disappear against the reflected light. The galley bow is still a height field, and cannot overturn onto itself.
+
+### Throughput
+
+Both primary kernels retain 168 registers and the 128 × 3 launch bound. Stack sizes rose from 1312 and 1344 bytes to 1480 and 1512 bytes. No new persistent device allocation. The [initial timings](../../out/scratch/sea-r10/bench-before.log) and [final timings](../../out/scratch/sea-r10/bench-final.log) use the same lighting100 full cache at .85 s on the RTX 4090, 1248 × 702, 8 colour samples, two bounces and no second GPU process. These are single trace measurements in seconds.
+
+| View | Before | Final |
+| --- | ---: | ---: |
+| 1, 5, 6 | .351, .223, .176 | .358, .225, .180 |
+| 7, 8 | .441, .372 | .445, .369 |
+| galleys-hull-oblique, galleys-oars-cycle | .293, .374 | .302, .367 |
+| terrain-sea-face, terrain-lip-join | .065, .151 | .070, .153 |
+| effects-quay-face | .342 | .346 |
+
+### C12 at grazing incidence
+
+Read [Skim in grey](../../out/scratch/sea-r10/clay/skim.png) beside [Skim in colour](../../out/scratch/sea-r10/colour/skim.png), then Lamp and Dusk to locate the quay light above the first return. Ordinary clay always uses lighting 1. The separate diagnostic executable `build/sea-r10/rake` (`911877dc88a8be75`) changes only the clay sky preset from 1 to 9 for light across the relief. The opaque material and actual displaced intersection are unchanged. The diagnostic uses 14 samples, −.22 EV and no denoising. Colour uses the final production executable, 15 samples and 0 EV, with the indicated lights. No change to the production clay switch.
+
+| View | Eye | Aim | VFOV | Time | Colour light |
+| --- | --- | --- | ---: | ---: | ---: |
+| Across the return to C12 | 3,.053,161.8 | 0,.039,149 | 6.2 | 0 | 8 |
+| Along the same quay | −.8,.062,158.83 | 2.2,.025,159.38 | 7 | .68 | 9 |
+| Exposed water | −1,.39,337 | 7,.27,338.48 | 8 | .34 | 9 |
+
+The first grey panel is shaded and the wave that rises across the joint is subtle. The second shows low rounded undulations in the sheltered water. The last shows the crest silhouettes against the bright horizon. Both eastward colour views deliberately look almost straight into the dawn return, which washes out some highlights.

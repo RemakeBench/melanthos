@@ -203,7 +203,7 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
                 float jet=wave.burst*__expf(-sq((q-.027f)/.13f));
                 foam=fmaxf(foam,saturate(jet*(.105f+1.23f*specks)));
                 slope+=(spray.grad*.29f+grain.grad*.411f)*lip*wave.turnOver*resolved;
-                crest*=.58f+.77f*wave.turnOver;
+                crest*=(galley?.21f+.57f*specks:.58f)+.77f*wave.turnOver;
             }
             foam=fmaxf(foam,saturate(crest*(.008f+1.52f*bubbles)));
             slope+=(grain.grad*.27f+wave.normal*(.147f*__sinf(q*28.f)))*lip*wave.energy*resolved;
@@ -262,7 +262,7 @@ __device__ __noinline__ void sternWash(const World& world,V3 p,float time,float 
             float stretch=field(drift-forward*(.81f*dot(drift,forward)),
                                 2.41f,pixel).value;
             float raft=smoothStep(.26f,.74f,stretch+.43f*eddy+.112f*curl);
-            float pale=bubbles*(.41f+1.62f*raft)+(.007f+.138f*raft)*(1-.51f*resolved);
+            float pale=bubbles*(.39f+1.21f*raft)+(.014f+.131f*raft)*(1-.51f*resolved);
             foam=fmaxf(foam,saturate(swept*pale*(.29f+.88f*way)));
             slope+=(grain.grad*.36f+side*(.28f*curl))*swept*resolved;
         }
@@ -308,8 +308,12 @@ __device__ __noinline__ void hullLapping(const World& world,V3 p,float dt,float 
     float meniscus=.49f*__expf(-reach*112);
     float close=smoothStep(.234f,.01f,reach);
     float ripple=__sinf(83*reach-17.3f*time+4.37f*fizz.value);
-    slope+=(across*(.079f*curl+.023f*ebb-meniscus+.193f*ripple*close)+
-            (swirl.grad*.097f+fizz.grad*.16f)*(.38f+close))*gain;
+    // The hull shelters the first band from the short wind chop. Lift
+    // the meniscus in that band and keep the narrow return ripple.
+    float shadow=gain*(.72f-.28f*ebb)*(1-.72f*close);
+    slope*=1-shadow;
+    slope+=(across*(.065f*curl+.023f*ebb-meniscus+.171f*ripple*close)+
+            (swirl.grad*.097f+fizz.grad*.16f)*(.18f+close))*gain;
     float lap=smoothStep(.107f,0,reach+.063f*(swirl.value-.5f))*smoothStep(.32f,.87f,ebb);
     foam=fmaxf(foam,.22f*gain*lap*smoothStep(.45f,.74f,fizz.value));
 }
@@ -373,6 +377,19 @@ DEV void swash(const World& world,const Surface& h,float dt,float pixel,float cr
     float spill=breaking*(.025f+.46f*lace+1.21f*net);
     float pockets=returnFlow*(.23f*lace+1.41f*net);
     float amount=(veil+spill)*(.035f+1.63f*fingers)+pockets;
+    if(exposure>.69f && !timber) {
+        // While a crest travels back down the rock, the lee pockets
+        // retain ribbons of air from the previous pressure maximum.
+        // They drift along the ledge instead of following the new rim.
+        V3 slow=p+tangent*(.147f*time+.13f*turn)+in*(.21f*time);
+        Noise caught=field(slow,.76f,pixel);
+        float streak=field(slow+caught.grad*.09f,5.2f,pixel).value;
+        float back=smoothStep(1.92f,.316f,bed.t+.41f*broken)*
+                   smoothStep(.69f,.98f,exposure)*(.53f+.47f*smoothStep(.14f,-.081f,run));
+        float mottle=smoothStep(.26f,.69f,caught.value+.73f*(streak-.5f));
+        amount+=back*mottle*(.048f+.54f*froth(slow,time*.34f,pixel)+.66f*net);
+        slope+=grain.grad*(back*mottle*.19f);
+    }
     foam=fmaxf(foam,saturate(amount*shallows*(timber?.21f:1.f)*(1-.82f*slip)));
     slope+=grain.grad*((.164f*wash+.144f*breaking+.12f*returnFlow)*shallows);
 }
@@ -389,7 +406,7 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
     Noise gust=field(q,.047f,pixel);
     V3 drift=V3(gust.value-.5f,0,field(q,.075f,pixel).value-.5f);
     float offshore=field(q*V3(1,1,2.1f),.009f,pixel).value-.5f;
-    float strength=clamp(1+.71f*drift.x+.53f*drift.z+.52f*offshore,.52f,1.54f);
+    float strength=clamp(.96f+.92f*drift.x+.69f*drift.z+.63f*offshore,.43f,1.56f);
     V3 swirl=V3(field(q,.42f,pixel).value-.5f,0,field(q,.57f,pixel).value-.5f);
     // Pairs of moving, uncorrelated wave packets share the same wind
     // but drift in and out of phase. Their crests bend independently.
@@ -417,8 +434,8 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
         float w=sqrtf(k*(9.81f+.000073f*k*k));
         V3 domain=p+(drift*3.84f+swirl*.68f)*rsqrtf(.67f+k);
         float group=TAU*unit(hash32(i+385));
-        float modulation=dot(i%2?bend:drift,dir)*8.53f;
-        float energy=1+.41f*__sinf(group+modulation-.13f*time);
+        float modulation=dot(i%2?bend:drift,dir)*10.83f;
+        float energy=.95f+.58f*__sinf(group+modulation-.13f*time);
         float twist=dot(i%3?swirl:surge,dir)*2.34f;
         float theta=k*dot(dir,domain)-time*w+TAU*unit(hash32(i+819))+
                     (modulation+twist)*smoothStep(.06f,2.f,k);
@@ -463,6 +480,10 @@ DEV Waves waves(const World& world,const Surface& h,V3 v,float pixel,float dt) {
                     V3(-.082f-.31f*turn,0,.89f+.22f*turn),opposing);
         curl*=.66f+chop.value*.87f;
         curl+=chop.grad*.27f+small*.23f;
+        // Small faces on the sides of crossed crests return the low
+        // sun. Keep the turn coherent over the width of a single lip.
+        float wing=smoothStep(.58f,.77f,bend.x+.59f+.24f*surge.z);
+        curl=mix(curl,V3(.68f+.42f*swirl.z,0,.22f+.33f*turn)+small*.21f,wing);
         lip=normalize(n-(curl-h.ng*dot(curl,h.ng)));
     }
     float alpha=sqrtf(.000042f+variance*(.153f-.065f*shelter));
@@ -640,15 +661,15 @@ DEV float focusing(V3 crossing,float depth,float pixel,float time) {
     float centre=1+.5f*gain*(xx+zz);
     float separation=.5f*gain*sqrtf(sq(xx-zz)+4*sq(xz));
     float a=fabsf(centre)-separation,b=fabsf(centre)+separation;
-    float width=.031f+.011f*depth+5.82f*pixel;
+    float width=.021f+.0073f*depth+4.9f*pixel;
     float edge=__expf(-sq(a/width));
     float halo=__expf(-sq(a/.37f));
-    float caustic=(.389f*edge/width+.39f*halo)/(.46f+.79f*b);
+    float caustic=(.331f*edge/width+.25f*halo)/(.46f+.79f*b);
     // Overlapping cusps saturate gradually. Attenuate in the quiet
     // patches between packets and where the optical path gets longer.
-    float patch=smoothStep(.17f,.81f,field(q,1.38f,pixel).value);
+    float patch=smoothStep(.27f,.72f,field(q,1.38f,pixel).value);
     float gainAtFold=caustic/(1+.085f*caustic);
-    return 1+strength*smoothStep(.17f,.94f,depth)*(.36f+1.63f*patch)*(gainAtFold-.24f);
+    return 1+strength*smoothStep(.17f,.94f,depth)*(.15f+1.86f*patch)*(gainAtFold-.19f);
 }
 
 // Trace the submerged bed through the wavy interface. Direct transmission
@@ -684,7 +705,8 @@ __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Su
     V3 volume=ambient*(V3(1)-expVec(-extinction*(2*hit.t)));
     float direct=sky.preset==8?0:smoothStep(.07f,.56f,l.y);
     float suspended=smoothStep(1.36f,6.57f,dep)*(.13f+.87f*direct);
-    volume+=sky.ambient*V3(.007f,.171f,.186f)*(shoal*suspended);
+    float drift=field(s.p+V3(.21f,0,-.051f)*(world.time+dt),.043f,footprint).value;
+    volume+=sky.ambient*V3(.007f,.157f,.169f)*(shoal*suspended*(.71f+.59f*drift));
     // Air caught directly under a wet strake softens its submerged
     // silhouette. Follow the actual trace, including the steering blade.
     if(s.mat==WOOD || s.mat==DARK_WOOD || s.mat==PIGMENT || s.mat==BLUE_PAINT || s.mat==RED_PAINT) {
@@ -693,7 +715,7 @@ __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Su
         float suspendedAir=frosted*(.43f*field(q,7.3f,footprint).value+
                                      .32f*field(q,43.f,footprint).value+.23f);
         tint*=expVec(-V3(.93f,.49f,.34f)*suspendedAir);
-        volume+=sky.ambient*V3(.048f,.15f,.158f)*suspendedAir;
+        volume+=sky.ambient*V3(.052f,.151f,.152f)*suspendedAir;
     }
     float occlusion=.33f+.67f*saturate(s.normal.y);
     if(dep<6 && footprint<.078f) {
@@ -714,7 +736,12 @@ __device__ __noinline__ V3 underwater(const World& world,const Sky& sky,const Su
     facet.gravity(flat,age,-.504f,-.516f,.052f,5.01f);
     facet.gravity(flat,age,.892f,-.144f,.038f,2.53f);
     float swell=1-.79f*lee(flat);
-    V3 n=normalize(V3(0,1,0)-facet.gradient*swell);
+    // The crossing also samples the short capillaries. Integrate their
+    // unresolved angular spread into the transmitted penumbra at depth.
+    facet.gravity(flat,age,4.714f,-2.13f,.012f,1.16f);
+    facet.gravity(flat,age,-2.97f,-7.71f,.007f,3.31f);
+    V3 facetSpread=disk(jitter)*(.043f+.054f*swell);
+    V3 n=normalize(V3(facetSpread.x,1,facetSpread.y)-facet.gradient*swell);
     sun=-transmitWater(-l,n);
     float nl=saturate(dot(sun,s.normal));
     float path=fmaxf(.002f,facet.height*swell-s.p.y)/sun.y;
@@ -754,6 +781,16 @@ DEV V3 ocean(const World& world,const Sky& sky,Surface& h,V3 v,Sampler& rng,floa
     float elevation=dot(scatter,h.ng);
     reflection=normalize(scatter+h.ng*(sqrtf(sq(elevation)+.000083f)-elevation));
     coefficient=(1-w.foam)*waterFresnel(dot(h.normal,v))*smith(up,sq(spread*.51f));
+    // Neighbouring waves interrupt the reflected atmospheric aureole
+    // at low solar elevation. Account for the extra sky scatter under
+    // the obscuring faces and keep the direct disc separate.
+    float grazing=sky.preset==8?0:smoothStep(.59f,.35f,sky.sun.y);
+    float obscure=0;
+    if(grazing>0) {
+        float az=dot(normalize(V3(sky.sun.x,0,sky.sun.z)),normalize(V3(-v.x,0,-v.z)));
+        obscure=.62f*grazing*smoothStep(.61f,.022f,v.y)*(1-smoothStep(.86f,.994f,az));
+        coefficient*=1-obscure;
+    }
     V3 l=sky.preset==8?V3(0,1,0):sunSample(sky,rng);
     Surface water=h;
     // Transmit through the incident facet. Only the mirror direction
@@ -762,15 +799,21 @@ DEV V3 ocean(const World& world,const Sky& sky,Surface& h,V3 v,Sampler& rng,floa
     water.normal=normalize(w.normal+micro);
     if(dot(water.normal,v)<.05f) water.normal=h.normal;
     V3 rgb=underwater(world,sky,water,-v,dt,footprint,l,rng.pair(21))*(1-w.foam-coefficient);
+    rgb+=sky.ambient*V3(.117f,.219f,.391f)*(obscure*smoothStep(.54f,.07f,v.y));
     if(sky.preset==8) {
-        rgb+=lampLight(world,h,v,{},rng,dt,true)*(1-w.foam);
+        // Allow the same small transverse facets that scatter the
+        // visible sill to scatter the flame above it. The luminous
+        // return widens in the gusts between the quieter patches.
+        Surface lamp=h;
+        lamp.normal=normalize(h.normal+localToWorld(h.ng,delta)*1.69f);
+        rgb+=lampLight(world,lamp,v,{},rng,dt,true)*(1-w.foam);
     } else {
-        float diskWidth=w.alpha*mix(.62f,1.f,smoothStep(.1f,.56f,l.y));
+        float diskWidth=w.alpha*mix(.49f,1.f,smoothStep(.33f,.61f,l.y));
         V3 glint=dot(w.normal,v)>0?glossy(w.normal,v,l,diskWidth,V3(.0204f)):V3();
         if(w.breaking>0 && dot(w.lip,v)>0) {
             float alpha=.021f+fminf(.041f,.27f*footprint);
             V3 flash=glossy(w.lip,v,l,alpha,V3(.0204f));
-            glint=mix(glint,flash,.78f*w.breaking);
+            glint=mix(glint,flash,.89f*w.breaking);
         }
         if((maxcomp(glint)>.0004f || w.foam>0) && visible(world,h,l,dt)) {
             glint*=rsqrtf(1+sq(maxcomp(glint)/3.14f));
