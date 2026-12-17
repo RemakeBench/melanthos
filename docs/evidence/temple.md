@@ -122,3 +122,43 @@ In the first chamber cut the rafters cast a lattice across the carving. Lifting 
 The [native clay court](../../out/scratch/temple-r2/clay/court.png) and [native colour court](../../out/scratch/temple-r2/colour/court.png) enlarge panel 6B. Compared with the [earlier court pair](../../out/scratch/assembly60/pair-2.png), the red side wall now has irregular weathering between the shafts. The angle still hides much of the doorway. Panel 6D looks directly through to the dedication. At 1152–1259 the moving eye picks up the red field between the columns, the offering figure and the step edge. The close cut retains the bowl against the shaft and red field at 1260 and 1295. Colour timing for the six selected frames was 11.988 s including PNG, 17.838 s overall. Their cache digest was `64480f78b0b6a771`.
 
 The [court test](../../out/scratch/temple-r2/acropolis.log) found all 1,200 stair samples within 14 mm of the expected tread height and no blocked rays out of 3,024 from the market over 144 frames. The [theatre cut test](../../out/scratch/temple-r2/sight.log) missed none of the 9,747 rays. The maximum error among 21 registration marks was 0.173 px. The temple rows in the close and assembled inventories and camera lists match.
+
+# East temple · Round 3
+
+[Clay](../../out/scratch/temple-r3/clay/) · [Colour](../../out/scratch/temple-r3/colour/) · [Inventory](../../out/scratch/temple-r3/labels.tsv) · [Inspection cameras](../../out/scratch/temple-r3/views.tsv)
+
+Read the neutral pass first. Use the same panel names for colour. Read left to right, then down. The following camera names take the `temple-` prefix except for numbered shot 2. **Use feet A–B in place of horse G–H** for the revised instep and toes. The wider inspection plates predate the final foot correction.
+
+| Label | Sheet | First row | Second row |
+| --- | --- | --- | --- |
+| `temple.naos` | offer | table-fruit, seed, tear, crown | votive, votive-wrap, votive-leaves, votive-ribbon |
+| `temple.relief` | horse | frieze-rider, horse-chest, horse-hoof, heel | grip, rein, superseded feet pair |
+| `temple.relief` | bearing | rear hoof, loaded and raised forelegs | |
+| `temple.relief` | feet | toes, race-step | |
+| `temple.relief` | people | relief-face, grapple, wreath, relief-gift | relief-dancers, wrist, clasp, sash |
+| Both labels in situ | east | 2 | |
+
+The close offering shows lobed fruit, folded dry calyxes and torn peel. Pale pith separates clusters of seeds. The laurel crowns bear on turned pegs behind raised retaining lips. Four bindings clamp the plaited stems. Narrow stalks bend into the leaves. The two ribbons fall from the lower knot.
+
+The horses now have a single surface through the barrel, haunch, shoulder, hock, cannon and fetlock. The raised heel in horse D is cropped at the bottom. Bearing shows the full contact on the ledge. The rider closes four fingers around the standing part of the rein. Its loose end bends over the thumb. The paired gestures place fingers around the partner's wrist or the rim of the wreath. The skirt gathers under the tilted sash. An early clay test revealed evenly spaced fingers and long toes with a ridge across the ankle. The revised wrist has a crossing thumb, bent knuckles and nails. The lower leg continues through the instep to the broad forefoot in one surface.
+
+### Inspection settings
+
+Use the dev pod, preset preview, seed 42, time 0 s and 1/60 s shutter. The stills use three indirect bounces. `build/temple-r3/open.bin` uses `POLIS_TEMPLE_SECTION=2` with `--only temple,effects`. The intact caches use `--only temple,sculpture,effects`. In the east context the court paving and population are omitted. See the full [assembly comparison](../../out/scratch/assembly85/pair-2.png) and [approach](../../out/scratch/union85/colour-b.png) for the light points in the doorway and the camera cut to the bronze bowl. The effects module owns the lights.
+
+| Sheet | Width | Samples | Clay EV | Colour light / EV | Panel width |
+| --- | ---: | ---: | ---: | --- | ---: |
+| offer | 768 | 16 | −0.28 | 7 / +1.05 | 312 |
+| horse, people | 768 | 14 | +1.46 | 7 / −0.94 | 326 |
+| bearing | 672 | 16 | +1.47 | 7 / −0.94 | 278 |
+| feet | 768 | 16 | +1.46 | 7 / −0.94 | 264 |
+| east | 896 | 16 | 0 | 2 / 0 | 372 |
+
+Use camera `temple-heel` for bearing with these world-space overrides.
+
+| Panel | Eye | Target | Vertical field |
+| --- | --- | --- | ---: |
+| A | 87.383,95.231,−80.803 | 87.301,95.148,−81.132 | 31° |
+| B | 87.921,95.300,−80.782 | 87.876,95.215,−81.174 | 43° |
+
+The intact subset took 4.615 s to build. Use `build/temple-r3/release` and `build/temple-r3/final.bin` for current geometry. The earlier `closed.bin` supplies the wider plates. On the RTX A4500 the sixteen horse and paired gesture views took 2.477 s in clay and 2.904 s in colour, including setup and PNG.

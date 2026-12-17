@@ -508,33 +508,60 @@ void fillets(Sanctuary& t) {
     for(int j=0;j<6;j++) {
         Rng rng(188+j);
         Mesh m,hook;
-        lathe(hook,{},{{-.102f,.044f},{.009f,.044f},{.012f,.081f},
-            {.028f,.077f},{.034f,.033f},{.153f,.033f},{.169f,.059f},
-            {.188f,.06f},{.191f,.047f},{.202f,.029f}},BRONZE,26);
+        lathe(hook,{},{{-.102f,.044f},{.007f,.044f},{.009f,.072f},
+            {.013f,.079f},{.019f,.082f},{.023f,.081f},{.028f,.076f},
+            {.029f,.048f},{.033f,.041f},{.043f,.036f},{.057f,.033f},
+            {.122f,.033f},{.139f,.035f},{.148f,.043f},{.156f,.056f},
+            {.161f,.062f},{.166f,.063f},{.171f,.061f},{.173f,.055f},
+            {.176f,.051f},{.181f,.05f},{.189f,.041f},{.198f,.028f},
+            {.202f,.02f},{.205f,.009f},{.205f,0}},BRONZE,40);
+        lathe(hook,{},{{.169f,.058f},{.173f,.061f},{.176f,.06f},{.18f,.053f},
+            {.178f,.048f},{.17f,.049f},{.169f,.058f}},GOLD,40);
         append(m,hook,rotX(PI*.5f));
         float r=rng.range(.292f,.386f);
         auto pt=[&](float a,float lift=0.f) {
             float w=r+.007f*sinf(a*7)+lift;
-            return V3{sinf(a)*w,w*cosf(a)+.054f-r,.094f+.009f*sinf(5*a)};
+            return V3{sinf(a)*w,w*cosf(a)+.048f-r,.094f+.009f*sinf(5*a)};
         };
         for(int n=0;n<3;n++) {
             std::vector<Knot> stem;
-            for(int i=0;i<64;i++) {
-                float a=TAU*i/64, b=a*12+TAU*n/3;
+            for(int i=0;i<136;i++) {
+                float a=TAU*i/136, b=a*12+TAU*n/3;
                 stem.push_back({pt(a,.012f*cosf(b))+V3{0,0,.012f*sinf(b)},.01f});
             }
             stem.push_back(stem.front());
             tube(m,stem,WOOD,8);
         }
-        for(int i=0;i<78;i++) {
-            float a=TAU*i/78,d=i%2?1.f:-1.f,h=rng.range(.05f,.097f);
+        for(int i=0;i<90;i++) {
+            float a=TAU*i/90,d=i%2?1.f:-1.f,h=rng.range(.047f,.093f);
+            if(fabsf(sinf(a))<.099f||fabsf(fabsf(a-PI)-PI*.5f)<.051f) continue;
+            float size=rng.range(.011f,.021f), length=rng.range(.18f,.36f);
+            float roll=rng.range(-.88f,.66f), curl=rng.range(-.016f,.033f);
+            auto stalk=[&](float u) {
+                return pt(a+u*length,d*h*u*(1.41f-.41f*u))+
+                    V3{0,0,.039f*u+.022f*sinf(PI*u)+curl*u*u};
+            };
+            tube(m,{{stalk(0),.0036f},{stalk(.086f),.003f},{stalk(.19f),.0024f},
+                {stalk(.33f),.0018f},{stalk(.52f),.0009f}},WOOD,7,0xb1a163);
             std::vector<V3> leaf;
-            for(int k=0;k<=9;k++) for(int q=-1;q<=1;q++) {
-                float u=k/9.f, w=.019f*sinf(.08f+3.f*u);
-                leaf.push_back(pt(a+u*.34f,(d*h+q*.01f)*u+q*w)+
-                               V3{0,0,.014f+.057f*u-.009f*q*q+.014f*sinf(PI*u)});
+            for(int k=0;k<=10;k++) for(int q=-2;q<=2;q++) {
+                float v=k*.1f,u=.171f+.829f*v,w=size*powf(sinf(.025f+3.094f*v),.84f);
+                float b=roll+.53f*u, f=q*.5f;
+                V3 l=normalize(cross(stalk(u+.02f)-stalk(u-.02f),{0,0,1}));
+                leaf.push_back(stalk(u)+w*(l*(f*cosf(b))+V3{0,0,f*sinf(b)-.32f*fabsf(f)}));
             }
-            sheet(m,3,10,leaf,.0022f,LEAF,warm(rng.range(.59f,1)));
+            sheet(m,5,11,leaf,.00065f,LEAF,warm(rng.range(.58f,1)));
+        }
+        for(float a:{.183f,PI*.5f,PI,PI*1.5f}) {
+            std::vector<Knot> tie;
+            for(int k=0;k<=90;k++) {
+                float u=k/90.f,turn=TAU*5.25f*u;
+                tie.push_back({pt(a+(u-.5f)*.113f,.023f*cosf(turn))+V3{0,0,.023f*sinf(turn)},.0037f});
+            }
+            tube(m,tie,ROPE,7);
+            tube(m,{{tie.back().p,.004f},{pt(a+.036f)+V3{0,0,.025f},.004f},
+                {pt(a-.047f)+V3{0,0,.027f},.004f},{pt(a-.072f,.013f)+V3{0,0,.022f},.0038f},
+                {pt(a-.043f,.021f)+V3{0,0,.012f},.003f}},ROPE);
         }
         V3 root=pt(PI);
         for(float sign:{1.f,-1.f}) {
@@ -556,6 +583,104 @@ void fillets(Sanctuary& t) {
         t.make(chamberLabel,std::move(m),translate({-11.6f+(j/2)*2.15f,floorY+2.71f,
             side*(naos-.425f)})*rotY(side>0?PI:0));
     }
+}
+
+// Pomegranate skin with longitudinal ribs, a compressed base, an open
+// crown with folding dry sepals and a small recessed flowering scar.
+void wholeFruit(Mesh& m,V3 q,V3 axis,Rng& rng) {
+    V3 u=normalize(cross(axis,{1,0,0})),v=cross(axis,u);
+    int n=6+rng.index(2);
+    float bias=rng.range(-.16f,.17f),angle=rng.range(-1.f,1.f);
+    Tint tone=tint(V3{.99f,rng.range(.15f,.41f),rng.range(.31f,.52f)});
+    auto radial=[&](float a){return u*cosf(a)+v*sinf(a);};
+    std::vector<V3> skin;
+    for(int i=0;i<=24;i++) for(int j=0;j<=48;j++) {
+        float a=TAU*j/48,t=PI*(.012f+.924f*i/24.f);
+        float y=-.082f*cosf(t)-.0041f*cosf(a*n+.36f)*sinf(t)*sinf(2*t);
+        float w=(1+.048f*cosf(n*a+angle)+.019f*cosf(3*a+t))*(1-.076f*y/.08f);
+        V3 p=q+axis*y+radial(a)*(.084f*powf(sinf(t),.87f)*w)+u*(bias*y*y*9.f);
+        if(q.y<1.10f) p.y=std::max(p.y,.976f);
+        skin.push_back(p);
+    }
+    sheet(m,49,25,skin,.0024f,RIND,tone);
+    ellipsoid(m,q-axis*.076f,{.008f,.008f,.008f},RIND,10,6,tone);
+    V3 base=q+axis*.077f+u*(bias*.054f);
+    std::vector<V3> crown;
+    for(int i=0;i<=9;i++) for(int j=0;j<=72;j++) {
+        float a=TAU*j/72,t=i/9.f;
+        float f=powf(.5f+.5f*cosf(n*a+.43f*sinf(a*3)),1.42f);
+        float h=.014f+.021f*f+.005f*sinf(3*a+.5f);
+        float r=.024f-.0114f*sinf(PI*t*.83f)+.014f*f*t*t;
+        crown.push_back(base+axis*(h*t)+radial(a+.23f*t*t)*r);
+    }
+    sheet(m,73,10,crown,.0024f,RIND,0xca5127);
+    ellipsoid(m,base,{.018f,.018f,.018f},RIND,14,7,0x813b25);
+    for(int i=0;i<12;i++) {
+        V3 p=base+radial(i*TAU/12)*.008f;
+        post(m,p+.011f*axis,p+rng.range(.016f,.021f)*axis,.0015f,.0008f,WOOD,6);
+    }
+}
+
+void openFruit(Mesh& m,V3 base,Rng& rng) {
+    // A torn edge runs around the chambers. The white inner skin fills
+    // the shell to just below the broken lip and continues into septa.
+    auto ring=[](float a){return V3{cosf(a),0,sinf(a)};};
+    auto height=[](float a){return .077f+.014f*sinf(3*a)+.004f*cosf(9*a)+
+        .0023f*sinf(25*a+.9f)+.0013f*cosf(51*a)-.022f*powf(.5f+.5f*cosf(a-.991f),93.f);};
+    auto radius=[](float a){return .086f+.004f*cosf(5*a+.41f)+.0027f*sinf(3*a);};
+    std::vector<V3> rind;
+    for(int i=0;i<=17;i++) for(int j=0;j<=144;j++) {
+        float a=TAU*(1-j/144.f),t=i/17.f;
+        float r=radius(a)*sinf(.106f+1.415f*t);
+        float h=height(a)*(1-cosf(t*PI*.5f));
+        rind.push_back(base+ring(a)*r+up*h);
+    }
+    sheet(m,145,18,rind,.006f,RIND,0xdb2b32);
+    for(int i=0;i<144;i++) {
+        auto p=[&](int j,float f){
+            float a=TAU*j/144;
+            return base+ring(a)*(radius(a)*f)+up*(.072f+(height(a)-.075f)*f*f);
+        };
+        V3 l=p(i,.953f),r=p(i+1,.953f),a=p(i,.85f),b=p(i+1,.85f);
+        m.quad(a,b,r,l,PEEL,0xffd1a7);
+        m.tri(base+up*.072f,b,a,PEEL,0xf9cd9a);
+        m.quad(l,r,base+ring(TAU*(i+1)/144)*.038f+up*.017f,
+            base+ring(TAU*i/144)*.038f+up*.017f,PEEL,0xf9ca98);
+    }
+    float edges[]{0,1.117f,2.482f,3.692f,4.921f,TAU};
+    for(int c=0;c<5;c++) {
+        std::vector<Knot> pith;
+        for(int i=0;i<=9;i++) {
+            float f=i/9.f,a=edges[c]+.153f*sinf(PI*f)+.081f*cosf(f*PI*3+c);
+            float y=.072f+(height(a)-.075f)*f*f;
+            pith.push_back({base+ring(a)*.077f*f+up*(y+.009f*sinf(2.3f*f)),.007f-.003f*f});
+        }
+        tube(m,pith,PEEL,10,0xffdcab);
+        for(int row=0;row<5;row++) {
+            int count=row+1;
+            for(int j=0;j<count;j++) {
+                if(c==0&&row>2&&j>1) continue;
+                float a=mix(edges[c],edges[c+1],(j+rng.range(.39f,.68f))/count)+.082f;
+                float r=.016f+row*.0119f+rng.range(-.0017f,.0017f);
+                float y=.072f+(height(a)-.075f)*(r*r/.0074f);
+                V3 seed=base+ring(a)*r+up*(y+rng.range(.0007f,.0046f));
+                ellipsoid(m,seed,{rng.range(.0053f,.0071f),rng.range(.0069f,.0097f),.0068f},RIND,10,6,
+                        tint(V3{rng.range(.63f,1),rng.range(.065f,.194f),.236f}));
+            }
+        }
+    }
+    // Narrow tongue of rind left on the torn side. Its pale inner
+    // membrane carries a last unbroken pair of arils.
+    std::vector<V3> flap;
+    for(int j=0;j<8;j++) for(int i=0;i<=8;i++) {
+        float v=j/7.f,u=(i-4)*.25f,a=.976f+u*(.204f-.071f*v);
+        float y=mix(height(a)-.014f,.026f+.007f*sinf(8*u),v);
+        flap.push_back(base+ring(a)*(.082f+.028f*v+.013f*sinf(PI*v))+up*y);
+    }
+    sheet(m,9,8,flap,.005f,RIND,0xda3132);
+    ellipsoid(m,base+up*.073f,{.013f,.009f,.01f},PEEL,12,8,0xffdfa3);
+    for(float a:{.847f,.99f})
+        ellipsoid(m,base+ring(a)*.071f+up*.065f,{.006f,.009f,.006f},RIND,10,6,0xf92448);
 }
 
 void offerings(Sanctuary& t) {
@@ -634,22 +759,10 @@ void offerings(Sanctuary& t) {
     for(V3 q:{V3{-.774f,1.058f,.021f},V3{-.607f,1.058f,.061f},V3{-.731f,1.058f,-.149f},
              V3{-.91f,1.058f,-.087f},V3{-.945f,1.058f,.084f},V3{-.701f,1.191f,-.033f}}) {
         V3 axis=normalize(V3{rng.range(-.94f,.94f),.62f,rng.range(-.85f,.85f)});
-        V3 u=normalize(cross(axis,{1,0,0})),v=cross(axis,u);
-        ellipsoid(m,q,{.086f,.084f,.089f},RIND,24,14,tint(V3{.99f,rng.range(.19f,.46f),.426f}));
-        for(int j=0;j<6;j++) {
-            V3 dir=cosf(j*PI/3)*u+sinf(j*PI/3)*v;
-            post(m,q+axis*.075f+dir*.01f,q+axis*.107f+dir*.02f,.008f,.003f,RIND,7,0x91412c);
-        }
+        wholeFruit(m,q,axis,rng);
     }
     V3 cut{-.681f,.976f,.231f};
-    lathe(m,cut,{{0,.027f},{.015f,.053f},{.042f,.078f},{.079f,.086f},{.08f,.072f},
-          {.065f,.061f},{.024f,.023f}},RIND,24,0xda3857);
-    lathe(m,cut,{{.019f,.027f},{.048f,.063f},{.078f,.076f},{.078f,.009f}},BULB,24);
-    for(int j=1;j<=4;j++) for(int k=0;k<j*6;k++) {
-        float a=TAU*k/(j*6)+.7f*j;
-        ellipsoid(m,cut+V3{.015f*j*cosf(a),rng.range(.078f,.084f),.015f*j*sinf(a)},
-            {.008f,.008f,.008f},RIND,8,5,tint(V3{rng.range(.57f,.99f),.13f,.21f}));
-    }
+    openFruit(m,cut,rng);
     for(int i=0;i<26;i++)
         ellipsoid(m,{-rng.range(.461f,.924f),.981f,rng.range(.29f,.421f)},
             {.009f,.005f,.006f},RIND,10,6,0xd61f36);
@@ -821,36 +934,144 @@ void head(Mesh& m,V3 p,float turn,bool runner) {
     append(m,face,translate(p)*rotY(turn));
 }
 
-void arm(Mesh& m,V3 shoulder,V3 elbow,V3 hand) {
+// Closed hand. The grip axis runs through the actual rein, stem or
+// neighbouring wrist. Each finger turns back over it in three joints.
+V3 clasp(Mesh& m,V3 elbow,V3 centre,V3 axis,float radius) {
+    V3 f=normalize(axis);
+    V3 d=normalize((centre-elbow)-dot(centre-elbow,f)*f);
+    V3 out=normalize(cross(d,f));
+    if(out.z<0) out=-out;
+    V3 wrist=centre-d*(radius+.03f)-out*.009f;
+    tube(m,{{wrist,.018f},{wrist+.012f*d,.024f},
+           {centre-d*(radius+.008f)-out*.006f,.021f}},MARBLE,15);
+    // Pad at the root of the thumb arches over the near wrist edge.
+    tube(m,{{wrist+.01f*f,.014f},
+        {wrist+.011f*d+.011f*f+.013f*out,.016f},
+        {centre-d*(radius+.004f)+.014f*f+.014f*out,.013f}},MARBLE,12);
+    auto nail=[&](V3 p,V3 along,V3 normal,float w) {
+        V3 b=normalize(cross(normal,along)),a=normalize(cross(b,normal));
+        Mesh plate;
+        ellipsoid(plate,{},{w,w*.68f,w*.23f},MARBLE,11,5,0xedd5b0);
+        append(m,plate,{a,b,normal,p});
+    };
+    for(int i=0;i<4;i++) {
+        constexpr float widths[]{.0058f,.0069f,.0076f,.0073f};
+        constexpr float offsets[]{-.019f,-.0067f,.0066f,.0206f};
+        constexpr float turns[]{.882f,1.45f,1.88f,1.47f};
+        float offset=offsets[i],width=widths[i];
+        V3 p=centre+offset*f;
+        std::vector<Knot> joint;
+        joint.push_back({wrist+.011f*d+offset*.76f*f,.009f});
+        V3 radial{};
+        for(int j=0;j<=14;j++) {
+            float u=j/14.f;
+            float a=mix(-2.56f,turns[i],u);
+            float jointRise=powf(.5f+.5f*cosf(7.1f*a+i*.79f),2.f);
+            float r=radius+width+.0027f*jointRise;
+            radial=cosf(a)*d+sinf(a)*out;
+            joint.push_back({p+r*radial+f*(.004f*sinf(a*1.22f+.6f*i)-.004f*u),
+                width*(1.18f-.45f*u+.142f*jointRise)});
+        }
+        tube(m,joint,MARBLE,10);
+        ellipsoid(m,joint.back().p,V3{width*.81f},MARBLE,10,5);
+        nail(joint.back().p+width*.71f*radial,joint.back().p-joint[13].p,radial,width*.76f);
+    }
+    V3 tip=centre+d*.015f-f*.005f+out*(radius+.018f);
+    tube(m,{{wrist+.013f*d+.009f*f,.012f},
+         {centre-d*(radius+.011f)+.021f*f+.011f*out,.013f},
+         {centre-d*(radius+.004f)+.025f*f+out*(radius+.009f),.011f},
+         {centre-d*.004f+.018f*f+out*(radius+.018f),.009f},
+         {centre+d*.005f+.009f*f+out*(radius+.021f),.009f},
+         {tip,.0078f}},MARBLE,12);
+    ellipsoid(m,tip,{.008f,.0079f,.008f},MARBLE,12,7);
+    nail(tip+.0068f*out,d-f,out,.0069f);
+    return wrist;
+}
+void arm(Mesh& m,V3 shoulder,V3 elbow,V3 hand,V3 grip={},float radius=.008f) {
+    bool closed=length2(grip)>.01f;
+    if(closed) hand=clasp(m,elbow,hand,grip,radius);
     auto a=[&](float t){return mix(shoulder,elbow,t);};
     auto b=[&](float t){return mix(elbow,hand,t);};
     tube(m,{{a(-.12f),.018f},{shoulder,.047f},{a(.18f),.049f},{a(.35f),.039f},
             {a(.57f),.041f},{a(.89f),.030f},{elbow,.028f}},MARBLE,14);
     ellipsoid(m,elbow,{.029f,.031f,.029f},MARBLE,12,6);
     tube(m,{{elbow,.026f},{b(.19f),.035f},{b(.41f),.032f},{b(.87f),.018f},
-            {hand,.021f},{b(1.12f),.011f}},MARBLE,12);
+            {hand,.019f},{b(1.046f),.012f}},MARBLE,12);
+    if(closed) return;
     V3 d=normalize(hand-elbow),f=normalize(cross({0,0,1},d));
-    tube(m,{{hand,.018f},{hand+.026f*d,.027f},{hand+.042f*d,.022f}},MARBLE);
+    tube(m,{{hand,.018f},{hand+.012f*d,.021f},{hand+.024f*d,.025f},
+          {hand+.033f*d,.023f},{hand+.041f*d,.017f}},MARBLE,13);
     for(int i=0;i<4;i++) {
         V3 p=hand+d*.036f+.011f*(i-1.5f)*f;
         float l=i==0?.024f:i==1?.03f:i==2?.032f:.029f;
-        tube(m,{{p,.0063f},{p+l*.51f*d,.0056f},{p+l*.87f*d+V3{0,0,-.005f},.0052f},
-              {p+l*d+V3{0,0,-.013f},.0038f}},MARBLE,6);
+        V3 reach=l*d+f*(.0027f*(i-1.5f));
+        V3 tip=p+reach+V3{0,0,-.013f-.003f*i};
+        tube(m,{{p,.0065f},{p+reach*.48f,.0059f},
+              {p+reach*.77f+V3{0,0,-.006f},.0052f},{tip,.0047f}},MARBLE,8);
+        ellipsoid(m,tip,{.0048f,.0049f,.0048f},MARBLE,8,5);
     }
-    tube(m,{{hand+d*.012f,.011f},{hand+d*.031f+f*.027f,.006f}},MARBLE,7);
+    tube(m,{{hand+d*.012f,.011f},{hand+d*.023f+f*.022f,.009f},
+         {hand+d*.033f+f*.031f,.007f},{hand+d*.045f+f*.03f,.004f}},MARBLE,9);
 }
 void leg(Mesh& m,V3 hip,V3 knee,V3 foot,int cover=0) {
     auto a=[&](float t){return mix(hip,knee,t);};
     auto b=[&](float t){return mix(knee,foot,t);};
     if(!cover) tube(m,{{a(-.15f),.056f},{hip,.082f},{a(.21f),.086f},{a(.47f),.074f},
           {a(.7f),.06f},{a(.88f),.048f},{knee,.044f}},MARBLE,16);
-    if(cover==1) tube(m,{{b(.39f),.043f},{b(.8f),.031f},{foot,.028f}},MARBLE,14);
-    else tube(m,{{a(.66f),.057f},{a(.88f),.046f},{knee,.045f},{b(.15f),.042f},{b(.28f),.051f},
-            {b(.41f),.05f},{b(.68f),.033f},{b(.92f),.023f},{foot,.028f}},MARBLE,16);
-    if(cover!=1) ellipsoid(m,knee+V3{.013f,.003f,0},{.037f,.042f,.039f},MARBLE,12,7);
-    tube(m,{{foot+V3{-.018f,-.006f,0},.022f},{foot,.032f},
-         {foot+V3{.024f,-.006f,.004f},.028f},{foot+V3{.069f,-.017f,.007f},.021f},
-         {foot+V3{.095f,-.022f,.008f},.016f},{foot+V3{.103f,-.023f,.01f},.007f}},MARBLE,12);
+    // Carry the calf into the instep as one loft, turning each ring
+    // between the leading shin and the sole. The last rings flatten
+    // over the metatarsals and enclose the roots of the five toes.
+    struct Band {V3 front,back;float breadth;};
+    std::vector<Band> rings;
+    auto round=[&](V3 c,float r){
+        rings.push_back({c+V3{r,0,0},c-V3{r,0,0},r});
+    };
+    if(cover!=1) {
+        round(a(.66f),.057f);round(a(.88f),.046f);round(knee,.045f);
+        round(b(.15f),.042f);round(b(.28f)-V3{.005f,0,0},.051f);
+    }
+    round(b(.41f)-V3{.005f,0,0},.05f);
+    round(b(.61f),.036f);round(b(.78f),.027f);round(b(.89f),.024f);
+    auto turn=[&](float x,float y,float x2,float y2,float z,float w){
+        rings.push_back({foot+V3{x,y,z},foot+V3{x2,y2,z},w});
+    };
+    turn(.024f,.018f,-.025f,.007f,0,.025f);
+    turn(.026f,.013f,-.026f,-.016f,0,.026f);
+    turn(.031f,.008f,-.019f,-.032f,0,.024f);
+    turn(.039f,.002f,-.004f,-.039f,.001f,.022f);
+    turn(.047f,-.003f,.02f,-.038f,.002f,.023f);
+    turn(.055f,-.008f,.046f,-.035f,.002f,.028f);
+    turn(.066f,-.012f,.063f,-.038f,.003f,.034f);
+    turn(.074f,-.015f,.075f,-.039f,.003f,.034f);
+    turn(.081f,-.019f,.081f,-.037f,.003f,.031f);
+    turn(.085f,-.023f,.085f,-.034f,.003f,.025f);
+    constexpr int n=18;
+    int end=int(rings.size())-1;
+    auto edge=[&](int i,int k) {
+        Band r=rings[i];
+        float a=TAU*k/n;
+        return mix(r.back,r.front,.5f+.5f*cosf(a))+V3{0,0,r.breadth*sinf(a)};
+    };
+    auto normal=[&](int i,int k){
+        return normalize(cross(edge(i,k+1)-edge(i,k-1),
+            edge(std::min(end,i+1),k)-edge(std::max(0,i-1),k)));
+    };
+    for(int k=0;k<n;k++) {
+        for(int i=0;i<end;i++){
+            V3 a=edge(i,k),b=edge(i,k+1),c=edge(i+1,k+1),d=edge(i+1,k);
+            V3 p=normal(i,k),q=normal(i,k+1),r=normal(i+1,k+1),s=normal(i+1,k);
+            m.smooth(a,b,c,p,q,r,MARBLE);
+            m.smooth(a,c,d,p,r,s,MARBLE);
+        }
+        m.tri(.5f*(rings[0].front+rings[0].back),edge(0,k+1),edge(0,k),MARBLE);
+        m.tri(.5f*(rings[end].front+rings[end].back),edge(end,k),edge(end,k+1),MARBLE);
+    }
+    for(int i=0;i<5;i++){
+        float z=(i-2)*.0126f+.004f,r=.0088f-.00063f*i;
+        V3 pad=foot+V3{.087f-i*.0017f,-.039f+r,z};
+        ellipsoid(m,pad,{.015f-.0012f*i,r,r*1.015f},MARBLE,12,8);
+        ellipsoid(m,pad+V3{.005f,.875f*r,0},{r*.57f,r*.134f,r*.64f},MARBLE,9,5,0xf3ded0);
+    }
 }
 
 // Figures stand in their own right-facing frame. Pose units span roughly
@@ -863,6 +1084,8 @@ struct Pose {
     float tilt=0;
     int hue=0;
     float lift=0;
+    V3 grip{},grip2{};
+    float purchase=.008f;
 };
 
 // Skirt pleats open over the advancing knee and gather into the belt.
@@ -878,11 +1101,15 @@ void skirt(Mesh& m,Pose v,float h,Tint robe) {
         float hem=(longHem?.081f:.296f)+(.016f+.007f*v.hue)*c+.009f*sinf(a*4);
         float y=mix(hem,h+.068f,t);
         float x=mix(longHem?fx+sway:kx,0,u)+sinf(PI*t)*(longHem?.72f*kx-fx*.4f:.009f);
-        float fold=13*a+2.7f*t+.7f*sinf(3*a+5*t)+.27f*v.hue;
-        float w=.013f*cosf(fold)+.0055f*sinf(2*fold)-.004f*cosf(3*a-2*t);
+        float fold=(10+v.hue*2)*a+(.91f+v.lean*8)*t+.7f*sinf(3*a+5*t)+.27f*v.hue;
+        float w=(.013f*cosf(fold)+.0055f*sinf(2*fold)-.004f*cosf(3*a-2*t))*(1-.77f*u);
         float half=mix((longHem?.174f:.107f+.46f*fabsf(v.k1-v.k2))+.007f*v.hue,.117f,t);
         float depth=mix(.151f,.111f,t)+.019f*sinf(PI*t)*c;
-        return V3{x+c*(half+w),y,.018f+s*(depth+w)+.021f*sinf(PI*t)};
+        V3 p{x+c*(half+w),y,.018f+s*(depth+w)+.021f*sinf(PI*t)};
+        // Draw the last three courses into the rotated girdle.
+        V3 tight=point(translate({0,h,.024f})*rotZ(-v.lean),
+            {c*(.11f+w),.062f,s*(.108f+w)});
+        return mix(p,tight,saturate((t-.816f)/.184f));
     };
     auto normal=[&](int i,int j) {
         return normalize(cross(vertex(i,std::min(j+1,17))-vertex(i,std::max(j-1,0)),
@@ -924,11 +1151,18 @@ void actor(Mesh& m,V3 p,float size,int side,Pose v) {
         Mesh robe;
         Tint hue=v.hue==0?0xf9dcbe:v.hue==1?0xe6a354:0x80b6d4;
         skirt(man,v,h,hue);
-        form(robe,{{.043f,0,.124f,.118f},{.083f,0,.113f,.107f},
+        form(robe,{{.047f,0,.113f,.108f},{.083f,0,.108f,.105f},
             {.178f,.003f,.12f,.114f},{.26f,.008f,.143f,.121f},{.294f,.014f,.127f,.104f},
             {.321f,0,.097f,.071f}},11,MARBLE,hue,-4.3f);
-        form(robe,{{.057f,0,.132f,.139f,.011f},{.067f,0,.138f,.143f,.011f},{.081f,0,.133f,.128f,.011f}},
-             0,v.hue==2?RED_PAINT:BLUE_PAINT,warm(.91f));
+        Mat sash=v.hue==2?RED_PAINT:BLUE_PAINT;
+        form(robe,{{.047f,0,.113f,.111f},{.05f,0,.129f,.124f},
+             {.055f,0,.13f,.126f},{.064f,0,.127f,.123f},{.077f,0,.128f,.124f},
+             {.081f,0,.124f,.121f},{.083f,0,.109f,.11f}},0,sash);
+        V3 buckle{-.049f,.065f,.117f};
+        ellipsoid(robe,buckle,{.022f,.02f,.013f},GOLD);
+        tube(robe,{{buckle,.009f},{buckle+V3{-.011f,-.017f,.008f},.011f},
+            {buckle+V3{-.017f,-.052f,.019f},.008f},
+            {buckle+V3{-.01f,-.089f,.026f},.006f}},sash);
         // Outer fold of the peplos, heavier at its free edge, hanging
         // from the two brooches. The long side responds to the raised arm.
         std::vector<V3> apron;
@@ -950,8 +1184,8 @@ void actor(Mesh& m,V3 p,float size,int side,Pose v) {
               {h+.034f,.02f*v.lean,.115f,.1f,.022f}},9,
               v.hue==1?OCHRE:v.hue==2?BLUE_PAINT:MARBLE,warm(.88f),2.6f);
     }
-    arm(man,point(step,{.081f,.272f,-.044f}),v.elbow2,v.hand2);
-    arm(man,point(step,{-.062f,.277f,.071f}),v.elbow,v.hand);
+    arm(man,point(step,{.081f,.272f,-.044f}),v.elbow2,v.hand2,v.grip2,v.purchase);
+    arm(man,point(step,{-.062f,.277f,.071f}),v.elbow,v.hand,v.grip,v.purchase);
     append(m,man,translate(p-up*.012f)*scale({side*size,size,1.06f*size}));
 }
 
@@ -968,55 +1202,118 @@ void garland(Mesh& m,V3 p,float d) {
     tube(m,loop,OCHRE,8);
 }
 
-// Leg stations from the near and far sides of the sculpted barrel.
-// The hind limb folds forward at the stifle then back at the hock.
-// On the loaded limbs the weight bears on the fetlock, steep pastern
-// and finally a flattened wedge with a broad toe and low heel.
-void charger(Mesh& a,float s,int beat,Tint stone) {
+// Sample blended muscle masses on a local lattice. Extract a common
+// surface through the barrel and the four joints, keeping the separate
+// hoof wall, forelock and tack clear of this smoothed stone.
+struct Carving {
+    static constexpr int nx=106,ny=112,nz=58;
+    static constexpr float h=.008f;
+    static constexpr V3 origin{-.428f,-.006f,-.232f};
+    std::vector<float> field=std::vector<float>(nx*ny*nz,1);
+    // Long axis from a to b. The second axis runs through the visible
+    // plane of the stone and the third goes down into the relief.
+    void mass(V3 a,V3 b,float radius,float depth,float join) {
+        V3 centre=.5f*(a+b),axis=normalize(b-a);
+        V3 right=normalize(cross({0,0,1},axis)),normal=cross(axis,right);
+        float length=.5f*polis::length(b-a);
+        float unit=std::min(length,std::min(radius,depth));
+        float pad=std::max(.019f,join);
+        V3 reach={fabsf(axis.x)*length+fabsf(right.x)*radius+fabsf(normal.x)*depth,
+                  fabsf(axis.y)*length+fabsf(right.y)*radius+fabsf(normal.y)*depth,
+                  fabsf(axis.z)*length+fabsf(right.z)*radius+fabsf(normal.z)*depth};
+        V3 lo=(centre-origin-reach*(1+pad/unit))/h,hi=(centre-origin+reach*(1+pad/unit))/h;
+        for(int z=std::max(0,int(lo.z));z<=std::min(nz-1,int(hi.z));z++)
+            for(int y=std::max(0,int(lo.y));y<=std::min(ny-1,int(hi.y));y++)
+                for(int x=std::max(0,int(lo.x));x<=std::min(nx-1,int(hi.x));x++) {
+                    V3 p=origin+h*V3{float(x),float(y),float(z)}-centre;
+                    V3 q{dot(p,axis)/length,dot(p,right)/radius,dot(p,normal)/depth};
+                    float d=unit*(polis::length(q)-1);
+                    float& f=field[(z*ny+y)*nx+x];
+                    float w=std::max(0.f,join-fabsf(f-d));
+                    f=std::min(f,d)-w*w*.25f/join;
+                }
+    }
+    void cut(Mesh& m,Tint stone) const {
+        struct Sample{V3 p,n;};
+        std::vector<Sample> surface(field.size());
+        constexpr int step[]{1,nx,nx*ny};
+        constexpr V3 dir[]{{1,0,0},{0,1,0},{0,0,1}};
+        constexpr int corner[]{0,1,nx,nx+1,nx*ny,nx*ny+1,nx*ny+nx,nx*ny+nx+1};
+        for(int z=0;z<nz-1;z++) for(int y=0;y<ny-1;y++) for(int x=0;x<nx-1;x++) {
+            int id=(z*ny+y)*nx+x;
+            unsigned mask=0;
+            for(int k=0;k<8;k++) mask|=unsigned(field[id+corner[k]]<0)<<k;
+            if(!mask||mask==255) continue;
+            V3 p{},gradient{};
+            int count=0;
+            for(int d=0;d<3;d++) for(int k=0;k<8;k++) if(!(k&(1<<d))) {
+                int j=id+corner[k];
+                float f=field[j],g=field[j+step[d]];
+                gradient+=dir[d]*(g-f);
+                if((f<0)==(g<0)) continue;
+                V3 base{float(k&1),float((k>>1)&1),float(k>>2)};
+                p+=base+dir[d]*(f/(f-g));
+                count++;
+            }
+            surface[id]={origin+h*(V3{float(x),float(y),float(z)}+p/float(count)),normalize(gradient)};
+            for(int d=0;d<3;d++) {
+                if((field[id]<0)==(field[id+step[d]]<0)) continue;
+                int j=step[(d+1)%3],k=step[(d+2)%3];
+                if(field[id]>0) std::swap(j,k);
+                auto a=surface[id],b=surface[id-j],c=surface[id-j-k],e=surface[id-k];
+                m.smooth(a.p,b.p,c.p,a.n,b.n,c.n,MARBLE,stone);
+                m.smooth(a.p,c.p,e.p,a.n,c.n,e.n,MARBLE,stone);
+            }
+        }
+    }
+};
+
+void charger(Mesh& a,Carving& body,float s,int beat,Tint stone) {
     float z=.078f*s;
     bool raised=beat==1?s>0:beat==2?s<0:false;
     auto toe=[&](V3 ankle,float angle) {
         Mesh foot;
-        form(foot,{{-.068f,.023f,.033f,.025f},{-.061f,.024f,.032f,.026f},
-           {-.042f,.017f,.026f,.022f},{-.034f,.015f,.024f,.021f}},
-           0,MARBLE,0x987765);
-        form(foot,{{-.04f,.015f,.023f,.019f},{-.031f,.012f,.021f,.018f},
-             {-.015f,.007f,.014f,.015f},{.002f,0,.021f,.02f},
-             {.018f,0,.017f,.016f}},0,MARBLE,stone);
+        form(foot,{{-.068f,.022f,.029f,.025f},{-.064f,.023f,.032f,.026f},
+           {-.061f,.023f,.036f,.029f},{-.052f,.02f,.031f,.026f},
+           {-.041f,.017f,.026f,.024f},{-.036f,.014f,.025f,.022f},
+           {-.034f,.013f,.022f,.021f}},0,MARBLE,0x886146);
+        form(foot,{{-.04f,.014f,.022f,.021f},{-.037f,.014f,.025f,.022f},
+             {-.031f,.012f,.024f,.02f},{-.023f,.008f,.017f,.017f},
+             {-.007f,.003f,.017f,.017f},{.002f,0,.021f,.02f},
+             {.015f,0,.017f,.016f}},0,MARBLE,stone);
         append(a,foot,translate(ankle)*rotZ(angle));
     };
-    auto tendon=[&](V3 knee,V3 ankle) {
-        V3 d=normalize(ankle-knee),n={-d.y,d.x,0};
-        auto q=[&](float f){return mix(knee,ankle,f);};
-        tube(a,{{q(-.05f),.022f},{q(.015f),.024f},{q(.16f),.02f},{q(.31f),.016f},
-              {q(.79f),.014f},{q(.896f),.017f},{ankle,.021f}},MARBLE,13,stone);
-        tube(a,{{knee,.012f},{q(.18f)-n*.014f,.008f},{q(.73f)-n*.013f,.006f},
-              {ankle-n*.01f,.013f}},MARBLE,8,stone);
+    auto lower=[&](V3 k,V3 ankle,float angle) {
+        V3 d=normalize(ankle-k),n={-d.y,d.x,0};
+        body.mass(k-.02f*d,k+.031f*d,.027f,.024f,.014f);
+        V3 outer{0,0,.017f*s};
+        body.mass(k+outer-.016f*d+n*.008f,k+outer+.021f*d,.017f,.014f,.009f);
+        body.mass(k+outer*.62f+.018f*d,ankle+outer*.5f,.009f,.01f,.007f);
+        body.mass(k-.021f*d,ankle+.029f*d,.016f,.015f,.013f);
+        body.mass(k-n*.012f,ankle-n*.013f,.008f,.011f,.008f);
+        body.mass(ankle-.025f*d,ankle+.018f*d,.021f,.019f,.013f);
+        body.mass(ankle-n*.017f-.019f*d,ankle-n*.013f+.009f*d,.013f,.016f,.01f);
+        toe(ankle,angle);
     };
-    V3 shoulder{.123f,.537f,z},point{.227f,.425f,z},elbow{.163f,.352f,z};
-    V3 knee{.186f+.06f*s,.221f,z},ankle{.183f+.085f*s,.068f,z};
+    V3 elbow{.166f,.354f,z},knee{.186f+.06f*s,.221f,z},ankle{.183f+.085f*s,.068f,z};
     if(raised) {
-        elbow.x+=.05f;
+        elbow.x+=.043f;
         knee={.351f,.311f,z};
         ankle={.294f,.174f,z};
     } else if(beat) {
         knee.x=.174f-.025f*s;
         ankle.x=.122f-.037f*s;
     }
-    tube(a,{{shoulder,.059f},{{.15f,.5f,z},.084f},{{.185f,.464f,z},.096f},
-        {point,.075f},{mix(point,elbow,.48f),.065f},{elbow,.053f},
-        {mix(elbow,knee,.25f),.046f},{mix(elbow,knee,.51f),.036f},
-        {mix(elbow,knee,.84f),.022f},{knee,.024f}},MARBLE,18,stone);
-    // Relief of scapular spine and the outside of the knee.
-    tube(a,{{{.084f,.583f,z},.027f},{{.111f,.536f,z*1.51f},.041f},
-         {{.14f,.476f,z*1.68f},.049f},{{.186f,.421f,z*1.71f},.035f},
-         {{.198f,.399f,z*1.31f},.028f}},MARBLE,14,stone);
-    ellipsoid(a,knee,{.026f,.025f,.024f},MARBLE,14,8,stone);
-    tendon(knee,ankle);
-    toe(ankle,raised?-.68f:0);
+    // An oblique blade and the long triceps turning behind the elbow.
+    body.mass({.103f,.596f,z},{.234f,.352f,z},.092f,.082f,.054f);
+    body.mass({.084f,.587f,z*1.32f},{.193f,.366f,z*1.65f},.042f,.056f,.042f);
+    body.mass({.224f,.491f,z},elbow-up*.037f,.06f,.058f,.037f);
+    V3 d=normalize(knee-elbow);
+    body.mass(elbow-.051f*d,knee+.008f*d,.041f,.038f,.027f);
+    body.mass(elbow,knee+.019f*d,.028f,.025f,.016f);
+    lower(knee,ankle,raised?-.68f:0);
     bool lifting=beat&&!raised;
-    V3 hip{-.249f,.506f,z},stifle{-.174f,.359f,z};
-    V3 hock{-.265f+.04f*s,.233f,z};
+    V3 stifle{-.174f,.354f,z},hock{-.265f+.04f*s,.233f,z};
     ankle={-.254f+.078f*s,.068f,z};
     if(lifting) {
         stifle.x=-.121f;
@@ -1026,37 +1323,33 @@ void charger(Mesh& a,float s,int beat,Tint stone) {
         hock.x=-.304f;
         ankle.x=-.374f;
     }
-    tube(a,{{{-.253f,.612f,.073f*s},.038f},{{-.251f,.579f,z},.079f},
-        {hip,.11f},{{-.241f,.432f,z},.098f},{mix(hip,stifle,.77f),.083f},
-        {stifle,.059f},{mix(stifle,hock,.27f),.051f},
-        {mix(stifle,hock,.71f),.03f},{hock,.024f}},MARBLE,18,stone);
-    tube(a,{{{-.292f,.533f,.124f*s},.035f},{{-.294f,.466f,.131f*s},.042f},
-          {{-.263f,.401f,.139f*s},.039f},{stifle+V3{-.035f,.002f,.037f*s},.028f},
-          {mix(stifle,hock,.48f)+V3{-.017f,0,0},.029f},
-          {hock+V3{-.019f,.007f,0},.014f}},MARBLE,12,stone);
-    ellipsoid(a,hock,{.029f,.024f,.026f},MARBLE,14,7,stone);
-    tendon(hock,ankle);
-    toe(ankle,lifting?-.43f:0);
+    // Quadriceps running forward to the stifle. The longer back edge
+    // contracts into the cord standing clear behind the point of hock.
+    body.mass({-.265f,.616f,z},{-.219f,.323f,z},.111f,.098f,.046f);
+    body.mass({-.271f,.551f,z*1.42f},stifle+V3{0,-.035f,z*.5f},.07f,.057f,.045f);
+    body.mass({-.306f,.543f,z*1.49f},stifle+V3{-.061f,-.021f,.021f*s},.048f,.043f,.023f);
+    d=normalize(hock-stifle);
+    body.mass(stifle-.06f*d,mix(stifle,hock,.868f),.055f,.05f,.029f);
+    body.mass(stifle,hock+.02f*d,.033f,.029f,.021f);
+    body.mass(stifle+V3{-.069f,.023f,0},hock+V3{-.018f,-.009f,0},.022f,.018f,.015f);
+    body.mass(stifle+V3{-.038f,.015f,.038f*s},hock+V3{-.014f,.003f,.011f*s},.018f,.018f,.017f);
+    body.mass(hock+V3{-.018f,.027f,0},hock+.024f*d,.022f,.022f,.013f);
+    lower(hock,ankle,lifting?-.43f:0);
 }
 
 void horse(Mesh& m,bool rider,int beat,int variant) {
-    Mesh a,barrel;
+    Mesh a;
+    Carving body;
     Tint stone=variant==0?0xf7d29f:variant==1?0xc1855e:0xfaf0dc;
     Tint hair=variant==0?0x9d6448:variant==1?0x503429:0xac8666;
-    // A broad chest, dipped back and lifted croup. The sections are
-    // carried along the spine then turned horizontal in the panel.
-    form(barrel,{{-.37f,-.499f,.028f,.037f},{-.357f,-.50f,.073f,.086f},
-       {-.327f,-.502f,.114f,.119f},{-.292f,-.506f,.137f,.136f},
-       {-.244f,-.509f,.143f,.142f},{-.183f,-.499f,.142f,.14f},
-       {-.117f,-.477f,.143f,.141f},{-.067f,-.466f,.144f,.145f},
-       {.035f,-.463f,.155f,.155f},{.107f,-.476f,.169f,.156f},
-       {.162f,-.483f,.17f,.149f},{.219f,-.484f,.138f,.127f},
-       {.263f,-.486f,.093f,.091f},{.282f,-.495f,.034f,.045f}},0,MARBLE,stone);
-    append(a,barrel,rotZ(-PI*.5f));
-    form(a,{{.426f,.174f,.079f,.078f},{.474f,.168f,.112f,.112f},
-       {.545f,.164f,.128f,.13f},{.6f,.17f,.136f,.121f},{.668f,.187f,.131f,.103f},
-       {.717f,.216f,.117f,.084f},{.761f,.243f,.106f,.076f},{.798f,.271f,.089f,.068f},
-       {.823f,.296f,.069f,.056f},{.831f,.312f,.032f,.029f}},0,MARBLE,stone);
+    body.mass({-.364f,.495f,0},{.262f,.454f,0},.141f,.145f,.042f);
+    body.mass({-.371f,.501f,0},{-.09f,.488f,0},.141f,.14f,.044f);
+    body.mass({-.131f,.453f,0},{.282f,.501f,0},.156f,.15f,.048f);
+    body.mass({.123f,.398f,0},{.244f,.757f,0},.122f,.12f,.044f);
+    body.mass({.163f,.534f,0},{.265f,.808f,0},.112f,.087f,.037f);
+    body.mass({.132f,.661f,0},{.368f,.815f,0},.086f,.071f,.033f);
+    for(float s:{1.f,-1.f}) charger(a,body,s,beat,stone);
+    body.cut(a,stone);
     // Underjaw, eye socket, fine bridge and two lips round the bit.
     form(a,{{.585f,.449f,.026f,.028f},{.594f,.45f,.042f,.041f},
          {.611f,.456f,.05f,.048f},{.633f,.454f,.06f,.05f},
@@ -1082,15 +1375,20 @@ void horse(Mesh& m,bool rider,int beat,int variant) {
             {{.469f,.66f,.035f*s},.008f},{{.478f,.667f,0},.007f}},BLUE_PAINT);
         for(V3 q:{V3{.43f,.62f,.046f*s},V3{.359f,.742f,.092f*s}})
             ellipsoid(a,q,{.015f,.016f,.009f},GOLD,12,6);
-        charger(a,s,beat,stone);
     }
-    for(int i=0;i<15;i++) {
-        float f=i/14.f, u=f*(2-f);
+    for(int i=0;i<14+variant;i++) {
+        float f=i/float(13+variant), u=f*(2-f);
         V3 p{.305f-.26f*u+.0041f*sinf(i*2.54f),.823f-.209f*f*f+.005f*cosf(i*1.83f),0};
-        tube(a,{{p,.017f},{p+V3{-.018f,.028f,.028f},.023f},
-            {p+V3{-.036f,.026f,.054f},.02f},{p+V3{-.038f,-.003f,.073f},.021f},
-            {p+V3{-.032f,-.029f,.086f},.018f},{p+V3{-.014f,-.054f,.092f},.014f},
-            {p+V3{-.01f+.012f*sinf(i*1.76f),-.077f+.015f*cosf(i),.091f},.006f}},MARBLE,10,hair);
+        float bend=.023f*cosf(3*i+.59f*variant);
+        std::vector<Knot> curl;
+        for(int j=0;j<=16;j++) {
+            float v=j/16.f;
+            V3 offset{-.034f*sinf(v*PI*1.44f)-.057f*v*v+bend*v,
+                .052f*sinf(PI*v)-(.102f+.029f*sinf(i*1.2f))*v*v,
+                .103f*(1-powf(1-v,2.8f))};
+            curl.push_back({p+offset,.019f+.004f*sinf(PI*v)-.017f*powf(v,3.4f)});
+        }
+        tube(a,curl,MARBLE,10,hair);
     }
     for(int i=0;i<9;i++) {
         float g=i*.009f,k=beat?.028f:.003f;
@@ -1112,12 +1410,24 @@ void horse(Mesh& m,bool rider,int beat,int variant) {
         Mesh thigh;
         leg(thigh,{-.097f,.636f,.148f},{.064f,.507f,.198f},{-.027f,.30f,.185f});
         append(a,thigh,translate({-.013f,.097f,.019f})*scale({.82f,.82f,.84f}));
-        V3 fist{.123f,.702f+.033f*variant,.13f};
-        arm(a,{-.048f,.839f,.047f},{-.051f+.014f*variant,.709f,.113f},fist);
+        V3 fist{.126f,.711f+.024f*variant,.157f};
+        arm(a,{-.048f,.839f,.047f},{-.041f+.014f*variant,.71f,.12f},fist,up,.0069f);
         std::vector<Knot> rein;
+        // The free end bends back over the web of the thumb, leaving
+        // the loaded side taut under the curled fingers.
+        for(int j=0;j<=24;j++) {
+            float u=j/24.f;
+            V3 a0=fist+V3{-.098f,-.062f,.018f},a1=fist+V3{-.072f,.031f,.022f};
+            V3 a2=fist+V3{-.011f,.099f,.003f},a3=fist+up*.034f;
+            V3 q=mix(mix(mix(a0,a1,u),mix(a1,a2,u),u),
+                     mix(mix(a1,a2,u),mix(a2,a3,u),u),u);
+            rein.push_back({q,.0053f+.0011f*u});
+        }
+        rein.push_back({fist-up*.032f,.0064f});
+        fist+=V3{.004f,-.042f,0};
         for(int j=0;j<=26;j++) {
             float u=j/26.f;
-            V3 middle=mix(V3{.22f,.56f,.165f},V3{.317f,.563f,.123f},u);
+            V3 middle=mix(V3{.19f,.557f,.189f},V3{.334f,.558f,.139f},u);
             V3 q=mix(mix(fist,middle,u),mix(middle,V3{.432f,.62f,.05f},u),u);
             rein.push_back({q,.0064f});
         }
@@ -1156,9 +1466,21 @@ Mesh relief(int i,int variant) {
         actor(m,{-.286f,.063f,.055f},.96f,1,l);
         actor(m,{.287f,.063f,.064f},.958f,-1,r);
     };
+    // Solve against the other arm in the installed orientation. The far
+    // actor faces left. Offset and height include the carving's plinth.
+    auto grasp=[&](Pose& l,V3 elbow,V3 wrist,float t,bool far) {
+        V3 q=mix(elbow,wrist,t);
+        V3 centre={(.573f-.958f*q.x)/.96f,q.y*.958f/.96f,
+                   (.009f+1.06f*.958f*q.z)/(1.06f*.96f)};
+        V3 axis=(wrist-elbow)*V3{-1,1,1};
+        if(far){l.hand2=centre;l.grip2=axis;}
+        else {l.hand=centre;l.grip=axis;}
+        l.purchase=.0182f;
+    };
     switch(i) {
     case 0: // a wreath awarded to an athlete
-        woman.elbow2={.17f,.979f,.02f}; woman.hand2={.331f,1.055f,.091f};
+        woman.elbow2={.165f,.99f,.053f}; woman.hand2={.31146f,1.074f,.07174f};
+        woman.grip2=up;
         garland(m,{.095f,1.082f,.128f},.082f);
         stride.lean=.191f+.079f*turn;
         stride.hand2={.313f,.903f+.068f*turn,.081f};
@@ -1170,7 +1492,9 @@ Mesh relief(int i,int variant) {
         stride.lean=.364f+.107f*turn; stride.dress=2;
         lunge.lean=.348f-turn*.091f;
         lunge.lift=.055f+.051f*turn;
-        stride.elbow={.01f,.823f,.103f}; stride.hand={.192f,.799f,.176f};
+        stride.elbow={.139f,.722f,.134f}; stride.hand={.333f,.868f,.172f};
+        lunge.elbow={.133f,.706f,.169f};
+        grasp(lunge,stride.elbow,stride.hand,.821f,false);
         stride.elbow2={.304f,.788f,-.013f};
         stride.hand2={.386f,.883f,.057f};
         pair(lunge,stride);
@@ -1199,8 +1523,9 @@ Mesh relief(int i,int variant) {
         actor(m,{.187f,.065f,.09f},1.004f,1,stride);
         break;
     case 6: // libation at the altar
-        woman.elbow2={.16f,.66f,.076f}; woman.hand2={.248f,.598f,.097f};
-        lunge.elbow2={.17f,.683f,.071f}; lunge.hand2={.25f,.665f,.091f};
+        woman.elbow2={.16f,.697f,.076f}; woman.hand2={.213f,.613f,.097f};
+        lunge.elbow2={.114f,.691f,.118f}; lunge.hand2={.283f,.643f,.098f};
+        lunge.grip2=up;lunge.purchase=.018f;
         lunge.dress=1; lunge.lean=.087f-.055f*turn;lunge.k2=.094f;lunge.f2=.119f;
         lunge.elbow={-.143f,.676f,.113f};lunge.hand={-.038f,.801f+.044f*turn,.161f};
         pair(lunge,woman);
@@ -1211,18 +1536,21 @@ Mesh relief(int i,int variant) {
             {.096f,.131f},{.098f,.122f},{.076f,.093f},{.055f,.013f}},BRONZE,20);
         for(int i=0;i<3;i++)
             ellipsoid(m,{(i-1)*.053f,.597f,.151f},{.027f,.027f,.026f},OCHRE);
+        ellipsoid(m,{-.014f,.668f,.155f},{.021f,.023f,.022f},OCHRE);
         break;
     case 7: // two dancers
         woman.elbow={-.151f,.958f,.078f}; woman.hand={-.107f+.112f*turn,1.088f,.102f};
-        woman.hand2={.254f,.988f,.024f};
+        woman.elbow2={.147f,.947f,.103f};
         lunge.elbow={-.149f,.731f,.076f}; lunge.hand={-.223f,.919f,.102f};
         lunge.dress=1; lunge.lean=-.09f-.073f*turn;
         lunge.lift=.037f; lunge.f1=-.084f;lunge.k1=-.041f;lunge.f2=.118f;lunge.k2=.094f;
-        lunge.elbow2={.181f,.913f,.037f}; lunge.hand2={.298f,1.008f,.073f};
+        lunge.elbow2={.181f,.913f,.057f}; lunge.hand2={.305f,1.031f,.091f};
+        grasp(woman,lunge.elbow2,lunge.hand2,.936f,true);
         pair(woman,lunge);
         break;
     case 8: // the garland carriers
-        woman.hand2={.183f,.813f,.032f};
+        woman.hand2={.184f,.836f,.02075f};woman.grip2={1,0,0};
+        stride.hand2={.25462f,.8244f,.0281f};stride.grip2={1,0,0};
         stride.lean=.107f+.051f*turn;
         stride.dress=1;
         actor(m,{-.294f,.061f,.056f},1,1,woman);
@@ -1725,6 +2053,23 @@ void roofing(Sanctuary& t) {
 }
 
 void cameras(Sanctuary& t) {
+    t.view("seed",{-10.46f,2.44f,.675f},{-10.705f,2.11f,.678f},31);
+    t.view("tear",{-10.44f,2.225f,.461f},{-10.717f,2.102f,.698f},31);
+    t.view("crown",{-10.433f,2.326f,.931f},{-10.867f,2.161f,.853f},32);
+    t.view("votive-leaves",{-11.09f,3.553f,-4.72f},{-11.261f,3.396f,-5.133f},39);
+    t.view("votive-wrap",{-11.42f,3.936f,-4.878f},{-11.56f,3.818f,-5.139f},32);
+    t.view("votive-ribbon",{-11.468f,3.041f,-4.57f},{-11.6f,3.064f,-5.114f},35);
+    t.view("grip",{14.752f,11.952f,10.347f},{14.785f,11.885f,9.928f},35);
+    t.view("rein",{15.151f,11.919f,10.374f},{14.825f,11.871f,9.928f},31);
+    t.view("toes",{14.853f,11.542f,10.051f},{14.675f,11.439f,9.952f},29);
+    t.view("heel",{14.408f,11.229f,10.157f},{14.321f,11.214f,9.877f},39);
+    t.view("clasp",{8.628f,12.276f,10.266f},{8.783f,12.153f,9.888f},31);
+    t.view("race-step",{18.904f,11.287f,10.111f},{18.682f,11.156f,9.83f},35);
+    t.view("wrist",{8.91f,12.213f,10.365f},{8.788f,12.141f,9.887f},34);
+    t.view("grapple",{10.587f,11.943f,10.414f},{10.741f,11.989f,9.96f},33);
+    t.view("wreath",{12.614f,12.059f,10.512f},{12.806f,12.204f,9.88f},37);
+    t.view("sash",{20.051f,11.584f,10.464f},{20.272f,11.711f,9.951f},37);
+    t.view("runner",{18.841f,11.198f,10.629f},{18.567f,11.25f,9.846f},31);
     t.view("west",{-49,6.23f,-1.28f},{-21,9.426f,0},46);
     t.view("east",{49,6.23f,1.28f},{21,9.426f,0},46);
     t.view("west-wall",{-18.84f,3.25f,.43f},{-15.66f,3.83f,-.45f},78);
