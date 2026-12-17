@@ -869,3 +869,18 @@ Use the [inventory](../out/scratch/coast/labels.tsv) with the [earlier table of 
 | galleys | 126 | Both sides of the slip, propped hull, rower grips and pivoting oars read. Shoulder rotation and creases in the tunic need another pass. |
 
 Read 114 for the previous camera route and 122–123 for the full rehearsal, including shot-by-shot weaknesses. A pass in one view cannot cancel a lower score for a different use or a failure to see that action from another lens.
+
+## The landing and the last stair
+
+At `4746cf0` the [registered lenses](../out/scratch/coast/views.tsv) and the [full city](../out/scratch/coast/city.log) agree with these [source hashes](../out/scratch/coast/inputs.txt). The [build](../out/scratch/coast/compile.log) passed the five CPU tests and score check. The 19 modules took 213.638 s on the A40 host. The [inventory](../out/scratch/coast/labels.tsv) keeps all 338 previous names. This assembly contains 48,320 meshes, 88,758,704 unique triangles, 2,385,358 placements and 94 lamps. See [galley](evidence/galleys.md#round-5-panel-key), [roots](evidence/vegetation.md#inspection-10-sheets) and [composition](evidence/director.md#round-7--from-the-stern-to-the-landing) for the three component studies.
+
+| Whole scene test | Result |
+| --- | --- |
+| [Root sections](../out/scratch/coast/vegetation_bearing.log) | Matches the isolated study. One outer sample over 10 mm on the spur, two on the hillside. Maxima 28.3 and 40.6 mm. |
+| [Olive](../out/scratch/coast/vegetation_spur.log), [flame](../out/scratch/coast/effects_check.log) | No intrusion in the seven island and reflection checks. The tips move while the flame bases stay within a fraction of a millimetre. |
+| [Market](../out/scratch/coast/market_check.log), [quay](../out/scratch/coast/quay_check.log), [summit](../out/scratch/coast/acropolis_check.log) | Tests passed. The protected sightline to the temple stays clear over 3,024 rays across 144 frames. |
+| [Cast](../out/scratch/coast/heads.log), [traveller](../out/scratch/coast/entry.log) | 358 heads, 0.20 m guard. Closest in 5 at 9.232 m, in the moving shot at 9.064 m at 857. The traveller now clears the bottom edge at 1151 with 4.72% of frame height to spare. |
+| [Sight](../out/scratch/coast/sight_check.log) | 9,747 of 9,747 rays hit the parapet. Maximum registration error 0.173 px. |
+| [Sweep](../out/scratch/coast/director_check.log) | All eight views, 1,800 frames, 15 moves, 51 rays through the gateway and both holds passed. Closest point 0.7587 m at the revetment at 864. Nearest approach to the doorway 0.9424 m at 1052. Framing marks for the merchant, galley and high temple have minimum edge margins of 4.43%, 2.82% and 11.73%. |
+
+The proof of motion is split across the [technical sweep](../tests/director.cpp) and [review 128](LOG.md#128--from-the-stern-to-the-landing). The visual review uses the previous placements and the same lenses. The placement changes concern the galley and two trees, reviewed in 126 and 127. Neither the clearances nor the framing tests settle the perceived speed at the entry or the cut to the other end of the temple.
