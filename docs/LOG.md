@@ -2913,3 +2913,17 @@ Prioritise **repair and lime, runoff, approach**. Embed laths at both ends and b
 | 719 to 720 | 3 | 3 | Costume and arm connect. Facing, scale and hand height jump at cut. |
 
 Prioritise **helmsman, handoff and cue**. Use pale clothing against stern timber, brace feet, bring both hands to the steering gear as in 1. Let a bent receiver take weight in a clear route to a ship as in 6 and 8. Clear the hand from the awning, align its screen position and turn the respondents to the caller. Smooth skin and very clean hems at close scale. No continuous motion or distant joint verification from these panels.
+
+## 118 · Across the thwarts
+
+**Minimum 3/5 clay and final.** A fresh judge locked the seven [clay sheets](../out/scratch/ships-r5/clay/) before [colour](../out/scratch/ships-r5/colour/), the two target boards and all eight originals. [Panel map and exposures](evidence/ships.md#round-5--cloth-under-tension-and-load-on-the-thwarts) for `768034f`. Four modules in this study. Read each label with the prefix `ships.`.
+
+| Label | Clay | Final | What reads |
+| --- | ---: | ---: | --- |
+| furl | 4 | 4 | Sail 1–12, Contact 1–3, Route 1–8, Motion columns 1–2. Layered hems, stitched patches and tied ends. Weight gathers at the yard. Broad folds beside ref 6. Right sail almost outside Route 6–8. |
+| work | 3 | 3 | Oars 1–12, Contact 7–8. Two oars lie in saddles across thwarts. Loops secure shafts to headed pins. Collar turns angular and evenly gapped with ends hard to follow. |
+| freight | 3 | 3 | Load 1–8. Foot and belly restraints hold amphorae upright. Hollow lips, blunt handle roots and pale damage inside. Apparent wave over inner boards. |
+| plank | 4 | 4 | Load 9–12, Water 3, Contact 4–6 and 9, Motion column 3. Pegged decking on two bearers, axle, cheek, lashes and landing shoe. Even chamfers and bright fittings. |
+| rudders | 4 | 4 | Water 1–2 and 4–6. Quarter oar held by turns. Spine, thin blade edge and pins below surface. Little wear at tip. |
+
+Prioritise **water exclusion, jars, collars**. Investigate the blue and white crests over the floor in Load 3–4 at high waves. Blend the handle roots into the shoulder and keep slip damage close to contacts as in 3, 4 and 6. Round turns and show a finished end at Oars 11–12. At 1584, 1620 and 1655 the visible lashings and axle hold with the moving yard and bridge. Continuous motion, steering travel and loading under weight remain unverified.
