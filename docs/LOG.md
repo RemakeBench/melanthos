@@ -3562,3 +3562,21 @@ Prioritise **motion, bedding and bronze contact**. Shorten exposure or ease the 
 | Late 4 | L4 R2 | 4/4 | 3/3 | Strong opening, then a prominent strip of red cloth enters. |
 
 Sandals meet the shadows, cloth turns around the torso and the speaker bends both elbows. Woven goods, pottery and the loaded cart give the crossing a purpose. Prioritise **a response, open ground and cloth**. Turn a companion toward the call, keep distant walkers clear of the head from 696 to 708 and show a lighter weave over the edge support. Compare 3 and 5. The late trials stop at 719. They leave the actual cut, continuity, small joints, hem thickness and wear untested.
+
+## 150 · From the lane to the reply
+
+**Minimum 3/5 clay and final. Signal and cut both 4/5.** A new reader inspected the [second sheet](../out/scratch/market-cut/clay-2.png), [walk](../out/scratch/market-cut/clay-walk.png), [join](../out/scratch/market-cut/clay-call.png), [two poses](../out/scratch/market-cut/clay-poses.png), [native detail](../out/scratch/market-cut/clay-hand.png), [arc](../out/scratch/market-cut/arc-clay.png) and [previous join](../out/scratch/closing/clay-call.png) in clay before their colour pairs, [reply](../out/scratch/market-cut/reply.png), both boards and eight originals. The market lens in `fbf51ca` is preferred.
+
+| Subject | Clay | Final | Reading |
+| --- | ---: | ---: | --- |
+| [575–576](../out/scratch/market-cut/colour-2.png) | 4 | 4 | Path and pottery carry the eye from shade to the square despite reversing from sea to hill. |
+| [Move 576–719](../out/scratch/market-cut/colour-walk.png) | 3 | 3 | Good parallax at cart and counter. Late lift sacrifices hill and depth. |
+| Gait 696–719 | 3 | 3 | Passing figures obscure the feet of the walker in turquoise. Arms stiff. |
+| Signal 705–729 | 4 | 4 | The hand rises from face height, the arms open and the chorus reaches back. |
+| [Caller and companions](../out/scratch/market-cut/colour-call.png) | 3, 3 | 3, 3 | Grounded sandals, stiff stance and ridged cloth. Two conversations, basket and animal visible. Evenly spaced poses. |
+| Cut 719–720, [alternative](../out/scratch/closing/colour-call.png) | 4, 3 | 4, 3 | In the new view the hands, head and garment carry over. In the previous view the palm crosses the shade. |
+| [Arc 108–1799](../out/scratch/market-cut/arc-colour.png) | 4 | 4 | Cargo to clay and caller to chorus read. Bowl to theatre abrupt in this sampling. Convincing return to the harbour. |
+| [Market 648, 719](../out/scratch/market-cut/colour-poses.png) | 4, 3 | 4, 3 | Woven baskets, lashings, thick rims and spokes seated in a hub. Smooth earth, even stalls and sparse traffic in the exit. |
+| [Native hand 719](../out/scratch/market-cut/colour-hand.png) | 3 | 3 | Raised palm clear. Soft articulation in wrist and fingers, noisy edges. |
+
+Prioritise **weight and reaction, lift timing and wear**. Turn the shoulder and shift weight, ease out the folds and stagger responses. Spread more of the rise through 648–696. Work scuffs into the ground, wear into wood and show the tied crosspiece. Compare 3–5 for the market, steps and lane. The judge could not establish sliding, continuous camera speed or music sync.
