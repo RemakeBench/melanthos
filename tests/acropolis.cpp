@@ -12,6 +12,59 @@
 using namespace polis;
 
 namespace {
+// Inspect both sides of each hidden bearing. A downward ray starts
+// inside the through stone and hits the rock. An upward one starts
+// in the rock and touches the underside of the stone, 2 mm into its
+// bed. A broken arris or an end joint may leave one sample uncovered.
+int support(const Scene& s){
+    struct Cut {float start;int rows;};
+    int samples=0,contact=0,failed=0,beds=0,open=0;
+    auto ledges=[&](int index,std::initializer_list<Cut> survey){
+        bool diagonal=index==6;
+        float side=index&1?-1:1;
+        auto last=survey.end()-1;
+        for(auto at=survey.begin();at!=last;at++){
+            float y=diagonal?77-6.397f-.485f*at->rows:49+index*7-.589f-.445f*at->rows;
+            int joined=0;
+            for(float u:{.17f,.31f,.45f,.62f,.81f}){
+                float x=mix(at->start,at[1].start,u),reach=.414f;
+                auto paired=[&](float x){
+                    V3 p{48+side*(10+reach),y,-19-4.f*index-x-(index==4?3.29f:0.f)};
+                    if(diagonal)p={55.079f+.70710678f*(x+reach),y,-35.161f+.70710678f*(reach-x)};
+                    plant_test::Ray a{p+V3{0,.064f,0},{1.e-6f,-1,1.e-6f}};
+                    plant_test::Ray b{p-V3{0,.038f,0},{1.e-6f,1,1.e-6f}};
+                    for(auto* ray:{&a,&b})ray->cast(s,[](auto label){return label=="acropolis.turns";});
+                    return fabsf(a.best-.064f)<.001f && fabsf(b.best-.036f)<.001f;
+                };
+                ++samples;
+                if(paired(x))++joined;
+                else{
+                    int nearby=paired(x-.06f)+paired(x+.06f);
+                    std::printf("Break in seat %d near x=%.4f y=%.4f, neighbours at 60 mm %d/2\n",
+                                index,x,y,nearby);
+                    open+=nearby!=2;
+                }
+            }
+            if(joined<4){
+                ++failed;
+                std::printf("Seat %d x %.3f y %.3f, only %d/5 pairs\n",index,at->start,y,joined);
+            }
+            contact+=joined;
+            beds++;
+        }
+    };
+    ledges(0,{{0,9},{1.78f,7},{3.34f,8},{5.04f,6},{6.78f,4},{8,0}});
+    ledges(1,{{0,10},{2.19f,8},{4.06f,6},{5.89f,4},{8,0}});
+    ledges(2,{{0,10},{1.42f,8},{3.51f,6},{5.14f,7},{6.29f,5},{8,0}});
+    ledges(3,{{0,9},{1.23f,7},{2.83f,5},{4.65f,7},{6.38f,5},{8,0}});
+    ledges(4,{{0,16},{1.26f,12},{2.29f,9},{3.39f,6},{4.71f,0}});
+    ledges(5,{{0,8},{1.34f,6},{2.43f,4},{4,0}});
+    ledges(6,{{0,7},{1.37f,6},{2.72f,4},{4.331f,0}});
+    std::printf("Bearing pairs %d/%d at 2 mm embedment +/-1 mm, %d/%d seats below 4/5\n",
+                contact,samples,failed,beds);
+    return failed+open;
+}
+
 int lane(const Scene& s) {
     int samples=0,bad=0;
     // A centre and three pairs of offsets on each transverse step.
@@ -82,6 +135,12 @@ int drain(const Scene& s){
                 if(fabsf(.156f-ray.best)>.021f){
                     if(bad<8)std::printf("Outlet %d at %.3f %.3f %.3f difference %.4f m\n",
                             i+1,p.x,p.y,p.z,.156f-ray.best);
+                    if(bad<8 && ray.id!=NONE){
+                        auto pose=inverse(s.placementInstance(ray.id).inv);
+                        std::printf("%s at %.3f %.3f %.3f spans %.3f %.3f %.3f\n",
+                            std::string(s.label(ray.id)).c_str(),pose.p.x,pose.p.y,pose.p.z,
+                            length(pose.x),length(pose.y),length(pose.z));
+                    }
                     ++bad;
                 }
             }
@@ -255,7 +314,8 @@ int main(int argc,char** argv)try{
     if(argc!=2)throw std::runtime_error("expected a city cache path");
     auto s=Scene::load(argv[1]);
     s.update(0,FILM_SHUTTER);
-    int failed=lane(s);
+    int failed=support(s);
+    failed+=lane(s);
     failed+=channel(s);
     failed+=drain(s);
     failed+=coping(s);

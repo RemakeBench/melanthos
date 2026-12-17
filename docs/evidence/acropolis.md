@@ -337,3 +337,47 @@ Run `build/acropolis-r6/check build/acropolis-r6/city.bin` using the CMake acrop
 All final panels are uncropped 832 × 468 previews from the same cache, seed 42, three indirect bounces, 1/60 s shutter and time zero on the dev RTX A4500. Scope E uses the view from film frame 1008 with the scene at time zero. Scope F keeps the harbour eye in 8 with `--target 48,61,-29 --vfov 12.1 --focus 278`. The clay batch took 13.335 s plus 6.429 s for the extra lens at 7 spp and −0.54 EV. The four clay sheet panel widths in table order are 314, 338, 306 and 342 px.
 
 The matching colour batch at 11 spp and zero EV took 19.902 s plus 6.278 s for scope F. To limit storage, the sheets carry the same frames at panel widths 267, 287, 260 and 291 px. In foot C–E a sloping band now crosses the short steps in the bed. In inner A and B the low edge runs free beneath the rock, with the high overhang still visible. Rock G and H show the former dark slots interrupted by broken stone. A narrow cleft remains on the east and the closer west spur hides part of the wall foot. Several of the smaller projections are angular. Scope C and F retain the exposed temple columns and show how much wall the higher shoulders cover. The upper runs still look narrow from the harbour, and walkers on the lower flight are difficult to distinguish at this scale.
+
+# The stepped foundations · Round 7
+
+## Construction
+
+The six switchbacks and the oblique east corner now share a single stepped section between the rock and the wall. The former upper shell of loose rock rose independently of the dressed ledges. Its sharp ends projected in front of the stones. The new section sets the cut height and the number of masonry courses together. The width of the damp-stained first course leaves a margin of exposed rock. The next strip falls away to shed water. Fractures return around the exposed ends. The stone ledges carry scales of chipped limestone, weeds and sparse thorn. The corbel courses above the diagonal have a more gradual change in projection.
+
+The wall of the inner curb now uses long inclined stretchers bedded under a projecting cap. The sloping channel has a deeper lip reaching into the stair bed. A short two-part heel follows the change in fall where the flight enters the level gutter. Above the valley the capstones have a brighter finish and the drip projects another 98 mm outwards. The walking line has the same width.
+
+## Panel guide
+
+Read the [clay sheets](../../out/scratch/acropolis-r7/clay/) before their [colour matches](../../out/scratch/acropolis-r7/colour/), across then down. The revised label is `acropolis.turns`. Terrain, stair levels, route and temple geometry are unchanged by this round. The [inventory](../../out/scratch/acropolis-r7/labels.tsv), [camera list](../../out/scratch/acropolis-r7/views.tsv) and [source hashes](../../out/scratch/acropolis-r7/inputs.txt) are for the partial assembly. Unnumbered names take the prefix `acropolis-` except where `terrain-` is specified. The four standard suffixes are face, oblique, join and detail in order.
+
+| Sheet | Panels | Camera names | Inspect |
+| --- | --- | --- | --- |
+| returns | A–F | abut-0 through abut-5 | Outside walls ascending in order, dressed seats against both flanks of the spur |
+| returns | G–H | terrain-rebate-join, terrain-rebate-detail | East and west cuts from the viewpoints of the earlier cleft studies |
+| seat | A–D | ledge, four standard suffixes | Cut at the third turn, horizontal bearing, lip and angular step between adjacent seats |
+| seat | E–H | spring, four standard suffixes | East and west ends of the two highest returns, two angles each |
+| inside | A–D | seats, crevice, seam, rake | Inclined cap, inner lip, joints and reverse downhill |
+| inside | E–H | outfall, four standard suffixes | Channel from the flight into the landing, heel and view up the slot |
+| drop | A–D | inlet, run-oblique, run-join, throat | Third landing from the incoming channel to the projecting spout under the lintel |
+| cleft | A–D | terrain-bench, four standard suffixes | Earlier terrain bench poses, showing the cut below the wall, from both directions |
+| cleft | E–F | diagonal, saddle | Projecting corner and the lower bed beneath it |
+| scope | A–C | 3, 8, terrain-film-648 | Angle from the market and harbour, then the moving market camera at 21.6 s |
+| scope | D–F | lens-3, lens-8, turns-oblique | Same still eyes with 24° and 13° vertical lenses on the ascent, then high side view |
+
+## Iteration and checks
+
+The [first neutral](../../out/scratch/acropolis-r7/survey.png) and [first colour](../../out/scratch/acropolis-r7/try.png) pass used the terrain and acropolis only. Read abut-0 to abut-5, diagonal, saddle, terrain-bench in standard order, terrain-rebate-join and -detail, market and turns-oblique. At 736 × 414, 3 bounces, 7 and 10 spp, −0.63 and zero EV, the two batches took 4.219 and 5.836 s. Cache construction took 57.981 s. The exposed western end had a faceted fan and the eastern return ended abruptly. A second build carried the split faces around the corners and lowered the bed under the first course of the eastern return.
+
+The [second clay study](../../out/scratch/acropolis-r7/middle.png) shows terrain-rebate-detail then -join, abut-4 and -5, and the ledge, spring and outfall groups in standard order. The earliest close views of the ledge and western end looked straight into the neighbouring spur. Several final cameras move higher. The intermediate 656 × 369 study used 2 bounces, 6 spp and −0.54 EV. Construction took 57.330 s and rendering 2.911 s. Two height probes found the diagonal heel projecting over the preceding return drain at X 55.62 and 55.66. The final heel recedes behind the channel here. Neither the terrain nor the channel moved.
+
+## Final assembly and limits
+
+On studio the frozen executable `build/acropolis-r7/render` built `build/acropolis-r7/district.bin` with `--only acropolis,terrain,temple,agora`, cache, inventory and camera export in 64.863 s. The assembly has 20,649 meshes, 20,994,777 unique triangles and 912,164 instances, of which 20,287 are `acropolis.turns`. The quarry seed remains 0x504f525441, the foundation seed is 1951037 plus 29 times its index. The diagonal is index 6. The partial assembly deliberately omits people, town, ships, market stalls and several other layers. The empty harbour and town pads in scope are outside this test.
+
+All final frames use the same cache on the studio A40, preview, three indirect bounces, seed 42, shutter 1/60 s and time zero except scope C. The 35-view comma batch at 944 × 531 ran for 14.521 s at 8 spp and −0.654 EV in clay, then 17.729 s at 13 spp and zero EV in colour. Scope C used the same settings with `--shot terrain-film-648 --time 21.6`, 2.263 and 2.401 s. The additional drop angles used 704 × 396 at the same sample counts, 2.249 and 2.540 s. The uncropped display widths are 336 px for returns, 348 for seat, 338 for inside, 249 for drop, 342 for cleft and 364 for scope.
+
+The [district results](../../out/scratch/acropolis-r7/access.txt) come from `build/acropolis-r7/check build/acropolis-r7/district.bin`, a frozen copy of the CMake acropolis_check target. The new survey shoots short rays from inside the lowest course and inside its seat, in opposite directions. Four or more of the five pairs on each of the 29 horizontal cuts must find both surfaces at the expected 2 mm embedment within 1 mm. Of 145 pairs, 143 did so directly. The two exceptions occur on the first and fourth returns at coordinates 7.7682 and 5.7226 m along their walls. All four neighbours at ±60 mm meet the specified depth. These samples are consistent with local breaks at joints. They cannot certify continuous buried support or the stability of the masonry.
+
+The 1,680 tread, 720 channel, 1,715 return drain, 1,100 coping and 1,293 landing and doorway samples all pass. The 18 gateway checks across 1063–1068 and the fixed-eye 3,024 temple rays across 576–719 are clear in this assembly. The route and drain probes inspect geometry. They do not track pedestrian footfalls or flowing water.
+
+Compare the three rising seats in cleft F with the previously exposed spike. Seat D, F and H resolve the projecting stone edge over the native cut. In seat C a foreground mass still masks part of the horizontal joint. A narrow dark split remains where the west ledge meets the cliff in returns H. The projecting courses in cleft E still form strong bands. Inside E–H and drop A–D show how runoff leaves the rising stretch and crosses to the outlet. The upper flights remain more distinct in the market view than from the harbour at dusk.
