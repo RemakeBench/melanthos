@@ -3398,3 +3398,17 @@ Prioritise **wrists and palms, weight shifts and audience movement**. Shape the 
 | Sill, fastening | 3, 4 | 3, 4 | E2–4, 7–12, 14. Fresh stone at crossing. Bar bridges metal keepers, pulls and studs visible outside. |
 
 Prioritise **parapet bonding, sill fit and the hatch recess**. Break the vertical joints across courses and flatten the bearing surfaces. Keep the swing clear while tightening the heel fit and wearing the crossing. Turn the straps around their fasteners and smooth the rim by hand. Compare 7, then 1, 3 and 8. Motion, locking and concealed joints are unproven.
+
+## 142 · A beat with the full figure
+
+**Minimum 2/5 clay and final across the three proposals. M and R each have a minimum of 3.** A fresh judge read [Approach](../out/scratch/director-r10/approach-clay.png) and [Detail](../out/scratch/director-r10/detail-clay.png) in clay before [Approach](../out/scratch/director-r10/approach-colour.png) and [Detail](../out/scratch/director-r10/detail-colour.png) in colour, both boards and originals 1–8. Columns left to right are the lens at `968af6d`, A with a lower aim and B with the slower turn into the downbeat. [Samples](../out/scratch/director-r10/third-frames.log) at 1152, 1188, 1206, 1215, 1224, 1233, 1241, 1251 and 1259. Detail shows 1224, 1233 and 1241.
+
+| Subject | L clay, final | M clay, final | R clay, final |
+| --- | --- | --- | --- |
+| Eaves to statue | 3, 3 | 4, 4 | 4, 4 |
+| Whole offering 1224–1241 | 2, 2 | 3, 3 | 4, 4 |
+| Bowl approach | 4, 3 | 3, 3 | 3, 3 |
+
+The upper order spans the fluted columns. The bronze woman offers a bowl from a metal plate on a stepped base. L crops the foot throughout the beat. In M, the worshippers and a distant shrine still compete for attention. R keeps the figure large and complete through the beat, with one worshipper giving scale.
+
+Prioritise **R’s framing, the push to the bowl and bronze finish**. Keep the whole figure on the downbeat. Ease the acceleration after 1241 and check contrast against the columns at 1251. Vary the thick folds, tame the glare and weather the pedestal. Compare 2. The samples cannot establish continuous speed, music sync or the cut to macro.
