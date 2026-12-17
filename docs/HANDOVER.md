@@ -955,3 +955,24 @@ The [inventory for the new rehearsal](../out/scratch/closing/labels.tsv) has 340
 | [Cameras](evidence/director.md) | 128, 133, 139 | The east mole lines up the two bows and lamp trails. The western transfer is now seen behind a boat. The closer grip studies in 124 still describe the action. |
 | [People](evidence/life.md) | 140 | The red leader cues four nearby performers and seven opposite. The first answer reads in view 5. Hands and elbows remain stiff and movement at the edge of the crowd needs separate evidence. |
 | [Circuit](evidence/walls.md) | 141 | Under the tower the first courses take the grade. The hatch opens on a visible pin. The worn recess, gate clearance and vertical seams in the parapet remain weak. |
+
+## Rehearsal at 968af6d
+
+[Host and configuration](../out/scratch/closing/configure.log) · [Source hashes](../out/scratch/closing/inputs.txt) · [Build and tests](../out/scratch/closing/compile.log) · [Assembly](../out/scratch/closing/city.log) · [Labels](../out/scratch/closing/labels.tsv) · [Lenses](../out/scratch/closing/views.tsv)
+
+CUDA 12.8, Release, sm_89, NVIDIA GeForce RTX 4090. All 88 build inputs in the manifest matched the Mac. Five CTests passed in 2.56 s. The C++ score check again measured −16.20 LUFS with −1.80 dBTP at the 43.2 s cut. Building all nineteen modules took 129.819 s. The [recorded cache](../out/scratch/closing/clay.log) has digest `cfd7929854162038` and this version of the film executable has digest `43e06dde0a5cc84e`.
+
+There are 48,820 meshes with 92,450,269 unique triangles, 2,450,214 placements and 4,868,897 TLAS nodes. Lights number 94, smoke plumes 54 and wakes five. The cast includes 358 people in the life module in addition to the galley crews. There are 261 house plots. Relative to `af67851`, the six altered wall assemblies add 12,385 placements. Adjusting the chorus adds three and the changes to the floor remove 89. The same 340 labels remain. The workshop includes the lowered bed.
+
+| Whole city test | Evidence |
+| --- | --- |
+| [Track](../out/scratch/closing/terrain-exit.log), [trees](../out/scratch/closing/terrain-roots.log), [house clearance](../out/scratch/closing/houses-clear.log) | All 4,719 samples along the theatre track within 3 mm. Maximum rise of ground work at 1,943 tree seats 16 mm. No low obstruction at 46,107 samples inside the streets. |
+| [Drainage](../out/scratch/closing/houses-outlets.log), [lights](../out/scratch/closing/houses-lamps.log), [crowns](../out/scratch/closing/vegetation_court.log) | 255 paths through 85 roof outlets, least fall 79.86 mm. Seventeen seated lamp saucers and 62 clear court trees. |
+| [Olives](../out/scratch/closing/vegetation_bearing.log), [hillside](../out/scratch/closing/vegetation_spur.log) | No gaps over 10 mm in the sampled outer columns. The two tower rays reach deck and gallery at 39.086 and 41.695 m. At all seven times, no branches in the glint or the island window. |
+| [Distant targets](../out/scratch/closing/terrain-views.log), [cliff and temple](../out/scratch/closing/terrain-faces.log) | At 320 × 180 the temple receives 191, 99, 314 and 123 first hits in views 1, 3, 8 and frame 648. View 8 had 103 in the inner harbour study. |
+| [Acropolis](../out/scratch/closing/acropolis_check.log) | 143 of 145 probes at the specified embedment. Two exceptions, each with two neighbouring hits at 60 mm. All 3,024 market rays clear of these works. See 132 for the visual failure at a landing. |
+| [Square](../out/scratch/closing/market_check.log), [quay](../out/scratch/closing/quay_check.log), [fire](../out/scratch/closing/effects_check.log) | Both temple targets clear through moving shades. Maximum seam difference 1.419 mm. At 181 times the nearest box clearance from a person to the quay awning is 0.1137 m. The sampled flame roots drift at most 0.0666 mm. |
+| [Chorus](../out/scratch/closing/city.log), [reverse](../out/scratch/closing/sight_check.log) | Nearest guarded head 9.064 m at 857. No misses across 9,747 rays at the reverse. Largest registration error 0.173 px over 21 marks. |
+| [Camera sweep](../out/scratch/closing/director_check.log) | All eight stills, 15 moves, 1,800 shutter centres, both holds and 51 gateway rays passed. Tightest clearance after allowances 0.7521 m at 1056. Closest still camera 0.9606 m from the market shade in 3. |
+
+Measured discrepancies in the palm, corner, bowl and yard matches are 0.001, 0.000, 0.017 and 0.013 px in a 3840 × 2160 projection. These are projected centres. At the fourth cut the apparent scale of the yard changes by a factor of 1.722. The jury in 139 noticed the sudden change around the aligned point.
