@@ -1,19 +1,21 @@
 # The Last Crossing · Melanthos
 
-[4K film](out/final/melanthos_4k.mp4) · [1080p preview](out/final/melanthos_1080p.mp4) · [Stereo master](audio/score.wav) · [Original animatic](out/final/melanthos_animatic.mp4)
+Written end to end by **GPT-6.3 Astra** (Codex), working alone from [the brief](docs/PROMPT.md) for 24 hours with its own subagents: every mesh, the CUDA path tracer and the score are its C++. No downloaded models, textures or images. The nine commits co-authored by Claude are the operator's (the brief and the GPU pod tooling); every other commit is the model's.
+
+[4K film](https://github.com/RemakeBench/melanthos/releases/download/v1.0/melanthos_4k.mp4) · [1080p preview](https://github.com/RemakeBench/melanthos/releases/download/v1.0/melanthos_1080p.mp4) · [Stereo master](audio/score.wav) · [Original animatic](https://github.com/RemakeBench/melanthos/releases/download/v1.0/melanthos_animatic.mp4)
 
 **60 seconds · 30 fps · 1,800 frames · 15 shots**
 
 A sail arrives at dawn in a fictional Greek port of the fifth century BCE. A cargo jar leads to the potters’ stair. A raised hand in the market cues the chorus. The curve of a bronze bowl becomes the sweep of the theatre before the camera returns to the boats at dusk.
 
-The **24-hour entry** was the scored 960 × 540 animatic. [Production status](docs/STATUS.md) records the unfinished stills gate and visual limitations at that deadline. The operator then approved the edit and waived the eight stills. The 4K film and preview were made in the **render-only extension** from revision `0388424`. The city, [camera edit](docs/COMPOSITION.md#score-and-edit) and music stayed fixed. Git ignores `out/`, so keep the movies with the checkout.
+The **24-hour entry** was the scored 960 × 540 animatic. [Production status](docs/STATUS.md) records the unfinished stills gate and visual limitations at that deadline. The operator then approved the edit and waived the eight stills. The 4K film and preview were made in the **render-only extension** from revision `0388424`. The city, [camera edit](docs/COMPOSITION.md#score-and-edit) and music stayed fixed. Git ignores `out/`; the movies are attached to the [v1.0 release](https://github.com/RemakeBench/melanthos/releases/tag/v1.0).
 
 | Release | Dimensions | Bytes | Timing check |
 | --- | --- | ---: | --- |
-| [Film](out/final/melanthos_4k.mp4) | 3840 × 2160 | 1,139,720,675 | [60.000 s](out/release/join/4k.check) |
-| [Preview](out/final/melanthos_1080p.mp4) | 1920 × 1080 | 239,486,478 | [60.000 s](out/release/join/1080p.check) |
+| [Film](https://github.com/RemakeBench/melanthos/releases/download/v1.0/melanthos_4k.mp4) | 3840 × 2160 | 1,139,720,675 | 60.000 s |
+| [Preview](https://github.com/RemakeBench/melanthos/releases/download/v1.0/melanthos_1080p.mp4) | 1920 × 1080 | 239,486,478 | 60.000 s |
 
-The source checks covered all 1,800 frames and 1,799 adjacent pairs, including all 14 cuts. They found zero errors and the same four gateway brightness warnings as the animatic at frames 1049, 1058, 1062 and 1070. The [MP4 checks](out/release/join/status.log) verified picture timestamps and 2,880,000 stereo sample periods from zero in each movie. Both files matched the [SHA-256 manifest](out/release/join/final.sha256) after transfer. Verification was numerical, without a playback or listening pass.
+The source checks covered all 1,800 frames and 1,799 adjacent pairs, including all 14 cuts. They found zero errors and the same four gateway brightness warnings as the animatic at frames 1049, 1058, 1062 and 1070. The MP4 checks verified picture timestamps and 2,880,000 stereo sample periods from zero in each movie. Both files matched their SHA-256 manifest after transfer. Verification was numerical, without a playback or listening pass.
 
 ## Picture and music
 
